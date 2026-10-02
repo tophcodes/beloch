@@ -1831,6 +1831,28 @@ let test_bfold_file_name () =
      let n = String.length sub in
      List.exists (fun i -> String.sub s i n = sub) (List.init (String.length s - n) Fun.id))
 
+(* The jumping frog folds all 22 steps of Saydak's diagram in 24 writes,
+   fourteen of which fold. Creases that stay flat join faces into one flap
+   (def-flap): the flaps are the components of the faces joined by hinges of
+   angle 0. *)
+let test_jumping_frog_flaps () =
+  let fd =
+    Eval.eval_folded
+      (Beloch.parse ~filename:"jumping-frog.bel" (read_example "jumping-frog.bel"))
+  in
+  let st = fd.Eval.state in
+  Alcotest.(check int) "one frame per folding write" 14
+    (List.length fd.Eval.frames);
+  let n = Array.length (Fold_state.faces st) in
+  let parent = Array.init n Fun.id in
+  let rec find i = if parent.(i) = i then i else find parent.(i) in
+  Array.iter
+    (fun (h : Fold_state.hinge) ->
+      if Num.equal h.angle Num.zero then parent.(find h.fa) <- find h.fb)
+    (Fold_state.hinges st);
+  let flaps = List.length (List.filter (fun i -> find i = i) (List.init n Fun.id)) in
+  Alcotest.(check int) "flaps" 108 flaps
+
 let () =
   Alcotest.run "beloch-e2e"
     [
@@ -1854,6 +1876,8 @@ let () =
             test_samurai_helmet_tuck;
           Alcotest.test_case "the traditional frog folds to 170 flaps" `Quick
             test_traditional_frog_flaps;
+          Alcotest.test_case "the jumping frog folds to 108 flaps" `Quick
+            test_jumping_frog_flaps;
           Alcotest.test_case "diagonals four faces" `Quick
             test_e2e_diagonals_four_faces;
           Alcotest.test_case "perp end-to-end" `Quick test_e2e_perp;

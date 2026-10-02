@@ -1,0 +1,224 @@
+@author "Claude (Anthropic)"
+@design traditional
+@source "[saydak2026frog]"
+
+; The traditional jumping frog, after the 22 steps of Peter Saydak's diagram
+; [saydak2026frog].
+;
+; The diagram starts with the white side up. It turns the model round at
+; step 11; the program keeps its coordinates, so from step 12 on the
+; diagram's "bottom" is the side of .c here, its "up" is toward .a, and its
+; left and right trade places with the program's left and right. Where
+; the diagram leaves a position to the eye (step 10), a free point carries
+; it.
+
+paper square
+
+mark (map --ab onto --cd) as --h            ; step 1: crease the horizontal half
+fold (map .a onto .b) as --spine            ; step 2: left half over the right
+mark (map --spine onto --bc) as --v         ; step 3: crease the vertical half
+
+; steps 4 and 5 crease the diagonals of the bottom square of the
+; rectangle, through both layers
+.s0 = --spine * --ab                        ; bottom corner on the folded edge
+.r = --h * --bc                             ; right end of the step 1 crease
+.q = --h * --spine                          ; left end of the step 1 crease
+.rf = --h * --da                            ; .r on the front layer
+mark (through .s0 .r) as --d1               ; step 4
+mark (through .b .q) as --d2                ; step 5
+
+; steps 6 to 8 crease the bottom square in half across, with the paper
+; turned over so the crease folds the other way from the diagonals. The
+; collapse of step 9 gives every crease its direction, so the program
+; neither turns the paper nor letters the mark.
+mark (map .s0 onto .q) as --m               ; steps 6 to 8
+
+; step 9: the waterbomb base on the bottom square, through both layers.
+; The bottom edge rises to the step 1 crease, and the sides fold in between.
+; .o, the center of the square on the back layer, becomes the tip of the
+; triangle. The letters name the sides of the front layer, the top one,
+; which lies face down: mountain diagonals and a valley crosswise bring the
+; flaps to the front. `up to #[.b]` folds the back layer with it, each
+; letter the other way round. Each ray names a piece that both layers hold
+; (an edge, the step 1 crease, the spine), so it passes through the vertex
+; in both. `(staying .q .rf)` keeps the triangle under the step 1 crease,
+; named by the front layer's corners on its two bounding rays.
+.o = (--d1 & .r) * --d2
+flatten (fan (--d1 & .s0 mountain) (--d1 & --h mountain)
+             (--d2 & --ab mountain) (--d2 & .q mountain)
+             (--m & --spine valley) (--m \ --spine valley)
+             (up to #[.b]))
+        (staying .q .rf)                                                   ; step 9
+
+; step 10: the two front flaps down and out as the front legs. Each crease
+; runs from .mm, the middle of the triangle's top edge, to a point on the
+; triangle's side. The diagram sets the angle to the eye; its figure puts
+; that point about 3/8 of the way from the top corner to the tip, which turns
+; each leg about 30 degrees off the center line. `up to` names the deepest
+; layer of each front flap, so the back of the triangle stays.
+.mm = (--v & .o) * --h
+.ml = --m * --spine
+.mr = --m * --bc
+.p = free on --d2 & .q & .o from .q at 3/8
+.pr = free on --d1 & .r from .r at 3/8
+fold (through .mm .p) (moving .s0) (up to #[.s0 .ml .o]) as --fl        ; step 10, left
+fold (through .mm .pr) (moving .b) (up to #[.b .mr]) as --fr            ; step 10, right
+
+; step 11 turns the model round; the program does not.
+
+; step 12: the far edge of the body onto the base of the legs. `over` lays
+; the folded strip on the front layer of the body, which is where it lands;
+; that place in the stack order leaves room for step 13 to slide the sides
+; of the body under the legs.
+.v0 = (--v & .o) * --ab
+fold (map .c onto .r) (over #[.q .rf]) as --s12                          ; step 12
+
+; step 13: each side of the body onto the center line, under the legs. The
+; back of the triangle folds with it; the front flaps and the legs stay on
+; top. Left and right are the program's: the left side, on the folded edge of
+; step 2, is the diagram's right. `up to` names the back layer of the body,
+; and `under` the deepest layer of the front flap on that side. The fold
+; takes every layer between the two: on the left the folded edge of step 2
+; also hinges the front layer to the back one, on the right the two meet at
+; raw edges.
+.pb = (--fl & .v0) * --d1                   ; outer corner of the left leg
+fold (map .q onto .mm) (up to #[.q .r]) (under #[.ml .o .pb]) as --s13l  ; step 13, left
+
+.pbr = (--fr & .v0) * --d2                  ; outer corner of the right leg
+fold (map .r onto .mm) (up to #[.r .mm .o]) (under #[.mr .o .pbr]) as --s13r  ; step 13, right
+
+; steps 14 to 16 fold the near half of the body up to .mm, crease its
+; corners down to its folded edge through every layer, and unfold it. What
+; they leave is creases: --c14 across the body halfway between .mm and .e,
+; the middle of its near edge, and a diamond from .mm through the corners
+; .cl and .cr of --c14 to .e. The collapse of step 17 gives them their
+; directions.
+.e = free on --bc from .b at 3/4            ; middle of the near edge
+.kl = free on --h from .rf at 5/8           ; on --h, at the foot of --s13l
+.kr = free on --h from .rf at 7/8           ; on --h, at the foot of --s13r
+mark (map .e onto .mm) as --c14             ; step 14
+.cl = --c14 * (--s13l & .kl)
+.cr = --c14 * (--s13r & .kr)
+mark (through .cl .mm) (between .cl .mm) as --t15l    ; step 15, left
+mark (through .cr .mm) (between .cr .mm) as --t15r    ; step 15, right
+mark (through .cl .e) (between .cl .e) as --u15l      ; step 15, left
+mark (through .cr .e) (between .cr .e) as --u15r      ; step 15, right
+
+; step 17: .e rises to .mm along --c14, and the lower halves of the sides of
+; step 13 swing out. The collapse turns about the two corners .cl and .cr,
+; which --c14 joins. The body has four layers there, so four points of the
+; paper lie on each corner, and each has a fan of its own. The points with
+; the numbers 2 to 4 are those of the other three layers.
+.m2 = free on --h from .rf at 1/4           ; the other layers' .mm
+.m3 = free on --cd from .c at 1/4
+.m4 = free on --cd from .c at 3/4
+.v1 = --c14 * (--v & .mm)                   ; the middle of --c14
+.v2 = --c14 * (--v & .m2)
+.v3 = --c14 * (--v & .m3)
+.v4 = --c14 * (--v & .m4)
+.kl2 = free on --h from .rf at 3/8          ; the other layers' .kl
+.kl3 = free on --cd from .c at 3/8
+.kl4 = free on --cd from .c at 5/8
+.cl2 = --c14 * (--s13l & .kl2)              ; the other layers' .cl
+.cl3 = --c14 * (--s13l & .kl3)
+.cl4 = --c14 * (--s13l & .kl4)
+.kr2 = free on --h from .rf at 1/8          ; the other layers' .kr
+.kr3 = free on --cd from .c at 1/8
+.kr4 = free on --cd from .c at 7/8
+.cr2 = --c14 * (--s13r & .kr2)              ; the other layers' .cr
+.cr3 = --c14 * (--s13r & .kr3)
+.cr4 = --c14 * (--s13r & .kr4)
+.sq = --spine * --s12                       ; .e and .f, where --s12 meets the
+.f = free on --da from .d at 1/4            ; edges, and .sq, where it meets --spine
+.q3 = free on --cd from .c at 1/2           ; .q on the far edge
+
+; In each fan --c14 folds toward the middle of the body, --u15 and --t15 fold
+; on the side that was tucked in at step 13, and --s13 opens between --c14
+; and --s12. One letter tells the state from its mirror image, in which .e
+; goes behind the body.
+flatten (fan at .cl (--c14 & .cl & .v1 valley) (--u15l & .cl & .sq)
+             (--t15l & .cl & .q) (--s13l & .cl & --s12))
+        (fan at .cl2 (--c14 & .cl2 & .v2) (--u15l & .cl2 & .sq)
+             (--t15l & .cl2 & .q) (--s13l & .cl2 & --s12))
+        (fan at .cl3 (--c14 & .cl3 & .v3) (--u15l & .cl3 & .sq)
+             (--t15l & .cl3 & .q3) (--s13l & .cl3 & --s12))
+        (fan at .cl4 (--c14 & .cl4 & .v4) (--u15l & .cl4 & .sq)
+             (--t15l & .cl4 & .q3) (--s13l & .cl4 & --s12))
+        (fan at .cr (--c14 & .cr & .v1) (--u15r & .cr & .e)
+             (--t15r & .cr & .r) (--s13r & .cr & --s12))
+        (fan at .cr2 (--c14 & .cr2 & .v2) (--u15r & .cr2 & .f)
+             (--t15r & .cr2 & .rf) (--s13r & .cr2 & --s12))
+        (fan at .cr3 (--c14 & .cr3 & .v3) (--u15r & .cr3 & .e)
+             (--t15r & .cr3 & .c) (--s13r & .cr3 & --s12))
+        (fan at .cr4 (--c14 & .cr4 & .v4) (--u15r & .cr4 & .f)
+             (--t15r & .cr4 & .d) (--s13r & .cr4 & --s12))
+        (staying .o)                                                     ; step 17
+
+; step 18: both flaps down along the creases of step 15. `up to` names the
+; deepest layer of each flap, so the body behind it stays.
+fold (--t15l) (moving .sq) (up to #[.q .cl .sq])        ; step 18, left
+fold (--t15r) (moving .e) (up to #[.r .cr .e])          ; step 18, right
+
+; step 19: the inner edge of each flap onto the crease it was folded along,
+; which narrows it to a back leg. The edge on the deepest layer of the flap
+; is a piece of --s12.
+.al = --s12 * (--s13l & .cl)
+.ar = --s12 * (--s13r & .cr)
+fold (map (--s12 & .al & .sq) onto --t15l) (toward .cl) (up to #[.cl .sq .al]) as --n19l    ; step 19, left
+fold (map (--s12 & .ar & .e) onto --t15r) (toward .cr) (up to #[.cr .e .ar]) as --n19r      ; step 19, right
+
+; step 20: the near half with the back legs up along --h, where the front
+; and the back legs meet
+fold (--h) (moving .v1)                                 ; step 20
+
+; step 21: the same half back down, folded in half across: the pleat that
+; makes the frog jump. `up to` names the deepest layer it carries, the
+; folded edge of a back leg.
+.nl = --n19l * (--s13l & .cl)
+fold (map .v1 onto .mm) (moving .v1) (up to #[.sq .al .nl]) as --p21     ; step 21
+
+; step 22 turns the model over; the program does not.
+
+; the jumping frog stands with its center line upright, the tip of the
+; triangle up, the way the diagram draws it finished
+@orient .mm .o up
+
+; Fourteen of the writes fold; the ten marks leave the paper flat.
+; assert steps = 14
+
+; Creases that stay flat join faces into one flap: 192 faces make 108
+; flaps, which test_e2e.ml counts.
+; assert faces = 192
+
+; the legs: tips .s0 and .b, the folded corners of the two front flaps.
+; Each leg edge runs 2 * atan(3/5) off the top edge of the triangle. The
+; corner .pb of the left leg stands out past the side of the body, as in
+; the diagram.
+; assert .s0 = (43/68, 19/68)
+; assert .b = (59/68, 19/68)
+; assert .a = .b
+; assert .pb = (19/32, 13/32)
+; assert .o = (3/4, 1/4)
+
+; step 12 lays the far edge on the base of the legs, step 13 both sides
+; on the center line
+; assert .c = .r
+; assert .r = (3/4, 1/2)
+; assert .q = (3/4, 1/2)
+
+; the pleat of steps 20 and 21 brings --c14, the near edge since step 17,
+; onto --h, and the corners .cl and .cr with it
+; assert .v1 = .mm
+; assert .cl = (5/8, 1/2)
+; assert .cr = (7/8, 1/2)
+
+; the four layers of the body lie on each other, corner on corner
+; assert .cl2 = .cl
+; assert .cl3 = .cl
+; assert .cl4 = .cl
+; assert .cr2 = .cr
+; assert .cr3 = .cr
+; assert .cr4 = .cr
+
+; the back legs end in the raw edge and the folded edge of the near half
+; assert .f = .e
