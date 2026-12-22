@@ -1,9 +1,9 @@
 import { test, expect } from "bun:test";
 import { parseFold } from "@beloch/scene";
-import type { Vec2 } from "@beloch/scene";
-import { pointInPolygon, resolveIsometry } from "@beloch/render-svg";
+import type { Frame, Vec2 } from "@beloch/scene";
+import { clipHalfPlane, clipSegmentToPoly, linearExtension, pointInPolygon, resolveIsometry, sideUp, signedArea } from "@beloch/render-svg";
 import {
-  CREASE_GAP, foldMotion, panelHalves, panels, panelView, petalFold, renderYr, turnFraction, turnOver, turnOverArrow,
+  CREASE_GAP, foldMotion, openFrame, panelHalves, panels, panelView, petalFold, renderYr, turnFraction, turnOver, turnOverArrow,
 } from "@beloch/yr";
 
 const scene = async (name: string) =>
@@ -279,14 +279,134 @@ test("every panel is large enough for everything it draws, and its caption stand
   }
 });
 
+// The lift the diagram uses, on a table no orient turns, and its largest step.
+const LIFT: Vec2 = [-0.75, -0.66], LARGEST = 0.024;
+const FIXTURES = ["kite", "book-twice", "rotate", "shrink", "inside-reverse", "outside-reverse", "mountain", "top-layer", "turn-over", "turn-over-square", "petal", "swivel-rabbit", "corner-behind"];
+
+test("an edge that runs straight past the end of a flat crease stays straight when the layers open", async () => {
+  let checked = 0;
+  for (const name of FIXTURES) {
+    for (const { frame } of (await scene(name)).steps) {
+      const V = frame.vertices, moved = openFrame(frame, 8, LIFT, LARGEST).frame.vertices;
+      const off = (P: Vec2[], [a, b, c]: number[]) => {
+        const [p, q, e] = [P[a!]!, P[c!]!, P[b!]!];
+        return Math.abs((q[0] - p[0]) * (e[1] - p[1]) - (q[1] - p[1]) * (e[0] - p[0])) / Math.hypot(q[0] - p[0], q[1] - p[1]);
+      };
+      frame.edgesVertices.forEach(([a, b], e) => {
+        if (frame.edgesAssignment[e] !== "F") return;
+        const faces = frame.facesVertices.filter((face) => face.includes(a) && face.includes(b));
+        for (const [end, other] of [[a, b], [b, a]] as const) {
+          const [u, x] = faces.map((face) => {
+            const k = face.indexOf(end), n = face.length, prev = face[(k + n - 1) % n]!;
+            return prev === other ? face[(k + 1) % n]! : prev;
+          });
+          if (u === undefined || x === undefined) continue;
+          if (Math.hypot(V[u]![0] - V[x]![0], V[u]![1] - V[x]![1]) < 1e-9 || off(V, [u, end, x]) > 1e-9) continue;
+          checked += 1;
+          expect(off(moved, [u, end, x])).toBeLessThan(1e-3);
+        }
+      });
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
+test("a layer that ends under a flat crease is ordered against the faces on both sides of it", async () => {
+  let added = 0;
+  for (const name of FIXTURES) {
+    for (const { frame } of (await scene(name)).steps) {
+      const { faceOrders } = openFrame(frame, 8, LIFT, LARGEST).frame;
+      const front = frame.facesVertices.map((face) => sideUp(face.map((v) => frame.vertices[v]!)) === "front");
+      const above = new Map<string, boolean>();
+      for (const [f, g, s] of faceOrders) {
+        if (!s) continue;
+        const a = (s > 0) === front[g]!;
+        expect(above.get(`${f},${g}`) ?? a).toBe(a);   // no pair is ordered both ways
+        above.set(`${f},${g}`, a);
+        above.set(`${g},${f}`, !a);
+      }
+      added += faceOrders.length - frame.faceOrders.length;
+      frame.edgesVertices.forEach(([a, b], e) => {
+        if (frame.edgesAssignment[e] !== "F") return;
+        const [f, g] = frame.facesVertices.flatMap((face, i) => (face.includes(a) && face.includes(b) ? [i] : []));
+        if (f === undefined || g === undefined) return;
+        frame.facesVertices.forEach((face, x) => {
+          if (x === f || x === g || !clipSegmentToPoly(frame.vertices[a]!, frame.vertices[b]!, face.map((v) => frame.vertices[v]!))) return;
+          expect(above.has(`${x},${f}`)).toBe(above.has(`${x},${g}`));
+        });
+      });
+    }
+  }
+  expect(added).toBeGreaterThan(0);
+});
+
+// `frame` with its faces listed in the order `to` gives.
+const renumbered = (frame: Frame, to: number[]): Frame => ({
+  ...frame,
+  facesVertices: to.map((f) => frame.facesVertices[f]!),
+  faceOrders: frame.faceOrders.map(([f, g, s]) => [to.indexOf(f), to.indexOf(g), s]),
+});
+
+test("a corner behind the sheet stays behind it whatever number its face has", async () => {
+  const frame = (await scene("corner-behind")).steps.at(-1)!.frame;
+  expect(frame.facesVertices).toHaveLength(3);
+  const front = frame.facesVertices.map((face) => sideUp(face.map((v) => frame.vertices[v]!)) === "front");
+  const corner = front.indexOf(false);
+  for (const to of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+    const { faceOrders } = openFrame(renumbered(frame, to), 8, LIFT, LARGEST).frame;
+    expect(to[linearExtension(faceOrders, 3, to.map((f) => front[f]!))[0]!]).toBe(corner);
+  }
+});
+
+test("two faces that overlap only in the drawing are ordered by their heights", async () => {
+  let added = 0;
+  for (const name of FIXTURES) {
+    for (const { frame } of (await scene(name)).steps) {
+      const { frame: drawn, move } = openFrame(frame, 8, LIFT, LARGEST);
+      const front = frame.facesVertices.map((face) => sideUp(face.map((v) => frame.vertices[v]!)) === "front");
+      const given = new Set(frame.faceOrders.map(([f, g]) => [f, g].sort((a, b) => a - b).join()));
+      const all = new Map(drawn.faceOrders.map(([f, g, s]) => [[f, g].sort((a, b) => a - b).join(), [f, g, s] as const]));
+      const polygons = drawn.facesVertices.map((face) => face.map((v) => drawn.vertices[v]!));
+      polygons.forEach((P, f) => polygons.slice(f + 1).forEach((Q, k) => {
+        const g = f + 1 + k, turn = signedArea(Q) < 0 ? -1 : 1;
+        const overlap = Q.reduce((out, a, i) => {
+          const b = Q[(i + 1) % Q.length]!, n: Vec2 = [(a[1] - b[1]) * turn, (b[0] - a[0]) * turn];
+          return out.length ? clipHalfPlane(out, n, n[0] * a[0] + n[1] * a[1]) : out;
+        }, P);
+        if (overlap.length < 3 || Math.abs(signedArea(overlap)) < 1e-6) return;
+        const pair = all.get([f, g].join());
+        expect(pair).toBeDefined();
+        if (!given.has([f, g].join())) added += 1;
+      }));
+      // the completed order is one the painter can follow
+      const at = new Map(linearExtension(drawn.faceOrders, polygons.length, front).map((f, i) => [f, i]));
+      for (const [f, g, s] of drawn.faceOrders) if (s) expect(at.get(f)! > at.get(g)!).toBe((s > 0) === front[g]!);
+      frame.vertices.forEach((v, i) => {
+        const face = frame.facesVertices.findIndex((vs) => vs.includes(i));
+        if (face >= 0) near(move(v, face), drawn.vertices[i]!);
+      });
+    }
+  }
+  expect(added).toBeGreaterThan(0);
+});
+
 // The drawings beside the programs are what the pull request shows; this
 // keeps them equal to what the library draws. To write them again:
-//   for f in kite book-twice rotate shrink inside-reverse outside-reverse mountain top-layer turn-over turn-over-square petal; do bun cli/bin/fold2svg.ts yr/test/fixtures/$f.fold yr/test/fixtures/$f-yr.svg --view yr; done
+//   for f in kite book-twice rotate shrink inside-reverse outside-reverse mountain top-layer turn-over turn-over-square petal swivel-rabbit corner-behind; do bun cli/bin/fold2svg.ts yr/test/fixtures/$f.fold yr/test/fixtures/$f-yr.svg --view yr; done
 test("the committed drawings are the library's output", async () => {
-  for (const name of ["kite", "book-twice", "rotate", "shrink", "inside-reverse", "outside-reverse", "mountain", "top-layer", "turn-over", "turn-over-square", "petal"]) {
+  for (const name of FIXTURES) {
     const drawn = renderYr(await scene(name)).doc.toString();
     const committed = await Bun.file(new URL(`./fixtures/${name}-yr.svg`, import.meta.url)).text();
     expect(drawn).toBe(committed);
+  }
+});
+
+test("no line is so short that its round ends draw a dot", async () => {
+  for (const name of FIXTURES) {
+    const svg = renderYr(await scene(name)).doc.toString();
+    for (const [, x1, y1, x2, y2] of svg.matchAll(/<line[^>]* x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)) {
+      expect(Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1))).toBeGreaterThan(0.45);
+    }
   }
 });
 
@@ -340,6 +460,13 @@ test("an existing crease ends short of the edges it ends on", async () => {
   const ys = [y1!, y2!].sort((a, b) => a - b);
   expect(ys[0]).toBeCloseTo(56 + CREASE_GAP, 2);
   expect(ys[1]).toBeCloseTo(516 - CREASE_GAP, 2);
+});
+
+test("an existing crease moves with the face it lies on, past a flap that covers its end", async () => {
+  // the diagonal stands upright on the paper between the two flaps, whose raw
+  // edges move farther than the paper under them
+  const ends = creaseEnds(panelSvg(renderYr(await scene("kite")).doc.toString(), "3"));
+  expect(Math.max(...ends.map(([x1, , x2]) => Math.abs(x1! - x2!)))).toBeLessThan(2);
 });
 
 test("an existing crease touches the edge it runs under", async () => {

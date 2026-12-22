@@ -1,5 +1,5 @@
 // A flat state drawn as if it had been let go: its folds stand open by a
-// small angle and the layers lift apart, seen from slightly above
+// small angle and the layers lift apart, seen from the side the caller gives
 // [lang1991conventions, Part I, "Show multiple layers whenever possible"].
 //
 // Every vertex gets a height. Wherever two faces overlap, the upper one in the
@@ -12,15 +12,28 @@
 // are relaxed toward zero under these conditions: each round pushes the
 // vertices of every violated pair apart, and a share of every height decays,
 // until no condition is violated. The faces bend slightly where rigid paper
-// could not open, and no layer passes through another. The drawing moves
-// every vertex by its height along a direction the caller gives, and every
-// other point, such as a crease or an arrow, with the topmost face under it.
+// could not open. The drawing moves every vertex by its height along a
+// direction the caller gives, a crease with the face it lies on, and every
+// other point, such as the end of an arrow, with the topmost face under it.
 //
-// Known limitation: the relaxation runs a fixed number of rounds, and a crease
-// or an arrow moves by its two ends, so one that crosses faces of different
-// heights runs straight where the paper under it bends.
+// Two rules keep the drawing whole. Where the visible paper continues across a
+// line, the heights on both sides of it agree: two visible faces that meet on
+// a line stay together, and an edge that runs straight past the end of a flat
+// crease stays straight. And a layer that ends under such a line lies on the
+// same side of both faces: the flat state leaves its order against the second
+// face open, and the drawing moves the two over each other. Any other two faces
+// that overlap only in the drawing are ordered by their heights.
+//
+// Known limitation: the conditions can contradict each other, in a stack of
+// four faces already, and the relaxation, which runs a fixed number of rounds,
+// ends between them. The painter follows the layer order, so such a layer is
+// drawn at the wrong height and on the right side. Known limitation: a fold
+// line moves by its two ends, so one that crosses faces of different heights
+// runs straight where the paper under it bends.
 import type { Frame, Vec2 } from "@beloch/scene";
-import { linearExtension, pointInPolygonInclusive, sideUp } from "@beloch/render-svg";
+import {
+  clipHalfPlane, clipSegmentToPoly, facesAbove, linearExtension, pointInPolygonInclusive, sideUp, signedArea,
+} from "@beloch/render-svg";
 
 const ROUNDS = 400, DECAY = 0.02, EPS = 1e-9;
 
@@ -61,20 +74,28 @@ function crossing(a: Vec2, b: Vec2, c: Vec2, d: Vec2): Vec2 | null {
 
 interface Contact { upper: Weights; lower: Weights; gap: number; }
 
+// Carries a point of the flat state to where the drawing puts it: with the face
+// `face`, or with the topmost face that holds the point when none is given.
+export type Move = (p: Vec2, face?: number) => Vec2;
+
+// Two points of the paper that keep one height.
+interface Joint { x: Weights; y: Weights; }
+
 // `frame` drawn let go, with every fold open by `angle` degrees, no step
 // between two layers larger than `step`, and a unit of height moving a point
 // by `lift` on the table, with `move`, which carries a point of the flat state
-// to where the drawing puts it.
+// to where the drawing puts it. `flat` is the state before gapFrame drew its raw
+// edges apart: which edges meet is read there.
 export function openFrame(
-  frame: Frame, angle: number, lift: Vec2, step = Infinity,
-): { frame: Frame; move: (p: Vec2) => Vec2 } {
+  frame: Frame, angle: number, lift: Vec2, step = Infinity, flat: Frame = frame,
+): { frame: Frame; move: Move } {
   const V = frame.vertices, F = frame.facesVertices;
   const faceUp = F.map((f) => sideUp(f.map((i) => V[i]!)) === "front");
   const order = linearExtension(frame.faceOrders, F.length, faceUp);
   const height = new Map(order.map((f, i) => [f, i]));   // 0 is the bottom layer
   const slope = Math.tan((angle * Math.PI) / 180);
   // the folded hinges on each face's boundary, with the face across each
-  const key = (a: number, b: number) => `${Math.min(a, b)}-${Math.max(a, b)}`;
+  const key = edgeKey;
   const across = new Map<string, number[]>();
   F.forEach((face, f) => face.forEach((v, k) => {
     const e = key(v, face[(k + 1) % face.length]!);
@@ -131,6 +152,8 @@ export function openFrame(
     }
   }
 
+  const { joints, faceOrders } = continuations(frame, flat.vertices, order, faceUp, across, folded);
+
   // relax: decay every height, then push apart each contact that is violated
   const z = V.map(() => 0);
   const at = (w: Weights) => w.reduce((s, [v, t]) => s + t * z[v]!, 0);
@@ -145,6 +168,15 @@ export function openFrame(
       const push = -c / norm;
       for (const [v, t] of upper) z[v]! += push * t;
       for (const [v, t] of lower) z[v]! -= push * t;
+    }
+    for (const { x, y } of joints) {
+      const w = new Map<number, number>();
+      for (const [v, t] of x) w.set(v, (w.get(v) ?? 0) + t);
+      for (const [v, t] of y) w.set(v, (w.get(v) ?? 0) - t);
+      const norm = [...w.values()].reduce((s, t) => s + t * t, 0);
+      if (norm < EPS) continue;
+      const push = (at(y) - at(x)) / norm;
+      for (const [v, t] of w) z[v]! += push * t;
     }
   }
   // A deep stack would add a step per layer and tilt its top layer out of
@@ -168,8 +200,8 @@ export function openFrame(
   // A point of the table moves with the topmost face that holds it; a point
   // off the paper moves with the vertex nearest to it.
   const top = [...order].reverse();
-  const move = (p: Vec2): Vec2 => {
-    for (const f of top) {
+  const move: Move = (p, face) => {
+    for (const f of face === undefined ? top : [face, ...top]) {
       const w = weights(F[f]!, V, p);
       if (w) return back(shift(p, w.reduce((s, [v, t]) => s + t * z[v]!, 0)));
     }
@@ -179,7 +211,152 @@ export function openFrame(
     });
     return back(shift(p, z[near] ?? 0));
   };
-  return { frame: { ...frame, vertices: moved.map(back) }, move };
+  const vertices = moved.map(back);
+  return { frame: { ...frame, faceOrders: orderByHeight(F, vertices, faceUp, z, faceOrders), vertices }, move };
+}
+
+// `faceOrders` completed for every two faces that the move to `V` laid over
+// each other and that no order holds between: the one whose heights `z` are
+// larger where they overlap lies above. The pairs with the largest difference
+// come first, and a pair that would close a cycle stays without an order.
+function orderByHeight(
+  F: number[][], V: Vec2[], faceUp: boolean[], z: number[], faceOrders: Frame["faceOrders"],
+): Frame["faceOrders"] {
+  const known = new Set(faceOrders.map(([f, g]) => edgeKey(f, g)));
+  const above = facesAbove(faceOrders, F.length, faceUp);
+  const polygons = F.map((face) => face.map((v) => V[v]!));
+  const boxes = polygons.map((P) => {
+    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const;
+  });
+  const height = (f: number, p: Vec2) => weights(F[f]!, V, p)?.reduce((s, [v, t]) => s + t * z[v]!, 0);
+  const pairs: { hi: number; lo: number; difference: number }[] = [];
+  for (let f = 0; f < F.length; f++) {
+    for (let g = f + 1; g < F.length; g++) {
+      const [a, b] = [boxes[f]!, boxes[g]!];
+      if (a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1] || known.has(edgeKey(f, g))) continue;
+      const overlap = clipToConvex(polygons[f]!, polygons[g]!);
+      if (overlap.length < 3) continue;
+      const p: Vec2 = [0, 1].map((i) => overlap.reduce((s, q) => s + q[i]!, 0) / overlap.length) as Vec2;
+      const [zf, zg] = [height(f, p), height(g, p)];
+      if (zf === undefined || zg === undefined || Math.abs(zf - zg) < EPS) continue;
+      pairs.push({ hi: zf > zg ? f : g, lo: zf > zg ? g : f, difference: Math.abs(zf - zg) });
+    }
+  }
+  const reaches = (from: number, to: number): boolean => {
+    const seen = new Set([from]), open = [from];
+    while (open.length) {
+      for (const f of above[open.pop()!]!) {
+        if (f === to) return true;
+        if (!seen.has(f)) { seen.add(f); open.push(f); }
+      }
+    }
+    return false;
+  };
+  const out = [...faceOrders];
+  for (const { hi, lo } of pairs.sort((p, q) => q.difference - p.difference)) {
+    if (reaches(hi, lo)) continue;
+    above[lo]!.add(hi);
+    out.push([hi, lo, faceUp[lo]! ? 1 : -1]);
+  }
+  return out;
+}
+
+// The part of the polygon `P` inside the convex polygon `Q`.
+function clipToConvex(P: Vec2[], Q: Vec2[]): Vec2[] {
+  const s = signedArea(Q) < 0 ? -1 : 1;
+  return Q.reduce((out, a, i) => {
+    const b = Q[(i + 1) % Q.length]!;
+    const n: Vec2 = [(a[1] - b[1]) * s, (b[0] - a[0]) * s];
+    return out.length ? clipHalfPlane(out, n, n[0] * a[0] + n[1] * a[1]) : out;
+  }, P);
+}
+
+const edgeKey = (a: number, b: number) => `${Math.min(a, b)}-${Math.max(a, b)}`;
+
+// Where the paper continues across a line of the flat state `V`: the points
+// that keep one height, and `frame.faceOrders` completed for the layers that
+// end under the line (see the head of this file). `order` lists the faces from
+// the bottom up.
+function continuations(
+  frame: Frame, V: Vec2[], order: number[], faceUp: boolean[],
+  across: Map<string, number[]>, folded: Set<string>,
+): { joints: Joint[]; faceOrders: Frame["faceOrders"] } {
+  const F = frame.facesVertices;
+  const joints: Joint[] = [];
+  const lines: { f: number; g: number; meets: (face: number) => boolean }[] = [];
+  const polygon = (f: number) => F[f]!.map((v) => V[v]!);
+
+  // flat creases, and the edges that run straight past their ends
+  for (const [a, b] of frame.edgesVertices) {
+    const [f, g] = across.get(edgeKey(a, b)) ?? [];
+    if (folded.has(edgeKey(a, b)) || f === undefined || g === undefined) continue;
+    lines.push({ f, g, meets: (x) => clipSegmentToPoly(V[a]!, V[b]!, polygon(x)) !== null });
+    for (const [end, other] of [[a, b], [b, a]] as const) {
+      const [u, w] = [f, g].map((face) => {
+        const k = F[face]!.indexOf(end), n = F[face]!.length;
+        const [prev, next] = [F[face]![(k + n - 1) % n]!, F[face]![(k + 1) % n]!];
+        return prev === other ? next : prev;
+      }) as [number, number];
+      const [p, q, e] = [V[u]!, V[w]!, V[end]!];
+      const length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (length < EPS || segmentDistance(e, p, q) > 1e-7) continue;
+      const t = Math.hypot(e[0] - p[0], e[1] - p[1]) / length;
+      joints.push({ x: [[end, 1]], y: [[u, 1 - t], [w, t]] });
+    }
+  }
+
+  // the sides of two visible faces that meet on one line from opposite sides
+  const down = [...order].reverse();
+  const topmost = (p: Vec2) => down.find((f) => weights(F[f]!, V, p) !== null);
+  const sides = F.flatMap((face, f) => {
+    const c: Vec2 = [0, 0];
+    for (const v of face) { c[0] += V[v]![0] / face.length; c[1] += V[v]![1] / face.length; }
+    return face.map((a, k) => {
+      const b = face[(k + 1) % face.length]!, p = V[a]!, q = V[b]!;
+      const length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const u: Vec2 = [(q[0] - p[0]) / length, (q[1] - p[1]) / length];
+      const left = (c[0] - p[0]) * -u[1] + (c[1] - p[1]) * u[0] > 0;
+      const n: Vec2 = left ? [-u[1], u[0]] : [u[1], -u[0]];   // into the face
+      return { f, edge: edgeKey(a, b), p, q, u, n, length };
+    });
+  });
+  sides.forEach((s, i) => {
+    for (const r of sides.slice(i + 1)) {
+      if (s.f === r.f || s.edge === r.edge || s.n[0] * r.n[0] + s.n[1] * r.n[1] > -1 + 1e-7) continue;
+      if (Math.abs((r.p[0] - s.p[0]) * s.n[0] + (r.p[1] - s.p[1]) * s.n[1]) > 1e-7) continue;
+      const along = (p: Vec2) => (p[0] - s.p[0]) * s.u[0] + (p[1] - s.p[1]) * s.u[1];
+      const t0 = Math.max(0, Math.min(along(r.p), along(r.q)));
+      const t1 = Math.min(s.length, Math.max(along(r.p), along(r.q)));
+      if (t1 - t0 < 1e-6) continue;
+      const on = (t: number, d = 0): Vec2 =>
+        [s.p[0] + t * s.u[0] + d * s.n[0], s.p[1] + t * s.u[1] + d * s.n[1]];
+      const m = (t0 + t1) / 2;
+      if (topmost(on(m, 1e-4)) !== s.f || topmost(on(m, -1e-4)) !== r.f) continue;
+      lines.push({ f: s.f, g: r.f, meets: (x) => weights(F[x]!, V, on(m)) !== null });
+      for (const t of [t0, t1]) {
+        const x = weights(F[s.f]!, V, on(t)), y = weights(F[r.f]!, V, on(t));
+        if (x && y) joints.push({ x, y });
+      }
+    }
+  });
+
+  // `above` holds, for an ordered pair of faces, whether the first lies higher
+  const above = new Map<string, boolean>();
+  const put = (f: number, g: number, a: boolean) => { above.set(`${f},${g}`, a); above.set(`${g},${f}`, !a); };
+  for (const [f, g, s] of frame.faceOrders) if (s) put(f, g, (s > 0) === faceUp[g]!);
+  const faceOrders = [...frame.faceOrders];
+  for (const { f, g, meets } of lines) {
+    for (const [m, n] of [[f, g], [g, f]] as const) {
+      F.forEach((_, x) => {
+        const a = above.get(`${x},${m}`);
+        if (x === n || a === undefined || above.has(`${x},${n}`) || !meets(x)) return;
+        put(x, n, a);
+        faceOrders.push([x, n, a === faceUp[n]! ? 1 : -1]);
+      });
+    }
+  }
+  return { joints, faceOrders };
 }
 
 // `frame` with every two visible raw edges that meet on one line of the
@@ -193,7 +370,7 @@ export function openFrame(
 // Known limitation: an edge whose two ends have as many faces closes at
 // neither and steps back by half the width along its length; an end of an
 // edge is a vertex other edges share, so those edges bend with it.
-export function gapFrame(frame: Frame, width: number): { frame: Frame; move: (p: Vec2) => Vec2 } {
+export function gapFrame(frame: Frame, width: number): { frame: Frame; move: Move } {
   const V = frame.vertices, F = frame.facesVertices, E = frame.edgesVertices;
   const faceUp = F.map((f) => sideUp(f.map((i) => V[i]!)) === "front");
   const order = linearExtension(frame.faceOrders, F.length, faceUp);
@@ -253,8 +430,8 @@ export function gapFrame(frame: Frame, width: number): { frame: Frame; move: (p:
     return ss.reduce((m, s) => (Math.hypot(...s) > Math.hypot(...m) ? s : m));
   });
   const moved = V.map((p, v): Vec2 => [p[0] + shift[v]![0], p[1] + shift[v]![1]]);
-  const move = (p: Vec2): Vec2 => {
-    for (const f of top) {
+  const move: Move = (p, face) => {
+    for (const f of face === undefined ? top : [face, ...top]) {
       const w = weights(F[f]!, V, p);
       if (w) return w.reduce((s, [v, t]): Vec2 => [s[0] + t * moved[v]![0], s[1] + t * moved[v]![1]], [0, 0]);
     }

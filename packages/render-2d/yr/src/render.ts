@@ -4,13 +4,13 @@
 // changes between two panels, the rotation symbol stands between them; a
 // panel that turns the model over draws the turn-over arrow below or beside
 // the model.
-import type { Assignment, FoldScene, Statement, Vec2 } from "@beloch/scene";
+import type { Assignment, FoldScene, Frame, Statement, Vec2 } from "@beloch/scene";
 import { orientationAt, SceneError } from "@beloch/scene";
 import {
   clipHalfPlane, createDoc, DEFAULT_THEME, el, makeLayout, renderFolded, segInsideIntervals, segmentsInFrame, turnFrame,
 } from "@beloch/render-svg";
 import type { Layout, LineStyle, SvgDoc, SvgNode, Theme } from "@beloch/render-svg";
-import { existingCreaseSegments } from "./creases";
+import { existingCreaseSegments, SPECK } from "./creases";
 import {
   existingCrease, foldAndUnfoldArrow, hookedValleyArrow, mountainArrow, mountainLine, pushArrow, turnOverArrow,
   valleyArrow, valleyLine, wrapArrows,
@@ -22,6 +22,7 @@ import { panels } from "./panels";
 import type { Panel } from "./panels";
 import { rotationSymbol, turnFraction } from "./rotation";
 import { gapFrame, openFrame } from "./open";
+import type { Move } from "./open";
 
 export interface YrOptions {
   theme?: Partial<Theme> | undefined;
@@ -35,29 +36,33 @@ export interface YrOptions {
 
 // The angle every fold stands open by unless the caller sets another, in
 // degrees.
-const OPEN = 2;
+const OPEN = 8;
 
 // The stroke width of the outline, in page units (see panelLineStyle).
 const OUTLINE = 2.2;
 
 // The width of a gap between two raw edges at its open end, and the largest
-// step between two layers, in outline widths: a step narrower than a line
-// would merge two edges into one.
-const GAP = 3.6, STEP = 1.5;
+// step between two layers, in outline widths.
+const GAP = 3.6, STEP = 5;
+
+// Where a unit of height moves a point on the page, x to the right and y up:
+// the reader looks at the model from the upper right, so that lower layers show
+// at the top and at the right of the ones above them.
+const VIEW: Vec2 = [-0.75, -0.66];
 
 // The state of a panel with its meeting raw edges drawn apart and drawn open
-// by `angle` degrees, a unit of height moving a point straight up the page,
-// and the panel's view with every point it places moved with the paper under
-// it. Up the page keeps a model that is symmetric about the vertical
-// symmetric in the drawing.
+// by `angle` degrees, a unit of height moving a point along VIEW, and the
+// panel's view with every point it places moved with the paper under it. VIEW
+// is fixed on the page, so the reader's place stays the same in every panel.
 function openPanel(scene: FoldScene, base: number, angle: number, gap: boolean, view: PanelView) {
   const scale = view.layout.tx(1) - view.layout.tx(0);
   const flat = scene.steps[base]!.frame;
-  const up: Vec2 = [Math.sin(view.turn), Math.cos(view.turn)];   // the page's up, on the table
-  const apart = gap ? gapFrame(flat, (GAP * OUTLINE) / scale) : { frame: flat, move: (p: Vec2) => p };
-  const opened = openFrame(apart.frame, angle, up, (STEP * OUTLINE) / scale);
+  const [sin, cos] = [Math.sin(view.turn), Math.cos(view.turn)];
+  const lift: Vec2 = [VIEW[0] * cos + VIEW[1] * sin, VIEW[1] * cos - VIEW[0] * sin];   // VIEW, on the table
+  const apart = gap ? gapFrame(flat, (GAP * OUTLINE) / scale) : { frame: flat, move: ((p) => p) as Move };
+  const opened = openFrame(apart.frame, angle, lift, (STEP * OUTLINE) / scale, flat);
   const frame = opened.frame;
-  const move = (p: Vec2) => opened.move(apart.move(p));
+  const move: Move = (p, face) => opened.move(apart.move(p, face), face);
 
   // the flat view is affine: its inverse from the images of three points
   const o = view.flatPx([0, 0]), ex = view.flatPx([1, 0]), ey = view.flatPx([0, 1]);
@@ -67,10 +72,9 @@ function openPanel(scene: FoldScene, base: number, angle: number, gap: boolean, 
     return [(dx * (ey[1] - o[1]) - dy * (ey[0] - o[0])) / det, ((ex[0] - o[0]) * dy - (ex[1] - o[1]) * dx) / det];
   };
   const movePage = (p: Vec2): Vec2 => view.flatPx(move(unpx(p)));
-  // A crease is a straight line between its two ends: the ends of all its
+  // A fold line is a straight line between its two ends: the ends of all its
   // pieces together move with the paper under them, and every piece lies on
-  // the line between the moved ends. Creases that meet at a point meet there
-  // after the move too.
+  // the line between the moved ends.
   const lines = (segs: [Vec2, Vec2][]): [Vec2, Vec2][] => {
     const runs = new Map<string, { u: Vec2; ts: number[]; members: number[] }>();
     segs.forEach(([p, q], i) => {
@@ -101,7 +105,7 @@ function openPanel(scene: FoldScene, base: number, angle: number, gap: boolean, 
   };
   return {
     scene: { ...scene, steps: scene.steps.map((s, i) => (i === base ? { ...s, frame } : s)) },
-    view: { ...view, px: (p: Vec2) => view.flatPx(move(p)), lines },
+    view: { ...view, px: (p: Vec2) => view.flatPx(move(p)), lines, drawn: { frame, move } },
   };
 }
 
@@ -110,8 +114,9 @@ export interface PanelView {
   layout: Layout;
   px: (table: Vec2) => Vec2;    // a table point of the panel's state to page pixels, moved with the paper
   flatPx: (table: Vec2) => Vec2;  // the same, of the state as it lies
-  // page segments of creases drawn through flatPx, moved with the paper
+  // page segments of fold lines drawn through flatPx, moved with the paper
   lines: (segs: [Vec2, Vec2][]) => [Vec2, Vec2][];
+  drawn?: { frame: Frame; move: Move };  // the state as the panel draws it; absent, as it lies
 }
 
 // The state a panel draws, turned by the `@orient` in force, with the center
@@ -319,7 +324,7 @@ function petalOverlays(petal: Petal, statement: number, view: PanelView, paper: 
 
 function overlays(scene: FoldScene, panel: Panel, view: PanelView, ink: Ink): SvgNode[] {
   const out: SvgNode[] = [];
-  // a crease is drawn as it lies and moves with the paper as one line
+  // a fold line is drawn as it lies and moves with the paper as one line
   const toPx = (segs: [Vec2, Vec2][]) =>
     view.lines(segs.map(([p, q]): [Vec2, Vec2] => [view.flatPx(p), view.flatPx(q)]));
 
@@ -328,7 +333,7 @@ function overlays(scene: FoldScene, panel: Panel, view: PanelView, ink: Ink): Sv
   const first = panel.writes[0]?.index ?? scene.statements.length;
   const standing: Statement | undefined = scene.statements[first - 1];
   const marks = (standing?.keptMarks ?? []).flatMap((m): [Vec2, Vec2][] => (m.kind === "seg" ? [[m.a, m.b]] : []));
-  for (const s of view.lines(existingCreaseSegments(scene, panel.base, marks, view.flatPx))) {
+  for (const s of existingCreaseSegments(scene, panel.base, marks, view.flatPx, view.drawn)) {
     out.push(existingCrease(s, ink));
   }
 
@@ -488,6 +493,9 @@ export function renderYr(scene: FoldScene, opts: YrOptions = {}): { doc: SvgDoc;
       annotate: [], dots: "annotated", hidden: "hide",
       theme: { ...opts.theme, lineStyle: panelLineStyle, background: "none" },
     });
+    const edges = doc.layer("creases");
+    edges.children = edges.children.filter(({ tag, attrs: a }) =>
+      tag !== "line" || Math.hypot(Number(a["x2"]) - Number(a["x1"]), Number(a["y2"]) - Number(a["y1"])) >= SPECK);
     const marks = overlays(scene, panel, view, ink);
     doc.layer("annotations").children.push(...marks);
     const flips = turnArrows(scene, panel, view, ink);
