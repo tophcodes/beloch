@@ -1,8 +1,8 @@
 (** Per-statement hash chain for the incremental evaluation cache.
 
-    The chain has exactly one entry per [Ast.stmt] (the header before the
-    first statement, the unit, the shapes and the `paper` line, is folded
-    into the chain seed instead of getting its own key). Each entry
+    The chain has exactly one entry per [Ast.stmt] (the header, everything up
+    to the end of the `paper` line, is folded into the chain seed instead of
+    getting its own key). Each entry
     folds in every entry before it, so the key at index [i] is a hash of
     everything up to and including [i]. Appending a statement leaves all
     earlier keys unchanged (full prefix reuse); editing statement [k]
@@ -53,22 +53,19 @@ let canon_stmt (src : string) (stmt : Ast.stmt) : string =
   normalize_ws slice
 
 (* The unit, the shapes and the `paper` line are the program header, not
-   statements, so they never appear in [prog.p_stmts]. Seed the chain with the normalized source PREFIX before the first
-   statement: editing it changes the seed and invalidates every key, while the
-   returned list stays exactly one key per Ast.stmt (keys align 1:1 with
-   statements and with Session's per-statement snapshots). *)
+   statements, so they never appear in [prog.p_stmts]. Seed the chain with the
+   normalized source up to the end of the `paper` line: editing it changes the
+   seed and invalidates every key, while the returned list stays exactly one key
+   per Ast.stmt (keys align 1:1 with statements and with Session's per-statement
+   snapshots). The end of the `paper` line bounds the header, because the
+   annotations above it are the first statements of [prog.p_stmts]. *)
 let chain_keys (src : string) (prog : Ast.program) : string list =
-  let first_start =
-    match prog.Ast.p_stmts with
-    | [] -> String.length src
-    | stmt :: _ -> (fst (span_of_stmt stmt)).Lexing.pos_cnum
+  let header_stop =
+    match prog.Ast.p_sheet with
+    | Ast.SSquare (_, (_, stop)) | Ast.SShape (_, _, (_, stop)) ->
+        max 0 (min stop.Lexing.pos_cnum (String.length src))
   in
-  let first_start =
-    if first_start < 0 then 0
-    else if first_start > String.length src then String.length src
-    else first_start
-  in
-  let prelude = normalize_ws (String.sub src 0 first_start) in
+  let prelude = normalize_ws (String.sub src 0 header_stop) in
   let seed = Digest.to_hex (Digest.string ("prelude\x00" ^ prelude)) in
   let rec go prev acc = function
     | [] -> List.rev acc
