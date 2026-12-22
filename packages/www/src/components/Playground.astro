@@ -14,6 +14,9 @@ import { highlightBel } from "../lib/highlight-bel";
 
 interface Props {
   code?: string;
+  // The height in pixels of each pane: the whole card side by side, half of it
+  // where the panes stack. It holds for a program of any length; the reader
+  // enlarges the card with the handle at the editor's corner.
   height?: number;
   // Build-time-rendered SVG markup shown in `.pg-result` before any live
   // evaluation has run (e.g. a static fold rendered via evalBelToFold,
@@ -480,14 +483,14 @@ const codeLines = code ? code.split("\n").length : 0;
     opacity: 1;
   }
 
-  /* The editor fills its pane through the flex chain rather than a percentage
-     height: this box takes its size from `min-height` and from growing, so its
-     computed height stays `auto` and a child's `height: 100%` would resolve to
-     its own content, leaving a strip of pane below the editor. */
+  /* The editor fills this box through the flex chain. */
   .pg-source {
     display: flex;
     flex-direction: column;
-    flex: 1;
+    /* The height is set rather than left to the content, so a long program
+       scrolls in here. The handle writes a height over this one. */
+    flex: none;
+    height: var(--pg-height, 320px);
     min-height: var(--pg-height, 320px);
     resize: vertical;
     overflow: hidden;
@@ -643,13 +646,20 @@ const codeLines = code ? code.split("\n").length : 0;
     content: "✕ ";
   }
 
+  /* Beside the editor this pane adds nothing to the height of the row, so the
+     card is as high as the editor whatever the pane holds: the drawing gives
+     way to the step rail and to a diagnostic. */
   .pg-output {
+    contain: size;
     background: transparent;
+  }
+  @media (max-width: 720px) {
+    .pg-output { contain: none; height: var(--pg-height, 320px); }
   }
   .pg-result {
     position: relative;
-    flex: 1;
-    min-height: var(--pg-height, 320px);
+    flex: 1 1 0;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -805,6 +815,8 @@ const codeLines = code ? code.split("\n").length : 0;
        grows left as often as right, so it sizes to its content instead. */
     width: max-content;
     max-width: min(420px, 90%);
+    max-height: 90%;
+    overflow-y: auto;
     padding: 8px 8px 8px 12px;
     background: var(--bel-ui-surface);
     border: 1px solid var(--bel-ui-divider);
@@ -967,6 +979,9 @@ const codeLines = code ? code.split("\n").length : 0;
      it: the last valid drawing is what the reader is comparing the message
      against (B3.5). */
   .pg-error {
+    flex: none;
+    max-height: 40%;
+    overflow-y: auto;
     padding: 9px 16px;
     border-top: 1px solid var(--bel-ui-divider);
     font-family: var(--bel-font-mono);
