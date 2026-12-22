@@ -13,7 +13,7 @@
 <a href="https://doi.org/10.5281/zenodo.22884252"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22884252.svg" alt="DOI" align="absmiddle"></a>
 </p>
 
-Beloch is a programming language for origami. A program writes a folding sequence step by step, the way a diagram shows it: fold this corner onto that line, squash this flap, reverse that point. Beloch folds the paper along with it and computes the exact folded state after every step.
+Beloch is a programming language for origami. A program writes a folding sequence step by step, the way a diagram shows it: fold this corner onto that line, squash this flap, reverse that point. Beloch folds the paper along with it and computes the (exact) folded state after every step.
 
 Beloch only folds. It returns the folded paper after each step as a standard [FOLD](https://github.com/edemaine/fold) file that other origami software opens as well. Its own renderer, on the command line and in the browser, draws that file as a crease pattern, as the folded model or as a folding diagram.
 
