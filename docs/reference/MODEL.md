@@ -1362,7 +1362,7 @@ flip
 fold (map .a onto .c) as --g
 :::
 
-::: {.definition #def-reverse name="reverse fold" uses="def-write def-reflection def-fold def-flap def-letter def-flat-state" defines="term-tip term-opening term-block term-spine term-body"}
+::: {.definition #def-reverse name="reverse fold" uses="def-write def-reflection def-fold def-flap def-letter def-flat-state" defines="term-tip term-opening term-tip-block term-spine term-body"}
 The write `reverse` takes a table line $\ell$, a side $H$, an anchor flap
 $\alpha$ with material in $H$, a kind, *inside* or *outside*, and a finite
 set of letters, each a letter on hinges of the state. Score $\ell$ and call
@@ -1396,7 +1396,7 @@ The place between two layers of the tip where a reverse fold opens it: every
 hinge that crosses it is folded and lies on the spine.
 :::
 
-::: {.term #term-block name="block"}
+::: {.term #term-tip-block name="block of the tip"}
 The layers of the tip on one side of the opening, reflected as a whole.
 :::
 
