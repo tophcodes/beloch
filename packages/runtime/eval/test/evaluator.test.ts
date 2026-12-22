@@ -176,12 +176,6 @@ test("a rejected program carries its hint and the whole span it names", () => {
   ]);
 });
 
-test("a program the browser fragment cannot evaluate says so on its own", () => {
-  const { backend, told } = throughToDocument();
-  backend.events().answer(JSON.stringify({ ok: false, kind: "native", message: "needs qqbar" }));
-  expect(told.diagnostics).toEqual([{ kind: "native" }]);
-});
-
 test("an answer that is not an answer is a diagnostic of its own kind", () => {
   const { backend, told } = throughToDocument();
   backend.events().answer("<html>502</html>");

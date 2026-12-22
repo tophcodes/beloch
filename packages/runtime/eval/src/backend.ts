@@ -74,8 +74,6 @@ export type Diagnostic =
       line: number | null;
       span: ProgramSpan | null;
     }
-  // Beyond the browser fragment: an irrational through √ or ∛.
-  | { kind: "native" }
   // The evaluation ran past its limit and was cut off.
   | { kind: "timeout" }
   // The backend broke.

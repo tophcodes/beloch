@@ -1,16 +1,13 @@
 /** The two programs the standalone pages ship, each rendered to a static SVG
  *  at build time and handed to the card as its starting source.
  *
- *  Each is a display copy of a corpus file rather than the corpus file itself,
- *  because those open with a source-attribution comment block and end with
- *  `; assert` lines that are test fixture, not something a first-time visitor
- *  should have to scroll past. `landing-examples.test.ts` checks each copy
- *  evaluates to the same FOLD as its corpus file, so a display copy cannot
- *  drift from the corpus in anything but comments.
- *
- *  The playground starts on the bird base, and the hero folds the samurai
- *  helmet. The hero's copy keeps its lines short enough for its narrower
- *  column, and wraps a statement where one would run past it. */
+ *  The playground starts on examples/crane.bel itself. The hero folds the
+ *  samurai helmet from a display copy, because the corpus file opens with a
+ *  source-attribution comment block and ends with `; assert` lines that are
+ *  test fixture. The copy keeps its lines short enough for the hero's column,
+ *  and wraps a statement where one would run past it.
+ *  `landing-examples.test.ts` checks that it evaluates to the same FOLD as its
+ *  corpus file, so it cannot drift from the corpus in anything but comments. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -28,5 +25,5 @@ const read = (name: string) => readFileSync(join(siteDir, "src", "lib", name), "
 /** The landing hero's program: a display copy of examples/samurai-helmet.bel. */
 export const HERO_SRC = read("landing-hero.bel");
 
-/** The playground's starting program: a display copy of packages/core/tests/cases/bases/bird-base.bel. */
-export const PLAYGROUND_SRC = read("playground-start.bel");
+/** The playground's starting program. */
+export const PLAYGROUND_SRC = readFileSync(join(siteDir, "..", "..", "examples", "crane.bel"), "utf-8");

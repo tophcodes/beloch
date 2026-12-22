@@ -20,14 +20,12 @@ export interface RunUi {
   status: string;
 }
 
-// Transfer size of the wasm evaluator the first run downloads: brotli over
-// `public/beloch/qqbar-wasm.js` plus `beloch-eval.js`, which the worker pulls
-// via importScripts. Hand-measured, so it goes stale when the evaluator is
-// rebuilt; re-measure with `gzip -9 -c <file> | wc -c` as an upper bound
-// (2 447 364 B today, brotli lands near 2.3 MB).
+// Transfer size of the evaluator the first run downloads, compressed:
+// `public/beloch/beloch-eval.js`, which the worker pulls. Hand-measured with
+// `gzip -9 -c <file> | wc -c`, so it goes stale when the evaluator is rebuilt.
 //
 // The reader meets no module name, so the line keeps saying "runtime".
-export const EVALUATOR_SIZE = "2.3 MB";
+export const EVALUATOR_SIZE = "160 KB";
 
 export function runUi(s: RunState | EvaluatorState): RunUi {
   if (s.running) {

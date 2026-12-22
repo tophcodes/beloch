@@ -187,8 +187,9 @@ computes in doubles, where two values up to a billionth of the sheet apart
 are equal. On the examples of the repository it writes the same states as
 `beloch`, the larger ones in about a seventh of the time. The repository
 compares the two on every example and test case (spec `architecture`, "The
-check compares the float kernel with the exact one"). Where the results
-matter, run `beloch`.
+check compares the float kernel with the exact one"). The playground on the
+website evaluates with the same kernel. Where the results matter, run
+`beloch`.
 
 ## Other commands
 
