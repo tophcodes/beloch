@@ -1,0 +1,33 @@
+; The experimental float kernel: the sources of ../lib, built against the
+; num.ml of this directory in place of the exact one. `fallback` leaves a file
+; this directory holds itself alone. See (spec architecture, "A float kernel
+; is built beside the exact one").
+
+(copy_files#
+ (mode fallback)
+ (only_sources true)
+ (files ../lib/*.{ml,mli}))
+
+(copy_files
+ (only_sources true)
+ (files ../lib/*.mly))
+
+(library
+ (name beloch_float)
+ (modules :standard \ beloch poly mpoly qqbar field_merge)
+ (libraries zarith yojson sedlex menhirLib)
+ (preprocess
+  (pps sedlex.ppx)))
+
+(menhir
+ (modules parser)
+ (flags --explain))
+
+(rule
+ (copy ../lib/stdlib_source.ml stdlib_source.ml))
+
+; beloch.ml without the modules only the exact numbers need
+(rule
+ (with-stdout-to
+  beloch_float.ml
+  (run sed -E "/^module (Poly|Mpoly|Qqbar|Field_merge) = /d" %{dep:../lib/beloch.ml})))

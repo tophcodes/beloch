@@ -246,6 +246,19 @@ mark (--ac) (between .q .c) (on .c)         ; .q lies on the corner, .c on the b
 ; expect error "crosses a folded crease"
 ```
 
+## Near misses
+
+`beloch-float` alone reports this error ([[reference/cli#beloch-float]]):
+
+| message | hint |
+|---|---|
+| `two values of this step differ by <d> of the sheet, too little to tell them apart` | `construct the points and lines so that they meet, or keep them clearly apart` |
+
+A statement compared two positions that lie further apart than the tolerance
+and closer than ten times it. The usual cause is a free point set by a rounded
+decimal, such as `at 0.70710678`, where the program means the crossing of two
+creases.
+
 ## Stated elsewhere
 
 The errors above are the ones every program can meet, from its syntax to

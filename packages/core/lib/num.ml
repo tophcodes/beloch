@@ -30,6 +30,10 @@ and gen = {
          narrows its interval at most once *)
 }
 
+(* Raised by the float kernel's [Num] alone (packages/core/float); the sources
+   both kernels share catch it. *)
+exception Near_miss of float
+
 let zero : t = Rat Q.zero
 let one : t = Rat Q.one
 let of_q (q : Q.t) : t = Rat q

@@ -519,7 +519,7 @@ let falls_short (c : Geom.line) (s : int) (aligns : (obj * obj) list)
 (* A table point for a message: exact where its coordinates are rational. *)
 let point_str (r : Geom.point) : string =
   let n x = try Num.to_rational_string x with Invalid_argument _ -> Printf.sprintf "%.4g" (Num.to_float x) in
-  Printf.sprintf "(%s, %s)" (n r.Geom.x) (n r.Geom.y)
+  Printf.sprintf "(%s, %s)" (n (Scale.coord r.Geom.x)) (n (Scale.coord r.Geom.y))
 
 (* What the fold along [c] with folding side [s] lands of the object [o]:
    a point on that side, and the part of a line on it, reflected. The part
@@ -960,7 +960,7 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
               | [] -> remove Trace.By_toward Trace.Landing [ c ]; None
               | l ->
                   let d, pair = nearest_sets l t.t_segs in
-                  (f c).distance <- Some (Float.sqrt (Num.to_float d));
+                  (f c).distance <- Some (Float.sqrt (Num.to_float (Scale.coord (Scale.coord d))));
                   (f c).nearest <- Some pair;
                   Some ((c, s), d))
             sided

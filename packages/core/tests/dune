@@ -125,3 +125,13 @@
  (name test_prop_axiom)
  (modules test_prop_axiom arb)
  (libraries beloch alcotest qcheck-core qcheck-alcotest zarith unix))
+
+(test
+ (name test_float_agreement)
+ (modules test_float_agreement)
+ (libraries beloch beloch_float alcotest yojson str))
+
+(test
+ (name test_float_num)
+ (modules test_float_num)
+ (libraries beloch_float alcotest zarith str))

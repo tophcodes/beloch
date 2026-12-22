@@ -219,7 +219,7 @@ let num_str (x : Num.t) : string =
   with Invalid_argument _ -> Printf.sprintf "%.6g" (Num.to_float x)
 
 let point_str (p : Geom.point) : string =
-  Printf.sprintf "(%s, %s)" (num_str p.Geom.x) (num_str p.Geom.y)
+  Printf.sprintf "(%s, %s)" (num_str (Scale.coord p.Geom.x)) (num_str (Scale.coord p.Geom.y))
 
 (* "a and b", "a, b and c" *)
 let and_list (xs : string list) : string =

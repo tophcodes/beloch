@@ -77,6 +77,7 @@ type folded = {
       (** The sheet the program opened; its unfolded state is the first
           frame of the output. *)
   unit_name : string;
+  scale : Q.t;  (** what [Scale] divided the lengths of the program by *)
       (** The unit the file declares, ["unit"] when it declares none. *)
   free_points : (string * free_info) list;
       (** One entry per `free on` point, recorded at bind time: a running
@@ -111,3 +112,9 @@ val run_program :
 val build_output : Ctx.ctx -> Ctx.scope -> folded
 (** The result of the statements run so far, with the root scope the names
     are read from. *)
+
+(** The error of a comparison that raised [Num.Near_miss]: its message, from
+    the difference, and its hint. *)
+val near_miss_message : float -> string
+
+val near_miss_hint : string

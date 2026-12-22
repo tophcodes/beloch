@@ -121,8 +121,12 @@ let faces_region st ?clip keep =
     (List.init (Array.length (Fold_state.faces st)) Fun.id)
 
 let num x = `Float (Num.to_float x)
-let point (p : Geom.point) = `List [ num p.Geom.x; num p.Geom.y ]
-let line (l : Geom.line) = `List [ num l.Geom.a; num l.Geom.b; num l.Geom.c ]
+let point (p : Geom.point) =
+  let p = Scale.point p in
+  `List [ num p.Geom.x; num p.Geom.y ]
+let line (l : Geom.line) =
+  let l = Scale.line l in
+  `List [ num l.Geom.a; num l.Geom.b; num l.Geom.c ]
 let segment (p, q) = `List [ point p; point q ]
 let region r = `List (List.map (fun poly -> `List (Array.to_list (Array.map point poly))) r)
 let pair f = function Some (x, y) -> `List [ f x; f y ] | None -> `Null

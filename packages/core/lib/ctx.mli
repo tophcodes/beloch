@@ -138,6 +138,7 @@ type ctx = {
       (** The numbers of the shape whose body is running, [None] outside
           one. *)
   mutable unit_name : string;
+  mutable scale : Q.t;  (** what [Scale] divides the lengths of this program by *)
       (** The unit the file declares, ["unit"] when it declares none. *)
   state : Fold_state.t ref;
   mutable sheet : Sheet.t;
@@ -225,6 +226,9 @@ type snapshot
 val snapshot : ctx -> snapshot
 (** Snapshots are taken between top-level statements, where [ctx.scopes] is a
     single root scope: fails otherwise. *)
+
+(** Folds the program of this context at the scale given ([Scale]). *)
+val set_scale : ctx -> Q.t -> unit
 
 val restore : ctx -> snapshot -> unit
 (** Restores a snapshot INTO the existing root-scope tables (not fresh

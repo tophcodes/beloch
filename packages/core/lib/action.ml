@@ -6,6 +6,7 @@
 open Ctx
 
 let tear_error span (ta, tb) =
+  let ta = Scale.point ta and tb = Scale.point tb in
   Error.fail
     ~hint:"move those layers too, or fold along a crease on the axis" span
     (Printf.sprintf
