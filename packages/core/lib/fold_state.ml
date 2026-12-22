@@ -2423,7 +2423,7 @@ let rec pick_two_distinct = function
    ([side_of_line] = 0 tests, drawing between clip points). A future consumer
    needing an oriented normal must canonicalize first. *)
 let axis_of_table_points (pts : Geom.point list) (l_orig : Geom.line) :
-    [ `Line of Geom.line | `Bent | `Empty | `Collapsed ] =
+    [ `Line of Geom.line | `Bent | `Empty ] =
   match pts with
   | [] -> `Empty
   | pts ->
@@ -2431,7 +2431,9 @@ let axis_of_table_points (pts : Geom.point list) (l_orig : Geom.line) :
         `Line l_orig
       else (
         match pick_two_distinct pts with
-        | None -> `Collapsed
+        (* a piece has positive length and a fold keeps lengths, so the ends
+           of one piece are distinct on the table *)
+        | None -> assert false
         | Some (a, b) ->
             let l = Geom.line_through a b in
             if List.for_all (fun p -> Geom.side_of_line l p = 0) pts then
@@ -2805,25 +2807,23 @@ let mark_material_segments (g : t) (cid : int) : (Geom.point * Geom.point) list 
                let t = table_position g p in
                [ (t, t) ])
 
-(* The mark [cid]'s current TABLE-space axis, tracking folds/flips (its paper
-   geometry is fold-invariant, so the current line is the paper chord mapped to
-   the table). [`Bent] if a fold has bent the chord (its paper midpoint no
-   longer maps onto the straight table chord): the caller must pick a flap. *)
+(* The mark [cid]'s current TABLE-space axis, tracking folds/flips: the line
+   through the table images of the pieces of its first chord. The ends of a
+   chord can share a table point while its pieces lie on one line, so the
+   pieces decide. *)
 let mark_axis_current (g : t) (cid : int) :
-    [ `Line of Geom.line | `Bent | `Empty | `Collapsed ] =
+    [ `Line of Geom.line | `Bent | `Empty ] =
   match mark_chords g cid with
   | [] -> `Empty
-  | (a, b) :: _ ->
-      let ta = table_position g a and tb = table_position g b in
-      if Geom.point_equal ta tb then `Collapsed
-      else
-        let mid =
-          { Geom.x = Num.div (Num.add a.Geom.x b.Geom.x) (Num.of_int 2);
-            y = Num.div (Num.add a.Geom.y b.Geom.y) (Num.of_int 2) }
-        in
-        let tm = table_position g mid in
-        let l = Geom.line_through ta tb in
-        if Geom.side_of_line l tm = 0 then `Line l else `Bent
+  | ((pa, pb) as chord) :: _ -> (
+      match paper_segment_pieces g chord with
+      | [] -> `Empty
+      | piece :: _ as pieces ->
+          let ta = table_position g pa and tb = table_position g pb in
+          let a, b = if Geom.point_equal ta tb then piece else (ta, tb) in
+          axis_of_table_points
+            (List.concat_map (fun (p, q) -> [ p; q ]) pieces)
+            (Geom.line_through a b))
 
 (* A mark's paper-space extent, classified against the flap (coplanar cluster)
    it lives on: does it subdivide the flap (a FULL CHORD: both endpoints on

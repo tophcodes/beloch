@@ -460,11 +460,6 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
         match Fold_state.mark_axis_current !(ctx.state) mark_cid with
         | `Line l -> l
         | `Empty -> mark_line
-        | `Collapsed ->
-            Error.fail span
-              (Printf.sprintf
-                 "--%s has collapsed to a point under folding, so there \
-                  is no line to fold along" cr.Ast.cname)
         | `Bent ->
             Error.fail
               ~hint:

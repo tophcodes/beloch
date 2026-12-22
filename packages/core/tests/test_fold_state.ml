@@ -986,7 +986,7 @@ let test_battery_mark_then_fold () =
   let g = Fold_state.add_mark (replay ops) mnew in
   let g = Axis_fan.fold g ~axis:(battery_hl half) ~move_side:1 ~valley:true ~prov:None in
   Alcotest.(check int) "4 faces" 4 (Array.length (Fold_state.faces g));
-  let str = function `Line _ -> "line" | `Bent -> "bent" | `Empty -> "empty" | `Collapsed -> "collapsed" in
+  let str = function `Line _ -> "line" | `Bent -> "bent" | `Empty -> "empty" in
   Alcotest.(check string) "mark axis class" "line" (str (Fold_state.mark_axis_current g 99));
   (match Fold_state.mark_axis_current g 99 with
   | `Line l ->
@@ -1064,7 +1064,7 @@ let test_crease_segments_parity () =
 
 let test_crease_axes_parity () =
   let g = pair_precrease_fold () in
-  let string_of = function `Line _ -> "line" | `Bent -> "bent" | `Empty -> "empty" | `Collapsed -> "collapsed" in
+  let string_of = function `Line _ -> "line" | `Bent -> "bent" | `Empty -> "empty" in
   List.iter
     (fun cid ->
       (* probe with a line unrelated to the crease, so a `Line result is
@@ -1338,9 +1338,8 @@ let test_classify_parity () =
 
 (* The mark's two paper endpoints happen to map to the
    SAME table point on this fixture (the book fold at x=1/2 reflects x=1 onto
-   x=0, and both endpoints sit at y=1/4), so the mark has a chord but it has
-   folded onto a single point: [mark_axis_current] reports `Collapsed (a
-   present-but-degenerate mark, distinct from `Empty's nothing-to-name). *)
+   x=0, and both endpoints sit at y=1/4), while its two pieces lie on the
+   table line y = 1/4: [mark_axis_current] reports that line. *)
 let test_mark_axis_current_parity () =
   let g = pair_precrease_fold () in
   let quarter = Num.div Num.one (Num.of_int 4) in
@@ -1349,8 +1348,13 @@ let test_mark_axis_current_parity () =
                mline = { Geom.a = q 0; b = q 1; c = quarter };
                mintent = Fold_state.V; mcrease_id = 77; mprov = None } in
   let g = Fold_state.add_mark g mnew in
-  let str = function `Line _ -> "line" | `Bent -> "bent" | `Empty -> "empty" | `Collapsed -> "collapsed" in
-  Alcotest.(check string) "mark axis class" "collapsed" (str (Fold_state.mark_axis_current g 77))
+  let str = function `Line _ -> "line" | `Bent -> "bent" | `Empty -> "empty" in
+  Alcotest.(check string) "mark axis class" "line" (str (Fold_state.mark_axis_current g 77));
+  match Fold_state.mark_axis_current g 77 with
+  | `Line l ->
+      Alcotest.(check bool) "the table line y = 1/4" true
+        (Geom.same_line l { Geom.a = q 0; b = q 1; c = quarter })
+  | _ -> Alcotest.fail "expected `Line"
 
 (* ---- placement ---- *)
 

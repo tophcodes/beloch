@@ -1,0 +1,14 @@
+@author "Claude (Anthropic)"
+
+; The fold lays --m onto itself: its two pieces lie on the table line x = 1/2,
+; one in each layer, so --m is straight (spec operands, "A crease serves as a
+; line only while it is straight") although its two ends share a table point.
+
+paper square
+mark (map .a onto .b) as --m
+fold (map .a onto .d) (moving .a)
+mark (--m) as --n
+.x = --n * --ab
+
+; assert steps = 1
+; assert .x = (1/2, 1)

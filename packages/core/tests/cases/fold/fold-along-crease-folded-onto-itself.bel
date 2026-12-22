@@ -1,0 +1,14 @@
+@author "Claude (Anthropic)"
+
+; mark-folded-onto-itself.bel with a fold along --m: both layers fold along the
+; table line that carries the two pieces of --m.
+
+paper square
+mark (map .a onto .b) as --m
+fold (map .a onto .d) (moving .a)
+fold (--m) (moving .b)
+
+; assert steps = 2
+; assert faces = 4
+; assert .b = (0, 1)
+; assert .c = (0, 1)

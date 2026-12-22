@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+paper square
+
+; --v is the a–c diagonal. --l is the perpendicular bisector of c and a, so the
+; fold along it lays --v onto itself and its two ends onto one table point. The
+; pieces of --v still lie on one table line, so --v serves as a line: --x lands
+; .b on it, at the center of the paper.
+mark (map .b onto .d) as --v
+mark (map .c onto .a) as --l
+fold (--l) (moving .a) into --l
+mark (map .b onto --v perp --l) as --x
+.y = --x * --ab
+.z = --x * --bc
+
+; assert .y = (1, 1/2)
+; assert .z = (1, 1/2)

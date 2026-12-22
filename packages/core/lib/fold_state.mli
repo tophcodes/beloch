@@ -565,17 +565,15 @@ val edge_boundary_segments : t -> Geom.line -> crease_segment list
     neighbor across a hinge. List order is unspecified. *)
 
 val crease_axis :
-  t -> int -> Geom.line -> [ `Line of Geom.line | `Bent | `Empty | `Collapsed ]
+  t -> int -> Geom.line -> [ `Line of Geom.line | `Bent | `Empty ]
 (** Classification of crease [cid] against its ORIGINAL table-space line
     [l_orig]: [`Line l_orig] if every piece still lies on it, else [`Line l]
     for the single line carrying every piece if one exists (reconstructed
     from two distinct table endpoints), [`Bent] if the pieces are not
-    collinear, [`Empty] if the crease has no pieces, [`Collapsed] if it has
-    pieces but they have all folded onto a single table point (so it no longer
-    names a line: distinct from [`Empty], where there is nothing to name). *)
+    collinear, [`Empty] if the crease has no pieces. *)
 
 val edge_axis :
-  t -> Geom.line -> [ `Line of Geom.line | `Bent | `Empty | `Collapsed ]
+  t -> Geom.line -> [ `Line of Geom.line | `Bent | `Empty ]
 (** [crease_axis] for the paper edge on [line]: classifies the table images
     of its [edge_boundary_segments], with [line] itself as the original
     table-space line. *)
@@ -695,16 +693,11 @@ val mark_material_segments : t -> int -> (Geom.point * Geom.point) list
     segment of length zero at its table position. *)
 
 val mark_axis_current :
-  t -> int -> [ `Line of Geom.line | `Bent | `Empty | `Collapsed ]
-(** The mark [cid]'s current TABLE-space axis, tracking folds/flips (its
-    paper geometry is fold-invariant, so the current line is the paper chord
-    mapped to the table). [`Bent] if a fold has bent the chord (its paper
-    midpoint no longer maps onto the straight table chord): the caller must
-    pick a flap. [`Empty] if [cid] has no [MSeg] mark. [`Collapsed] if it has
-    a chord but a fold has folded its endpoints onto a single table point, so
-    it no longer names a line (distinct from [`Empty]: the mark exists, its
-    current geometry is a point: falling back to its flat-paper birth line
-    would be stale). *)
+  t -> int -> [ `Line of Geom.line | `Bent | `Empty ]
+(** The mark [cid]'s current TABLE-space axis, tracking folds/flips: the line
+    that carries the table images of the pieces of its first [MSeg] extent.
+    [`Bent] if a fold has bent that extent, so that no one line does: the
+    caller must pick a piece. [`Empty] if [cid] has no [MSeg] mark. *)
 
 val point_on_polygon_boundary : Geom.point array -> Geom.point -> bool
 (** True iff point [p] lies on some edge (endpoints included) of convex CCW

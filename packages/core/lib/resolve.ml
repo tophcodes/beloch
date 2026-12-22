@@ -45,11 +45,6 @@ let axis_or_fail ~(name : string) (span : Error.span) ~(bent_hint : string)
      material pieces but is still flat at its original line: byte-stable
      and lets reference-only boundary creases resolve *)
   | `Empty -> l_orig
-  | `Collapsed ->
-      Error.fail span
-        (Printf.sprintf
-           "--%s has collapsed to a point under folding, so it no longer \
-            names a line" name)
   | `Bent ->
       Error.fail ~hint:bent_hint span
         (Printf.sprintf "--%s is no longer straight after folding" name)
@@ -72,11 +67,6 @@ let materialize_crease (ctx : Ctx.ctx) ~(name : string) (span : Error.span) (cv 
       match Fold_state.mark_axis_current !(ctx.state) cid with
       | `Line l -> l
       | `Empty -> line
-      | `Collapsed ->
-          Error.fail span
-            (Printf.sprintf
-               "--%s has collapsed to a point under folding, so it no longer \
-                names a line" name)
       | `Bent ->
           Error.fail
             ~hint:
@@ -364,7 +354,7 @@ and select_candidates (ctx : Ctx.ctx) :
       (fun (pl, (ca, cb)) ->
         match Fold_state.edge_axis !(ctx.state) pl with
         | `Line l -> [ (l, (ca, cb), pl, None) ]
-        | `Bent | `Empty | `Collapsed ->
+        | `Bent | `Empty ->
             List.map
               (fun (s : Fold_state.crease_segment) ->
                 ( Geom.line_through s.Fold_state.ta s.Fold_state.tb,
@@ -858,7 +848,7 @@ let crease_carries (ctx : Ctx.ctx) (cv : crease_val) (axis : Geom.line) : bool =
       match Fold_state.mark_axis_current !(ctx.state) cid with
       | `Line l -> Geom.same_line axis l
       | `Empty -> Geom.same_line axis line
-      | `Bent | `Collapsed -> false)
+      | `Bent -> false)
   | Bundle _ | Edge _ -> false
 
 let into_crease (ctx : Ctx.ctx) (n : string) (sp : Error.span) :
