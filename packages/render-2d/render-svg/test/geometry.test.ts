@@ -72,6 +72,18 @@ test("pointInPolygon: inside vs outside a unit square", () => {
   expect(pointInPolygon([1.5, 0.5], sq)).toBe(false);
 });
 
+test("pointInPolygon: a point on an edge two polygons share lies in one of them", () => {
+  // the edge runs up in one polygon and down in the other
+  for (let k = 0; k < 500; k++) {
+    const a: Vec2 = [Math.sin(k), Math.cos(3 * k) - 2], b: Vec2 = [Math.sin(5 * k), Math.cos(7 * k) + 2];
+    const left: Vec2[] = [a, b, [-9, 0]], right: Vec2[] = [b, a, [9, 0]];
+    for (const t of [0.2, 0.5, 0.7]) {
+      const p: Vec2 = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+      expect(pointInPolygon(p, left)).toBe(!pointInPolygon(p, right));
+    }
+  }
+});
+
 test("segInsideIntervals: partial crossing yields the inside sub-interval", () => {
   const sq: Vec2[] = [[0, 0], [1, 0], [1, 1], [0, 1]];
   const iv = segInsideIntervals([-1, 0.5], [2, 0.5], sq); // crosses x=0..1

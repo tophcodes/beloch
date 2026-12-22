@@ -152,11 +152,14 @@ export function sideUp(poly: Vec2[]): "front" | "back" {
 }
 
 // Ray-casting point-in-polygon (boundary counts as inside is not required here).
+// Each edge is read from its lower end, whichever way the polygon runs, so that
+// two polygons that share an edge round a point on it alike: one of the two
+// holds the point.
 export function pointInPolygon(pt: Vec2, poly: Vec2[]): boolean {
   const [x, y] = pt;
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i]!, [xj, yj] = poly[j]!;
+    const [[xi, yi], [xj, yj]] = poly[i]![1] < poly[j]![1] ? [poly[i]!, poly[j]!] : [poly[j]!, poly[i]!];
     const hit = (yi > y) !== (yj > y) &&
       x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
     if (hit) inside = !inside;
