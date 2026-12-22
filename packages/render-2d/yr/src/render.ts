@@ -45,20 +45,14 @@ const OUTLINE = 2.2;
 // step between two layers, in outline widths.
 const GAP = 3.6, STEP = 5;
 
-// Where a unit of height moves a point on the page, x to the right and y up:
-// the reader looks at the model from the upper right, so that lower layers show
-// at the top and at the right of the ones above them.
-const VIEW: Vec2 = [-0.75, -0.66];
-
 // The state of a panel with its meeting raw edges drawn apart and drawn open
-// by `angle` degrees, a unit of height moving a point along VIEW, and the
-// panel's view with every point it places moved with the paper under it. VIEW
-// is fixed on the page, so the reader's place stays the same in every panel.
-function openPanel(scene: FoldScene, base: number, angle: number, gap: boolean, view: PanelView) {
+// by `angle` degrees, a unit of height moving a point by `up` on the page, and
+// the panel's view with every point it places moved with the paper under it.
+function openPanel(scene: FoldScene, base: number, angle: number, gap: boolean, up: Vec2, view: PanelView) {
   const scale = view.layout.tx(1) - view.layout.tx(0);
   const flat = scene.steps[base]!.frame;
   const [sin, cos] = [Math.sin(view.turn), Math.cos(view.turn)];
-  const lift: Vec2 = [VIEW[0] * cos + VIEW[1] * sin, VIEW[1] * cos - VIEW[0] * sin];   // VIEW, on the table
+  const lift: Vec2 = [up[0] * cos + up[1] * sin, up[1] * cos - up[0] * sin];   // `up`, on the table
   const apart = gap ? gapFrame(flat, (GAP * OUTLINE) / scale) : { frame: flat, move: ((p) => p) as Move };
   const opened = openFrame(apart.frame, angle, lift, (STEP * OUTLINE) / scale, flat);
   const frame = opened.frame;
@@ -486,7 +480,8 @@ export function renderYr(scene: FoldScene, opts: YrOptions = {}): { doc: SvgDoc;
   const drawn = list.map((panel, i) => {
     const flat = panelView(scene, panel, halves[i]);
     const [angle, gap] = [opts.open ?? OPEN, opts.gap ?? true];
-    const opened = angle || gap ? openPanel(scene, panel.base, angle, gap, flat) : { scene, view: flat };
+    const opened = panel.view !== "flat" && (angle || gap)
+      ? openPanel(scene, panel.base, angle, gap, panel.view, flat) : { scene, view: flat };
     const view = opened.view;
     const doc = renderFolded(opened.scene, {
       step: String(panel.base), orient: true, layout: view.layout,

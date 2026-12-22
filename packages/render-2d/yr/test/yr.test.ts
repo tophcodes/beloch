@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
 import { parseFold } from "@beloch/scene";
-import type { Frame, Vec2 } from "@beloch/scene";
+import type { Annotation, FoldScene, Frame, Vec2 } from "@beloch/scene";
 import { clipHalfPlane, clipSegmentToPoly, linearExtension, pointInPolygon, resolveIsometry, sideUp, signedArea } from "@beloch/render-svg";
 import {
   CREASE_GAP, foldMotion, openFrame, panelHalves, panels, panelView, petalFold, renderYr, turnFraction, turnOver, turnOverArrow,
@@ -568,4 +568,77 @@ test("a turn-over inside a step is a panel of its own, without a hint", async ()
   expect(ps.map((p) => p.number)).toEqual(["1a", "1b", "1c", "2"]);
   expect(ps.map((p) => p.writes.map((w) => w.index))).toEqual([[0], [1], [2], []]);
   expect(hints).toEqual([]);
+});
+
+// `s` with one annotation of the YR library on line 7, before the statement
+// `at`, or after the last one.
+const annotated = (s: FoldScene, key: string, args: Annotation["args"], at: number | null, frameIndex = s.steps.length - 1): FoldScene => ({
+  ...s,
+  annotations: [...s.annotations, { key, namespace: "yr", target: at === null ? null : [at, at], frameIndex, sourceLine: 7, span: "", args }],
+});
+const text = (t: string): Annotation["args"] => [{ kind: "text", text: t }];
+const drawnPanels = (s: FoldScene) => {
+  const { doc } = renderYr(s);
+  return panels(s).panels.map((p) => ({ number: p.number, svg: panelSvg(doc.toString(), p.number).replace(/transform="translate\(0,[^)]*\)"/, "") }));
+};
+const changed = (a: FoldScene, b: FoldScene) => {
+  const after = drawnPanels(b);
+  return drawnPanels(a).filter(({ svg }, i) => svg !== after[i]!.svg).map((p) => p.number);
+};
+
+test("a view holds for its step alone, and after the last statement for the final state", async () => {
+  const s = await scene("inside-reverse");
+  const { panels: ps } = panels(s);
+  const k = ps.length - 2;   // the last step before the final state
+  expect(changed(s, annotated(s, "view", text("lower left"), ps[k]!.writes[0]!.index))).toEqual([ps[k]!.number]);
+  expect(changed(s, annotated(s, "view", text("lower left"), null))).toEqual([ps.at(-1)!.number]);
+  expect(changed(s, annotated(s, "view", text("upper right"), null))).toEqual([]);
+});
+
+test("a view holds for every part of a split step", async () => {
+  const s = await scene("book-twice");
+  const { panels: ps } = panels(annotated(s, "view", text("top"), 0));
+  expect(ps.map((p) => [p.number, p.view])).toEqual([["1a", [0, -1]], ["1b", [0, -1]], ["2", [-0.75, -0.66]]]);
+});
+
+test("each view shows the lower layers on the side it names", async () => {
+  // read from the FOLD the kernel writes for petal.bel
+  expect(panels(await scene("petal")).panels.map((p) => p.view).at(-1)).toEqual([0, 1]);
+  const s = await scene("kite");
+  const last = panels(s).panels.length - 1;
+  for (const [name, x, y] of [["top", 0, 1], ["bottom", 0, -1], ["left", -1, 0], ["right", 1, 0], ["upper right", 1, 1], ["upper left", -1, 1], ["lower right", 1, -1], ["lower left", -1, -1]] as const) {
+    const view = panels(annotated(s, "view", text(name), null)).panels[last]!.view as Vec2;
+    // a higher point moves away from the named side
+    expect([-Math.sign(view[0]) + 0, -Math.sign(view[1]) + 0]).toEqual([x, y]);
+    expect(Math.hypot(...view)).toBeCloseTo(1, 2);
+  }
+});
+
+test("the flat view draws one state as --flat draws it", async () => {
+  const s = await scene("kite");
+  const last = (x: FoldScene, opts = {}) => panelSvg(renderYr(x, opts).doc.toString(), "3").replace(/transform="translate\(0,[^)]*\)"/, "");
+  expect(last(annotated(s, "view", text("flat"), null))).toBe(last(s, { open: 0, gap: false }));
+});
+
+test("a yr key or value the diagram does not know is a hint and draws nothing else", async () => {
+  const s = await scene("kite");
+  const plain = renderYr(s).doc.toString();
+  const hints = (key: string, args: Annotation["args"], at: number | null, frame?: number) => {
+    const r = renderYr(annotated(s, key, args, at, frame));
+    expect(r.doc.toString()).toBe(plain);
+    expect(r.hints).toHaveLength(1);
+    expect(r.hints[0]).toContain(`yr:${key}`);
+    expect(r.hints[0]).toContain("line 7");
+    return r.hints[0]!;
+  };
+  hints("hodl", [], 0);
+  expect(hints("view", text("botom"), 0)).toContain('"bottom"');
+  hints("view", [], 0);
+  hints("view", [...text("top"), ...text("left")], 0);
+  // at the end of a def body whose state no panel shows by itself
+  hints("view", text("top"), null, 1);
+  // another library's namespace is none of the diagram's business
+  const other = annotated(s, "hold", [], 0);
+  other.annotations.at(-1)!.namespace = "cp";
+  expect(renderYr(other).hints).toEqual([]);
 });

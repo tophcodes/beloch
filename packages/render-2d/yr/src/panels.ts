@@ -3,12 +3,15 @@
 import type { Annotation, FoldScene, Statement, Vec2 } from "@beloch/scene";
 import { clipSegmentToPoly, pointInPolygon } from "@beloch/render-svg";
 import { foldMotion, overlapArea, turnOver } from "./motion";
+import { readView, UPPER_RIGHT, VIEW_NAMES } from "./view";
+import type { View } from "./view";
 
 export interface Panel {
   number: string;          // "3", or "3a" when a step group is split
   text: string | null;     // the instruction under the panel
   base: number;            // index into scene.steps: the state the panel draws
   writes: Statement[];     // the writes the panel draws lines and arrows for; [] on the final panel
+  view: View;              // where the reader looks at the state from
 }
 
 const neutral = (scene: FoldScene, key: string) =>
@@ -77,6 +80,39 @@ function split(scene: FoldScene, writes: Statement[]): { parts: Statement[][]; t
   return { parts, touched };
 }
 
+// Gives each panel the view its step asks for, and returns a hint for every
+// annotation of the namespace `yr` that sets nothing. A view belongs to the
+// step of the next write at or after it, every part of a split step included,
+// and to the final panel when no write follows; the last one of a step counts.
+function applyYr(scene: FoldScene, out: Panel[], groupOf: (i: number) => Annotation | undefined): string[] {
+  const hints = new Set<string>();   // a def body reports a line once, however often it runs
+  for (const a of scene.annotations.filter((x) => x.namespace === "yr")) {
+    if (a.key !== "view") {
+      hints.add(`the YR diagram does not know the key yr:${a.key} on line ${a.sourceLine}; the key it knows is yr:view`);
+      continue;
+    }
+    const view = readView(a);
+    if (view === null) {
+      hints.add(`yr:view on line ${a.sourceLine} takes one of ${VIEW_NAMES.map((v) => `"${v}"`).join(", ")}`);
+      continue;
+    }
+    const at = range(a)?.[0];
+    if (at === undefined) {
+      if (a.frameIndex === scene.steps.length - 1) out.at(-1)!.view = view;
+      else hints.add(`yr:view on line ${a.sourceLine} sets no panel: it ends a def body, and the program goes on after it`);
+      continue;
+    }
+    const own = groupOf(at);
+    const inOwn = own && scene.writes.filter((w) => groupOf(w.index) === own);
+    const next = inOwn?.length ? inOwn[0] : scene.writes.find((w) => w.index >= at);
+    const step = next && groupOf(next.index);
+    const drawn = !next ? [out.at(-1)!]
+      : out.filter((p) => p.writes.some((w) => (step ? groupOf(w.index) === step : w === next)));
+    for (const p of drawn) p.view = view;
+  }
+  return [...hints];
+}
+
 export function panels(scene: FoldScene): { panels: Panel[]; hints: string[] } {
   const steps = neutral(scene, "step").filter((a) => range(a) !== null);
   const says = neutral(scene, "say");
@@ -90,7 +126,7 @@ export function panels(scene: FoldScene): { panels: Panel[]; hints: string[] } {
   for (const w of scene.writes) {
     const group = groupOf(w.index);
     if (!group) {
-      out.push({ number: String(++n), text: sayOn(w.index), base: baseOf(w), writes: [w] });
+      out.push({ number: String(++n), text: sayOn(w.index), base: baseOf(w), writes: [w], view: UPPER_RIGHT });
       continue;
     }
     if (done.has(group)) continue;
@@ -115,13 +151,15 @@ export function panels(scene: FoldScene): { panels: Panel[]; hints: string[] } {
       // folder to fold each part's folds again.
       parts.forEach((part, k) => out.push({
         number: names[k]!, text: says(part) ?? (k === 0 ? textOf(group) : null), base: baseOf(part[0]!), writes: part,
+        view: UPPER_RIGHT,
       }));
     } else {
-      out.push({ number, text: textOf(group) ?? says(writes), base: baseOf(writes[0]!), writes });
+      out.push({ number, text: textOf(group) ?? says(writes), base: baseOf(writes[0]!), writes, view: UPPER_RIGHT });
     }
   }
   const last = scene.steps.length - 1;
   const closing = says.find((a) => a.target === null && a.frameIndex === last);
-  out.push({ number: String(++n), text: textOf(closing), base: last, writes: [] });
+  out.push({ number: String(++n), text: textOf(closing), base: last, writes: [], view: UPPER_RIGHT });
+  hints.push(...applyYr(scene, out, groupOf));
   return { panels: out, hints };
 }

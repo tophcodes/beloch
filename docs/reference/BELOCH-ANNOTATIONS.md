@@ -114,7 +114,10 @@ A key with a namespace, `@yr:hold .a`, belongs to the output library that
 owns the namespace, and the kernel does not know its key. It checks that
 every argument is a value and resolves it, and passes the annotation on.
 A bare word is not an argument here, because only the key could say what
-it means; an output that wants a keyword takes text, `@yr:arrow "push"`.
+it means; an output that wants a keyword takes text, `@yr:view "bottom"`.
+The library reads the annotations of its namespace and decides what a key it
+does not know means for it (spec `annotations`, "The library that owns a
+namespace reads its annotations").
 
 ```beloch
 @author "Claude (Anthropic)"
@@ -136,9 +139,35 @@ mark (through .c .o) as --mid
 @orient .o .c down
 .sr = --ab * --h
 @say "Reverse-fold the right side corner to the center line."
-@yr:hold .o
+@yr:view "bottom"
 reverse (map .sr onto --mid through .c)
 ```
+
+### The keys of the YR diagram
+
+The namespace `yr` belongs to the diagram that `beloch render --view yr`
+draws. It knows one key. For any other key, and for a value the key does not
+take, it prints a hint with the key and its line and draws the program as if
+the annotation were absent.
+
+| key | arguments | meaning |
+|---|---|---|
+| `yr:view` | `TEXT` | where the reader looks at the step from |
+
+**`yr:view`.** The diagram shows the layers of a stack side by side, as if the
+reader looked at the model from one side of the page. The lower layers show on
+that side. The text is `"top"`, `"bottom"`, `"left"`, `"right"`,
+`"upper right"`, `"upper left"`, `"lower right"` or `"lower left"`; `"flat"`
+draws the state as it lies. The sides are those of the page, after `@orient`
+has turned the model. Without the annotation a step is drawn from the upper
+right.
+
+The view holds for one step: the step group its statement belongs to with all
+the panels it is split into, or outside a group the next fold or mark. The
+last view in a step counts. At the end of a `def` body with more of the program
+after it, the view sets no panel, and the diagram prints a hint. After the last statement of the program it sets
+the final state: `"bottom"` suits a symmetric model such as the finished bird
+in `examples/flapping-bird.bel`.
 
 ::: {.open #open-annotation-say-lines name="a sentence over several lines"}
 `TEXT` ends with its line, so a long sentence makes a long line. Whether

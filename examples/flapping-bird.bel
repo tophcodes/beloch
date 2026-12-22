@@ -57,6 +57,7 @@ reverse (through .r .s) (moving .a) as --head   ; F23, F24
 
 ; the bird stands on its side corners with the wings up
 @orient .h .b up
+@yr:view "bottom"
 
 ; assert steps = 6
 ; assert faces = 28
