@@ -73,6 +73,24 @@ let test_resume_byte_identical_many_named () =
   let b = fold_str (Session.eval s ~filename:"t.bel" src2) in
   Alcotest.(check string) "idempotent re-eval" a b
 
+let test_paper_edit_under_credits () =
+  (* the credits stand before the `paper` line in the source and among the
+     statements in the program *)
+  let program paper =
+    "@author \"A\"\n@design traditional\npaper " ^ paper ^ "\nmark (through .a .c)\n"
+  in
+  let s = Session.create () in
+  ignore (Session.eval s ~filename:"t.bel" (program "square 15"));
+  let got = fold_str (Session.eval s ~filename:"t.bel" (program "square")) in
+  Alcotest.(check string) "edited paper == cold eval" (full (program "square")) got
+
+let test_unit_edit_under_credits () =
+  let program u = "@author \"A\"\nunit " ^ u ^ "\npaper square 15\nmark (through .a .c)\n" in
+  let s = Session.create () in
+  ignore (Session.eval s ~filename:"t.bel" (program "mm"));
+  let got = fold_str (Session.eval s ~filename:"t.bel" (program "cm")) in
+  Alcotest.(check string) "edited unit == cold eval" (full (program "cm")) got
+
 let () =
   Alcotest.run "session"
     [ ( "incremental",
@@ -81,4 +99,6 @@ let () =
           Alcotest.test_case "edit-invalidates-from-k" `Quick test_edit_invalidates_from_k;
           Alcotest.test_case "unchanged-reuses-all" `Quick test_unchanged_reuses_all;
           Alcotest.test_case "resume-byte-identical-many-named" `Quick
-            test_resume_byte_identical_many_named ] ) ]
+            test_resume_byte_identical_many_named;
+          Alcotest.test_case "paper-edit-under-credits" `Quick test_paper_edit_under_credits;
+          Alcotest.test_case "unit-edit-under-credits" `Quick test_unit_edit_under_credits ] ) ]
