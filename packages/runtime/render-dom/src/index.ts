@@ -3,12 +3,14 @@ import type { Theme } from "@beloch/render-svg";
 import type { RenderCommand } from "@beloch/runtime";
 import { applyHighlight } from "./highlight";
 import { enhanceHits } from "./hits";
-import { commandToSvg, labelledNames } from "./svg";
+import { canMove, playMotion } from "./motion";
+import { commandToSvg, labelledNames, motionBetween, motionToSvg } from "./svg";
 import { swapDrawing, type FadeLength } from "./swap";
 
 export * from "./highlight";
 export * from "./hits";
 export * from "./match";
+export * from "./motion";
 export * from "./svg";
 export * from "./swap";
 
@@ -18,7 +20,9 @@ export interface DrawOptions {
   // style is what lets a hover cost a class change.
   theme: Partial<Theme>;
   // How to get from the drawing on screen to this one. Null replaces it
-  // outright, which is what a first drawing and a fresh evaluation do.
+  // outright, which is what a first drawing and a fresh evaluation do. "fold"
+  // between two neighboring steps moves the paper where the step turns it
+  // about one line, and fades where it does not.
   fade: FadeLength | null;
 }
 
@@ -70,6 +74,7 @@ export function createDomRenderer(host: HTMLElement): DomRenderer {
   let drawn:
     | { scene: FoldScene; command: RenderCommand; theme: Partial<Theme>; labels: string }
     | null = null;
+  let stopMotion = () => {};
   return {
     draw(scene, command, options) {
       // A settled selection decides which names are written out, so the
@@ -83,7 +88,18 @@ export function createDomRenderer(host: HTMLElement): DomRenderer {
         drawn.labels !== labels ||
         !samePicture(drawn.command, command);
       if (rebuild) {
-        swapDrawing(host, commandToSvg(scene, command, options.theme), options.fade);
+        // A motion still running belongs to a step the reader has already left.
+        stopMotion();
+        stopMotion = () => {};
+        const motion =
+          options.fade === "fold" && drawn?.scene === scene && canMove(host)
+            ? motionBetween(scene, drawn.command, command)
+            : null;
+        swapDrawing(host, commandToSvg(scene, command, options.theme), motion ? null : options.fade);
+        const live = host.querySelector("svg");
+        if (motion && live && command.kind === "folded") {
+          stopMotion = playMotion(host, live, (t) => motionToSvg(scene, command, options.theme, motion, t));
+        }
       }
       // The outgoing drawing of a fade is inert, and it sits after the
       // incoming one, so `querySelector` reaches the step that is current.

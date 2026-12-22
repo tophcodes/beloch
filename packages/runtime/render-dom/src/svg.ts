@@ -3,7 +3,7 @@
 // about. Pure: a caller that wants markup without a document to put it in
 // stops here (the static build of a card does exactly that).
 import type { FoldScene, Frame, Mark } from "@beloch/scene";
-import { renderCP, renderFolded, renderScene, type Theme } from "@beloch/render-svg";
+import { renderCP, renderFolded, renderScene, stepMotion, type StepMotion, type Theme } from "@beloch/render-svg";
 import type { EntityRef, RenderCommand } from "@beloch/runtime";
 
 // The mark overlay leaves `newestCreaseId` out rather than passing it as
@@ -71,6 +71,40 @@ export function labelledNames(scene: FoldScene, command: RenderCommand): string[
   return command.highlight
     .map((ref) => nameOf(scene, ref))
     .filter((name): name is string => name !== null);
+}
+
+// The motion that leads from one command's picture to the other's: that of the
+// step between two neighboring folded frames, run in reverse on the way back.
+// Null when the two are no neighbors or the step does not turn about one line.
+// Progress 0 is `from`.
+export function motionBetween(
+  scene: FoldScene,
+  from: RenderCommand,
+  to: RenderCommand,
+): StepMotion | null {
+  if (from.kind !== "folded" || to.kind !== "folded") return null;
+  if (Math.abs(from.frame - to.frame) !== 1) return null;
+  const motion = stepMotion(scene, Math.max(from.frame, to.frame));
+  if (motion === null || from.frame < to.frame) return motion;
+  return { at: (t) => motion.at(1 - t) };
+}
+
+// The drawing of `command` with its paper at progress `t` of `motion`. It
+// carries no names and no constructions: both belong to a state at rest.
+export function motionToSvg(
+  scene: FoldScene,
+  command: RenderCommand & { kind: "folded" },
+  theme: Partial<Theme>,
+  motion: StepMotion,
+  t: number,
+): string {
+  return renderFolded(scene, {
+    theme,
+    motion: { motion, t },
+    hidden: command.hidden,
+    annotate: [],
+    markOverlay: overlay(command.marks, command.newestCreaseId),
+  }).toString();
 }
 
 export function commandToSvg(
