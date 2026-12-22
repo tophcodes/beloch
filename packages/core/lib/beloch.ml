@@ -62,6 +62,7 @@ let fold_traced ~(filename : string) (src : string) :
    lib/<mod>.ml needs a line below, and code outside the library reaches it
    as [Beloch.Mod]. *)
 module Num = Num
+module Scale = Scale
 module Error = Error
 module Geom = Geom
 module Isometry = Isometry

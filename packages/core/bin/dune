@@ -4,6 +4,20 @@
  (libraries beloch render_cli unix)
  (modules main))
 
+; the same command over the experimental float kernel
+(executable
+ (name main_float)
+ (public_name beloch-float)
+ (libraries beloch_float render_cli unix)
+ (modules main_float))
+
+(rule
+ (with-stdout-to
+  main_float.ml
+  (progn
+   (echo "module Beloch = Beloch_float\n")
+   (cat main.ml))))
+
 (library
  (name render_cli)
  (libraries unix)

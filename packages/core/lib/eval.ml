@@ -46,6 +46,7 @@ type folded = {
   sheet : Sheet.t;
       (* the sheet the program opened, whose unfolded state is frame 0 *)
   unit_name : string;  (* the unit the file declares, "unit" for none *)
+  scale : Q.t;  (* what [Scale] divided the lengths of the program by *)
   free_points : (string * free_info) list;
       (* one entry per `free on` point, recorded at bind time in the [PsFree]
          arm: a running log (like [statements]), not reconstructed from
@@ -112,10 +113,9 @@ let eval_free_point (ctx : Ctx.ctx) (n : string) (line : Ast.line_operand)
         (tv, None)
     | Some (Ast.FreeBy d) ->
         (* the distance as a fraction of the range's length, which the
-           kernel holds exactly (spec architecture,
-           "The kernel computes geometry exactly") *)
+           kernel measures at its own size ([Scale]) *)
         let dq = number_value ctx d in
-        let d = Num.of_q dq in
+        let d = Scale.length dq in
         let dx = Num.sub e1.Geom.x e0.Geom.x and dy = Num.sub e1.Geom.y e0.Geom.y in
         let len = Num.sqrt (Num.add (Num.mul dx dx) (Num.mul dy dy)) in
         if Num.compare d len > 0 then
@@ -532,12 +532,21 @@ let build_output (ctx : Ctx.ctx) (root_scope : Ctx.scope) : folded =
   let free_points = List.rev ctx.free_points_rev in
   { state = !(ctx.state); named_points; named_lines; named_line_cids; frames;
     graduated = ctx.graduated_rev;
-    statements; free_points; sheet = ctx.sheet; unit_name = ctx.unit_name;
+    statements; free_points; sheet = ctx.sheet; unit_name = ctx.unit_name; scale = ctx.scale;
     references = List.rev ctx.references_rev;
     (* the annotations after the program's last statement belong to the final
        state; they keep the target -1 *)
     annotations = List.rev (ctx.annots_pending @ ctx.annots_rev);
     trace = List.rev ctx.trace_rev }
+
+let near_miss_message (d : float) : string =
+  Printf.sprintf
+    "two values of this step differ by %.0e of the sheet, too little to tell \
+     them apart"
+    d
+
+let near_miss_hint =
+  "construct the points and lines so that they meet, or keep them clearly apart"
 
 let run_stmts (ctx : Ctx.ctx) on_step (stmts : Ast.stmt list) : unit =
   List.iter
@@ -547,7 +556,10 @@ let run_stmts (ctx : Ctx.ctx) on_step (stmts : Ast.stmt list) : unit =
       (try eval_logged ctx stmt
        with Invalid_argument msg ->
          Error.fail (Spine.span_of_stmt stmt)
-           (Printf.sprintf "internal error in this statement: %s" msg));
+           (Printf.sprintf "internal error in this statement: %s" msg)
+       | Num.Near_miss d ->
+         Error.fail ~hint:near_miss_hint (Spine.span_of_stmt stmt)
+           (near_miss_message d));
       on_step ctx)
     stmts
 
@@ -737,11 +749,12 @@ let rec open_sheet (ctx : Ctx.ctx) ~(visible : int) (sheet : Ast.sheet) : opened
   match sheet with
   | Ast.SSquare (n, sp) ->
       let side =
-        match n with Some n -> Num.of_q (number_value ctx n) | None -> Num.one
+        match n with Some n -> number_value ctx n | None -> Q.one
       in
-      if Num.sign side <= 0 then
+      if Q.sign side <= 0 then
         Error.fail sp "the side of a square is a positive number";
-      square_opened side
+      Ctx.set_scale ctx (Scale.of_side side);
+      square_opened (Scale.length side)
   | Ast.SShape (name, args, sp) -> (
       match Hashtbl.find_opt ctx.shapes name with
       | Some (idx, sd) when idx < visible ->
@@ -764,6 +777,7 @@ and open_shape (ctx : Ctx.ctx) ~(idx : int) ~(env : (string * Q.t) list)
   bctx.shape_params <- Some env;
   let o = open_sheet bctx ~visible:idx sd.Ast.sd_sheet in
   Ctx.open_sheet bctx o.o_sheet ~points:o.o_points ~lines:o.o_lines;
+  Ctx.set_scale ctx bctx.scale;
   run_stmts bctx ignore sd.Ast.sd_body;
   let fa, tspan = sd.Ast.sd_trim in
   let flap = Resolve.resolve_flap_cluster bctx fa tspan in

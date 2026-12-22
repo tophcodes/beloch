@@ -2,6 +2,15 @@
 
 let q_to_json (x : Num.t) : Yojson.Safe.t = `Float (Num.to_float x)
 
+(* a point and a line in the unit of the program *)
+let point_json (p : Geom.point) : Yojson.Safe.t =
+  let p = Scale.point p in
+  `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ]
+
+let line_json (l : Geom.line) : Yojson.Safe.t =
+  let l = Scale.line l in
+  `List [ q_to_json l.Geom.a; q_to_json l.Geom.b; q_to_json l.Geom.c ]
+
 let mark_assign_str = function
   | Fold_state.M -> "M"
   | Fold_state.V -> "V"
@@ -10,10 +19,7 @@ let mark_assign_str = function
 (* One `beloch:marks`-shaped entry: shared by the global (final-state) list
    and each statement-log entry's embedded as-recorded mark. *)
 let mark_json (m : Fold_state.mark) : Yojson.Safe.t =
-  let line =
-    let l = m.Fold_state.mline in
-    `List [ q_to_json l.Geom.a; q_to_json l.Geom.b; q_to_json l.Geom.c ]
-  in
+  let line = line_json m.Fold_state.mline in
   let common =
     [
       ("line", line);
@@ -25,13 +31,13 @@ let mark_json (m : Fold_state.mark) : Yojson.Safe.t =
   | Fold_state.MSeg (a, b) ->
       `Assoc
         (("kind", `String "seg")
-        :: ("a", `List [ q_to_json a.Geom.x; q_to_json a.Geom.y ])
-        :: ("b", `List [ q_to_json b.Geom.x; q_to_json b.Geom.y ])
+        :: ("a", point_json a)
+        :: ("b", point_json b)
         :: common)
   | Fold_state.MPoint p ->
       `Assoc
         (("kind", `String "point")
-        :: ("p", `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ])
+        :: ("p", point_json p)
         :: common)
 
 (* name for each vertex, by exact paper-coord match against named points *)
@@ -226,7 +232,7 @@ let folded_frame_of_state ?(display = fun st -> cp_display st) (sheet : Sheet.t)
   let verts_table =
     Dynarray.to_list vtable
     |> List.map (fun (p : Geom.point) ->
-        `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ])
+        point_json p)
   in
   let edges_vertices =
     List.map (fun (a, b, _, _, _) -> `List [ `Int a; `Int b ]) edges
@@ -265,7 +271,8 @@ let folded_frame_of_state ?(display = fun st -> cp_display st) (sheet : Sheet.t)
            `List
              [ q_to_json i.Isometry.m00; q_to_json i.Isometry.m01;
                q_to_json i.Isometry.m10; q_to_json i.Isometry.m11;
-               q_to_json i.Isometry.tx;  q_to_json i.Isometry.ty ])
+               q_to_json (Scale.coord i.Isometry.tx);
+               q_to_json (Scale.coord i.Isometry.ty) ])
          faces)
   in
   `Assoc
@@ -355,7 +362,7 @@ let beloch_annotations_json (annotations : Ctx.annot_entry list)
       | next :: rest -> (t, List.fold_left min next rest - 1)
     else (t, t)
   in
-  let pt_json (p : Geom.point) = `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ] in
+  let pt_json = point_json in
   let value_json ((v : Ctx.annot_value), (span : Error.span)) =
     let v =
       match v with
@@ -365,7 +372,7 @@ let beloch_annotations_json (annotations : Ctx.annot_entry list)
           ( "line",
             `Assoc
               [
-                ("coeffs", `List [ q_to_json l.Geom.a; q_to_json l.Geom.b; q_to_json l.Geom.c ]);
+                ("coeffs", line_json l);
                 ("crease_id", match cid with Some i -> `Int i | None -> `Null);
               ] )
       | Ctx.AvFlap faces -> ("flap", `Assoc [ ("faces", `List (List.map (fun f -> `Int f) faces)) ])
@@ -438,7 +445,7 @@ let beloch_inspect_json (state : Fold_state.t)
      the evaluation's authoritative name<->cid table. *)
   let name_by_cid = Hashtbl.create 16 in
   List.iter (fun (n, cid) -> Hashtbl.replace name_by_cid cid n) named_line_cids;
-  let pt_json (p : Geom.point) = `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ] in
+  let pt_json = point_json in
   (* one representative hinge per [crease_id], for name/axiom/span/sources *)
   let by_cid = Hashtbl.create 16 in
   Array.iter
@@ -603,7 +610,8 @@ let beloch_inspect_json (state : Fold_state.t)
       ("edges", `Assoc edges_json);
     ]
 
-let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
+let emit ~(trace : bool) (fd : Eval.folded) : Yojson.Safe.t =
+  Scale.current := fd.Eval.scale;
   let sheet = fd.Eval.sheet in
   let cp_display = cp_display ~known:fd.Eval.graduated in
   let disp, kept_marks = cp_display fd.Eval.state in
@@ -677,7 +685,7 @@ let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
   let verts_paper =
     Dynarray.to_list vpaper
     |> List.map (fun (p : Geom.point) ->
-        `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ])
+        point_json p)
   in
   let edges_vertices =
     List.map (fun (a, b, _, _, _) -> `List [ `Int a; `Int b ]) edges
@@ -702,8 +710,8 @@ let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
            ( name,
              `Assoc
                [
-                 ("paper", `List [ q_to_json p.Geom.x; q_to_json p.Geom.y ]);
-                 ("table", `List [ q_to_json t.Geom.x; q_to_json t.Geom.y ]);
+                 ("paper", point_json p);
+                 ("table", point_json t);
                  ("step", `Int step);
                  ("statement", stmt_json stmt);
                ] ))
@@ -716,7 +724,7 @@ let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
            ( name,
              `Assoc
                [
-                 ("coeffs", `List [ q_to_json l.Geom.a; q_to_json l.Geom.b; q_to_json l.Geom.c ]);
+                 ("coeffs", line_json l);
                  ("step", `Int step);
                  ("statement", stmt_json stmt);
                ] ))
@@ -741,12 +749,8 @@ let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
                  ( "endpoints",
                    `List
                      [
-                       `List
-                         [ q_to_json fi.Eval.fi_p0.Geom.x;
-                           q_to_json fi.Eval.fi_p0.Geom.y ];
-                       `List
-                         [ q_to_json fi.Eval.fi_p1.Geom.x;
-                           q_to_json fi.Eval.fi_p1.Geom.y ];
+                       point_json fi.Eval.fi_p0;
+                       point_json fi.Eval.fi_p1;
                      ] );
                  ("source_line", `Int fi.Eval.fi_source_line);
                ] ))
@@ -806,3 +810,16 @@ let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
       let frame st = folded_frame_of_state ~display sheet named_points_2 st None in
       [ ("beloch:trace", `List (List.map (Trace.to_json ~frame) fd.Eval.trace)) ]
     else [])
+
+(* The file compares positions of its own, such as whether two faces of a
+   frame overlap; a near miss there is reported against the last write. *)
+let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
+  try emit ~trace fd
+  with Num.Near_miss d ->
+    let span =
+      List.fold_left
+        (fun last (_, s) -> match s with Some _ -> s | None -> last)
+        None fd.Eval.frames
+      |> Option.value ~default:(Lexing.dummy_pos, Lexing.dummy_pos)
+    in
+    Error.fail ~hint:Eval.near_miss_hint span (Eval.near_miss_message d)

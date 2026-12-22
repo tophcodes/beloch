@@ -307,7 +307,11 @@ type resolved = RPoint of Geom.point | RLine of Geom.line
 
 let resolve_value (fd : Eval.folded) (v : value) : resolved =
   match v with
-  | VLit p -> RPoint p
+  | VLit p ->
+      (* a program writes coordinates in its own unit, the kernel holds them
+         at its own size *)
+      let inward x = Num.div x (Num.of_q fd.Eval.scale) in
+      RPoint { Geom.x = inward p.Geom.x; y = inward p.Geom.y }
   | VLine name -> RLine (lookup_line fd name)
   | VPoint (name, Paper) -> RPoint (lookup_point fd name)
   | VPoint (name, Table) -> RPoint (table_project fd (lookup_point fd name))

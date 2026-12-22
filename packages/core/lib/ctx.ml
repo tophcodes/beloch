@@ -139,6 +139,7 @@ type ctx = {
   mutable shape_params : (string * Q.t) list option;
       (* the numbers of the shape whose body is running, [None] outside one *)
   mutable unit_name : string;
+  mutable scale : Q.t;  (* what [Scale] divides the lengths of this program by *)
       (* the unit the file declares, "unit" when it declares none *)
   state : Fold_state.t ref;
   mutable sheet : Sheet.t;
@@ -326,6 +327,7 @@ type snapshot = {
   s_defs : (string, int * Ast.param list * Ast.stmt list) Hashtbl.t;
   s_shapes : (string, int * Ast.shape_def) Hashtbl.t;
   s_unit_name : string;
+  s_scale : Q.t;
   s_name_ctx : name_ctx;
   s_cur_def_idx : int option;
   s_next_def_idx : int;
@@ -370,6 +372,7 @@ let snapshot (ctx : ctx) : snapshot =
         s_defs = Hashtbl.copy ctx.defs;
         s_shapes = Hashtbl.copy ctx.shapes;
         s_unit_name = ctx.unit_name;
+        s_scale = ctx.scale;
         s_name_ctx = ctx.name_ctx;
         s_cur_def_idx = ctx.cur_def_idx;
         s_next_def_idx = ctx.next_def_idx;
@@ -386,6 +389,10 @@ let snapshot (ctx : ctx) : snapshot =
         s_next_id = Fold_state.next_id_value ();
       }
   | _ -> failwith "Ctx.snapshot: expected a single root scope at a statement boundary"
+
+let set_scale (ctx : ctx) (s : Q.t) : unit =
+  ctx.scale <- s;
+  Scale.current := s
 
 let restore_tbl dst src =
   Hashtbl.reset dst;
@@ -409,6 +416,7 @@ let restore (ctx : ctx) (s : snapshot) : unit =
       restore_tbl ctx.defs s.s_defs;
       restore_tbl ctx.shapes s.s_shapes;
       ctx.unit_name <- s.s_unit_name;
+      set_scale ctx s.s_scale;
       ctx.name_ctx <- s.s_name_ctx;
       ctx.cur_def_idx <- s.s_cur_def_idx;
       ctx.next_def_idx <- s.s_next_def_idx;
@@ -491,6 +499,7 @@ let create () : ctx =
     shapes = Hashtbl.create 4;
     shape_params = None;
     unit_name = "unit";
+    scale = Q.one;
     state = ref sheet.Sheet.start;
     sheet;
     frames_rev = [];
