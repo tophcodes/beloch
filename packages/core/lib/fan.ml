@@ -238,6 +238,7 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
 
 type conditions =
   | Letters of bool array
+  | Sides of (int -> int -> bool option)
   | Opening of Fold_state.reverse_fan * (bool array * Fold_state.placement) list
 
 let stackings (f : t) (c : conditions) :
@@ -245,6 +246,20 @@ let stackings (f : t) (c : conditions) :
   match Lazy.force f.geometry with
   | Error v -> Error v
   | Ok geo -> (
+      (* the search over the pieces, where a reversible crease leaves the
+         side of two faces of one piece open *)
+      let over_pieces ~across ~fixed =
+        let parted = Lazy.force f.parted in
+        let before i j =
+          match Fold_state.rel f.before i j with
+          | _ when parted i j -> 0
+          | Fold_state.Above -> 1
+          | Fold_state.Below -> -1
+          | Fold_state.Apart -> 0
+        in
+        Fold_state.unit_orders ~marks:(Fold_state.marks f.before) geo
+          ~unit_of:f.piece ~before ~turned:f.flips ~across ~fixed
+      in
       match c with
       | Letters valley ->
           (* a valley puts the face across the ray above the face on its
@@ -255,16 +270,7 @@ let stackings (f : t) (c : conditions) :
                 if valley.(k) <> down then (fo, fl) else (fl, fo))
               f.letters
           in
-          let parted = Lazy.force f.parted in
-          let before i j =
-            match Fold_state.rel f.before i j with
-            | _ when parted i j -> 0
-            | Fold_state.Above -> 1
-            | Fold_state.Below -> -1
-            | Fold_state.Apart -> 0
-          in
-          Fold_state.unit_orders ~marks:(Fold_state.marks f.before) geo
-            ~unit_of:f.piece ~before ~turned:f.flips
-            ~across:(fun _ _ -> None) ~fixed
+          over_pieces ~across:(fun _ _ -> None) ~fixed
+      | Sides across -> over_pieces ~across ~fixed:[]
       | Opening (cut, blocks) ->
           Fold_state.fold_opening cut geo ~turned:f.flips ~blocks)

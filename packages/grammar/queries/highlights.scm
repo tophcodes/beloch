@@ -12,7 +12,7 @@
 (punct) @punct
 (flap_bracket) @punct
 
-(write_statement ["mark" "fold" "unfold" "reverse" "flatten" "squash" "flip"] @keyword)
+(write_statement ["mark" "fold" "unfold" "reverse" "flatten" "squash" "sink" "flip"] @keyword)
 ["(" ")" "[" "]"] @punct
 (construction    ["align" "map" "through" "perp" "onto" "and"] @construction)
 (fan_construction ["align" "map" "through" "perp" "onto" "and"] @construction)

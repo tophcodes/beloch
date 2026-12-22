@@ -1,0 +1,25 @@
+@author "Claude (Anthropic)"
+
+; The open sink of the preliminary base [lang2011secrets, p. 34]: the closed
+; point goes in between the layers and straddles both side flaps. It is the
+; state collapse/flatten-open-sink.bel writes with six fans.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/4
+
+sink (perp --mid through .m) (moving .o) as --s
+
+; assert steps = 4
+; assert faces = 12
+; assert --s is valley
+; assert .c = (1, 1)
+; assert .o = (5/8, 5/8)

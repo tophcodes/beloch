@@ -191,7 +191,7 @@ write yields a crease. Every value is exact, whatever construction made it
 (Exactness, below).
 
 **Writes.** The operations of the model's section on operations, named by
-the verbs `mark`, `fold`, `unfold`, `reverse`, `flatten`, `squash` and `flip`.
+the verbs `mark`, `fold`, `unfold`, `reverse`, `flatten`, `squash`, `sink` and `flip`.
 Each is a
 partial function on states with its own domain; the domain is the
 language's notion of a safe operation, and the model states it. A *write
@@ -263,12 +263,12 @@ placement a menu of four entries.
 | type | values | slots |
 |---|---|---|
 | line | a construction, or a crease whose segments lie on one table line ([[reference/model#def-line\|def-line]]) | the operands of a construction, `heading`, `toward`, the axis of `mark` |
-| crease | a name bound by `as`: the material scored under that name ([[reference/model#def-bundle\|def-bundle]]), or a selection from one | the axis `(--d)` of `fold`, `unfold` and `reverse`, the rays of `flatten`, the meet `*`, the filters `&` `\`, `free on` |
+| crease | a name bound by `as`: the material scored under that name ([[reference/model#def-bundle\|def-bundle]]), or a selection from one | the axis `(--d)` of `fold`, `unfold`, `reverse` and `sink`, the rays of `flatten`, the meet `*`, the filters `&` `\`, `free on` |
 | flap | a point, a line, or `#[…]`, resolved by incidence ([[reference/model#def-selector\|def-selector]]) | `moving`, `up to`, `on`, the target of `over` and `under` |
 | sector | one or more points of the paper; the part of the paper a fan leaves in place whose closure holds them all ([[reference/model#def-flatten\|def-flatten]]) | `staying` |
-| point | a named or selected point | `at`, `between`, `toward` |
+| point | a named or selected point | `at`, `between`, `toward`, the `moving` of `sink` |
 | number | a number, or inside a shape one of its parameters | the side of `square`, `at` and `by` of `free on`, the values that open a shape |
-| placement | top, bottom, over a flap, under a flap ([[reference/model#def-reflection\|def-reflection]]) | `fold` |
+| placement | top, bottom, over a flap, under a flap ([[reference/model#def-reflection\|def-reflection]]) | `fold`; over or under a flap ([[reference/model#def-sink\|def-sink]]): `sink` |
 | kind | inside, outside ([[reference/model#def-reverse\|def-reverse]]) | `reverse` |
 | alignment | a line on the spine onto a line or a point, which the write completes with the fold line through the vertex ([[reference/model#def-squash\|def-squash]]) | `squash` |
 | extent | the whole line, between two points, at a point ([[reference/model#def-mark\|def-mark]]) | `mark` |

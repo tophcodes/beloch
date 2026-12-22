@@ -1476,6 +1476,142 @@ let test_square_twist_cycle () =
       ("the face at .d lies over the face at .c", d, c);
       ("the face at .a lies over the face at .d", a, d) ]
 
+(* On which side of the layers that hold a named point the sunk point .o lies:
+   every pair of a face at .o and a face at the other point that overlap. *)
+let side_of_sunk (fd : Eval.folded) (name : string) : string =
+  let st = fd.Eval.state in
+  let faces = Fold_state.faces st in
+  let at n =
+    let _, p, _, _ =
+      List.find (fun (m, _, _, _) -> m = n) fd.Eval.named_points
+    in
+    List.filter
+      (fun i -> Geom.in_convex_polygon faces.(i) p)
+      (List.init (Array.length faces) Fun.id)
+  in
+  let rels =
+    List.concat_map
+      (fun s -> List.map (fun f -> Fold_state.rel st s f) (at name))
+      (at "o")
+  in
+  match (List.mem Fold_state.Above rels, List.mem Fold_state.Below rels) with
+  | true, true -> "straddles"
+  | true, false -> "over"
+  | false, true -> "under"
+  | false, false -> "apart"
+
+let with_sink case items =
+  let src = read_case case in
+  let i = Str.search_forward (Str.regexp "^sink ([^()]*) (moving .o)") src 0 in
+  let head = String.sub src 0 i ^ Str.matched_string src in
+  Eval.eval_folded (Beloch.parse ~filename:"t.bel" (head ^ " " ^ items ^ "\n"))
+
+(* The nine sinks of a point between two side flaps [lang2011secrets,
+   Fig. 2.47], each written by the sides it names. *)
+let test_nine_sinks () =
+  let sides = [ ""; "over"; "under" ] in
+  List.iter
+    (fun (case, right, left) ->
+      let states =
+        List.concat_map
+          (fun r ->
+            List.map
+              (fun l ->
+                let item s p = if s = "" then "" else Printf.sprintf "(%s .%s)" s p in
+                let fd = with_sink case (item r right ^ " " ^ item l left) in
+                let want s = if s = "" then "straddles" else s in
+                Alcotest.(check string) (case ^ ": " ^ r ^ " ." ^ right) (want r)
+                  (side_of_sunk fd right);
+                Alcotest.(check string) (case ^ ": " ^ l ^ " ." ^ left) (want l)
+                  (side_of_sunk fd left);
+                fd.Eval.state)
+              sides)
+          sides
+      in
+      List.iteri
+        (fun i a ->
+          List.iteri
+            (fun j b ->
+              if i < j then
+                Alcotest.(check bool) "two sinks differ" false (Fold_state.same_order a b))
+            states)
+        states)
+    [ ("sink/open.bel", "b", "d"); ("sink/waterbomb.bel", "mbc", "mda") ]
+
+(* The sides of every overlapping pair, the faces named by their centers. *)
+let order_by_centers st =
+  let faces = Fold_state.faces st in
+  let center f =
+    let n = Num.of_int (Array.length f) in
+    let sum get = Array.fold_left (fun a p -> Num.add a (get p)) Num.zero f in
+    ( Num.to_float (Num.div (sum (fun p -> p.Geom.x)) n),
+      Num.to_float (Num.div (sum (fun p -> p.Geom.y)) n) )
+  in
+  let key (x, y) = Printf.sprintf "%.6f,%.6f" x y in
+  List.map
+    (fun (i, j) -> key (center faces.(i)) ^ " over " ^ key (center faces.(j)))
+    (Fold_state.order st)
+  |> List.sort compare
+
+(* One layer of a flap names the flap, and a flip exchanges over and under. *)
+let test_sink_flap_names () =
+  let state items head =
+    let src = read_case "sink/open.bel" in
+    let i = Str.search_forward (Str.regexp "^sink ") src 0 in
+    (Eval.eval_folded
+       (Beloch.parse ~filename:"t.bel"
+          (String.sub src 0 i ^ head ^ "sink (perp --mid through .m) (moving .o) "
+         ^ items ^ "\n")))
+      .Eval.state
+  in
+  let w = ".w = free on --ab from .b at 1/4\n" in
+  List.iter
+    (fun s ->
+      Alcotest.(check bool) (s ^ " one layer") true
+        (Fold_state.same_order
+           (state (Printf.sprintf "(%s .w)" s) w)
+           (state (Printf.sprintf "(%s .b)" s) w)))
+    [ "over"; "under" ];
+  Alcotest.(check (list string)) "over after a flip is under before it"
+    (order_by_centers (Fold_state.flip (state "(under .b)" "")))
+    (order_by_centers (state "(over .b)" "flip\n"))
+
+(* `sink` gives the state a `flatten` of the ring writes with letters. *)
+let test_sink_equals_flatten () =
+  let state case =
+    (Eval.eval_folded (Beloch.parse ~filename:case (read_case case))).Eval.state
+  in
+  List.iter
+    (fun (sink, flatten) ->
+      Alcotest.(check (list string)) sink 
+        (order_by_centers (state flatten))
+        (order_by_centers (state sink)))
+    [ ("sink/open-along-mark.bel", "collapse/flatten-open-sink.bel");
+      ("sink/closed.bel", "collapse/flatten-closed-sink.bel");
+      ("sink/twice.bel", "collapse/flatten-open-sink-twice.bel") ]
+
+(* Three flaps lie on each other on one side of the point, those of .c, .x7
+   and .b from above. A point over a flap lies over every flap below it, so
+   ten positions are left, and the items reach each of them. *)
+let test_sink_stacked_flaps () =
+  let flaps = [ "c"; "x7"; "b" ] in
+  let sides items =
+    let fd = with_sink "sink/four-flaps.bel" items in
+    String.concat " " (List.map (side_of_sunk fd) flaps)
+  in
+  List.iter
+    (fun (items, want) -> Alcotest.(check string) items want (sides items))
+    [ ("", "straddles straddles straddles");
+      ("(over .c)", "over over over");
+      ("(under .c)", "under straddles straddles");
+      ("(over .x7)", "straddles over over");
+      ("(under .x7)", "under under straddles");
+      ("(over .b)", "straddles straddles over");
+      ("(under .b)", "under under under");
+      ("(under .c) (over .x7)", "under over over");
+      ("(under .c) (over .b)", "under straddles over");
+      ("(under .x7) (over .b)", "under under over") ]
+
 (* How many of the six folded creases that meet at the closed point take the
    other letter when a sink turns the point over: the letter of each at the
    point against its letter in the base, which the piece outside the ring
@@ -1689,6 +1825,11 @@ let () =
             test_e2e_flatten_petal_two_fans;
           Alcotest.test_case "flatten: a sink turns the creases of its point" `Quick
             test_sink_creases;
+          Alcotest.test_case "sink: the nine sinks of two flaps" `Quick test_nine_sinks;
+          Alcotest.test_case "sink: the states of flatten" `Quick
+            test_sink_equals_flatten;
+          Alcotest.test_case "sink: the names of a flap" `Quick test_sink_flap_names;
+          Alcotest.test_case "sink: three stacked flaps" `Quick test_sink_stacked_flaps;
           Alcotest.test_case "flatten: the bird base by two petal folds" `Quick
             test_e2e_bird_base_two_petals;
           Alcotest.test_case

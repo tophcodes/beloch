@@ -91,7 +91,7 @@ let toward_inside (span : Error.span) : 'a =
 %token PAPER SQUARE THROUGH MAP ONTO EQ EOF PERP TOWARD MOVING MOUNTAIN VALLEY FLIP RPAREN AND UP TO FOLD_KW
 %token DEF APPLY EXPORT AS BANG LBRACE RBRACE LPAREN RBRACKET AMP BACKSLASH STAR FLAP_BRACKET
 %token EMERGENT BESIDE
-%token FLATTEN FAN SQUASH OVER STAYING MARK BETWEEN AT UNDER REVERSE OUTSIDE UNFOLD DOWN
+%token FLATTEN FAN SQUASH SINK OVER STAYING MARK BETWEEN AT UNDER REVERSE OUTSIDE UNFOLD DOWN
 %token FREE ON FROM ALIGN HEADING INTO
 %token BY SHAPE TRIM UNIT
 %token LINE_MEMBER_OPEN POINT_MEMBER_OPEN  (* --[ / .[ : the line/point select openers *)
@@ -223,7 +223,7 @@ body_stmt:
      parentheses of the construction form are the construction's, not the
      binding's. *)
   | CREASE EQ line_operand                    { BindBundle ($1, $3, $loc) }
-  (* the six writes: a verb, its items in any order, its output clause.
+  (* the writes: a verb, its items in any order, its output clause.
      Every verb takes the union of item bodies and Items classifies the list
      against the verb, so a head the verb does not take is reported by name
      at its own span. `flip items` for the same reason: `flip (moving .a)`
@@ -234,6 +234,7 @@ body_stmt:
   | UNFOLD  items output { Items.unfold  $2 $3 $loc }
   | FLATTEN items output { Items.flatten $2 $3 $loc }
   | SQUASH  items output { Items.squash  $2 $3 $loc }
+  | SINK    items output { Items.sink    $2 $3 $loc }
   | FLIP    items output { Items.flip    $2 $3 $loc }
   | POINT EQ point_expr  { Point ($1, $3, $loc) }
   | INSTANCE EQ APPLY IDENT LPAREN args RPAREN { Apply (Some $1, $4, $6, $loc) }

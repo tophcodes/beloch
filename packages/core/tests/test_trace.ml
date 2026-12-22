@@ -357,6 +357,20 @@ let test_reverse () =
       end)
     cs
 
+let test_sink () =
+  let json, failed =
+    fold_traced
+      (preliminary
+     ^ ".o = --h * --v\nmark (through .c .o) as --mid\n\
+        .m = free on --mid from .c at 3/4\nsink (perp --mid through .m) (moving .o)\n")
+  in
+  Alcotest.(check bool) "the program succeeds" false failed;
+  let es = write_entries json in
+  let e = List.nth es (List.length es - 1) in
+  Alcotest.(check string) "write" "sink" (e |> member "write" |> to_string);
+  Alcotest.(check bool) "a tip" true (region (terms e |> member "tip") <> []);
+  Alcotest.(check int) "one candidate, selected" 1 (count selected (candidates e))
+
 let collapse rays =
   "paper square\nmark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
    mark (map --ab onto --cd) as --h\nmark (map --da onto --bc) as --v\n\
@@ -583,6 +597,7 @@ let () =
             test_fold_mountain;
           Alcotest.test_case "a tuck has a target" `Quick test_fold_tuck;
           Alcotest.test_case "a reverse fold's spines" `Quick test_reverse;
+          Alcotest.test_case "a sink's state" `Quick test_sink;
           Alcotest.test_case "an even flatten's states" `Quick test_flatten_even;
           Alcotest.test_case "an ambiguous flatten keeps its states" `Quick
             test_flatten_ambiguous;

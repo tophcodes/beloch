@@ -201,6 +201,15 @@ let stmt_shape (s : Ast.stmt) : string =
   | Ast.Squash (out, spine, target, _) ->
       Printf.sprintf "squash %s %s onto %s" (outstr out) (lstr spine)
         (match target with Ast.AoPoint p -> pstr p | Ast.AoLine l -> lstr l)
+  | Ast.Sink (out, m, ss, _) ->
+      Printf.sprintf "sink %s %s moving=%s%s" (outstr out) (mstr m)
+        (pstr ss.Ast.point)
+        (String.concat ""
+           (List.map
+              (fun (d, fa, _) ->
+                (match d with Ast.PlaceOver -> " over " | Ast.PlaceUnder -> " under ")
+                ^ fastr fa)
+              ss.Ast.places))
   | Ast.Flip _ -> "flip"
   | Ast.Point (n, _, _) -> "point ." ^ n
   | Ast.Def (n, _, _, _) -> "def " ^ n
@@ -1058,6 +1067,26 @@ let test_err_squash_takes_a_bare_alignment () =
   expect_error "squash needs its alignment item" (fun () ->
       parse_stmts ~filename:"t.bel" "paper square\nsquash\n")
 
+let test_sink_items () =
+  Alcotest.(check string)
+    "a point, a flap on each side"
+    "sink as --s line{--r} moving=.o over .b under .d"
+    (shape1 "sink (--r) (moving .o) (over .b) (under .d) as --s");
+  match parse1 "sink (through .m .n) (moving .o)" with
+  | Ast.Sink (_, Ast.MConstruction _, { Ast.places = []; _ }, _) -> ()
+  | _ -> Alcotest.fail "a construction and no placement"
+
+let test_err_sink_items () =
+  let fails msg items =
+    expect_error msg (fun () ->
+        parse_stmts ~filename:"t.bel" ("paper square\nsink " ^ items ^ "\n"))
+  in
+  fails "sink needs the point that goes in" "(--r)";
+  fails "sink needs an axis item" "(moving .o)";
+  fails "moving names that point" "(--r) (moving #[.o])";
+  fails "sink takes no (toward) item" "(--r) (moving .o) (toward .a)";
+  fails "sink takes no (mountain) item" "(--r) (moving .o) (mountain)"
+
 let test_err_items_on_flip () =
   expect_error "flip takes no items" (fun () ->
       parse_stmts ~filename:"t.bel" "paper square\nflip (moving .a)\n")
@@ -1319,6 +1348,8 @@ let () =
           Alcotest.test_case "placed fold takes up to" `Quick
             test_placed_fold_takes_up_to;
           Alcotest.test_case "a clause on flip" `Quick test_err_clause_on_flip;
+          Alcotest.test_case "sink items" `Quick test_sink_items;
+          Alcotest.test_case "sink refuses other items" `Quick test_err_sink_items;
           Alcotest.test_case "squash items" `Quick test_squash_items;
           Alcotest.test_case "squash takes a bare alignment" `Quick
             test_err_squash_takes_a_bare_alignment;

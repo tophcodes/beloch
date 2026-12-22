@@ -1230,6 +1230,10 @@
     "named": false
   },
   {
+    "type": "sink",
+    "named": false
+  },
+  {
     "type": "square",
     "named": false
   },

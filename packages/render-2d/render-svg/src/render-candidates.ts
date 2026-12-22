@@ -226,14 +226,14 @@ function renderWriteCandidates(scene: FoldScene, entry: WriteEntry, opts: Candid
   const faces = before.frame.facesVertices.map((f) => f.map((v) => before.frame.vertices[v]!));
   entry.candidates.forEach((c, i) => {
     // each panel draws what tells the candidates apart: the states of a
-    // flatten differ in their letters, which their crease patterns show; the
+    // flatten or a sink differ in their letters, which their crease patterns show; the
     // spines of a reverse fold differ in where they cut the tip, which the
     // state before the fold shows
     const panelOpts = {
       title: i === 0 ? opts.title : undefined, labels: opts.labels, theme: opts.theme,
       highlight: opts.highlight,
     };
-    const asPattern = entry.terms.write === "flatten" && c.frame !== null;
+    const asPattern = (entry.terms.write === "flatten" || entry.terms.write === "sink") && c.frame !== null;
     const base = (asPattern
       ? renderCP({ ...ext, cp: paperFrame(c.frame!) }, {
         ...panelOpts,

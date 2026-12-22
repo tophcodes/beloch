@@ -1,0 +1,23 @@
+@author "Claude (Anthropic)"
+
+; A closed sink [lang2011secrets, p. 36]: the point goes in under the flap of
+; .b and over the flap of .d. It is the state collapse/flatten-closed-sink.bel
+; selects with letters.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/4
+
+sink (perp --mid through .m) (moving .o) (under .b) (over .d) as --s
+
+; assert steps = 4
+; assert faces = 12
+; assert .o = (5/8, 5/8)

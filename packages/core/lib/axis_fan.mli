@@ -11,6 +11,7 @@ type t
     ({!Fan.make}). *)
 
 val make :
+  ?reversible:bool ->
   cid:int ->
   Fold_state.t ->
   axis:Geom.line ->
@@ -21,7 +22,20 @@ val make :
 (** The fan of the material [tip] (a mask over PARENT faces) across the
     TABLE-space [axis] ({!Fold_state.reverse_fan}): a cut hinge folds, a
     hinge on the axis between the tip and a face that stays changes, every
-    other hinge keeps its angle. *)
+    other hinge keeps its angle. With [reversible] (default false) the ends of
+    the cut hinges are vertices of the fan, so that the folded creases of the
+    tip can take the other letter (spec layer-order, "A verb gives the units
+    of its fan's layer search"). *)
+
+val cut : t -> Fold_state.reverse_fan
+(** The cut state and what the fan changes in it. *)
+
+val stackings :
+  t ->
+  sides:(int -> int -> bool option) ->
+  (Fold_state.t list, Fold_state.violation) result
+(** The stackings of the fan with the tip as one piece ({!Fan.stackings}
+    with {!Fan.Sides}). *)
 
 val fold_opening :
   t ->

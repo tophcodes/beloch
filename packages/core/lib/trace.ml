@@ -46,6 +46,7 @@ type terms =
     }
   | Reverse of { axis : Geom.line; side : int; inside : bool; tip : region }
   | Flatten of { point : Geom.point }
+  | Sink of { axis : Geom.line; side : int; tip : region }
 
 type detail =
   | Spine of {
@@ -59,6 +60,7 @@ type detail =
       stayer : Geom.point * Geom.point;
       suggestion : string option;
     }
+  | Layers  (** a state told apart from the others by its layer order alone *)
 
 type state_candidate = {
   state : Fold_state.t option;
@@ -178,8 +180,11 @@ let terms_json = function
           ("kind", `String (if inside then "inside" else "outside"));
           ("tip", region tip) ]
   | Flatten { point = o } -> `Assoc [ ("point", point o) ]
+  | Sink { axis; side; tip } ->
+      `Assoc [ ("axis", line axis); ("side", `Int side); ("tip", region tip) ]
 
 let detail_json = function
+  | Layers -> []
   | Spine { spine; halves; bodies } ->
       [ ("spine", segment spine); ("halves", pair region halves);
         ("bodies", pair region bodies) ]
@@ -281,6 +286,7 @@ let to_json ~frame (e : entry) : Yojson.Safe.t =
         | Fold _ -> "fold"
         | Reverse _ -> "reverse"
         | Flatten _ -> "flatten"
+        | Sink _ -> "sink"
       in
       `Assoc
         (head
@@ -318,6 +324,11 @@ let fold_terms st ~axis ~move_side ~moving placement =
     | Fold_state.Under fis -> Under (List.concat_map target fis)
   in
   Fold { axis; side = move_side; moving = block; placement }
+
+let sink_terms st ~axis ~move_side ~tip =
+  Sink
+    { axis; side = move_side;
+      tip = faces_region st ~clip:(axis, move_side) (fun fi -> tip.(fi)) }
 
 let reverse_write st ~axis ~move_side ~tip ~inside ~keeps attempts =
   let moving mask = faces_region st ~clip:(axis, move_side) (fun fi -> mask.(fi)) in
