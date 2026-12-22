@@ -22,7 +22,7 @@ let make ~(cid : int) (g : Fold_state.t) ~(axis : Geom.line) ~(move_side : int)
           (Fold_state.reverse_changes cut)
       in
       match
-        Fan.make scored ~root:(Fold_state.reverse_root cut)
+        Fan.make scored ~vertices:[] ~root:(Fold_state.reverse_root cut)
           ~tip:(Fold_state.reverse_moved cut)
           ~names:(Array.make (Array.length role) None)
           ~role ~nelem:0

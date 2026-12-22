@@ -26,6 +26,7 @@ type t
 
 val make :
   Fold_state.t ->
+  vertices:Geom.point list ->
   root:int ->
   tip:bool array ->
   names:int option array ->
@@ -40,13 +41,15 @@ val make :
     face is the product of the reflections across the changing hinges on a
     path to it from a face that stays [hull2020, Def. 6.5]; a choice whose
     paths disagree does not close [hull2020, Thm. 6.6], and a choice that
-    moves no face of the tip is none. [names] gives per hinge the element
-    that names it, of [nelem], and [side k a b] orders the faces [a] and [b]
-    of a hinge element [k] names as (the face on the clockwise side of its
-    ray, the face across), or is [None] where it cannot tell. The letter of
-    an element holds at each hinge it names whose face on the clockwise side
-    lies above no such face of another hinge it names. [None] when no
-    choice closes. *)
+    moves no face of the tip is none. [vertices] are the paper points of
+    the vertices of a `flatten`, empty for every other verb; {!stackings}
+    reads them.
+    [names] gives per hinge the element that names it, of [nelem], and
+    [side k a b] orders the faces [a] and [b] of a hinge element [k] names as
+    (the face on the clockwise side of its ray, the face across), or is
+    [None] where it cannot tell. The letter of an element holds at each hinge
+    it names whose face on the clockwise side lies above no such face of
+    another hinge it names. [None] when no choice closes. *)
 
 val geometry : t -> (Fold_state.geometry, Fold_state.violation) result
 (** The faces and the changed hinges of the fan placed on the table. *)
@@ -66,4 +69,7 @@ val stackings : t -> conditions -> (Fold_state.t list, Fold_state.violation) res
 (** Every layer order of the fan that keeps the side of two overlapping
     faces of one unit, exchanged where the fan turns them over, and that
     satisfies [conditions] and the non-crossing conditions
-    ({!Fold_state.unit_orders}). *)
+    ({!Fold_state.unit_orders}). Under [Letters] the side of two faces of a
+    piece that turns over is open where every path between them inside the
+    piece crosses a folded crease that reaches a vertex, directly or through
+    other such creases that meet inside the sheet. *)

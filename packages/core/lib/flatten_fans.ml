@@ -773,7 +773,10 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     | None -> -1
   in
   let sgs =
-    match Fan.make st ~root ~tip ~names ~role ~nelem:nr ~side with
+    match
+      Fan.make st ~vertices:(Array.to_list pverts) ~root ~tip ~names ~role
+        ~nelem:nr ~side
+    with
     | Some fans -> Ok fans
     | None -> Error Collapse.e_kawasaki
   in

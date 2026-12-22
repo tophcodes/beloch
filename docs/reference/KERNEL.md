@@ -99,8 +99,9 @@ Three functions build the layer order of a state:
   faces, 12 folded hinges and 28 overlapping pairs, in which the four corner
   faces lie in a cycle. `Fold_state.unit_orders` states the
   known sides by the units of a fan: two faces of one unit keep their side,
-  exchanged where the face turns over, and the caller gives the side of two
-  faces of different units where it knows it. Every write that folds finds
+  exchanged where the face turns over, unless the caller leaves it open, and
+  the caller gives the side of two faces of different units where it knows
+  it. Every write that folds finds
   its layer order with it, through `Fan.stackings`: `flatten`, `squash`,
   `reverse`, `fold` and `unfold` (Fan, below).
 
@@ -285,7 +286,21 @@ motion form a unit, a piece, and the faces the fan leaves in place are one
 piece; `reverse` gives the units of its opening (Reverse, below). Two
 faces of one unit that overlap keep their side, exchanged where the motion
 turns the unit over. The side of two overlapping faces of different units
-is open. The letter of an element fixes the side of the two faces at
+is open.
+
+In a piece of a `flatten` that turns over, some sides are open too. The
+*reversible creases* of the piece are its folded creases that keep their
+angle and end, inside the sheet, at a vertex of the statement or at the end
+of another reversible crease. The side of two faces is open where every path
+between them inside the piece crosses a reversible crease, so such a crease
+can take the other letter. An open sink needs this: its ring of creases gives
+every layer of the sunk point the same motion, and each layer goes into its
+own pocket. Any other folded crease of the piece, such as the crease of a
+corner folded in before, keeps its letter, and the layers it joins turn over
+together. `squash` gives `Fan.make` no vertex, so its pieces have no
+reversible creases.
+
+The letter of an element fixes the side of the two faces at
 a hinge of its crease (Sectors, below), and the search decides the rest by
 the non-crossing conditions. A face of one piece can land between two faces
 of another: on a book fold with the rays marked on both layers, the upper

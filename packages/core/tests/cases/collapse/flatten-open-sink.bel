@@ -1,0 +1,43 @@
+@author "Claude (Anthropic)"
+
+; An open sink [lang2011secrets, p. 34]: the closed point of the preliminary
+; base goes down between the layers of the base. The sink line is one ring of
+; valley creases around the point, and every folded crease inside the ring
+; takes the other letter. All faces inside the ring move by one reflection,
+; and each layer goes into its own pocket (spec layer-order, "A verb gives
+; the units of its fan's layer search"). The letters leave one of the 11
+; states of flatten-sink-ambiguous.bel.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/4
+mark (perp --mid through .m) as --ring  ; the sink line, through every layer
+.pe = (--h & .mbc) * --ring             ; where it crosses the folded creases
+.pn = (--v & .mcd) * --ring
+.qd = (--bd & .d) * --ring
+.pw = (--v & .mda) * --ring
+.ps = (--h & .mab) * --ring
+.qb = (--bd & .b) * --ring
+
+flatten (fan at .pe (--ring & .qb & .pe valley) (--ring & .pe & .pn valley))
+        (fan at .pn (--ring & .pe & .pn valley) (--ring & .pn & .qd valley))
+        (fan at .qd (--ring & .pn & .qd valley) (--ring & .qd & .pw valley))
+        (fan at .pw (--ring & .qd & .pw valley) (--ring & .pw & .ps valley))
+        (fan at .ps (--ring & .pw & .ps valley) (--ring & .ps & .qb valley))
+        (fan at .qb (--ring & .ps & .qb valley) (--ring & .qb & .pe valley))
+        (staying .c .mbc)
+
+; assert steps = 4
+; assert --ring is valley
+; assert .c = (1, 1)
+; assert .mbc = (1, 1/2)
+; assert .o = (5/8, 5/8)

@@ -152,7 +152,7 @@ let own_hinges (ctx : Ctx.ctx) (st : Fold_state.t) ~(o : Geom.point)
     | None -> -1
   in
   let sgs =
-    Fan.make st ~root ~tip ~names ~role ~nelem:2
+    Fan.make st ~vertices:[] ~root ~tip ~names ~role ~nelem:2
       ~side:(fun _ a b ->
         match (clockwise a, clockwise b) with
         | true, false -> Some (a, b)

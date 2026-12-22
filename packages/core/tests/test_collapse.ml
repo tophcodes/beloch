@@ -566,7 +566,7 @@ let test_square_twist () =
   let g = Fold_state.flat ~hinges faces in
   let nf = Array.length faces in
   let sgs =
-    Fan.make g ~root:0
+    Fan.make g ~vertices:[] ~root:0
       ~tip:(Array.init nf (fun i -> i > 0))
       ~names:(Array.init 12 Option.some)
       ~role:(Array.make 12 Fan.Fold) ~nelem:12

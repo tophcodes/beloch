@@ -329,7 +329,9 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
           | Error msg -> local_err := msg :: !local_err)
         patterns
         (Collapse.collapse_all_patterns ?anchor:anchor_pv ?sectors
-           ~tip_rule:(tip_rule_for all_rays) st' es_geom ~over ~stayer ~patterns)
+           ~tip_rule:(tip_rule_for all_rays)
+           ~vertices:(if verb = "flatten" then [ pv ] else [])
+           st' es_geom ~over ~stayer ~patterns)
     in
     (if odd then
        let fixed = Collapse.sort_ccw o elems_geom in
