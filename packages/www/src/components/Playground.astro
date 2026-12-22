@@ -22,10 +22,10 @@ interface Props {
   seed?: string;
   // The FOLD JSON `seed` was rendered from (JSON.stringify'd). Optional — when
   // present, the client parses it directly (parseFold + render-svg only, no
-  // wasm) on mount to populate the scrubber immediately, without waiting for
-  // a Run click or the eval Worker's wasm boot.
+  // evaluator) on mount to populate the scrubber immediately, without waiting for
+  // a Run click or the eval Worker's start.
   seedFold?: string;
-  // When true, defer creating the eval Worker (and the 5.7 MB wasm module it
+  // When true, defer creating the eval Worker (and the bundle it
   // pulls) until the user actually clicks Run, instead of on mount. Optional
   // — default is today's eager boot.
   lazy?: boolean;
@@ -1431,7 +1431,7 @@ const codeLines = code ? code.split("\n").length : 0;
 
     // Lazy instances defer the eval Worker until the user actually clicks
     // Run — focusing or editing the code must not, on its own, kick off a run
-    // or pull in the wasm module.
+    // or pull in the evaluator.
     const lazy = root.dataset.lazy === "true";
 
     // Debug mode's state. It stands here because the run button's own update
@@ -2418,7 +2418,6 @@ const codeLines = code ? code.split("\n").length : 0;
       errorBox!.textContent = "";
       setErrorOn(editor, null);
     };
-    const showInfo = (message: string) => showDiagnostic(message, "note", null);
     const showError = (message: string) => showDiagnostic(message, "error", null);
     const showProgramError = (d: Extract<Diagnostic, { kind: "program" }>) =>
       d.line === null
@@ -2603,11 +2602,6 @@ const codeLines = code ? code.split("\n").length : 0;
         case "program":
           showProgramError(diagnostic);
           return;
-        case "native":
-          showInfo(
-            "This expression needs native evaluation (an irrational number via √/∛ beyond the browser fragment).",
-          );
-          return;
         case "timeout":
           showError("Evaluation aborted (timeout).");
           return;
@@ -2638,7 +2632,7 @@ const codeLines = code ? code.split("\n").length : 0;
             events.progress(e.data.total > 0 ? e.data.loaded / e.data.total : null);
             return;
           }
-          // The worker announces its instantiated wasm runtime
+          // The worker announces its loaded runtime
           // (public/beloch/eval-worker.js).
           if (e.data.ready) {
             events.ready();

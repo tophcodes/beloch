@@ -20,8 +20,8 @@ import {
 export * from "./backend";
 export * from "./ui";
 
-// Two separate limits. Spawning pulls the wasm evaluator over the network
-// (megabytes, once per visitor); the evaluation itself then runs locally. The
+// Two separate limits. Spawning pulls the evaluator over the network
+// (once per visitor); the evaluation itself then runs locally. The
 // evaluation limit starts only once the backend reports itself ready, so a
 // slow line stays distinguishable from a hung evaluator.
 export const LOAD_TIMEOUT_MS = 60000;
@@ -172,10 +172,6 @@ export function createEvaluator(options: EvaluatorOptions): Evaluator {
       return;
     }
     if (!envelope.ok) {
-      if (envelope.kind === "native") {
-        host.diagnostic({ kind: "native" });
-        return;
-      }
       host.diagnostic({
         kind: "program",
         message: envelope.message ?? "Unknown error.",
