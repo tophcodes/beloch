@@ -6,7 +6,7 @@
 
 type t = { cut : Fold_state.reverse_fan; fan : Fan.t }
 
-let make ~(cid : int) (g : Fold_state.t) ~(axis : Geom.line) ~(move_side : int)
+let make ?(reversible = false) ~(cid : int) (g : Fold_state.t) ~(axis : Geom.line) ~(move_side : int)
     ~(tip : bool array) ~(prov : State.provenance option) :
     (t, Fold_state.violation) result =
   match Fold_state.reverse_fan ~cid g ~axis ~move_side ~tip ~prov with
@@ -21,8 +21,20 @@ let make ~(cid : int) (g : Fold_state.t) ~(axis : Geom.line) ~(move_side : int)
           (fun changes -> if changes then Fan.Fold else Fan.Keep)
           (Fold_state.reverse_changes cut)
       in
+      let vertices =
+        if not reversible then []
+        else
+          List.concat
+            (List.mapi
+               (fun i changes ->
+                 if changes = Fan.Fold then
+                   let a, b = Fold_state.hinge_segment scored i in
+                   [ a; b ]
+                 else [])
+               (Array.to_list role))
+      in
       match
-        Fan.make scored ~vertices:[] ~root:(Fold_state.reverse_root cut)
+        Fan.make scored ~vertices ~root:(Fold_state.reverse_root cut)
           ~tip:(Fold_state.reverse_moved cut)
           ~names:(Array.make (Array.length role) None)
           ~role ~nelem:0
@@ -33,6 +45,11 @@ let make ~(cid : int) (g : Fold_state.t) ~(axis : Geom.line) ~(move_side : int)
       (* a reflection across one line closes every path, so the motion of
          the tip always exists *)
       | Some [] | None -> Error (Fold_state.Hinge_not_closed 0))
+
+let cut (f : t) : Fold_state.reverse_fan = f.cut
+
+let stackings (f : t) ~(sides : int -> int -> bool option) =
+  Fan.stackings f.fan (Fan.Sides sides)
 
 let fold_opening (f : t) ~(blocks : (bool array * Fold_state.placement) list) =
   Fan.stackings f.fan (Fan.Opening (f.cut, blocks))

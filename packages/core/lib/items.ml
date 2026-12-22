@@ -117,7 +117,7 @@ let sides_of toward moving : sides =
   { s_toward = Option.map fst !toward; s_moving = Option.map fst !moving;
     s_spans = { toward_span = Option.map snd !toward; moving_span = Option.map snd !moving } }
 
-(* ---- the six verbs, and the binding of a construction ---- *)
+(* ---- the verbs, and the binding of a construction ---- *)
 
 (* A name with -- holds a crease (spec names,
    "A name with two dashes holds a crease or a paper edge"), so [--l = (…)]
@@ -357,6 +357,34 @@ let squash (items : raw_item list) (out : output) (span : Error.span) : stmt =
   | None ->
       Error.fail span
         "squash needs its alignment item: (--l onto --m) or (--l onto .p)"
+
+(* `sink` takes the sink line, the point that goes in, and an `over` or
+   `under` per flap the point does not straddle (spec sink). *)
+let sink (items : raw_item list) (out : output) (span : Error.span) : stmt =
+  let verb = "sink" in
+  let axis = ref None and moving = ref None and places = ref [] in
+  List.iter
+    (fun it ->
+      if not (axis_item verb axis it) then
+        match it with
+        | RiMoving (FlapPoint po, sp) -> slot verb "moving" moving sp (po, sp)
+        | RiMoving (_, sp) ->
+            Error.fail ~hint:"write (moving .o) with the closed point .o" sp
+              "sink pushes a point in; moving names that point"
+        | RiPlace (d, fa, sp) -> places := (d, fa, sp) :: !places
+        | it -> refuse verb it)
+    items;
+  let axis = need_axis verb axis span in
+  match !moving with
+  | None ->
+      Error.fail ~hint:"write (moving .o) with the closed point .o" span
+        "sink needs the point that goes in"
+  | Some (point, sp) ->
+      Sink
+        ( out, axis,
+          { point; places = List.rev !places;
+            sspans = { toward_span = None; moving_span = Some sp } },
+          span )
 
 let flip (items : raw_item list) (out : output) (span : Error.span) : stmt =
   (match items with

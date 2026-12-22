@@ -87,6 +87,7 @@ type terms =
     }
   | Reverse of { axis : Geom.line; side : int; inside : bool; tip : region }
   | Flatten of { point : Geom.point }
+  | Sink of { axis : Geom.line; side : int; tip : region }
 
 type detail =
   | Spine of {
@@ -102,6 +103,7 @@ type detail =
       suggestion : string option;
           (** where several states remain, the item the hint names for this one *)
     }
+  | Layers  (** a state told apart from the others by its layer order alone *)
 
 type state_candidate = {
   state : Fold_state.t option;
@@ -175,6 +177,10 @@ val fold_terms :
   terms
 (** The terms of a fold that reflects the parents in [moving] across [axis]
     in the state it reads. *)
+
+val sink_terms :
+  Fold_state.t -> axis:Geom.line -> move_side:int -> tip:bool array -> terms
+(** The terms of a sink that turns the material of [tip] beyond [axis]. *)
 
 val reverse_write :
   Fold_state.t ->

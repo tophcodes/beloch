@@ -1,0 +1,20 @@
+@author "Claude (Anthropic)"
+
+; .a lies on the topmost layer. A point over it would lie on the whole base,
+; which one `fold` writes.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/4
+
+sink (perp --mid through .m) (moving .o) (over .a)
+
+; expect error ".a holds the topmost layer at the line; a sunk point lies under it"

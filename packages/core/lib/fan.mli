@@ -42,7 +42,8 @@ val make :
     path to it from a face that stays [hull2020, Def. 6.5]; a choice whose
     paths disagree does not close [hull2020, Thm. 6.6], and a choice that
     moves no face of the tip is none. [vertices] are the paper points of
-    the vertices of a `flatten`, empty for every other verb; {!stackings}
+    the vertices of a `flatten` and the ends of the creases of a `sink`,
+    empty for every other verb; {!stackings}
     reads them.
     [names] gives per hinge the element that names it, of [nelem], and
     [side k a b] orders the faces [a] and [b] of a hinge element [k] names as
@@ -57,19 +58,22 @@ val geometry : t -> (Fold_state.geometry, Fold_state.violation) result
 (** What the verb fixes of the layer order. [Letters valley]: the units are
     the pieces, the faces of one motion, the faces that stay forming one
     piece, and [valley.(k)] is the letter of element [k] (spec layer-order,
-    "A verb gives the units of its fan's layer search"). [Opening (cut,
+    "A verb gives the units of its fan's layer search"). [Sides s]: the same
+    units, and [s i j] says whether face [i] lies above face [j] of another
+    piece, [None] where the search decides. [Opening (cut,
     blocks)]: the fan of [cut], at the point at infinity of its axis, with
     [blocks] placed as {!Fold_state.fold_opening} places them; the units are
     the faces that stay and each block. *)
 type conditions =
   | Letters of bool array
+  | Sides of (int -> int -> bool option)
   | Opening of Fold_state.reverse_fan * (bool array * Fold_state.placement) list
 
 val stackings : t -> conditions -> (Fold_state.t list, Fold_state.violation) result
 (** Every layer order of the fan that keeps the side of two overlapping
     faces of one unit, exchanged where the fan turns them over, and that
     satisfies [conditions] and the non-crossing conditions
-    ({!Fold_state.unit_orders}). Under [Letters] the side of two faces of a
+    ({!Fold_state.unit_orders}). Under [Letters] and [Sides] the side of two faces of a
     piece that turns over is open where every path between them inside the
     piece crosses a folded crease that reaches a vertex, directly or through
     other such creases that meet inside the sheet. *)

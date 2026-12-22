@@ -617,30 +617,34 @@ let opening_items (ctx : Ctx.ctx) (st : Fold_state.t)
   ^ String.concat " or "
       (List.map (fun a -> Option.value (item a) ~default:"(no letter tells it apart)") reps)
 
+(* The line a verb folds a tip along, from its axis item: the crease id it
+   scores under, the binding step, the axis, the record of the crease, the
+   side that folds over where the side items fix it, and the implied
+   anchor. *)
+let tip_axis (ctx : Ctx.ctx) ~(verb : string) (out : Ast.output) (m : Ast.markable)
+    (sides : Ast.sides) (span : Error.span) =
+  match resolve_markable ctx span out ~fold:true sides m with
+  | `Fresh (cid, bind_out, axis, prov, side, implied) ->
+      (cid, bind_out, axis, prov, side, implied)
+  | `Existing lo ->
+      (match lo with Ast.LNamed cr -> ignore (lookup_crease ctx cr) | _ -> ());
+      let axis = Resolve.resolve_line ctx lo in
+      let side = Axiom.fold_side_of_line ctx span axis sides in
+      let cid, check_axis, bind_out =
+        crease_id_for ctx out ~fresh:Fold_state.fresh_crease_id
+      in
+      check_axis axis;
+      let prov : State.provenance option =
+        Some { State.axiom = verb; sources = [ Resolve.lstr lo ]; span;
+               name = None; stmt = Ctx.stmt_index ctx }
+      in
+      (cid, bind_out, axis, prov, side, None)
+
 let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     (rs : Ast.reverse_spec) (span : Error.span) : unit =
   let sides = { Ast.s_toward = rs.Ast.rtoward; s_moving = rs.Ast.rmoving; s_spans = rs.Ast.rspans } in
   let cid, bind_out, axis, prov, side, implied =
-    match resolve_markable ctx span out ~fold:true sides m with
-    | `Fresh (cid, bind_out, axis, prov, side, implied) ->
-        (cid, bind_out, axis, prov, side, implied)
-    | `Existing lo ->
-        (match lo with
-        | Ast.LNamed cr ->
-            ignore
-              (lookup_crease ctx cr)
-        | _ -> ());
-        let axis = Resolve.resolve_line ctx lo in
-        let side = Axiom.fold_side_of_line ctx span axis sides in
-        let cid, check_axis, bind_out =
-          crease_id_for ctx out ~fresh:Fold_state.fresh_crease_id
-        in
-        check_axis axis;
-        let prov : State.provenance option =
-          Some { State.axiom = "reverse"; sources = [ Resolve.lstr lo ]; span;
-                 name = None; stmt = Ctx.stmt_index ctx }
-        in
-        (cid, bind_out, axis, prov, side, None)
+    tip_axis ctx ~verb:"reverse" out m sides span
   in
   (* the tip: the flap of the anchor, or with no anchor the material on the
      side the side items fixed *)

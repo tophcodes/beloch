@@ -41,6 +41,24 @@ val eval_unfold :
     spec folds,
     "unfold turns its layers as one block and opens the hinges on the axis"). *)
 
+val tip_axis :
+  Ctx.ctx ->
+  verb:string ->
+  Ast.output ->
+  Ast.markable ->
+  Ast.sides ->
+  Error.span ->
+  int
+  * (Ctx.crease_val -> unit)
+  * Geom.line
+  * State.provenance option
+  * int option
+  * Ast.point_operand option
+(** The line `reverse` and `sink` fold a tip along: the crease id the write
+    scores under, the binding step of its output clause, the TABLE-space axis,
+    the record of the crease, the side that folds over where the side items
+    fix it, and the point a construction implies as anchor. *)
+
 val eval_reverse :
   Ctx.ctx ->
   Ast.output ->

@@ -1,0 +1,26 @@
+@author "Claude (Anthropic)"
+
+; A point sunk twice, the state of collapse/flatten-open-sink-twice.bel. The
+; second line turns the whole sunk point over, and the first crease takes the
+; other letter.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/8
+
+sink (perp --mid through .m) (moving .o) as --s1
+.m2 = free on (--h & .mbc) from .mbc at 1/4
+sink (perp --mid through .m2) (moving .o) as --s2
+
+; assert steps = 5
+; assert --s1 is mountain
+; assert --s2 is valley

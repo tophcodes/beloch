@@ -146,6 +146,16 @@ type reverse_spec = {
   rspans : side_spans;
 }
 
+(* sink <markable> (moving .o) [(over|under <flap>)…]: the closed point of .o
+   beyond the line goes in between the layers; an `over` or `under` says on
+   which side of a flap it lies, and it straddles every other flap (spec sink,
+   "over and under place the sunk point beside a flap"). *)
+type sink_spec = {
+  point : point_operand;
+  places : (place_dir * flap_arg * Error.span) list;
+  sspans : side_spans;
+}
+
 (* A collapse element's M/V constraint: a bare element is
    unconstrained: the solver assigns its M/V. `mountain`/`valley`
    pin it explicitly. Distinct from [direction] (Mark/Fold's own two-state
@@ -301,6 +311,9 @@ type stmt =
          or a point; a fan at the spine's vertex (spec squash,
          "squash takes a bare alignment of its spine"; spec multifold,
          "A fan moves each piece by the changing hinges on its paper path") *)
+  | Sink of output * markable * sink_spec * Error.span
+      (* sink (<construction>|(--l)) (moving .o) [(over|under <flap>)…]: the
+         closed point goes in between its layers along the line *)
   | Flatten of output * collapse_elem list * (flap_arg * flap_arg) list
                 * point_operand list option * point_operand option * Error.span
       (* flatten <items>: single-vertex multi-crease fold, ONE solver
