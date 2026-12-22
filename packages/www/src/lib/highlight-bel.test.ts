@@ -68,6 +68,7 @@ test("no token in a program covering every head word renders unclassified", asyn
     "mark (perp --l through .p)",
     "flatten (--l valley) (moving [.a .b])",
     "squash (--h & --da onto --ac) as --s",
+    "sink (through .m .n) (moving .o) (over .b) (under .d) as --s",
     "; a trailing comment",
   ].join("\n");
   const html = await highlightBel(src);
