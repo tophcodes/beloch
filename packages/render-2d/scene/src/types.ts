@@ -214,7 +214,8 @@ export type WriteTerms =
       target: Region | null;                                   // for over and under
     }
   | { write: "reverse"; axis: LineCoeffs; side: number; kind: "inside" | "outside"; tip: Region }
-  | { write: "flatten"; point: Vec2 };
+  | { write: "flatten"; point: Vec2 }
+  | { write: "sink"; axis: LineCoeffs; side: number; tip: Region };
 export interface WriteCandidate {
   frame: Frame | null;                                       // the candidate state; null where none exists
   removedBy: WriteRemoval | null;

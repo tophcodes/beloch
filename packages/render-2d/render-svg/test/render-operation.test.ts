@@ -70,5 +70,13 @@ test("the candidates of a fold's statement are its construction's lines", async 
 
 test("a statement that runs no write says so", async () => {
   const scene = parseFold(await fixture("trace-tuck.fold"));
-  expect(() => renderOperation(scene, { statement: 1 })).toThrow("runs no fold, reverse or flatten");
+  expect(() => renderOperation(scene, { statement: 1 })).toThrow("runs no fold, reverse, flatten or sink");
+});
+
+test("a sink's operation view draws the axis and the sunk point", async () => {
+  const scene = parseFold(await fixture("trace-sink.fold"));
+  const s = renderOperation(scene).toString();
+  expect(count(s, /data-kind="tip-outline"/g) + count(s, /data-kind="tip"/g)).toBeGreaterThanOrEqual(1);
+  expect(count(s, /data-kind="axis"/g)).toBeGreaterThanOrEqual(1);
+  expect(s).toContain("sink");
 });

@@ -2,8 +2,9 @@
 // first is the state the write read with the terms of the write's definition
 // on it (docs/reference/MODEL.md, §5): the axis, the moving set and the target of a
 // fold; the axis, the tip, the spine, the halves and the bodies of a reverse
-// fold; the vertex, the rays and the stayer of a flatten. The second is the
-// state the write yields. Reads `beloch:trace` (docs/reference/FOLD.md, "The trace").
+// fold; the vertex, the rays and the stayer of a flatten; the axis and the sunk
+// point of a sink. The second is the state the write yields. Reads
+// `beloch:trace` (docs/reference/FOLD.md, "The trace").
 import type { FoldScene, Frame, Region, Segment, Vec2, WriteCandidate, WriteEntry } from "@beloch/scene";
 import { SceneError } from "@beloch/scene";
 import { createDoc, el, SvgDoc } from "./svgdoc";
@@ -29,7 +30,7 @@ export function writeEntry(scene: FoldScene, statement?: number): WriteEntry {
   const target =
     statement ?? scene.error?.statement ?? scene.writeTrace[scene.writeTrace.length - 1]!.statement;
   const entry = scene.writeTrace.find((e) => e.statement === target);
-  if (!entry) throw new SceneError(`statement ${target} runs no fold, reverse or flatten`);
+  if (!entry) throw new SceneError(`statement ${target} runs no fold, reverse, flatten or sink`);
   return entry;
 }
 
@@ -205,6 +206,9 @@ function termNodes(entry: WriteEntry, faces: Vec2[][], lay: Layout, theme: Theme
     if (!shown?.halves) nodes.push(...regionNodes(t.tip, paint(theme, 0), lay, "tip"));
     if (shown) nodes.push(...candidateNodes(entry, shown, faces, lay, theme));
     nodes.push(...axisNodes(t.axis, faces, lay, theme));
+  } else if (t.write === "sink") {
+    nodes.push(...regionNodes(t.tip, paint(theme, 0), lay, "tip"));
+    nodes.push(...axisNodes(t.axis, faces, lay, theme));
   } else if (shown) {
     nodes.push(...candidateNodes(entry, shown, faces, lay, theme));
   }
@@ -215,7 +219,7 @@ function termCaption(entry: WriteEntry): string {
   const t = entry.terms;
   if (t.write === "fold") return `fold · ${t.placement}`;
   if (t.write === "reverse") return `reverse · ${t.kind}`;
-  return "flatten";
+  return t.write;
 }
 
 export function renderOperation(scene: FoldScene, opts: OperationOptions = {}): SvgDoc {
