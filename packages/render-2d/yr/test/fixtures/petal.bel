@@ -25,4 +25,5 @@ flatten (fan (--s1 & .sr) (map .sr onto --mid through .a valley) as .e1)
         (fan (--s1 & .sl) (map .sl onto --mid through .a valley) as .e2)
         (staying .o)
 
+@yr:view "bottom"
 @say "The petal fold."

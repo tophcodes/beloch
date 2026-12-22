@@ -5,3 +5,4 @@ export * from "./render";
 export * from "./creases";
 export * from "./rotation";
 export * from "./open";
+export * from "./view";

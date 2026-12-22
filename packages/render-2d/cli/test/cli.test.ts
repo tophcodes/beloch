@@ -159,3 +159,12 @@ test("CLI: --view yr draws one panel per step and reports a split step as a hint
   expect(await book.exited).toBe(0);
   expect(await new Response(book.stderr).text()).toContain("hint: ");
 });
+
+test("CLI: --view yr reports a yr key it does not know as a hint with its line", async () => {
+  const fold = JSON.parse(await Bun.file(new URL("../../yr/test/fixtures/petal.fold", import.meta.url)).text());
+  fold["beloch:annotations"].find((a: { key: string }) => a.key === "view").key = "veiw";
+  const p = Bun.spawn(["bun", CLI, "-", "--view", "yr"], { stdin: new Blob([JSON.stringify(fold)]), stderr: "pipe" });
+  await new Response(p.stdout).text();
+  expect(await p.exited).toBe(0);
+  expect(await new Response(p.stderr).text()).toMatch(/hint: .*yr:veiw.* line 28/);
+});
