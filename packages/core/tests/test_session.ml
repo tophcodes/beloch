@@ -91,6 +91,23 @@ let test_unit_edit_under_credits () =
   let got = fold_str (Session.eval s ~filename:"t.bel" (program "cm")) in
   Alcotest.(check string) "edited unit == cold eval" (full (program "cm")) got
 
+(* the FOLD output carries the span of every statement and reference, so an
+   edit that only moves text changes it *)
+let test_moved_text () =
+  let src = "paper square\nmark (through .a .c) as --ac\nmark (map .a onto .b) as --m\n" in
+  List.iter
+    (fun (name, moved) ->
+      let s = Session.create () in
+      ignore (Session.eval s ~filename:"t.bel" src);
+      let got = fold_str (Session.eval s ~filename:"t.bel" moved) in
+      Alcotest.(check string) name (full moved) got)
+    [ ( "blank lines above the statements",
+        "paper square\n\n\nmark (through .a .c) as --ac\nmark (map .a onto .b) as --m\n" );
+      ( "a comment between two statements",
+        "paper square\nmark (through .a .c) as --ac\n; half\nmark (map .a onto .b) as --m\n" );
+      ( "spaces inside a statement",
+        "paper square\nmark (through   .a .c) as --ac\nmark (map .a onto .b) as --m\n" ) ]
+
 let () =
   Alcotest.run "session"
     [ ( "incremental",
@@ -101,4 +118,5 @@ let () =
           Alcotest.test_case "resume-byte-identical-many-named" `Quick
             test_resume_byte_identical_many_named;
           Alcotest.test_case "paper-edit-under-credits" `Quick test_paper_edit_under_credits;
-          Alcotest.test_case "unit-edit-under-credits" `Quick test_unit_edit_under_credits ] ) ]
+          Alcotest.test_case "unit-edit-under-credits" `Quick test_unit_edit_under_credits;
+          Alcotest.test_case "moved-text" `Quick test_moved_text ] ) ]
