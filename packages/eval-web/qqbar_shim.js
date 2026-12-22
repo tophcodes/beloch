@@ -248,3 +248,18 @@ function ml_qqbar_roots_qqbar_poly(coeffs) {
   var handles = qqbar_split_lines(qqbar_read_and_free_str(ptr)).map(Number);
   return [0, qqbar_ocaml_array(handles.map(qqbar_box))]; // Some arr
 }
+
+// p(x) for a polynomial p with rational coefficients, given low-first, by
+// Horner's rule over the operations above. The native stub makes one FLINT
+// call instead, which is faster; the wasm module exports no such call.
+//Provides: ml_qqbar_evaluate_fmpq_poly
+//Requires: caml_string_of_jsstring, ml_qqbar_of_q, ml_qqbar_add, ml_qqbar_mul
+function ml_qqbar_evaluate_fmpq_poly(coeffs, x) {
+  var i = coeffs.length - 1;
+  if (i < 1) return ml_qqbar_of_q(caml_string_of_jsstring("0"));
+  var acc = ml_qqbar_of_q(coeffs[i]);
+  for (i--; i >= 1; i--) {
+    acc = ml_qqbar_add(ml_qqbar_mul(acc, x), ml_qqbar_of_q(coeffs[i]));
+  }
+  return acc;
+}
