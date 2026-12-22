@@ -1,0 +1,36 @@
+@author "Claude (Anthropic)"
+
+; The sink of flatten-open-sink.bel without letters on the ring. Its 11
+; states are the nine sinks of a point with four ridges [lang2011secrets,
+; Fig. 2.47] and the two folds that lay the whole point in front of the base
+; or behind it.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/4
+mark (perp --mid through .m) as --ring  ; the sink line, through every layer
+.pe = (--h & .mbc) * --ring             ; where it crosses the folded creases
+.pn = (--v & .mcd) * --ring
+.qd = (--bd & .d) * --ring
+.pw = (--v & .mda) * --ring
+.ps = (--h & .mab) * --ring
+.qb = (--bd & .b) * --ring
+
+flatten (fan at .pe (--ring & .qb & .pe) (--ring & .pe & .pn))
+        (fan at .pn (--ring & .pe & .pn) (--ring & .pn & .qd))
+        (fan at .qd (--ring & .pn & .qd) (--ring & .qd & .pw))
+        (fan at .pw (--ring & .qd & .pw) (--ring & .pw & .ps))
+        (fan at .ps (--ring & .pw & .ps) (--ring & .ps & .qb))
+        (fan at .qb (--ring & .ps & .qb) (--ring & .qb & .pe))
+        (staying .c .mbc)
+
+; expect error "flatten is ambiguous: 11 realizations"

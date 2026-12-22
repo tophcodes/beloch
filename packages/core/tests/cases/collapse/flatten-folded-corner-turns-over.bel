@@ -1,0 +1,20 @@
+@author "Claude (Anthropic)"
+
+; The corner .a folds in before the sheet collapses into the preliminary
+; base, and lies on a piece that turns over. Its crease --k reaches no vertex
+; of the flatten, so the corner turns over with its piece and stays on the
+; same side of it: the flatten has one state, as without the corner.
+
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+mark (map --da onto --bc) as --v
+.x = free on --ab from .a at 1/8
+.y = free on --da from .a at 1/8
+fold (through .x .y) (moving .a) as --k
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab)
+  (--bd & .b mountain) (--bd & .d) (staying .c)
+
+; assert steps = 2
+; assert --k is valley

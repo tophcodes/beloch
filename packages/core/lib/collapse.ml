@@ -299,12 +299,23 @@ let anchor_faces (g : Fold_state.t) (o : Geom.point)
       let cl = Fold_state.coplanar_clusters g in
       Array.init nf (fun i -> !top >= 0 && cl.(i) = cl.(!top))
 
-(* Whether the anchor flap surrounds the vertex on the paper: its paper point
-   under [o] lies inside the sheet and on no folded hinge. Only there do the
-   rays close a loop on the paper around one point, and Kawasaki's and
-   Maekawa's conditions at [o] apply; elsewhere [Fold_state.make] checks
-   that the paper paths close (spec multifold,
+(* Whether the paper around the point [p] is flat: [p] lies inside the sheet
+   and on no folded hinge. Only there do the rays close a loop on the paper
+   around one point, and Kawasaki's and Maekawa's conditions apply; elsewhere
+   [Fold_state.make] checks that the paper paths close (spec multifold,
    "The closure condition at the vertex applies inside the sheet"). *)
+let flat_around (g : Fold_state.t) (p : Geom.point) : bool =
+  (not (Fold_state.on_raw_edge g p))
+  && not
+       (List.exists
+          (fun k ->
+            let h = (Fold_state.hinges g).(k) in
+            Num.sign h.Fold_state.angle <> 0
+            && Geom.on_segment (Fold_state.hinge_segment g k) p)
+          (List.init (Array.length (Fold_state.hinges g)) Fun.id))
+
+(* Whether the anchor flap surrounds the vertex on the paper: the paper is
+   flat around its point under [o]. *)
 let surrounded (g : Fold_state.t) (o : Geom.point) (anchor : bool array) :
     bool =
   let nf = Array.length anchor in
@@ -315,21 +326,11 @@ let surrounded (g : Fold_state.t) (o : Geom.point) (anchor : bool array) :
       && Geom.in_convex_polygon (Fold_state.table_polygon_ccw g i) o
     then under := i
   done;
-  if !under < 0 then true
-  else
-    let p =
-      Isometry.apply_point
-        (Isometry.inverse (Fold_state.face_iso2 g !under))
-        o
-    in
-    (not (Fold_state.on_raw_edge g p))
-    && not
-         (List.exists
-            (fun k ->
-              let h = (Fold_state.hinges g).(k) in
-              Num.sign h.Fold_state.angle <> 0
-              && Geom.on_segment (Fold_state.hinge_segment g k) p)
-            (List.init (Array.length (Fold_state.hinges g)) Fun.id))
+  !under < 0
+  || flat_around g
+       (Isometry.apply_point
+          (Isometry.inverse (Fold_state.face_iso2 g !under))
+          o)
 
 (* The rays of the fan, one per direction from [o] in CCW order, each with
    the first element pointing that way. Elements of different creases that
@@ -416,7 +417,8 @@ let tip_of (g : Fold_state.t) ~(sec : int array) ~(anchor : bool array) :
    an element names, which keeps or opens, and a hinge on a ray that no
    element names, which keeps or changes (spec multifold, "The fan tries
    each hinge no item fixes both ways"). *)
-let mk_sector_geoms ?tip_rule (g : Fold_state.t) ~(o : Geom.point)
+let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
+    (g : Fold_state.t) ~(o : Geom.point)
     ~(rays : (Geom.point * elem) array) ~(es : elem array)
     ~(faces : Geom.point array array) ~(nf : int) ~(anchor : bool array) :
     (Fan.t list, string) result =
@@ -510,7 +512,7 @@ let mk_sector_geoms ?tip_rule (g : Fold_state.t) ~(o : Geom.point)
     !found
   in
   match
-    Fan.make g ~root ~tip ~names ~role ~nelem:(Array.length es)
+    Fan.make g ~vertices ~root ~tip ~names ~role ~nelem:(Array.length es)
       ~side:(fun k a b ->
         let l = (elem_ray.(k) - 1 + n) mod n in
         if sec.(a) = l then Some (a, b)
@@ -601,8 +603,9 @@ let runs_of_sector sgs ~(valley : bool array) ~(over : (int * int) list) =
    each element, in [es] order. Returns one result per pattern,
    parallel to [patterns], not ranked by the outline: the caller ranks the
    states of all its patterns together. Maekawa's parity applies where the anchor
-   surrounds the vertex. *)
-let collapse_all_patterns ?anchor ?sectors:only ?tip_rule (g : Fold_state.t)
+   surrounds the vertex. [vertices] are the vertices [Fan.make] takes. *)
+let collapse_all_patterns ?anchor ?sectors:only ?tip_rule ?(vertices = [])
+    (g : Fold_state.t)
     (es : elem list) ~(over : (int * int) list) ~(stayer : stayer)
     ~(patterns : bool list list) : (Fold_state.t list, string) result list =
   match fan_setup ?anchor g es ~stayer with
@@ -618,7 +621,7 @@ let collapse_all_patterns ?anchor ?sectors:only ?tip_rule (g : Fold_state.t)
       let sgs =
         List.map
           (fun s0 ->
-            mk_sector_geoms ?tip_rule g ~o ~rays:(rotate_rays rays s0) ~es
+            mk_sector_geoms ?tip_rule ~vertices g ~o ~rays:(rotate_rays rays s0) ~es
               ~faces ~nf ~anchor)
           sectors
       in

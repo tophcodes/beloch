@@ -1,0 +1,38 @@
+@author "Claude (Anthropic)"
+
+; The closed point of the preliminary base folds over whole, along a ring
+; through every layer. The letters alternate around the ring, since the layers
+; lie face up and face down in turn. At .qb and .qd the ring crosses the
+; folded crease --bd, so its two halves there may take different letters.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/4
+mark (perp --mid through .m) as --ring  ; the sink line, through every layer
+.pe = (--h & .mbc) * --ring             ; where it crosses the folded creases
+.pn = (--v & .mcd) * --ring
+.qd = (--bd & .d) * --ring
+.pw = (--v & .mda) * --ring
+.ps = (--h & .mab) * --ring
+.qb = (--bd & .b) * --ring
+
+flatten (fan at .pe (--ring & .qb & .pe valley) (--ring & .pe & .pn mountain))
+        (fan at .pn (--ring & .pe & .pn mountain) (--ring & .pn & .qd valley))
+        (fan at .qd (--ring & .pn & .qd valley) (--ring & .qd & .pw mountain))
+        (fan at .pw (--ring & .qd & .pw mountain) (--ring & .pw & .ps valley))
+        (fan at .ps (--ring & .pw & .ps valley) (--ring & .ps & .qb mountain))
+        (fan at .qb (--ring & .ps & .qb mountain) (--ring & .qb & .pe valley))
+        (staying .c .mbc)
+
+; assert steps = 4
+; assert .c = (1, 1)
+; assert .o = (5/8, 5/8)

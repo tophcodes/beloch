@@ -1,0 +1,55 @@
+@author "Claude (Anthropic)"
+
+; A point sunk twice: the open sink of flatten-open-sink.bel with its ring at
+; half the depth, then a second open sink on a ring farther from the point. The
+; second sink turns the whole sunk point over, the first ring in it, and the
+; first ring takes the other letter: its creases reach the second ring along
+; the folded creases between the two.
+
+paper square
+.mab = free on --ab from .a
+.mbc = free on --bc from .b
+.mcd = free on --cd from .c
+.mda = free on --da from .d
+fold (map .a onto .c) as --bd           ; triangle
+reverse (map .b onto .c) as --h         ; preliminary base
+reverse (map .d onto .c) as --v
+.o = --h * --v                          ; the closed point
+
+mark (through .c .o) as --mid
+.m = free on (--h & .mbc) from .o at 1/8
+mark (perp --mid through .m) as --ring  ; the sink line, through every layer
+.pe = (--h & .mbc) * --ring             ; where it crosses the folded creases
+.pn = (--v & .mcd) * --ring
+.qd = (--bd & .d) * --ring
+.pw = (--v & .mda) * --ring
+.ps = (--h & .mab) * --ring
+.qb = (--bd & .b) * --ring
+
+flatten (fan at .pe (--ring & .qb & .pe valley) (--ring & .pe & .pn valley))
+        (fan at .pn (--ring & .pe & .pn valley) (--ring & .pn & .qd valley))
+        (fan at .qd (--ring & .pn & .qd valley) (--ring & .qd & .pw valley))
+        (fan at .pw (--ring & .qd & .pw valley) (--ring & .pw & .ps valley))
+        (fan at .ps (--ring & .pw & .ps valley) (--ring & .ps & .qb valley))
+        (fan at .qb (--ring & .ps & .qb valley) (--ring & .qb & .pe valley))
+        (staying .c .mbc)
+
+.m2 = free on (--h & .mbc) from .mbc at 1/4
+mark (perp --mid through .m2) as --ring2
+.te = (--h & .mbc) * --ring2
+.tw = (--v & .mda) * --ring2
+.tn = (--v & .mcd) * --ring2
+.ts = (--h & .mab) * --ring2
+.ub = (--bd & .b) * --ring2
+.ud = (--bd & .d) * --ring2
+flatten (fan at .te (--ring2 & .ub & .te valley) (--ring2 & .te & .tn valley))
+        (fan at .tn (--ring2 & .te & .tn valley) (--ring2 & .tn & .ud valley))
+        (fan at .ud (--ring2 & .tn & .ud valley) (--ring2 & .ud & .tw valley))
+        (fan at .tw (--ring2 & .ud & .tw valley) (--ring2 & .tw & .ts valley))
+        (fan at .ts (--ring2 & .tw & .ts valley) (--ring2 & .ts & .ub valley))
+        (fan at .ub (--ring2 & .ts & .ub valley) (--ring2 & .ub & .te valley))
+        (staying .c .mbc)
+
+; assert steps = 5
+; assert --ring is mountain
+; assert --ring2 is valley

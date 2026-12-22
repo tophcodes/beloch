@@ -1,0 +1,40 @@
+@author "Claude (Anthropic)"
+
+; The open sink of the waterbomb base's closed point: the ring runs through
+; the four folded half-diagonals and the two folded halves of --h.
+
+paper square
+.mbc = free on --bc from .b
+.mda = free on --da from .d
+.mab = free on --ab from .a
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+.o = --ac * --bd
+.m = free on --ac from .a at 3/8
+
+flatten (--ac & .a valley) (--ac & .c valley) (--bd & .b valley) (--bd & .d valley)
+  (--h & --bc mountain) (--h & --da mountain) (staying .a .b)   ; waterbomb base
+
+mark (through .mab .o) as --mid
+mark (perp --mid through .m) as --ring  ; the sink line, through every layer
+.pa = (--ac & .a) * --ring
+.pc = (--ac & .c) * --ring
+.pb = (--bd & .b) * --ring
+.pd = (--bd & .d) * --ring
+.qe = (--h & .mbc) * --ring
+.qw = (--h & .mda) * --ring
+
+flatten (fan at .pa (--ring & .qw & .pa valley) (--ring & .pa & .pb valley))
+        (fan at .pb (--ring & .pa & .pb valley) (--ring & .pb & .qe valley))
+        (fan at .qe (--ring & .pb & .qe valley) (--ring & .qe & .pc valley))
+        (fan at .pc (--ring & .qe & .pc valley) (--ring & .pc & .pd valley))
+        (fan at .pd (--ring & .pc & .pd valley) (--ring & .pd & .qw valley))
+        (fan at .qw (--ring & .pd & .qw valley) (--ring & .qw & .pa valley))
+        (staying .a .b)
+
+; assert steps = 2
+; assert --ring is valley
+; assert .a = (0, 0)
+; assert .b = (1, 0)
+; assert .o = (1/2, 1/4)

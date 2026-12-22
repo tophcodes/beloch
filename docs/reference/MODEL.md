@@ -1558,6 +1558,17 @@ and the constraints:
   item orders the faces of its two points");
 - the stayer, which only fixes where the result lies on the table.
 
+Two overlapping pieces with one motion keep their order, reversed where the
+motion turns them over, with one exception (spec `layer-order`, "A verb
+gives the units of its fan's layer search"). A *reversible crease* is a
+folded hinge that does not change, joins two pieces of one motion that turns
+them over, and ends inside the sheet at a vertex of the write or at the end
+of another reversible crease. Where every path on the paper between two
+pieces, through pieces of the same motion and across hinges that do not
+change, crosses a reversible crease, $\lambda'$ orders the two pieces either
+way. In an open sink every folded crease of the sunk point inside the sink
+line is a reversible crease and takes the other letter.
+
 A ray may run along hinges of $T$ that are already folded, as the spine of
 a reverse fold does ([#def-reverse]). Such a hinge *stays* when it keeps
 its angle and its letter, *turns* when it keeps its angle and takes the

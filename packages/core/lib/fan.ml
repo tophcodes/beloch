@@ -16,15 +16,79 @@ type t = {
   flips : bool array;
   letters : (int * int * int * bool) list;
   before : Fold_state.t;
+  parted : (int -> int -> bool) Lazy.t;
   geometry : (Fold_state.geometry, Fold_state.violation) result Lazy.t;
 }
 
 let geometry (f : t) = Lazy.force f.geometry
 
+(* [parted i j]: the faces [i] and [j] lie in different blocks of one piece
+   that turns over (spec layer-order, "A verb gives the units of its fan's
+   layer search"). The creases that part a piece stay folded inside it and
+   reach a vertex, directly or through other such creases that meet at a
+   point inside the sheet. At a point on the raw edge no crease depends on
+   the letters of the others, so none is reached there. *)
+let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
+    ~(piece : int array) ~(flips : bool array) ~(change : bool array) :
+    int -> int -> bool =
+  let hinges = Fold_state.hinges g in
+  let inner i =
+    let h = hinges.(i) in
+    (not change.(i)) && piece.(h.Fold_state.fa) = piece.(h.Fold_state.fb)
+  in
+  let ids = List.init (Array.length hinges) Fun.id in
+  let on_vertex p = List.exists (Geom.point_equal p) vertices in
+  let ends =
+    List.filter_map
+      (fun i ->
+        let h = hinges.(i) in
+        if inner i && flips.(h.Fold_state.fa) && Num.sign h.Fold_state.angle <> 0
+        then
+          let a, b = Fold_state.hinge_segment g i in
+          Some
+            (i, List.filter (fun p -> not (Fold_state.on_raw_edge g p)) [ a; b ])
+        else None)
+      ids
+  in
+  let rec reach parting rest =
+    let next, rest =
+      List.partition
+        (fun (_, ps) ->
+          List.exists
+            (fun p ->
+              List.exists (fun (_, qs) -> List.exists (Geom.point_equal p) qs) parting)
+            ps)
+        rest
+    in
+    if next = [] then parting else reach (next @ parting) rest
+  in
+  let start, rest =
+    List.partition (fun (_, ps) -> List.exists on_vertex ps) ends
+  in
+  if start = [] then fun _ _ -> false
+  else
+    let parting = List.map fst (reach start rest) in
+    (* the least face each face is joined to across the hinges of [across] *)
+    let components across =
+      let label = Array.init (Array.length piece) Fun.id in
+      let rec find i = if label.(i) = i then i else find label.(i) in
+      List.iter
+        (fun i ->
+          let h = hinges.(i) in
+          let a = find h.Fold_state.fa and b = find h.Fold_state.fb in
+          label.(max a b) <- min a b)
+        across;
+      Array.init (Array.length piece) find
+    in
+    let joined = List.filter inner ids in
+    let whole = components joined in
+    let block = components (List.filter (fun i -> not (List.mem i parting)) joined) in
+    fun i j -> whole.(i) = whole.(j) && block.(i) <> block.(j)
+
 (* The choices are enumerated whole, so the work doubles with every [Try]
    hinge; a fan in the corpus has a handful at most. A search that
    propagates each choice along the paths would prune the rest. *)
-let make (g : Fold_state.t) ~(root : int) ~(tip : bool array)
+let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : bool array)
     ~(names : int option array) ~(role : role array) ~(nelem : int)
     ~(side : int -> int -> int -> (int * int) option) : t list option =
   let faces = Fold_state.faces g in
@@ -146,8 +210,9 @@ let make (g : Fold_state.t) ~(root : int) ~(tip : bool array)
           else h)
         old_hinges
     in
-    { piece; flips = Array.map (fun m -> Isometry.det_sign m < 0) motion;
-      letters; before = g;
+    let flips = Array.map (fun m -> Isometry.det_sign m < 0) motion in
+    { piece; flips; letters; before = g;
+      parted = lazy (parted_faces g ~vertices ~piece ~flips ~change);
       geometry =
         lazy
           (Fold_state.geometry ~base:(Fold_state.face_iso g root) ~faces
@@ -190,8 +255,10 @@ let stackings (f : t) (c : conditions) :
                 if valley.(k) <> down then (fo, fl) else (fl, fo))
               f.letters
           in
+          let parted = Lazy.force f.parted in
           let before i j =
             match Fold_state.rel f.before i j with
+            | _ when parted i j -> 0
             | Fold_state.Above -> 1
             | Fold_state.Below -> -1
             | Fold_state.Apart -> 0

@@ -1476,6 +1476,52 @@ let test_square_twist_cycle () =
       ("the face at .d lies over the face at .c", d, c);
       ("the face at .a lies over the face at .d", a, d) ]
 
+(* How many of the six folded creases that meet at the closed point take the
+   other letter when a sink turns the point over: the letter of each at the
+   point against its letter in the base, which the piece outside the ring
+   keeps. *)
+let turned_creases name =
+  let st =
+    (Eval.eval_folded (Beloch.parse ~filename:name (read_case name))).Eval.state
+  in
+  let center = { Geom.x = half; y = half } in
+  let folded =
+    List.filter
+      (fun i -> Num.sign (Fold_state.hinges st).(i).Fold_state.angle <> 0)
+      (List.init (Array.length (Fold_state.hinges st)) Fun.id)
+  in
+  let meets p i =
+    let a, b = Fold_state.hinge_segment st i in
+    Geom.point_equal a p || Geom.point_equal b p
+  in
+  let reversible = List.filter (meets center) folded in
+  Alcotest.(check int) (name ^ ": reversible creases") 6 (List.length reversible);
+  List.filter
+    (fun i ->
+      let a, b = Fold_state.hinge_segment st i in
+      let on_ring = if Geom.point_equal a center then b else a in
+      let outer =
+        List.find
+          (fun j ->
+            j <> i && meets on_ring j
+            && (Fold_state.hinges st).(j).Fold_state.crease_id
+               = (Fold_state.hinges st).(i).Fold_state.crease_id)
+          folded
+      in
+      Fold_state.mv st i <> Fold_state.mv st outer)
+    reversible
+  |> List.length
+
+(* An open sink turns every reversible crease of the sunk point; a closed
+   sink turns two of the six [lang2011secrets, Fig. 2.47]. *)
+let test_sink_creases () =
+  List.iter
+    (fun (name, turned) ->
+      Alcotest.(check int) (name ^ ": turned creases") turned (turned_creases name))
+    [ ("collapse/flatten-open-sink.bel", 6);
+      ("collapse/flatten-open-sink-waterbomb.bel", 6);
+      ("collapse/flatten-closed-sink.bel", 2) ]
+
 (* The square twist scores twelve marked segments in one flatten: every
    crease it folds carries the name of the mark that defined its line. *)
 let test_square_twist_crease_names () =
@@ -1641,6 +1687,8 @@ let () =
             test_e2e_preliminary_routes_agree;
           Alcotest.test_case "flatten: the petal fold as two fans" `Quick
             test_e2e_flatten_petal_two_fans;
+          Alcotest.test_case "flatten: a sink turns the creases of its point" `Quick
+            test_sink_creases;
           Alcotest.test_case "flatten: the bird base by two petal folds" `Quick
             test_e2e_bird_base_two_petals;
           Alcotest.test_case
