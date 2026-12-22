@@ -8,6 +8,7 @@ import type { MarkOverlay } from "./render-scene";
 import type { RenderOptions } from "./render-cp";
 import { makeLayout, type Layout } from "./layout";
 import { turnFrame } from "./isometry";
+import type { StepMotion } from "./motion";
 
 // `legend` is ignored: the folded view draws no fold kinds, so a legend of
 // them would describe lines the drawing does not have.
@@ -16,6 +17,9 @@ export interface FoldedOptions extends RenderOptions {
   hidden?: "dashed" | "hide" | "depth" | undefined; // default "hide"
   hideFlat?: boolean | undefined; // see SceneOptions.hideFlat
   step?: string | undefined;   // frame index (numeric string); undefined/out-of-range → final state
+  // Draw the state at progress `t` of this motion in place of the step.
+  // Excludes `orient`, which turns a flat state.
+  motion?: { motion: StepMotion; t: number } | undefined;
   markOverlay?: MarkOverlay | undefined; // project these marks onto the step's faces (newest highlighted)
   quiet?: boolean | undefined;        // see SceneOptions.quiet
   layout?: Layout | undefined;        // see SceneOptions.layout
@@ -42,7 +46,7 @@ export function renderFolded(scene: FoldScene, opts: FoldedOptions = {}): SvgDoc
   const turn = opts.orient ? orientationAt(scene, step.index) : 0;
   const layout = opts.layout ?? (turn === 0 ? undefined : centeredLayout(turnFrame(step.frame, turn).frame.vertices));
   return renderScene(scene, {
-    isometry: { kind: "step", index: step.index, turn },
+    isometry: opts.motion ? { kind: "motion", ...opts.motion } : { kind: "step", index: step.index, turn },
     texture: {
       // The frame IS the state at this step: every crease in it was scored
       // at or before this step, so a statement filter would remove nothing.

@@ -4,13 +4,16 @@
 import type { FoldScene, Frame, Vec2 } from "@beloch/scene";
 import { SceneError } from "@beloch/scene";
 import { facesAbove, linearExtension, sideUp } from "./geometry";
+import type { StepMotion } from "./motion";
 
 // Which geometry to render: the flat crease-pattern sheet, or a folded step.
 // `turn` rotates the step's drawing counterclockwise by that many radians
 // about the center of its bounding box (see turnFrame); absent, 0.
 export type Isometry =
   | { kind: "flat" }
-  | { kind: "step"; index: number; turn?: number | undefined };
+  | { kind: "step"; index: number; turn?: number | undefined }
+  // the state at progress t of a step shown as motion
+  | { kind: "motion"; motion: StepMotion; t: number };
 
 export interface ResolvedFrame {
   frame: Frame;
@@ -65,6 +68,7 @@ export function resolveIsometry(scene: FoldScene, iso: Isometry): ResolvedFrame 
       place: (p) => p,
     };
   }
+  if (iso.kind === "motion") return iso.motion.at(iso.t);
   const step = scene.steps[iso.index];
   if (!step) {
     throw new SceneError(
