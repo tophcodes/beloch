@@ -21,16 +21,14 @@ test.each([
 }, 60_000);
 
 // Constraint 1 of the viewer brief: at 1280 by 800 the source and the drawing
-// are both there in full, with no click and no scrolling, and constraint 2
-// keeps the drawing at least as wide as the editor. Section 8.5 extends the
-// first to the hero. Both therefore cap how long a line of the starting
-// program may be: past the cap it runs out of its column, and the visitor's
-// first sight of the language is a sentence cut in half. The two numbers are
-// the character counts the two editor columns hold at that width, at the
-// monospace size --bel-code-size fixes.
+// are both there in full, with no click and no scrolling. Section 8.5 extends
+// that to the hero, which caps how long a line of its program may be: past the
+// cap it runs out of its column, and the visitor's first sight of the language
+// is a sentence cut in half. The number is the character count the column
+// holds at that width, at the monospace size --bel-code-size fixes. The
+// playground's editor scrolls, so its program has no cap.
 test.each([
   ["landing hero", HERO_SRC, 56],
-  ["playground start", PLAYGROUND_SRC, 50],
 ])("%s fits its editor column", (_name, src, cap) => {
   const longest = Math.max(...src.split("\n").map((l) => l.length));
   expect(longest).toBeLessThanOrEqual(cap);
@@ -56,14 +54,13 @@ function stripProvenance(value: unknown): unknown {
   return value;
 }
 
-// Each display copy is its corpus file with the source-attribution header and
-// the `; assert` fixture lines cut, so a card shows Beloch code from its first
+// The display copy is its corpus file with the source-attribution header and
+// the `; assert` fixture lines cut, so the hero shows Beloch code from its first
 // line instead of a comment block. Comparing evaluated FOLD output (not source
 // text) is what lets the two files differ in comments while still guaranteeing
 // the display copy's statements stay identical in effect to the corpus's.
 test.each([
   ["landing hero", HERO_SRC, "examples/samurai-helmet.bel"],
-  ["playground start", PLAYGROUND_SRC, "packages/core/tests/cases/bases/bird-base.bel"],
 ])(
   "%s matches its corpus file semantically",
   (_name, src, corpus) => {
