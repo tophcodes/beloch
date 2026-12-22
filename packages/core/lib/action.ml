@@ -424,6 +424,13 @@ let eval_mark (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
 let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     (fs : Ast.fold_spec) (span : Error.span) : unit =
   let sides = { Ast.s_toward = fs.Ast.toward; s_moving = fs.Ast.moving; s_spans = fs.Ast.spans } in
+  (* a name bound by `=` folds as its expression does, and the messages and
+     the record of the fold keep the operand as the program writes it *)
+  let written, m =
+    match m with
+    | Ast.MLine lo -> (Resolve.lstr lo, Ast.MLine (Resolve.unname ctx lo))
+    | Ast.MConstruction _ -> ("", m)
+  in
   match resolve_markable ctx span out ~fold:true sides m with
   | `Fresh (cid, bind_out, axis, prov, side_override, implied) ->
       run_fold ctx ~span ~axis ~fs ~implied ~side_override ~crease_id:cid ~prov;
@@ -452,18 +459,17 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
         | `Bent ->
             Error.fail
               ~hint:
-                (Printf.sprintf "narrow it to one piece with &, e.g. --%s & .p"
-                   cr.Ast.cname)
+                (Printf.sprintf "narrow it to one piece with &, e.g. %s & .p"
+                   written)
               span
-              (Printf.sprintf "--%s is no longer straight after folding"
-                 cr.Ast.cname)
+              (Printf.sprintf "%s is no longer straight after folding" written)
       in
       let cid, check_axis, bind_out =
         crease_id_for ctx out ~fresh:Fold_state.fresh_crease_id
       in
       check_axis axis;
       let prov : State.provenance option =
-        Some { State.axiom = "fold"; sources = [ "--" ^ cr.Ast.cname ];
+        Some { State.axiom = "fold"; sources = [ written ];
                span; name = None; stmt = Ctx.stmt_index ctx }
       in
       run_fold ctx ~span ~axis ~fs ~implied:None
@@ -501,7 +507,7 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
         Some
           {
             State.axiom = "fold";
-            sources = [ Resolve.lstr lo ];
+            sources = [ written ];
             span;
             name = None;
             stmt = Ctx.stmt_index ctx;

@@ -1,0 +1,10 @@
+@author "Claude (Anthropic)"
+
+; A name bound to a join stands in a construction where the join would.
+
+paper square
+--e = --[.a .b]
+mark (perp --e through .c) as --x
+.q = --x * --ab
+
+; assert .q = (1, 0)

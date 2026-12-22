@@ -682,6 +682,15 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     ~(overs : (Ast.flap_arg * Ast.flap_arg) list)
     ~(staying_opt : Ast.point_operand list option)
     ~(emergent_opt : Ast.point_operand option) (span : Error.span) : unit =
+  let elem_names =
+    List.map (fun (el : Ast.collapse_elem) -> Resolve.lstr el.Ast.cline) elems
+  in
+  let elems =
+    List.map
+      (fun (el : Ast.collapse_elem) ->
+        { el with Ast.cline = Resolve.unname ctx el.Ast.cline })
+      elems
+  in
   let elem_cands = resolve_elems ctx ~elems span in
   (* the pieces each item names, on the state the statement folds *)
   let pieces =
@@ -718,9 +727,6 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     Option.map
       (fun po -> (Resolve.table_of ctx po, Resolve.fstr (Ast.FlapPoint po)))
       emergent_opt
-  in
-  let elem_names =
-    List.map (fun (el : Ast.collapse_elem) -> Resolve.lstr el.Ast.cline) elems
   in
   let emergent =
     solve ctx ~into ~verb:"flatten" ~elem_cands ~pieces ~o ~elem_names ~over ~anchor:None

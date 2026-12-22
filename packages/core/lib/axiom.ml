@@ -148,7 +148,7 @@ type pending = {
    of a crease, the extent of a mark in the flaps it was marked on, or all
    the paper on the line of a construction, a name bound by `=` or a paper
    edge. *)
-let line_material (ctx : Ctx.ctx) (lo : Ast.line_operand) (la : Geom.line) :
+let rec line_material (ctx : Ctx.ctx) (lo : Ast.line_operand) (la : Geom.line) :
     Geom.segment list =
   let of_segments segs =
     List.map
@@ -159,7 +159,7 @@ let line_material (ctx : Ctx.ctx) (lo : Ast.line_operand) (la : Geom.line) :
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
       | Material (cid, _) -> of_segments (Fold_state.crease_segments !(ctx.state) cid)
-      | Bundle _ -> of_segments (snd (Resolve.bundle_segments ctx (Ast.LNamed cr)))
+      | Bundle expr -> line_material ctx expr la
       | Mark (cid, _) -> Fold_state.mark_material_segments !(ctx.state) cid
       | Edge _ -> Fold_state.line_material_segments !(ctx.state) la)
   | Ast.LSelect _ -> Fold_state.line_material_segments !(ctx.state) la

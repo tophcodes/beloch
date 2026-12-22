@@ -152,8 +152,8 @@ mark (perp --bc through .m) as --h    ; through both layers
 | `--[…] is ambiguous: <n> creases/edges match <points>` | `add a constraint` |
 
 Where a slot wants one line, as the axis of a write, a filter must leave
-one piece, a name bound to a bundle needs a filter, and a crease a fold
-has bent needs one too ([[reference/beloch-operands#filters]]). The join
+one piece. The name a `flatten` binds to several creases needs a filter,
+and so does a crease a fold has bent ([[reference/beloch-operands#filters]]). The join
 `--[…]` is the one crease or edge through its points
 ([[reference/beloch-operands#lines]]).
 

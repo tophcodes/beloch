@@ -218,6 +218,21 @@ let and_list (xs : string list) : string =
   | [ x ] -> x
   | last :: rest -> String.concat ", " (List.rev rest) ^ " and " ^ last
 
+(* [lo] with a name bound by `=` replaced by the expression it holds, so that
+   the name stands wherever the expression does. The several creases a
+   `flatten` binds under one name keep the name: a slot of one crease refuses
+   them by it (spec operands, "A bundle of several creases arises only from a
+   flatten"). *)
+let rec unname (ctx : Ctx.ctx) (lo : Ast.line_operand) : Ast.line_operand =
+  match lo with
+  | Ast.LNamed cr -> (
+      match lookup_crease ctx cr with
+      | Bundle (Ast.LUnion _) -> lo
+      | Bundle expr -> unname ctx expr
+      | _ -> lo)
+  | Ast.LFilter (b, c, sp) -> Ast.LFilter (unname ctx b, c, sp)
+  | Ast.LUnion _ | Ast.LSelect _ -> lo
+
 (* resolve a point operand to its material PAPER coordinate, a line operand to
    its TABLE-space line (fold axes align current table positions). The meet
    is the exception: it is a material read, so its operands resolve to sets
@@ -608,7 +623,7 @@ let resolve_flap_cluster (ctx : Ctx.ctx) (fa : Ast.flap_arg) (span : Error.span)
         | (`Zero | `Ambiguous) as bad -> bad)
   | Ast.FlapLine lo -> (
       let candidates =
-        match lo with
+        match unname ctx lo with
         | Ast.LNamed cr ->
             ignore (lookup_crease ctx cr);
             let cid = material_cid ctx cr in
@@ -754,7 +769,7 @@ let target_of (ctx : Ctx.ctx) (fa : Ast.flap_arg) (span : Error.span) :
   | Ast.FlapPoint _ | Ast.FlapSpec _ ->
       Fold_state.TargetFaces (resolve_flap_cluster ctx fa span)
   | Ast.FlapLine lo -> (
-      match lo with
+      match unname ctx lo with
       | Ast.LNamed cr ->
           ignore (lookup_crease ctx cr);
           let cid = material_cid ctx cr in

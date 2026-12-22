@@ -1,0 +1,19 @@
+@author "Claude (Anthropic)"
+
+; The quarter fold as one flatten whose rays are named first: each name is
+; bound to a filter that keeps one half of a median.
+
+paper square
+mark (map .a onto .d) as --h
+mark (map .a onto .b) as --v
+--hb = --h & --bc
+--hd = --h & --da
+--va = --v & --ab
+--vc = --v & --cd
+flatten (--hb valley) (--va valley) (--hd valley) (--vc mountain) (staying .a)
+
+; assert steps = 1
+; assert faces = 4
+; assert .b = (0, 0)
+; assert .c = (0, 0)
+; assert .d = (0, 0)

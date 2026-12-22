@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A name bound to a filter that keeps one piece is the axis its expression
+; would be.
+
+paper square
+mark (map .a onto .b) as --m
+.p = --m * --ab
+--lo = --m & .p
+fold (--lo) (moving .a)
+
+; assert steps = 1
+; assert faces = 2
+; assert .a = (1, 0)
+; assert .d = (1, 1)

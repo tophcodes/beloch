@@ -129,8 +129,10 @@ Where a slot takes one line, as the axis of a write or a ray of
 `flatten`, the result must be one piece: `` no segment of --l & .p
 matches `` when none is left, and `` --l & .p is ambiguous: <n> segments
 match `` (hint `` add a selector ``) when several are. A name bound to a
-bundle stands at no such slot without a filter (`` --u is a bundle, not a
-single crease ``, hint `` restrict it with & or \ ``), and a crease a fold
+filter or a join stands wherever the filter or the join does. The name a
+`flatten` binds to its several creases stands at no such slot without a
+filter (`` --u is a bundle, not a single crease ``, hint `` restrict it
+with & or \ ``), and a crease a fold
 has bent is refused there with the hint to narrow it (`` --l is no longer
 straight after folding ``, hint `` narrow it to one piece with &, e.g.
 --l & .p ``). Where a slot takes a bundle, as in a meet, the result stands

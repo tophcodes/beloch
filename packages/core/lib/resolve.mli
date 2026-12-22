@@ -21,6 +21,11 @@ val into_crease : Ctx.ctx -> string -> Error.span -> int * (Geom.line -> unit)
 val resolve_point : Ctx.ctx -> Ast.point_operand -> Geom.point
 (** Resolve a point operand to its material PAPER coordinate. *)
 
+val unname : Ctx.ctx -> Ast.line_operand -> Ast.line_operand
+(** The operand with a name bound by `=` replaced by the expression it holds,
+    so that the name stands wherever its expression does. A name for the
+    several creases of a `flatten` stays. *)
+
 val resolve_line : Ctx.ctx -> Ast.line_operand -> Geom.line
 (** Resolve a line operand to its TABLE-space line (fold axes align current
     table positions). *)

@@ -77,6 +77,7 @@ let operand_of (ctx : Ctx.ctx) (r : Ast.fan_ray) : operand =
       in
       Line (Fold_state.fresh_crease_id (), line)
   | Ast.MLine lo -> (
+      let lo = Resolve.unname ctx lo in
       (* the extent of a mark that cuts no face from edge to edge: the
          segments the program marked, which the statement scores *)
       let marked cid =
@@ -267,7 +268,9 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     (fun f ->
       List.iter
         (fun (r : Ast.fan_ray) ->
-          match r.Ast.fray with Ast.MLine lo -> cut_named ctx lo | _ -> ())
+          match r.Ast.fray with
+          | Ast.MLine lo -> cut_named ctx (Resolve.unname ctx lo)
+          | _ -> ())
         f.Ast.fan_rays)
     items;
   let item_ops = Array.map (fun f -> List.map (operand_of ctx) f.Ast.fan_rays) items in
