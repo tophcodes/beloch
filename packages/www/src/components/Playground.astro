@@ -2537,14 +2537,16 @@ const codeLines = code ? code.split("\n").length : 0;
       if (!scene || writes.length === 0) return;
       // Out-of-range steps are the runtime's to clamp, so a shared link with a
       // step from a longer program lands on the last one.
+      const left = currentStep();
       runtime.dispatch({ type: "step/to", index: i });
       const clamped = currentStep();
       const stmt = clamped === 0 ? null : writes[clamped - 1]!;
       // A mark folds nothing, so it changes the view rather than the paper. A
       // crease pattern never folds either: the sheet stays flat and gains a
-      // line. Step 0 arrives at the sheet, which is no fold either.
-      const stepFade: FadeLength =
-        currentView === "cp" || stmt === null || stmt.kind !== "fold" ? "view" : "fold";
+      // line. On the way back it is the statement being undone that counts,
+      // which is the later of the two steps in either direction.
+      const changed = writes[Math.max(left, clamped) - 1];
+      const stepFade: FadeLength = currentView === "cp" || changed?.kind !== "fold" ? "view" : "fold";
       try {
         drawCurrent(keepView, fadeOverride ?? (animate ? stepFade : null));
         setStepLineOn(editor, stmt === null ? null : stmt.sourceLine);

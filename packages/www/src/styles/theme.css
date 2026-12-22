@@ -67,13 +67,22 @@
 	}
 }
 
-/* A fold is shown as a crossfade of two flat states: the state the reader left
-   lies over the state they arrived at and fades off it. Beloch computes flat
-   states only, so there is nothing to draw in between, and only the outgoing
-   layer moves, so no half-transparent drawing appears. The rule above turns
+/* A change of the drawing is shown as a crossfade of two flat states: the state
+   the reader left lies over the state they arrived at and fades off it. Only
+   the outgoing layer moves, so no half-transparent drawing appears. A step that
+   turns its paper about one line shows the paper moving instead (.bel-motion,
+   packages/runtime/render-dom/src/motion.ts). The rule above turns
    this into a jump when the visitor asks for reduced motion. See
    lib/crossfade.ts, which owns the two layers. */
 .bel-fade-host { position: relative; }
+.bel-motion {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
 .bel-fade-ghost {
 	position: absolute;
 	inset: 0;
