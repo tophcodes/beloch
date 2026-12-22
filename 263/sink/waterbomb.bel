@@ -1,0 +1,26 @@
+@author "Claude (Anthropic)"
+
+; A closed sink of the waterbomb base: over the flap on the right, under the one
+; on the left.
+
+paper square
+.mbc = free on --bc from .b
+.mda = free on --da from .d
+.mab = free on --ab from .a
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+.o = --ac * --bd
+.m = free on --ac from .a at 3/8
+.q = free on --ac from .a at 5/16
+flatten (--ac & .a valley) (--ac & .c valley) (--bd & .b valley) (--bd & .d valley)
+  (--h & --bc mountain) (--h & --da mountain) (staying .a .b)   ; waterbomb base
+mark (through .mab .o) as --mid
+
+sink (perp --mid through .m) (moving .o) (over .mbc) (under .mda) as --s
+
+; assert steps = 2
+; assert .a = (0, 0)
+; assert .b = (1, 0)
+; assert .o = (1/2, 1/4)
+mark (perp --mid through .q) as --l

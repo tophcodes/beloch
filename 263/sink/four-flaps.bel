@@ -1,0 +1,47 @@
+@author "Claude (Anthropic)"
+
+; A point of 16 layers: the preliminary base with its four flaps squashed.
+; On one side of the center line three flaps lie on each other, those of .c, .x7
+; and .b from above. The point lies over the flap of .c and straddles the
+; other two.
+
+paper square
+mark (map --da onto --bc) as --v                 ; step 1: in half and unfold
+mark (map --ab onto --cd) as --h                 ; step 2: in half the other way
+mark (through .a .c) as --ac                     ; step 3: one diagonal
+mark (through .b .d) as --bd                     ; step 3: the other diagonal
+
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)   ; step 5
+
+.o = --h * --v
+.ml = --v * --cd                                 ; the side corners
+.mr = --v * --ab
+.x6 = --h * --da                                 ; the ends of the folded edges
+.x7 = --h * --bc                                 ; that steps 6 and 7 open
+
+.k = free on --bc from .b at 1/4
+.e = free on --da from .d at 1/4
+
+squash (--h & --da onto --ac) as --s1            ; step 6
+
+flip                                             ; step 7
+squash (--h & --bc onto --ac) as --s2            ; step 7
+
+fold (--h & --bc) (moving .k) (up to .k)         ; step 8
+squash (--v & --ab onto --bd) as --s3            ; step 8
+flip                                             ; step 8
+fold (--h & --da) (moving .e) (up to .e)         ; step 8
+squash (--v & --cd onto --bd) as --s4            ; step 8
+.e2 = free on --da from .a at 1/4
+.k2 = free on --bc from .c at 1/4
+.f1 = free on --ab from .a at 1/4
+.f2 = free on --ab from .b at 1/4
+.g1 = free on --cd from .d at 1/4
+.g2 = free on --cd from .c at 1/4
+.m = free on --ac from .c at 3/8
+.q = free on --ac from .c at 5/16
+
+sink (perp --ac through .m) (moving .o) (over .c) as --s
+
+; assert faces = 32
+mark (perp --ac through .q) as --l
