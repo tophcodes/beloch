@@ -248,7 +248,8 @@ mark (--ac) (between .q .c) (on .c)         ; .q lies on the corner, .c on the b
 
 ## Near misses
 
-`beloch-float` alone reports this error ([[reference/cli#beloch-float]]):
+`beloch-float` and the playground compute in doubles and report this error
+([[reference/cli#beloch-float]]); `beloch` never does:
 
 | message | hint |
 |---|---|
