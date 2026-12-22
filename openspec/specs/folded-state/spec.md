@@ -18,7 +18,7 @@ A program SHALL start from its sheet and apply its statements in source order. E
 - **THEN** evaluation stops at that statement with an error that states the reason
 
 ### Requirement: Only a verb changes the state
-A read (a construction, a meet, a join, a filter, a flap selector or a free point) SHALL compute a value from the current state and SHALL leave the state unchanged. Only the verbs `mark`, `fold`, `unfold`, `reverse`, `flatten`, `squash` and `flip` SHALL produce a new state, and they SHALL run in program order.
+A read (a construction, a meet, a join, a filter, a flap selector or a free point) SHALL compute a value from the current state and SHALL leave the state unchanged. Only the verbs `mark`, `fold`, `unfold`, `reverse`, `flatten`, `squash`, `sink` and `flip` SHALL produce a new state, and they SHALL run in program order.
 
 #### Scenario: A meet adds no face
 - **WHEN** a program marks both diagonals of `paper square` as `--ac` and `--bd` and then binds `.o = --ac * --bd`
