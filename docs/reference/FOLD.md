@@ -275,8 +275,8 @@ none of this appears, and every other field is the same with and without it.
   `"(--v toward .u)"`), chosen as `BELOCH-CONSTRUCTIONS.md` states beside the errors of
   the selection; null where none does, and on every candidate of a
   selection that decided.
-- A write's entry carries `write`, one of `"fold"`, `"reverse"` and
-  `"flatten"`, the `terms` of the write's definition in the state it read,
+- A write's entry carries `write`, one of `"fold"`, `"reverse"`,
+  `"flatten"` and `"sink"`, the `terms` of the write's definition in the state it read,
   and the `candidates` it chose from. A region of paper in the terms is a
   list of polygons, one per face, in table coordinates; a segment is a pair
   of points. Each candidate carries its `frame`, the candidate state as a
@@ -320,6 +320,10 @@ none of this appears, and every other field is the same with and without it.
   items of a flatten are conditions, and a state they rule out is no
   candidate (spec `multifold`, "Every item of a flatten is a condition on its
   states").
+- `sink` ([[reference/model#def-sink|def-sink]]): the `terms` are the `axis`,
+  the `side` of the point and the `tip`, the paper that goes in, as it lies
+  before the write. The entry has one candidate per layer order the items
+  leave.
 - `beloch:error`: present when the program fails, with the `message`, the
   `hint`, the `span` and the `statement` index of the statement that failed.
 

@@ -6,6 +6,12 @@ is pushed.
 
 ## [Unreleased]
 
+**The language.** `sink` pushes a closed point in between its layers, along
+one line: `sink (through .m .n) (moving .o) as --s`. The sink is open
+without another item; `(over .p)` and `(under .p)` say on which side of a flap
+the point lies and write the closed and the mixed sinks. `sink` is a reserved
+word now.
+
 ## [0.5.0] - 2026-11-27
 
 The crane folds from the square to its lowered wings, five more traditional

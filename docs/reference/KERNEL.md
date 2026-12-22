@@ -205,9 +205,10 @@ choice of the tried hinges whose paths close. `Fan.stackings` searches the
 layer order of one folded state over the units and conditions the verb
 gives (`Fold_state.unit_orders`; Layer order, above): `Fan.Letters` for
 `flatten` and `squash`, whose units are the pieces of one motion and whose
-letters fix the side at the hinges of each ray, and `Fan.Opening` for
-`fold`, `unfold` and `reverse`, whose units are the faces that stay and each
-block (Reverse, below).
+letters fix the side at the hinges of each ray, `Fan.Sides` for `sink`,
+whose units are the same and which fixes the sides of single pairs of faces
+(Sink, below), and `Fan.Opening` for `fold`, `unfold` and `reverse`, whose
+units are the faces that stay and each block (Reverse, below).
 
 The vertex enters through what the verb hands `Fan.make`. Every fan scores
 its rays with one cut, the one `Fold_state.subdivide_fan` makes: a face that
@@ -297,8 +298,9 @@ can take the other letter. An open sink needs this: its ring of creases gives
 every layer of the sunk point the same motion, and each layer goes into its
 own pocket. Any other folded crease of the piece, such as the crease of a
 corner folded in before, keeps its letter, and the layers it joins turn over
-together. `squash` gives `Fan.make` no vertex, so its pieces have no
-reversible creases.
+together. `sink` hands `Fan.make` the points where its line crosses a crease
+as vertices, so the folded creases of its point are reversible too. `squash`
+gives `Fan.make` no vertex, so its pieces have no reversible creases.
 
 The letter of an element fixes the side of the two faces at
 a hinge of its crease (Sectors, below), and the search decides the rest by
@@ -710,6 +712,53 @@ where it lies when no named point does.
 The first is the failure when no opening gives a state and none was
 removed as interleaved or by a violation. Otherwise the lowest such opening
 names the failure: interleaved bodies, or the violation its fold met.
+
+### Sink
+
+`Sink.eval` realizes [[reference/model#def-sink|def-sink]] with the fan of the
+axis, as `reverse` does: `Resolve.tip_faces` gives the paper that hangs on the
+point beyond the line, and `Axis_fan.make` cuts it along the line and moves it
+by one reflection. It passes the ends of the cut hinges to `Fan.make` as
+vertices, so that the folded creases of the point are reversible. The *ring*
+is the set of cut hinges, each between a face that stays and a sunk face.
+A sunk face with a raw edge fails the write.
+
+The ring is a closed curve that crosses no layer. Every layer of the ring
+has the inside of the point on the same side of the paper, and a layer of the
+ring with no other one above it has the inside below. This gives per layer
+whether its inside lies above or below it, without a search.
+
+The sides of the sunk faces against the faces that stay follow in this
+order, and the first rule that applies decides:
+
+1. An item names the layer that stays. An item names the flat components of
+   the faces that hold its point, and the components joined to one of them
+   back to back: by a folded crease that ends on the ring, with the inside
+   of the point not between the two.
+2. An item names another layer, the layer that stays lies beyond it, and the
+   three faces share an area where the point lands. The side is that of the
+   item.
+3. The layer that stays is the sunk face's own layer, the one it continues in
+   across the ring. The sunk face lies on the inside.
+4. The layer that stays overlaps the sunk face's own layer. The sunk face
+   lies on the same side of it as that layer.
+
+`Fold_state.orders` searches the rest: the sides of two sunk faces that a
+reversible crease parts, and the sides of a sunk face whose layer folds away
+before it reaches the ring. The letters of the ring come out of the sides, so
+the work does not grow with the letter patterns of the ring.
+
+| message | hint |
+|---|---|
+| `sink needs an axis item: a construction or a crease` | |
+| `sink needs the point that goes in` | `write (moving .o) with the closed point .o` |
+| `sink pushes a point in; moving names that point` | `write (moving .o) with the closed point .o` |
+| `the line does not close around <p>: the paper beyond it reaches the edge of the sheet at (x, y)` | `reverse turns a tip that ends at an edge` |
+| `the sink line crosses no layer that holds <flap>` | `name a point on a layer the line crosses` |
+| `<flap> holds the topmost layer at the line; a sunk point lies under it`, or `the lowest layer` and `over it` | `fold (…) lays the whole point to one side` |
+| `a layer of <flap> is named by an over and by an under item` | |
+| `<p> does not go in flat along this line`, with the items that are given | |
+| `sink is ambiguous: <n> realizations` | `name a flap the point lies beside: (over .p) or (under .p)` |
 
 ## Unfold
 

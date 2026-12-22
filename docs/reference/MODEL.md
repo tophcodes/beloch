@@ -1768,6 +1768,81 @@ flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd 
 squash (--h & --da onto --ac) as --s
 :::
 
+::: {.definition #def-sink name="sink" uses="def-write def-flatten def-reverse def-flap def-letter def-flat-state" defines="term-sink-line term-sunk-point"}
+The write `sink` takes a table line $\ell$, a paper point $o$ whose image lies
+off $\ell$, and a finite set of placements, each a side, *over* or *under*,
+with a flap. Let $H$ be the side of $\ell$ that holds $f(o)$. Score $\ell$ and
+let the *sunk point* $T$ be the least set of faces in $H$ that contains the
+faces of $o$ in $H$ and is closed under hinges of any angle between faces in
+$H$. The write is undefined when a face of $T$ has an edge on the edge of the
+sheet. The hinges on $\ell$ between $T$ and the other faces form the *ring*.
+$T$ is reflected across $\ell$, and every other face stays.
+
+The ring is a closed curve on the paper, and the layers of the ring cut off
+by $\ell$ enclose the *inside* of the point: each face $g$ on the ring has the
+inside on one side, below $g$ where no other face of the ring lies above
+it. For a face $t$ of $T$ let $g(t)$ be the face that stays and continues the
+layer of $t$ across the ring. The order $\lambda'$ of the result puts $t$
+
+- on the side a placement names against every face of the flaps it names;
+- against a face beyond a named one, on the same side, where the three share
+  an area in the result;
+- against $g(t)$, on the side of the inside;
+- against any other face that stays and overlaps $g(t)$, on the side on which
+  $g(t)$ lies,
+
+the first that applies. A placement names each flap that holds its point and
+each flap back to back with one it names: joined to it by a folded hinge that
+crosses $\ell$, the inside not between them. Two faces of $T$ are ordered as in
+[#def-flatten], with the points where the ring crosses a hinge as the
+vertices of the write. The value of the write is the one flat folded state
+with such an order; it is undefined when there is none or more than one, and
+when a placement asks for a side of a face of the ring that is not the inside
+and has no other face of the ring on it.
+:::
+
+::: {.term #term-sink-line name="sink line"}
+The line along which a sink pushes a point in. On the paper its crease runs
+once around the point.
+:::
+
+::: {.term #term-sunk-point name="sunk point"}
+The paper beyond the sink line, which turns over and goes in between the
+layers.
+:::
+
+A sink pushes the closed point of a base in, as a finger pushes in the crown
+of a paper hat. Without a placement every layer turns down into the pocket on
+its own inside, and every folded crease that crosses the line takes the
+other letter beyond it: the open sink. A placement keeps the two layers of a
+flap together and lays the whole point on one side of them. With two
+flaps this gives nine sinks, one open, four mixed and four closed, the nine of
+[@lang2011secrets, Fig. 2.47]. A placement beyond the outermost layer would
+turn the point over onto the model, which is a fold through all its layers.
+
+::: {.figure #fig-sink caption="The open sink of the preliminary base: the closed point `.o` goes in along `--s`, which runs once around it on the paper. The six folded creases that meet at `.o` take the other letter inside the ring." views="cp folded" highlight="--s .o"}
+paper square
+fold (map .a onto .c) as --bd
+reverse (map .b onto .c) as --h
+reverse (map .d onto .c) as --v
+.o = --h * --v
+mark (through .c .o) as --mid
+.m = free on --mid from .c at 3/8
+sink (perp --mid through .m) (moving .o) as --s
+:::
+
+::: {.figure #fig-sink-op caption="The terms of the sink in [#fig-sink]: the sink line dashed and the point that goes in. On the right the state after the sink." views="op" at="push"}
+paper square
+fold (map .a onto .c) as --bd
+reverse (map .b onto .c) as --h
+reverse (map .d onto .c) as --v
+.o = --h * --v
+mark (through .c .o) as --mid
+.m = free on --mid from .c at 3/8
+@label push
+sink (perp --mid through .m) (moving .o) as --s
+:::
+
 ## 6. Programs
 
 To be written: a program as a finite sequence of states.

@@ -440,6 +440,77 @@ squash (--bd & --bc onto --ac) as --s
 ; assert .a = .b
 ```
 
+## `sink`
+
+`sink` pushes a closed point of the model in between its layers
+([[reference/model#def-sink|def-sink]], spec `sink`, "sink pushes a closed
+point in along one line"). It takes the *sink line*, a construction or a
+crease, and the point that goes in, `(moving .o)`. The line cuts every layer
+of the point, and the paper beyond it turns over and goes in. The crease the
+write scores runs once around the point; `as` names it.
+
+The paper beyond the line has to be closed: where it reaches an edge of the
+sheet, the write fails (`` the line does not close around <p> ``), and
+`reverse` turns that tip.
+
+**Which sink.** A closed point lies between flaps, and the sunk point can lie
+over a flap, under it, or astride it, with paper on both sides. Without
+another item it straddles every flap: this is the *open sink*, in which every
+folded crease of the point takes the other letter beyond the line.
+`(over .p)` puts the point over the flap that holds `.p`, and `(under .p)`
+under it (spec `sink`, "over and under place the sunk point beside a flap").
+A sink that straddles no flap is a *closed sink*, one that straddles some of
+them a *mixed sink* [@lang2011secrets, p. 38].
+
+The preliminary base has two flaps beside its closed point, those of `.b` and
+`.d`:
+
+```{.bel .prelude name=sink-base}
+paper square
+fold (map .a onto .c) as --bd
+reverse (map .b onto .c) as --h
+reverse (map .d onto .c) as --v
+.o = --h * --v
+mark (through .c .o) as --mid
+.m = free on --mid from .c at 3/8
+```
+
+```{.bel .frag prelude=sink-base}
+sink (perp --mid through .m) (moving .o) as --s          ; open
+
+; assert faces = 12
+; assert --s is valley
+```
+
+```{.bel .frag prelude=sink-base}
+sink (perp --mid through .m) (moving .o) (under .b) (over .d)   ; closed
+
+; assert faces = 12
+```
+
+```{.bel .frag prelude=sink-base}
+sink (perp --mid through .m) (moving .o) (over .d)       ; mixed: astride the flap of .b
+
+; assert faces = 12
+```
+
+A flap has two layers, joined by a folded edge that runs through the line. A
+point on either layer names both, since no paper of the point fits between
+them. Where flaps lie on each other, a point over one of them lies over all
+the flaps below it, so the program names the uppermost one alone (spec
+`sink`, "A point beside a flap lies beside the flaps beyond it"). `over` and
+`under` read the stack as it lies on the table: after a `flip` the other side
+is up.
+
+The sunk point always lies under the topmost layer and over the lowest one.
+An item that asks for the other side fails, and `fold` writes that step:
+
+```{.bel .frag prelude=sink-base}
+sink (perp --mid through .m) (moving .o) (over .a)
+
+; expect error ".a holds the topmost layer at the line"
+```
+
 ## `flatten` and `flip`
 
 `flatten` folds the rays around one vertex in one move
