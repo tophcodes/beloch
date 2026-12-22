@@ -25,7 +25,7 @@ interface Props {
   seed?: string;
   // The FOLD JSON `seed` was rendered from (JSON.stringify'd). Optional — when
   // present, the client parses it directly (parseFold + render-svg only, no
-  // evaluator) on mount to populate the scrubber immediately, without waiting for
+  // evaluator) on mount to populate the stepper immediately, without waiting for
   // a Run click or the eval Worker's start.
   seedFold?: string;
   // When true, defer creating the eval Worker (and the bundle it
@@ -134,20 +134,17 @@ const codeLines = code ? code.split("\n").length : 0;
     </div>
     <div class="pg-error" role="alert" hidden></div>
     <div class="pg-steps" hidden>
-      <div class="pg-step-timeline">
-        <button type="button" class="pg-step-nav pg-step-prev" aria-label="Previous step" title="Previous step">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-        <div class="pg-step-track"></div>
-        <button type="button" class="pg-step-nav pg-step-next" aria-label="Next step" title="Next step">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-      </div>
-      <span class="pg-step-label"></span>
+      <button type="button" class="pg-step-nav pg-step-prev" aria-label="Previous step" title="Previous step">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <span class="pg-step-label" aria-live="polite"><span class="pg-step-at"></span><span class="pg-step-line"></span></span>
+      <button type="button" class="pg-step-nav pg-step-next" aria-label="Next step" title="Next step">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
     </div>
   </div>
 </div>
@@ -648,7 +645,7 @@ const codeLines = code ? code.split("\n").length : 0;
 
   /* Beside the editor this pane adds nothing to the height of the row, so the
      card is as high as the editor whatever the pane holds: the drawing gives
-     way to the step rail and to a diagnostic. */
+     way to the stepper and to a diagnostic. */
   .pg-output {
     contain: size;
     background: transparent;
@@ -1007,9 +1004,8 @@ const codeLines = code ? code.split("\n").length : 0;
 
   .pg-steps {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
+    align-items: center;
+    gap: 10px;
     padding: 8px 16px;
     border-top: 1px solid var(--bel-ui-divider);
     font-family: var(--bel-font-mono);
@@ -1018,11 +1014,6 @@ const codeLines = code ? code.split("\n").length : 0;
   }
   .pg-steps[hidden] { display: none; }
 
-  .pg-step-timeline {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
   .pg-step-nav {
     flex: none;
     display: flex;
@@ -1047,92 +1038,11 @@ const codeLines = code ? code.split("\n").length : 0;
     cursor: default;
   }
 
-  /* The track: dots spread edge-to-edge over a connecting rule, with a
-     valley-colored progress fill running left→current so the position is
-     legible in the bar itself (--pg-progress is set per step in JS). */
-  .pg-step-track {
-    position: relative;
+  .pg-step-label {
     flex: 1;
     min-width: 0;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .pg-step-track::before,
-  .pg-step-track::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    height: 3px;
-    border-radius: 3px;
-    transform: translateY(-50%);
-    /* Purely decorative rules — must never intercept the pointer, or the
-       dots underneath lose their pointer cursor / clickability. */
-    pointer-events: none;
-  }
-  .pg-step-track::before {
-    right: 0;
-    background: var(--bel-ui-divider);
-  }
-  .pg-step-track::after {
-    width: var(--pg-progress, 0%);
-    background: var(--bel-ui-accent);
-    transition: width var(--bel-duration-state) var(--bel-ease);
-  }
-  :global(.pg-step-dot) {
-    position: relative;
-    z-index: 1;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  :global(.pg-step-dot)::before {
-    content: "";
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid var(--bel-ui-control-border);
-    background: var(--bel-ui-surface);
-    /* Panel-colored gap ring separates the dot from the track line so it
-       clearly reads as sitting *on top of* the line, not merged into it. */
-    box-shadow: 0 0 0 3px var(--bel-ui-surface);
-    transition: transform var(--bel-duration-state) var(--bel-ease), background var(--bel-duration-state) var(--bel-ease), border-color var(--bel-duration-state) var(--bel-ease);
-  }
-  :global(.pg-step-dot:hover)::before {
-    border-color: var(--bel-ui-accent);
-    transform: scale(1.15);
-  }
-  /* Steps at or before the current one read as "reached" (filled valley);
-     the current one is additionally enlarged with a halo ring. */
-  :global(.pg-step-dot.is-past)::before {
-    background: var(--bel-ui-accent);
-    border-color: var(--bel-ui-accent);
-  }
-  :global(.pg-step-dot.is-active) {
-    z-index: 2;
-  }
-  :global(.pg-step-dot.is-active)::before {
-    width: 18px;
-    height: 18px;
-    background: var(--bel-ui-accent);
-    border-color: var(--bel-ui-accent);
-    /* Inner panel gap ring + outer valley glow — pops the current dot off
-       both the line and its neighbors. */
-    box-shadow:
-      0 0 0 3px var(--bel-ui-surface),
-      0 0 0 6px color-mix(in srgb, var(--bel-ui-accent) 30%, transparent);
-  }
-  .pg-step-label {
     text-align: center;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1402,8 +1312,8 @@ const codeLines = code ? code.split("\n").length : 0;
     const resetBtn = root.querySelector<HTMLButtonElement>(".pg-reset");
     const runHint = root.querySelector<HTMLDivElement>(".pg-run-hint");
     const stepsBar = root.querySelector<HTMLDivElement>(".pg-steps");
-    const stepDots = root.querySelector<HTMLDivElement>(".pg-step-track");
-    const stepLabel = root.querySelector<HTMLSpanElement>(".pg-step-label");
+    const stepAt = root.querySelector<HTMLSpanElement>(".pg-step-at");
+    const stepLine = root.querySelector<HTMLSpanElement>(".pg-step-line");
     const stepPrev = root.querySelector<HTMLButtonElement>(".pg-step-prev");
     const stepNext = root.querySelector<HTMLButtonElement>(".pg-step-next");
     const card = root.querySelector<HTMLElement>(".pg-card");
@@ -1415,7 +1325,7 @@ const codeLines = code ? code.split("\n").length : 0;
     // renderStep reaches for them through updateExportPanel and runs first.
     const exportSaid = exportPanel?.querySelector<HTMLParagraphElement>(".pg-export-said") ?? null;
     const exportStepLine = exportPanel?.querySelector<HTMLParagraphElement>(".pg-export-step") ?? null;
-    if (!sourceMount || !runBtn || !result || !canvas || !resetBtn || !runHint || !stepsBar || !stepDots || !stepLabel || !stepPrev || !stepNext || !card || !errorBox || !exportToggle || !exportPanel || !debugBtn) return;
+    if (!sourceMount || !runBtn || !result || !canvas || !resetBtn || !runHint || !stepsBar || !stepAt || !stepLine || !stepPrev || !stepNext || !card || !errorBox || !exportToggle || !exportPanel || !debugBtn) return;
 
     const panZoom = createPanZoom(result, canvas, resetBtn, () => placeCard());
     new ResizeObserver(() => placeCard()).observe(result);
@@ -1477,11 +1387,12 @@ const codeLines = code ? code.split("\n").length : 0;
       runBtn.title = ui.title;
       setRunHint(ui.status);
       // Line numbers from the last run no longer necessarily match the
-      // edited text — clear the gutter indicator, but leave the scrubber
+      // edited text — clear the line marker and the stepper's line number, but leave the step
       // and the currently-shown SVG alone (same "stale result stays
       // visible" philosophy as the Run button itself).
       if (editor.state.doc.toString() !== runState.answered) {
         setStepLineOn(editor, null);
+        stepLine!.textContent = "";
       }
       updateDebugButton();
     }
@@ -2474,30 +2385,7 @@ const codeLines = code ? code.split("\n").length : 0;
       resetBtn.hidden = false;
     };
 
-    // Rebuilds the scrubber's dots for a freshly-parsed set of writes (called
-    // once per successful run, not per step-click). The timeline has n+1 stops:
-    // index 0 is the flat starting sheet, 1..n each write. Hidden when there is
-    // nothing to navigate, which a program that folds nothing asks for.
-    function buildStepsUI(writes: Statement[]) {
-      const n = writes.length;
-      stepDots!.innerHTML = "";
-      if (n < 1) {
-        stepsBar!.hidden = true;
-        return;
-      }
-      stepsBar!.hidden = false;
-      for (let i = 0; i <= n; i++) {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "pg-step-dot";
-        dot.setAttribute("aria-label", i === 0 ? "Starting paper" : `Step ${i} of ${n}`);
-        dot.setAttribute("aria-current", "false");
-        dot.addEventListener("click", () => renderStep(i, true, true));
-        stepDots!.appendChild(dot);
-      }
-    }
-
-    // Clears the scrubber + gutter marker so a stale scene from a previous
+    // Clears the stepper + gutter marker so a stale scene from a previous
     // multi-step run can't linger (and stay clickable) once a later run
     // doesn't produce a fresh multi-step scene of its own. The document
     // itself is already the new one: filling the slot took the selection, the
@@ -2511,25 +2399,15 @@ const codeLines = code ? code.split("\n").length : 0;
       setStepLineOn(editor, null);
     }
 
-    // Cheap per-step-change update: toggles the active dot + label text,
-    // without touching event listeners (buildStepsUI owns those).
+    // Where the drawing stands: the step, counted from the empty sheet at 0,
+    // and the line of its statement, which the editor marks. The line stands
+    // here as well because stepping never scrolls the editor, so the mark can
+    // be out of view.
     function updateStepsUI(i: number, writes: Statement[]) {
       const n = writes.length;
-      stepDots!.querySelectorAll<HTMLButtonElement>(".pg-step-dot").forEach((dot, idx) => {
-        dot.classList.toggle("is-active", idx === i);
-        dot.classList.toggle("is-past", idx < i);
-        dot.setAttribute("aria-current", idx === i ? "true" : "false");
-      });
-      stepDots!.style.setProperty("--pg-progress", n > 0 ? `${(i / n) * 100}%` : "0%");
-      // The statement the drawing stands for, in the words the program used
-      // for it. It comes out of the source the document was made from rather
-      // than the text in the editor, because the two part company on the next
-      // keystroke and the drawing belongs to the document: the source a run
-      // answered, or on the seed path the text the pane opened with.
       const line = i === 0 ? null : writes[i - 1]?.sourceLine ?? null;
-      const said = line === null ? null : (documentSource?.split("\n")[line - 1] ?? null);
-      stepLabel!.textContent =
-        i === 0 ? `0/${n} · empty paper` : `${i}/${n} · ${said?.trim() || `step ${i}`}`;
+      stepAt!.textContent = i === 0 ? `0 / ${n} · empty paper` : `${i} / ${n}`;
+      stepLine!.textContent = line === null ? "" : ` · line ${line}`;
       stepPrev!.disabled = i <= 0;
       stepNext!.disabled = i >= n;
     }
@@ -2574,7 +2452,7 @@ const codeLines = code ? code.split("\n").length : 0;
 
     // A document is in the slot: build the stage around it. The evaluator
     // calls this after a run, and the seed path below after parsing the FOLD
-    // the build embedded, so both build the scrubber the same way.
+    // the build embedded, so both build the stepper the same way.
     function showDocument(scene: FoldScene) {
       clearStepsUI();
       // The spans in the document point into the source it was evaluated from,
@@ -2588,7 +2466,7 @@ const codeLines = code ? code.split("\n").length : 0;
       }
       updateDebugButton();
       if (scene.writes.length > 0) {
-        buildStepsUI(scene.writes);
+        stepsBar!.hidden = false;
         const target = pendingSharedStep;
         pendingSharedStep = null;
         renderStep(target ?? scene.writes.length, false);
