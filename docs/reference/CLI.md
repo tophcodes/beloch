@@ -180,6 +180,16 @@ the nodes, so no line runs through a node. Nodes that lie over one another in
 a cycle share a row, and the lines between them carry arrows from the node
 above to the node below.
 
+## `beloch-float`
+
+`beloch-float` is an experiment. It takes the arguments of `beloch` and
+computes in doubles, where two values up to a billionth of the sheet apart
+are equal. On the examples of the repository it writes the same states as
+`beloch`, the larger ones in about a seventh of the time. The repository
+compares the two on every example and test case (spec `architecture`, "The
+check compares the float kernel with the exact one"). Where the results
+matter, run `beloch`.
+
 ## Other commands
 
 `beloch --version` prints the version. `beloch check` and `beloch lsp` are
