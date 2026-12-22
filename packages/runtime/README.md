@@ -94,7 +94,7 @@ Exhaustiveness is checked the same way, by a `switch` the compiler completes.
 ## The renderer plug
 
 `createDomRenderer(host).draw(scene, command, { theme, fade })` puts the
-drawing in `host`. It owns four pieces of DOM work:
+drawing in `host`. It owns five pieces of DOM work:
 
 - The markup, through `@beloch/render-svg`. `commandToSvg` alone is the pure
   half, for a caller that wants the string without an element to put it in.
@@ -110,10 +110,16 @@ drawing in `host`. It owns four pieces of DOM work:
 - A dashed ghost per segment of a settled entity that the folded drawing has
   no line for. Those coordinates come from `beloch:inspect`, which describes
   the final fold, so they are drawn at that frame and nowhere else.
+- The motion of the paper, played with `animejs`. With the fade `"fold"`
+  between two neighboring steps, `@beloch/render-svg` derives the states
+  between them when the step turns its paper about one line (spec
+  `architecture`, "A renderer moves the paper of a step that turns about one
+  line"). Any other step fades. A reader who asks for reduced motion sees no
+  moving paper.
 
 It holds what it last drew. A command asking for the same picture re-lights
 rather than rebuilds, so a pointer resting on a crease leaves a running fade
-alone. The theme counts as part of the picture and is compared by
+or motion alone. The theme counts as part of the picture and is compared by
 identity, so a host that builds a fresh theme object per call redraws on every
 event: keep one object per style.
 
@@ -121,8 +127,10 @@ The viewport stays with the host. Pan, zoom and the element carrying the
 transform are untouched by a swap, and the host decides whether a swap fades.
 
 The markup it writes carries `bel-hit`, `bel-hl`, `bel-hl-ghost` and
-`bel-fade-host` / `bel-fade-ghost`; what those look like is the host's
-stylesheet, including whether the fade is a fade at all.
+`bel-fade-host` / `bel-fade-ghost` / `bel-motion`; what those look like is the
+host's stylesheet, including whether the fade is a fade at all. The motion
+takes its length from `--bel-duration-fold` and its curve from `--bel-ease`;
+a host that sets no length gets the fade.
 
 ## Tests
 

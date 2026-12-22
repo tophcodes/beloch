@@ -1,9 +1,8 @@
 // Swapping the drawing for the next one.
 //
-// Beloch computes flat states only, so a fold cannot be shown as motion of the
-// paper: every in-between frame would be geometry the language does not have.
-// What it can show is the two flat states laid over each other, the state the
-// reader left fading off the state they arrived at. Only the outgoing layer
+// A step that turns its paper about one line is played as motion (motion.ts).
+// Every other change of the drawing lays the two flat states over each other,
+// the state the reader left fading off the state they arrived at. Only the outgoing layer
 // moves, so a half-transparent drawing is never on screen.
 //
 // The transition itself lives in the host's stylesheet. One
