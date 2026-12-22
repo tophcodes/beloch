@@ -1,0 +1,31 @@
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+mark (map --da onto --bc) as --v
+.me = --h * --bc
+.mw = --h * --da
+.mn = --v * --cd
+.ms = --v * --ab
+.o = --ac * --bd
+.pe = free on --h from .me at 3/8
+.pw = free on --h from .mw at 3/8
+.pn = free on --v from .mn at 3/8
+.ps = free on --v from .ms at 3/8
+.qnw = free on --bd from .d at 7/16
+.qse = free on --bd from .b at 7/16
+mark (through .pe .pn) (between .pe .pn) as --r1
+mark (through .pn .qnw) (between .pn .qnw) as --r2
+mark (through .qnw .pw) (between .qnw .pw) as --r3
+mark (through .pw .ps) (between .pw .ps) as --r4
+mark (through .ps .qse) (between .ps .qse) as --r5
+mark (through .qse .pe) (between .qse .pe) as --r6
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab)
+  (--bd & .b mountain) (--bd & .d) (staying .c)
+flatten (fan at .pe (--r6 valley) (--r1 valley))
+  (fan at .pn (--r1 valley) (--r2 valley))
+  (fan at .qnw (--r2 valley) (--r3 valley))
+  (fan at .pw (--r3 valley) (--r4 valley))
+  (fan at .ps (--r4 valley) (--r5 valley))
+  (fan at .qse (--r5 valley) (--r6 valley))
+  (staying .c .me)
