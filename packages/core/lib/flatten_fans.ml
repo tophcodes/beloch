@@ -709,9 +709,6 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
             (List.init nf Fun.id))
   in
   let tip = Array.map (fun k -> not (List.mem k staying_parts)) part in
-  let on_anchor =
-    Array.init nf (fun i -> Array.exists (fun fs -> List.mem par.(i) fs) bfaces)
-  in
   Option.iter (Error.fail span)
     (Fan_paper.unfolded_layer ctx ~pre:pre_st ~st ~v:(Array.to_list verts)
        ~parent:par ~tip ~fan_hinge:ray_hinge);
@@ -781,8 +778,8 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     | None -> Error Collapse.e_kawasaki
   in
   (* the letters: free where the program left them, held to Maekawa's
-     parity at a vertex the anchor surrounds *)
-  let surrounded = Array.map (fun v -> Collapse.surrounded st v on_anchor) verts in
+     parity at a vertex whose paper is flat before the flatten *)
+  let surrounded = Array.map (Collapse.flat_around st) pverts in
   let patterns =
     let rec all = function
       | [] -> [ [] ]

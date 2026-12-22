@@ -355,7 +355,8 @@ valley fold reach.
 
 `Fan.make` and `Fan.stackings` take the regions as the parts of the tip and
 find the motions and the layer orders as for one fan. The letters of a fan run through Maekawa's
-parity only where the layers of its bundles surround its vertex. More than
+parity only where the vertex's paper point lies inside the sheet and on no
+folded crease. More than
 one state left is an error. One ceiling remains: a statement derives a crease between
 vertices only for two fans; with more, the program names each such crease
 in both fans.

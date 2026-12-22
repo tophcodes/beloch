@@ -299,12 +299,23 @@ let anchor_faces (g : Fold_state.t) (o : Geom.point)
       let cl = Fold_state.coplanar_clusters g in
       Array.init nf (fun i -> !top >= 0 && cl.(i) = cl.(!top))
 
-(* Whether the anchor flap surrounds the vertex on the paper: its paper point
-   under [o] lies inside the sheet and on no folded hinge. Only there do the
-   rays close a loop on the paper around one point, and Kawasaki's and
-   Maekawa's conditions at [o] apply; elsewhere [Fold_state.make] checks
-   that the paper paths close (spec multifold,
+(* Whether the paper around the point [p] is flat: [p] lies inside the sheet
+   and on no folded hinge. Only there do the rays close a loop on the paper
+   around one point, and Kawasaki's and Maekawa's conditions apply; elsewhere
+   [Fold_state.make] checks that the paper paths close (spec multifold,
    "The closure condition at the vertex applies inside the sheet"). *)
+let flat_around (g : Fold_state.t) (p : Geom.point) : bool =
+  (not (Fold_state.on_raw_edge g p))
+  && not
+       (List.exists
+          (fun k ->
+            let h = (Fold_state.hinges g).(k) in
+            Num.sign h.Fold_state.angle <> 0
+            && Geom.on_segment (Fold_state.hinge_segment g k) p)
+          (List.init (Array.length (Fold_state.hinges g)) Fun.id))
+
+(* Whether the anchor flap surrounds the vertex on the paper: the paper is
+   flat around its point under [o]. *)
 let surrounded (g : Fold_state.t) (o : Geom.point) (anchor : bool array) :
     bool =
   let nf = Array.length anchor in
@@ -315,21 +326,11 @@ let surrounded (g : Fold_state.t) (o : Geom.point) (anchor : bool array) :
       && Geom.in_convex_polygon (Fold_state.table_polygon_ccw g i) o
     then under := i
   done;
-  if !under < 0 then true
-  else
-    let p =
-      Isometry.apply_point
-        (Isometry.inverse (Fold_state.face_iso2 g !under))
-        o
-    in
-    (not (Fold_state.on_raw_edge g p))
-    && not
-         (List.exists
-            (fun k ->
-              let h = (Fold_state.hinges g).(k) in
-              Num.sign h.Fold_state.angle <> 0
-              && Geom.on_segment (Fold_state.hinge_segment g k) p)
-            (List.init (Array.length (Fold_state.hinges g)) Fun.id))
+  !under < 0
+  || flat_around g
+       (Isometry.apply_point
+          (Isometry.inverse (Fold_state.face_iso2 g !under))
+          o)
 
 (* The rays of the fan, one per direction from [o] in CCW order, each with
    the first element pointing that way. Elements of different creases that
