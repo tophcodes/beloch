@@ -2,13 +2,17 @@
 // every crease of the state that lies flat, and every scored line that is no
 // edge of it yet, where no higher layer covers it. A crease ends with a gap
 // before an edge it ends on and touches an edge it runs under.
-import type { FoldScene, Vec2 } from "@beloch/scene";
+import type { FoldScene, Frame, Vec2 } from "@beloch/scene";
 import {
-  clipSegmentToPoly, coveredIntervals, faceEdgeIndex, pointCovered, resolveIsometry, toPaper, toTable,
+  clipSegmentToPoly, coveredIntervals, faceEdgeIndex, linearExtension, pointCovered, sideUp, toPaper, toTable,
 } from "@beloch/render-svg";
 
 // The gap, in page pixels, between a crease and the edge it ends on.
 export const CREASE_GAP = 6;
+
+// The length, in page pixels, below which a line is left out: the moved paper
+// can bare a shorter piece of an edge, and its round ends would draw a dot.
+export const SPECK = 0.5;
 
 const EPS = 1e-9;
 
@@ -22,12 +26,18 @@ const distanceToSegment = (r: Vec2, [a, b]: [Vec2, Vec2]): number => {
 
 // The existing creases of state `base` (an index into scene.steps), with the
 // scored lines `marks` given in paper coordinates, as page segments through
-// `px`, each end pulled back by CREASE_GAP where it ends on an edge.
+// `px`, each end pulled back by CREASE_GAP where it ends on an edge. `drawn` is
+// the state as the panel draws it, with `move`, which carries a point of the
+// state on a given face to where the panel draws it; absent, the panel draws
+// the state as it lies.
 export function existingCreaseSegments(
   scene: FoldScene, base: number, marks: [Vec2, Vec2][], px: (table: Vec2) => Vec2,
+  drawn?: { frame: Frame; move: (p: Vec2, face: number) => Vec2 },
 ): [Vec2, Vec2][] {
-  const frame = scene.steps[base]!.frame;
-  const { order } = resolveIsometry(scene, { kind: "step", index: base });
+  const lying = scene.steps[base]!.frame;
+  const { frame, move } = drawn ?? { frame: lying, move: (p: Vec2) => p };
+  const faceUp = frame.facesVertices.map((f) => sideUp(f.map((i) => frame.vertices[i]!)) === "front");
+  const order = linearExtension(frame.faceOrders, frame.facesVertices.length, faceUp);
   const V = frame.vertices, F = frame.facesVertices, E = frame.edgesVertices, A = frame.edgesAssignment;
   const pos = new Map(order.map((f, i) => [f, i]));
   const poly = (f: number) => F[f]!.map((i) => V[i]!);
@@ -61,12 +71,14 @@ export function existingCreaseSegments(
     if (A[e] === "B" || !flat(e)) inkEdges.push(seg);
     else if (A[e] !== "J") pieces.push({ p: seg[0], q: seg[1], ref: Math.max(...incident[e]!.map((f) => pos.get(f)!)) });
   });
-  F.forEach((_, f) => {
+  F.forEach((face, f) => {
     const M = frame.facesMatrix?.[f];
-    const paper = M ? poly(f).map((p) => toPaper(M, p)) : poly(f);
+    const table = face.map((i) => lying.vertices[i]!);
+    const paper = M ? table.map((p) => toPaper(M, p)) : table;
+    const place = (p: Vec2) => move(M ? toTable(M, p) : p, f);
     for (const [a, b] of marks) {
       const cut = clipSegmentToPoly(a, b, paper);
-      if (cut) pieces.push({ p: M ? toTable(M, cut[0]) : cut[0], q: M ? toTable(M, cut[1]) : cut[1], ref: pos.get(f)! });
+      if (cut) pieces.push({ p: place(cut[0]), q: place(cut[1]), ref: pos.get(f)! });
     }
   });
 
@@ -97,6 +109,7 @@ export function existingCreaseSegments(
       const gap = Math.min(CREASE_GAP, L / 4);
       const vx = (pb[0] - pa[0]) / L, vy = (pb[1] - pa[1]) / L;
       const g0 = endsOnEdge(a, -1) ? gap : 0, g1 = endsOnEdge(b, 1) ? gap : 0;
+      if (L - g0 - g1 < SPECK) continue;
       out.push([[pa[0] + vx * g0, pa[1] + vy * g0], [pb[0] - vx * g1, pb[1] - vy * g1]]);
     }
   }

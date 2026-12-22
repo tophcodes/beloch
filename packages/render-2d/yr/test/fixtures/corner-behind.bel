@@ -1,0 +1,13 @@
+@author "Claude (Anthropic)"
+
+; A corner folded behind the sheet ends under a part of the crease --m that
+; leaves out the middle of the crease.
+paper square
+.p = free on --ab from .a at 1/4
+.q = free on --cd from .d at 1/4
+.r = free on --da from .a at 1/4
+@say "Mark a line."
+mark (through .p .q) as --m
+@say "Fold the corner behind."
+fold (through .p .r) (moving .a) (mountain)
+@say "The corner lies behind the line."

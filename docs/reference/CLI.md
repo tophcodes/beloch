@@ -79,7 +79,7 @@ Without `OUT` the drawing goes to standard output; otherwise the extension of
 | `--title TEXT` | A caption in the top-left corner. |
 | `--hidden dashed\|hide` | Draws covered creases of the folded state dashed, or leaves them out (the default). |
 | `--hide-flat` | With `--view folded`, leaves out every crease that lies flat in the state drawn, such as a line marked only to place a point. |
-| `--flat` | With `--view yr`, draws each state as it lies. Without it, a panel draws its state as if let go: every fold stands open by 2°, a layer lies over the one below it by the opening the hinges around them allow, up to 1.5 outline widths per layer and 3 for a whole stack, and the drawing shows that height as a shift up the page, so that the edges of stacked layers show; two raw edges that meet on one line part by a gap that is closed at the end more faces meet at. Creases and arrows move with the paper under their ends. |
+| `--flat` | With `--view yr`, draws each state as it lies. Without it, a panel draws its state as if let go: every fold stands open by 8°, a layer lies over the one below it by the opening the hinges around them allow, up to 5 outline widths per layer and 10 for a whole stack, and the drawing shows that height as a shift down and to the left on the page, so that lower layers show at the top and at the right of the ones above them; two raw edges that meet on one line part by a gap that is closed at the end more faces meet at. An existing crease moves with the face it lies on, a fold line and an arrow with the paper under their ends. |
 | `--format svg\|png` | Overrides the format `OUT` implies. |
 | `--width N` | Width of a PNG in pixels. |
 | `--open` | Writes to a temporary file and opens it. |

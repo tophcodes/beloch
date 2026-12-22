@@ -1,0 +1,456 @@
+{
+  "file_spec": 1.1,
+  "file_creator": "beloch 0.5.0",
+  "file_author": "Claude (Anthropic)",
+  "frame_classes": [ "creasePattern" ],
+  "frame_unit": "unit",
+  "vertices_coords": [
+    [ 0.0, 0.0 ],
+    [ 0.25, 0.0 ],
+    [ 0.0, 0.25 ],
+    [ 1.0, 0.0 ],
+    [ 1.0, 1.0 ],
+    [ 0.25, 1.0 ],
+    [ 0.0, 1.0 ]
+  ],
+  "edges_vertices": [
+    [ 0, 1 ],
+    [ 1, 2 ],
+    [ 2, 0 ],
+    [ 1, 3 ],
+    [ 3, 4 ],
+    [ 4, 5 ],
+    [ 5, 1 ],
+    [ 5, 6 ],
+    [ 6, 2 ]
+  ],
+  "edges_assignment": [ "B", "M", "B", "B", "B", "B", "F", "B", "B" ],
+  "edges_foldAngle": [ 0.0, -180.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+  "edges_faces": [
+    [ 0 ], [ 0, 2 ], [ 0 ], [ 1 ], [ 1 ], [ 1 ], [ 1, 2 ], [ 2 ], [ 2 ]
+  ],
+  "faces_vertices": [ [ 0, 1, 2 ], [ 1, 3, 4, 5 ], [ 1, 5, 6, 2 ] ],
+  "beloch:edges": [
+    null,
+    {
+      "axiom": "axiom1",
+      "sources": [ ".p", ".r" ],
+      "span": "corner-behind.bel:12:1-44",
+      "statement": 4,
+      "name": null,
+      "crease_id": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+      "axiom": "axiom1",
+      "sources": [ ".p", ".q" ],
+      "span": "corner-behind.bel:10:1-28",
+      "statement": 3,
+      "name": "m",
+      "crease_id": 0
+    },
+    null,
+    null
+  ],
+  "beloch:inspect": {
+    "creases": {
+      "1": {
+        "name": null,
+        "axiom": "axiom1",
+        "sources": [ ".p", ".r" ],
+        "span": "corner-behind.bel:12:1-44",
+        "segments": [
+          {
+            "faces": [ 2, 0 ],
+            "paper": [ [ 0.25, 0.0 ], [ 0.0, 0.25 ] ],
+            "table": [ [ 0.25, 0.0 ], [ 0.0, 0.25 ] ],
+            "assignment": "M"
+          }
+        ]
+      },
+      "0": {
+        "name": "m",
+        "axiom": "axiom1",
+        "sources": [ ".p", ".q" ],
+        "span": "corner-behind.bel:10:1-28",
+        "segments": [
+          {
+            "faces": [ 1, 2 ],
+            "paper": [ [ 0.25, 1.0 ], [ 0.25, 0.0 ] ],
+            "table": [ [ 0.25, 1.0 ], [ 0.25, 0.0 ] ],
+            "assignment": "F"
+          }
+        ]
+      }
+    },
+    "faces": {
+      "0": {
+        "vertices": [ [ 0.0, 0.0 ], [ 0.25, 0.0 ], [ 0.0, 0.25 ] ],
+        "flap": 0
+      },
+      "1": {
+        "vertices": [
+          [ 0.25, 0.0 ], [ 1.0, 0.0 ], [ 1.0, 1.0 ], [ 0.25, 1.0 ]
+        ],
+        "flap": 2
+      },
+      "2": {
+        "vertices": [
+          [ 0.25, 0.0 ], [ 0.25, 1.0 ], [ 0.0, 1.0 ], [ 0.0, 0.25 ]
+        ],
+        "flap": 2
+      }
+    },
+    "points": {
+      "a": { "face": 0, "flap": 0 },
+      "b": { "face": 1, "flap": 2 },
+      "c": { "face": 1, "flap": 2 },
+      "d": { "face": 2, "flap": 2 },
+      "p": { "face": null, "flap": null },
+      "q": { "face": null, "flap": null },
+      "r": { "face": null, "flap": null }
+    },
+    "edges": {
+      "ab": {
+        "name": "ab",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 0 ],
+            "paper": [ [ 0.0, 0.0 ], [ 0.25, 0.0 ] ],
+            "table": [ [ 0.25, 0.25 ], [ 0.25, 0.0 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 1 ],
+            "paper": [ [ 0.25, 0.0 ], [ 1.0, 0.0 ] ],
+            "table": [ [ 0.25, 0.0 ], [ 1.0, 0.0 ] ],
+            "assignment": "B"
+          }
+        ]
+      },
+      "da": {
+        "name": "da",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 0 ],
+            "paper": [ [ 0.0, 0.25 ], [ 0.0, 0.0 ] ],
+            "table": [ [ 0.0, 0.25 ], [ 0.25, 0.25 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 2 ],
+            "paper": [ [ 0.0, 1.0 ], [ 0.0, 0.25 ] ],
+            "table": [ [ 0.0, 1.0 ], [ 0.0, 0.25 ] ],
+            "assignment": "B"
+          }
+        ]
+      },
+      "bc": {
+        "name": "bc",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 1 ],
+            "paper": [ [ 1.0, 0.0 ], [ 1.0, 1.0 ] ],
+            "table": [ [ 1.0, 0.0 ], [ 1.0, 1.0 ] ],
+            "assignment": "B"
+          }
+        ]
+      },
+      "cd": {
+        "name": "cd",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 1 ],
+            "paper": [ [ 1.0, 1.0 ], [ 0.25, 1.0 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 0.25, 1.0 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 2 ],
+            "paper": [ [ 0.25, 1.0 ], [ 0.0, 1.0 ] ],
+            "table": [ [ 0.25, 1.0 ], [ 0.0, 1.0 ] ],
+            "assignment": "B"
+          }
+        ]
+      }
+    }
+  },
+  "beloch:vertices_names": [ "a", "p", "r", "b", "c", "q", "d" ],
+  "beloch:named_points": {
+    "a": {
+      "paper": [ 0.0, 0.0 ],
+      "table": [ 0.25, 0.25 ],
+      "step": 0,
+      "statement": null
+    },
+    "b": {
+      "paper": [ 1.0, 0.0 ],
+      "table": [ 1.0, 0.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "c": {
+      "paper": [ 1.0, 1.0 ],
+      "table": [ 1.0, 1.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "d": {
+      "paper": [ 0.0, 1.0 ],
+      "table": [ 0.0, 1.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "p": {
+      "paper": [ 0.25, 0.0 ],
+      "table": [ 0.25, 0.0 ],
+      "step": 0,
+      "statement": 0
+    },
+    "q": {
+      "paper": [ 0.25, 1.0 ],
+      "table": [ 0.25, 1.0 ],
+      "step": 0,
+      "statement": 1
+    },
+    "r": {
+      "paper": [ 0.0, 0.25 ],
+      "table": [ 0.0, 0.25 ],
+      "step": 0,
+      "statement": 2
+    }
+  },
+  "beloch:named_lines": {
+    "m": { "coeffs": [ 1.0, 0.0, 0.25 ], "step": 0, "statement": 3 }
+  },
+  "beloch:named_lines_frame": "creasePattern",
+  "beloch:marks": [],
+  "beloch:free": {
+    "p": {
+      "t": "1/4",
+      "endpoints": [ [ 0.0, 0.0 ], [ 1.0, 0.0 ] ],
+      "source_line": 6
+    },
+    "q": {
+      "t": "1/4",
+      "endpoints": [ [ 0.0, 1.0 ], [ 1.0, 1.0 ] ],
+      "source_line": 7
+    },
+    "r": {
+      "t": "1/4",
+      "endpoints": [ [ 0.0, 0.0 ], [ 0.0, 1.0 ] ],
+      "source_line": 8
+    }
+  },
+  "beloch:statements": [
+    {
+      "mark": null,
+      "kind": "bind",
+      "parent": null,
+      "source_line": 6,
+      "span": "corner-behind.bel:6:1-33",
+      "frame_index": 0,
+      "kept_marks": []
+    },
+    {
+      "mark": null,
+      "kind": "bind",
+      "parent": null,
+      "source_line": 7,
+      "span": "corner-behind.bel:7:1-33",
+      "frame_index": 0,
+      "kept_marks": []
+    },
+    {
+      "mark": null,
+      "kind": "bind",
+      "parent": null,
+      "source_line": 8,
+      "span": "corner-behind.bel:8:1-33",
+      "frame_index": 0,
+      "kept_marks": []
+    },
+    {
+      "mark": {
+        "kind": "seg",
+        "a": [ 0.25, 0.0 ],
+        "b": [ 0.25, 1.0 ],
+        "line": [ 1.0, 0.0, 0.25 ],
+        "intent": "V",
+        "crease_id": 0
+      },
+      "kind": "mark",
+      "parent": null,
+      "source_line": 10,
+      "span": "corner-behind.bel:10:1-28",
+      "frame_index": 0,
+      "kept_marks": [
+        {
+          "kind": "seg",
+          "a": [ 0.25, 0.0 ],
+          "b": [ 0.25, 1.0 ],
+          "line": [ 1.0, 0.0, 0.25 ],
+          "intent": "V",
+          "crease_id": 0
+        }
+      ]
+    },
+    {
+      "mark": null,
+      "kind": "fold",
+      "parent": null,
+      "source_line": 12,
+      "span": "corner-behind.bel:12:1-44",
+      "frame_index": 1,
+      "kept_marks": []
+    }
+  ],
+  "beloch:references": [
+    { "span": "corner-behind.bel:6:14-18", "edge": "ab" },
+    { "span": "corner-behind.bel:7:14-18", "edge": "cd" },
+    { "span": "corner-behind.bel:8:14-18", "edge": "da" }
+  ],
+  "beloch:annotations": [
+    {
+      "key": "author",
+      "namespace": null,
+      "target": "program",
+      "frame_index": 0,
+      "source_line": 1,
+      "span": "corner-behind.bel:1:1-2:1",
+      "args": [
+        { "text": "Claude (Anthropic)", "span": "corner-behind.bel:1:9-29" }
+      ]
+    },
+    {
+      "key": "say",
+      "namespace": null,
+      "target": [ 3, 3 ],
+      "frame_index": 0,
+      "source_line": 9,
+      "span": "corner-behind.bel:9:1-10:1",
+      "args": [
+        { "text": "Mark a line.", "span": "corner-behind.bel:9:6-20" }
+      ]
+    },
+    {
+      "key": "say",
+      "namespace": null,
+      "target": [ 4, 4 ],
+      "frame_index": 0,
+      "source_line": 11,
+      "span": "corner-behind.bel:11:1-12:1",
+      "args": [
+        {
+          "text": "Fold the corner behind.",
+          "span": "corner-behind.bel:11:6-31"
+        }
+      ]
+    },
+    {
+      "key": "say",
+      "namespace": null,
+      "target": null,
+      "frame_index": 1,
+      "source_line": 13,
+      "span": "corner-behind.bel:13:1-14:1",
+      "args": [
+        {
+          "text": "The corner lies behind the line.",
+          "span": "corner-behind.bel:13:6-40"
+        }
+      ]
+    }
+  ],
+  "file_frames": [
+    {
+      "frame_classes": [ "foldedForm" ],
+      "frame_parent": 0,
+      "frame_inherit": false,
+      "vertices_coords": [
+        [ 0.0, 0.0 ], [ 1.0, 0.0 ], [ 1.0, 1.0 ], [ 0.0, 1.0 ]
+      ],
+      "edges_vertices": [ [ 0, 1 ], [ 1, 2 ], [ 2, 3 ], [ 3, 0 ] ],
+      "edges_assignment": [ "B", "B", "B", "B" ],
+      "edges_foldAngle": [ 0.0, 0.0, 0.0, 0.0 ],
+      "edges_faces": [ [ 0 ], [ 0 ], [ 0 ], [ 0 ] ],
+      "faces_vertices": [ [ 0, 1, 2, 3 ] ],
+      "beloch:faces_matrix": [ [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ] ],
+      "faceOrders": [],
+      "beloch:source_line": null,
+      "beloch:edges": [ null, null, null, null ],
+      "beloch:vertices_names": [ "a", "b", "c", "d" ]
+    },
+    {
+      "frame_classes": [ "foldedForm" ],
+      "frame_parent": 0,
+      "frame_inherit": false,
+      "vertices_coords": [
+        [ 0.25, 0.25 ],
+        [ 0.25, 0.0 ],
+        [ 0.0, 0.25 ],
+        [ 1.0, 0.0 ],
+        [ 1.0, 1.0 ],
+        [ 0.25, 1.0 ],
+        [ 0.0, 1.0 ]
+      ],
+      "edges_vertices": [
+        [ 0, 1 ],
+        [ 1, 2 ],
+        [ 2, 0 ],
+        [ 1, 3 ],
+        [ 3, 4 ],
+        [ 4, 5 ],
+        [ 5, 1 ],
+        [ 5, 6 ],
+        [ 6, 2 ]
+      ],
+      "edges_assignment": [ "B", "M", "B", "B", "B", "B", "F", "B", "B" ],
+      "edges_foldAngle": [ 0.0, -180.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ],
+      "edges_faces": [
+        [ 0 ], [ 0, 2 ], [ 0 ], [ 1 ], [ 1 ], [ 1 ], [ 1, 2 ], [ 2 ], [ 2 ]
+      ],
+      "faces_vertices": [ [ 0, 1, 2 ], [ 1, 3, 4, 5 ], [ 1, 5, 6, 2 ] ],
+      "beloch:faces_matrix": [
+        [ 0.0, -1.0, -1.0, 0.0, 0.25, 0.25 ],
+        [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ],
+        [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ]
+      ],
+      "faceOrders": [ [ 0, 2, -1 ] ],
+      "beloch:source_line": 12,
+      "beloch:edges": [
+        null,
+        {
+          "axiom": "axiom1",
+          "sources": [ ".p", ".r" ],
+          "span": "corner-behind.bel:12:1-44",
+          "statement": 4,
+          "name": null,
+          "crease_id": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "axiom": "axiom1",
+          "sources": [ ".p", ".q" ],
+          "span": "corner-behind.bel:10:1-28",
+          "statement": 3,
+          "name": "m",
+          "crease_id": 0
+        },
+        null,
+        null
+      ],
+      "beloch:vertices_names": [ "a", "p", "r", "b", "c", "q", "d" ]
+    }
+  ]
+}

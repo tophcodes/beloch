@@ -1,0 +1,24 @@
+@author "Claude (Anthropic)"
+
+; A rabbit ear with free hinges, after
+; packages/core/tests/cases/bases/swivel-rabbit.bel. In the flat state the
+; right flap and one face of the sheet behind it end on each other's edge
+; without an overlap; the opened drawing lays one over the other.
+paper square
+
+mark (map .a onto .b) as --v  ; x = 1/2: spine, also the fold's symmetry axis
+.m = --v * --cd               ; apex (1/2, 1)
+
+mark (through .a .m) as --_am ; scaffolding — incenter only locates the hinge height
+mark (through .b .m) as --_bm
+mark (map --ab onto --_am) as --_ba
+mark (map --ab onto --_bm) as --_bb
+.o = --_ba * --_bb
+
+.lowerp = --_ba * --_bm
+mark (perp --bc through .lowerp) as --lowerh ; a height off the incenter, not a bisector
+
+mark (through .a .[--bc --lowerh]) as --ba  ; hinge from a, free height (not through .o)
+mark (through .b .[--da --lowerh]) as --bb  ; hinge from b, same free height
+
+flatten (--ba \ .a valley) (--bb \ .b) (--v \ .m valley) (staying .c .d) (emergent beside .b) as --ear
