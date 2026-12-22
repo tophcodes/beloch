@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; The first fold bends --m into two pieces at a right angle. A fold along the
+; piece that ends on --ab takes that piece's table line as its axis; the other
+; piece moves with the paper and stays off the axis.
+
+paper square
+mark (map .a onto .b) as --m
+fold (map .a onto .c) (moving .a) as --d
+.p = --m * --ab
+fold (--m & .p) (moving .a)
+
+; assert steps = 2
+; assert faces = 5
+; assert .a = (1, 0)
+; assert .b = (1, 0)
+; assert .d = (0, 0)

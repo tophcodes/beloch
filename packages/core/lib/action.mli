@@ -1,7 +1,7 @@
 (** The disposition verbs that write to the fold state: `mark`, `fold`,
     `unfold` and `reverse` (spec folded-state, "Only a verb changes the
-    state"), plus the checked-fold primitive `fold` and `reverse` share. Every
-    stateful function takes [(ctx : Ctx.ctx)] as its first parameter. *)
+    state"). Every stateful function takes [(ctx : Ctx.ctx)] as its first
+    parameter. *)
 
 val crease_id_for :
   Ctx.ctx ->

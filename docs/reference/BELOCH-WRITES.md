@@ -208,10 +208,10 @@ fold (through .m .n) (moving .b) (under .p)      ; without (up to .b) the whole 
 ```
 
 **Along an existing crease.** `fold (--d)` folds along a crease the
-program has scored, without restating its construction. The crease has to
-lie on one line under the layers the fold reaches (`` the crease is bent
-under the moving flaps ``, hint `` select a straight segment with `&` or
-move fewer flaps ``, [[reference/beloch-operands#filters]]), and it is
+program has scored, without restating its construction. A crease that an
+earlier fold has bent needs a filter: `fold (--d & .p)` folds along the
+table line of the piece `.p` lies on, and the other pieces move or stay
+with their paper ([[reference/beloch-operands#filters]]). The axis is
 one crease: the bundle a `flatten` binds is refused (`` --x is a bundle,
 not a single crease ``, hint `` restrict it with & or \ ``). With `up to`
 and `into`, a crease marked through every layer folds some of them and

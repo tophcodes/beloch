@@ -278,18 +278,6 @@ let test_fold_along_bent () =
                fold (map .c onto .b) as --v\n\
                fold (--b) (moving .a) into --b\n")))
 
-(* bent under the moving set: axis picked via `at`, but a moving flap carries
-   an off-axis segment of the same bundle *)
-let test_fold_along_bent_under_moving () =
-  expect_error "bent under" (fun () ->
-      ignore
-        (Eval.eval_folded
-           (Beloch.parse ~filename:"t.bel"
-              "paper square\n\
-               mark (through .a .c) as --b\n\
-               fold (map .c onto .b) as --v\n\
-               fold (--b & #[.c .d]) (moving .a)\n")))
-
 (* ---- @flatten ---- *)
 
 let test_flatten_staying_accepted () =
@@ -2220,8 +2208,6 @@ let () =
             test_fold_along_not_material;
           Alcotest.test_case "@fold on a globally bent bundle" `Quick
             test_fold_along_bent;
-          Alcotest.test_case "@fold bent under the moving flaps" `Quick
-            test_fold_along_bent_under_moving;
           Alcotest.test_case "@flatten staying accepted" `Quick
             test_flatten_staying_accepted;
           Alcotest.test_case "@flatten n=2 hints @fold" `Quick

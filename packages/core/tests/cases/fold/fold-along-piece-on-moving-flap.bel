@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; The two pieces of the diagonal --b meet at a right angle after the first
+; fold. The fold along the piece beside .c and .d moves paper that also holds
+; the other piece, which turns with it.
+
+paper square
+mark (through .a .c) as --b
+fold (map .c onto .b) as --v
+fold (--b & #[.c .d]) (moving .a)
+
+; assert steps = 2
+; assert faces = 5
+; assert .a = (1, 1)
+; assert .b = (1, 0)
+; assert .c = (1, 0)
+; assert .d = (1, 1)

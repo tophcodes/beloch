@@ -1,7 +1,7 @@
 (** The disposition verbs that write to the fold state: `mark`, `fold`,
     `unfold` and `reverse` (spec folded-state, "Only a verb changes the
-    state"), plus the checked-fold primitive `fold` and `reverse` share. Every
-    stateful function takes [(ctx : Ctx.ctx)] as its first parameter. *)
+    state"). Every stateful function takes [(ctx : Ctx.ctx)] as its first
+    parameter. *)
 
 open Ctx
 
@@ -16,11 +16,10 @@ let tear_error span (ta, tb) =
        (Num.to_float ta.Geom.x) (Num.to_float ta.Geom.y)
        (Num.to_float tb.Geom.x) (Num.to_float tb.Geom.y))
 
-let run_fold_checked (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line)
+let run_fold (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line)
     ~(fs : Ast.fold_spec) ~(implied : Ast.point_operand option)
     ~(side_override : int option) ~(crease_id : int)
-    ~(prov : State.provenance option)
-    ~(check : ((int -> bool) -> unit) option) : unit =
+    ~(prov : State.provenance option) : unit =
   (* With all of the paper on one side of the line (along the edge of the
      paper, through a single corner, or along hinges with every layer on one
      side) a fold would reflect every layer and open or close nothing, so it
@@ -67,9 +66,6 @@ let run_fold_checked (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line)
      with
     | Ok () -> ()
     | Error t -> tear_error span t);
-    (match check with
-    | Some k -> k (fun fi -> moving_parents.(fi))
-    | None -> ());
     ctx.state :=
       Axis_fan.fold !(ctx.state) ~moving_parents ~axis ~move_side ~valley
         ~crease_id ~prov
@@ -93,7 +89,6 @@ let run_fold_checked (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line)
        with
       | Ok () -> ()
       | Error t -> tear_error span t);
-      (match check with Some k -> k (fun fi -> block.(fi)) | None -> ());
       (match
          Axis_fan.fold_blocks ~crease_id ~blocks:[ (block, placement) ]
            !(ctx.state) ~axis ~move_side ~prov
@@ -139,12 +134,6 @@ let run_fold_checked (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line)
       with
       | Error (msg, hint) -> Error.fail ?hint span msg
       | Ok moving_parents -> apply ~move_side moving_parents)
-
-let run_fold (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line) ~(fs : Ast.fold_spec)
-    ~(implied : Ast.point_operand option) ~(side_override : int option)
-    ~(crease_id : int) ~(prov : State.provenance option) : unit =
-  run_fold_checked ctx ~span ~axis ~fs ~implied ~side_override ~crease_id ~prov
-    ~check:None
 
 (* ---- the output clause (BELOCH-WRITES.md) ---- *)
 
@@ -508,23 +497,6 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
         crease_id_for ctx out ~fresh:(fun () -> along)
       in
       check_axis axis;
-      (* per-flap material check: every segment of the bundle carried by
-         a moving flap must lie on the axis: a crease bent under the
-         moving set cannot fold (#28) *)
-      let check_straight (moves : int -> bool) =
-        List.iter
-          (fun (s : Fold_state.crease_segment) ->
-            let l, r = s.Fold_state.faces in
-            if
-              (moves l || (r >= 0 && moves r))
-              && (Geom.side_of_line axis s.Fold_state.ta <> 0
-                 || Geom.side_of_line axis s.Fold_state.tb <> 0)
-            then
-              Error.fail
-                ~hint:"select a straight segment with `&` or move fewer flaps"
-                span "the crease is bent under the moving flaps")
-          (Fold_state.crease_segments !(ctx.state) along)
-      in
       let prov : State.provenance option =
         Some
           {
@@ -535,9 +507,9 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
             stmt = Ctx.stmt_index ctx;
           }
       in
-      run_fold_checked ctx ~span ~axis ~fs ~implied:None
+      run_fold ctx ~span ~axis ~fs ~implied:None
         ~side_override:(Axiom.fold_side_of_line ctx span axis sides)
-        ~crease_id:cid ~prov ~check:(Some check_straight);
+        ~crease_id:cid ~prov;
       push_frame ctx (Some span);
       bind_out (Material (cid, axis))
 
