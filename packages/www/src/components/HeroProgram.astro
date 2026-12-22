@@ -37,7 +37,7 @@ const status = (k: number) => `line ${folds[k - 1]!.from}  ·  fold ${k} of ${fo
         <button type="button" class="hp-tab" data-view="folded" aria-pressed="true">folded</button>
         <button type="button" class="hp-tab" data-view="cp" aria-pressed="false">crease pattern</button>
       </div>
-      <span class="hp-count">{folds.length} folds · exact</span>
+      <span class="hp-count">{folds.length} folds · (exact)</span>
     </div>
     <figure class="hp-stage">
       {folds.map((f, i) => (
