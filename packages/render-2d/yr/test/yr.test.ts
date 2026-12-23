@@ -662,3 +662,9 @@ test("a yr key or value the diagram does not know is a hint and draws nothing el
   other.annotations.at(-1)!.namespace = "cp";
   expect(renderYr(other).hints).toEqual([]);
 });
+
+test("a FOLD without its statements is refused", async () => {
+  const fold = await Bun.file(new URL("./fixtures/kite.fold", import.meta.url)).json();
+  delete fold["beloch:statements"];
+  expect(() => renderYr(parseFold(fold))).toThrow(/--emit diagram/);
+});

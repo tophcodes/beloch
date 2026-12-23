@@ -474,6 +474,9 @@ export function panelHalves(scene: FoldScene, list: Panel[]): number[] {
 export function renderYr(scene: FoldScene, opts: YrOptions = {}): { doc: SvgDoc; hints: string[] } {
   const theme: Theme = { ...DEFAULT_THEME, ...opts.theme };
   const ink: Ink = { ink: theme.ink, paper: theme.front };
+  if (scene.writes.length === 0 && scene.steps.length > 1) {
+    throw new SceneError("the FOLD does not say which steps fold it; write it with `beloch fold --emit diagram`");
+  }
   const { panels: list, hints } = panels(scene);
 
   const halves = panelHalves(scene, list);

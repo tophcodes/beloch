@@ -12,6 +12,13 @@ without another item; `(over .p)` and `(under .p)` say on which side of a flap
 the point lies and write the closed and the mixed sinks. `sink` is a reserved
 word now.
 
+**The output.** A FOLD file from Beloch names itself: `file_description` says
+"bfold 1", and `beloch:bfold` holds the version of Beloch's fields and the
+parts of them the file has. The file holds the program, whole in
+`beloch:source` and statement by statement in `text`. `beloch fold --emit
+diagram` writes what the diagrams read, and `--emit plain` writes FOLD without
+Beloch's fields. A span names its file without the folders.
+
 ## [0.5.0] - 2026-11-27
 
 The crane folds from the square to its lowered wings, five more traditional

@@ -20,10 +20,11 @@ let session = Beloch_float.Session.create ()
 let fold_string_js (src : Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t) :
     Js_of_ocaml.Js.js_string Js_of_ocaml.Js.t =
   let src = Js_of_ocaml.Js.to_string src in
+  let filename = "playground" in
   let result =
     try
-      let folded = Beloch_float.Session.eval session ~filename:"playground" src in
-      let fold = Beloch_float.Fold_emit.to_json_folded folded in
+      let folded = Beloch_float.Session.eval session ~filename src in
+      let fold = Beloch_float.Fold_emit.to_json_folded ~program:(filename, src) folded in
       `Assoc [ ("ok", `Bool true); ("fold", fold) ]
     with
     | Beloch_float.Error.Beloch_error ((start, stop), m, hint) ->

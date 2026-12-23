@@ -36,6 +36,24 @@ diagnostic and exits with 1, so the candidates of an ambiguous statement can
 be read.
 
 ```sh
+beloch fold --emit LIST FILE.bel
+```
+
+Chooses which of Beloch's fields the document holds (`FOLD.md`, "The parts
+of a bfold file"). `LIST` is one of these, or several joined by commas:
+
+| `LIST` | The document holds |
+|---|---|
+| `full` | every part; the default |
+| `diagram` | what the drawings read: `steps`, `names`, `notes` and `text` |
+| `plain` | FOLD alone, without a field of Beloch's |
+| `steps`, `names`, `notes`, `editor`, `text`, `source` | that part, and `steps` with every one but `source` |
+
+`--emit diagram,editor` writes the parts of both. The option goes with
+`--trace` and `--watch` too, and a trace brings `steps` with it. Another value
+is an error that names the ones it takes, and exits with 2.
+
+```sh
 beloch fold --watch FILE.bel
 ```
 

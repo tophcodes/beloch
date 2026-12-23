@@ -5,7 +5,8 @@
 # examples/ and packages/core/tests/cases/. Runs dune through the flake
 # devshell, so it works standalone (bare `dune` is not on PATH in this repo).
 #
-# Normalization strips the source-position fields that carry no geometry:
+# The programs are folded without the parts `text` and `source`, since a
+# rewrite changes them. Normalization strips the source-position fields that carry no geometry:
 # the "span" strings under beloch:edges and beloch:inspect, the
 # beloch:source_line integer per frame, and every source_line integer
 # (beloch:statements entries and beloch:free points alike). Everything
@@ -31,7 +32,7 @@ nix develop -c bash -c '
   dune build 2>/dev/null
   find "$@" -name "*.bel" | while read -r f; do
     name="${f//\//__}"
-    if dune exec --no-build beloch -- fold "$f" > "$out/$name.raw.fold" 2>"$out/$name.err"; then
+    if dune exec --no-build beloch -- fold --emit steps,names,notes,editor "$f" > "$out/$name.raw.fold" 2>"$out/$name.err"; then
       rm -f "$out/$name.err"
     else
       rm -f "$out/$name.raw.fold"
