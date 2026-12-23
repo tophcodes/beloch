@@ -60,20 +60,23 @@ export interface ProgramSpan {
   toCol: number;
 }
 
+// What an error or a warning says: the message, the one thing to write instead
+// where there is one, the line it names and the whole span where the answer
+// carries one (spec diagnostics, "A warning reports a program that runs, in
+// the shape of an error").
+export interface ProgramReport {
+  message: string;
+  hint: string | null;
+  line: number | null;
+  span: ProgramSpan | null;
+}
+
 // What went wrong, said in kinds rather than in sentences: the wording is the
 // host's, because it is the one with a reader.
 export type Diagnostic =
-  // The evaluator rejected the program, with its own message, the one thing
-  // it suggests writing instead where it has one (spec diagnostics, "A
-  // rejected program is reported as a span, a message and an optional hint"),
-  // the line it named and the whole span where the answer carries one.
-  | {
-      kind: "program";
-      message: string;
-      hint: string | null;
-      line: number | null;
-      span: ProgramSpan | null;
-    }
+  // The evaluator rejected the program (spec diagnostics, "A rejected program
+  // is reported as a span, a message and an optional hint").
+  | ({ kind: "program" } & ProgramReport)
   // The evaluation ran past its limit and was cut off.
   | { kind: "timeout" }
   // The backend broke.
@@ -85,9 +88,10 @@ export type Diagnostic =
 
 // What a run produced, told to the host as it happens. The document slot is
 // already filled when `document` is called; the scene comes with it for the
-// furniture a host builds around a drawing.
+// furniture a host builds around a drawing, and the warnings of the program
+// it was folded from.
 export interface EvaluatorHost {
-  document(scene: FoldScene): void;
+  document(scene: FoldScene, warnings: ProgramReport[]): void;
   diagnostic(diagnostic: Diagnostic): void;
   // The run state moved. A host redraws its run button and its status line.
   changed(state: EvaluatorState): void;
