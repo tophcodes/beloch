@@ -519,6 +519,26 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
             (Printf.sprintf "no state has its emergent ray beside %s" name)
         else kept
   in
+  (* A state counts once, under the first combination that leaves it (spec
+     multifold, "Every item of a flatten is a condition on its states"): where
+     an item names both pieces of a line at the vertex, the emergent ray of
+     one combination can be the given piece of another, and both fold the
+     same rays. *)
+  let combo_runs =
+    let seen = ref [] in
+    List.map
+      (fun (c, r, e) ->
+        let fresh =
+          List.filter
+            (fun (st, _, _, _) ->
+              let known = List.exists (Fold_state.same_state st) !seen in
+              if not known then seen := st :: !seen;
+              not known)
+            r
+        in
+        (c, fresh, e))
+      combo_runs
+  in
   let surviving = List.filter (fun (_, r, _) -> r <> []) combo_runs in
   (* the candidate states (docs/reference/FOLD.md, "The trace"), recorded
      once, when a state lands or the statement fails *)

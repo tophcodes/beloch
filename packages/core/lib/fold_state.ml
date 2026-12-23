@@ -768,6 +768,20 @@ let order (g : t) : (int * int) list =
   !acc
 
 let same_order (a : t) (b : t) : bool = Bytes.equal a.order b.order
+
+let same_state (a : t) (b : t) : bool =
+  let same_face p q =
+    Array.length p = Array.length q && Array.for_all2 Geom.point_equal p q
+  in
+  let n = Array.length a.faces in
+  n = Array.length b.faces
+  && same_order a b
+  && List.for_all
+       (fun i ->
+         same_face a.faces.(i) b.faces.(i)
+         && same_face a.tps.(i) b.tps.(i))
+       (List.init n Fun.id)
+
 let face_iso (g : t) (i : int) : I3.t = g.isos.(i)
 let marks (g : t) : mark array = Array.copy g.marks
 

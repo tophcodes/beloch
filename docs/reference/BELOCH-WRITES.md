@@ -572,8 +572,9 @@ where the bundles of its rays meet
 point or at several are an error. A ray item resolves to every piece of
 its crease through the vertex: a crease an earlier fold split at the vertex carries two, and
 both are tried, with the states that keep the stayer still deciding
-between them. `&` narrows a ray to one piece where both combinations
-leave states (`` <name> is ambiguous at the vertex ``, hint `` select a
+between them. A state that both leave counts once. `&` narrows a ray to
+one piece where both leave states and those states differ
+(`` <name> is ambiguous at the vertex ``, hint `` select a
 segment with `&` ``). A ray with no material (`` --<name> has no material
 segment ``, `` no segment of <expr> matches ``) and an operand that is no
 marked crease (`` collapse folds along existing creases; <operand> is not

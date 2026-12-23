@@ -458,7 +458,7 @@ added; the order the evaluator runs them in follows the tables.
 | 11 | Kawasaki fails: where the anchor surrounds O on the paper, the reflection composition around O does not close (exact) [@hull2020](#ref-hull2020) ch. 5; elsewhere no combination of the hinges the fan may change closes its paper paths, which surfaces as check 13 | `vertex not flat-foldable (angles)` | |
 | 12 | the statement has no `staying` item (spec `multifold`, "A flatten names the part that stays") | `` flatten needs (staying .p) `` | `name a point in the part that stays` |
 | 13 | no realization keeps the stayer still: every candidate × Maekawa pattern died before a stacking closed, the paper-path closure of check 11 included | `no realization keeps the staying flap still` | |
-| 14 | two different segment combinations ([[reference/beloch-writes#flatten-and-flip]]) both survive with valid realizations | `` <name> is ambiguous at the vertex `` | `` select a segment with `&` `` |
+| 14 | two different segment combinations ([[reference/beloch-writes#flatten-and-flip]]) both survive with realizations of their own; a state several combinations reach counts once, under the first | `` <name> is ambiguous at the vertex `` | `` select a segment with `&` `` |
 
 Checks 7 and 9–11 run against a **candidate ray set**: the given rays, plus
 one emergent candidate when the count is odd (Pipeline, below); check 8 is
@@ -568,7 +568,8 @@ the stayer (Sectors, below).
    survives across every combination and every admissible sector, that is
    check 13, `` no realization keeps the staying flap still ``.
 3. **Segment-choice ambiguity** (check 14). If **more than one** segment
-   combination independently produced a non-empty realization pool, the
+   combination independently produced a non-empty realization pool, a state
+   that an earlier combination produced left out, the
    statement stops here: `` <name> is ambiguous at the vertex; select a
    segment with `&` ``, naming the element that had the multiple segments.
    Only a single winning combination's pool is decided on.

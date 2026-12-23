@@ -444,6 +444,20 @@ let test_flatten_suggestions () =
         [ Some "(.f over .r)"; Some "(.r over .f)" ] (suggestions ambiguous)
   | es -> Alcotest.failf "expected two write entries, got %d" (List.length es)
 
+(* Both pieces of --ea, --eb and --ec at the vertex are tried, and several
+   combinations fold the same rays: 28 candidates, 22 states. *)
+let test_flatten_equal_states () =
+  let json, failed =
+    fold_traced
+      "paper square\nmark (through .a .c) as --diag\nmark (map --ab onto --diag) as --ea\n\
+       mark (map --ab onto --bc) as --eb\nmark (map --bc onto --diag) as --ec\n\
+       flatten (--ea) (--ec) (--eb) (staying .a)"
+  in
+  Alcotest.(check bool) "the program fails" true failed;
+  let es = entries json in
+  Alcotest.(check int) "each state once" 22
+    (List.length (candidates (List.nth es (List.length es - 1))))
+
 let test_flatten_odd () =
   let json, failed =
     fold_traced
@@ -601,6 +615,8 @@ let () =
           Alcotest.test_case "an even flatten's states" `Quick test_flatten_even;
           Alcotest.test_case "an ambiguous flatten keeps its states" `Quick
             test_flatten_ambiguous;
+          Alcotest.test_case "an equal state of two flatten candidates counts once" `Quick
+            test_flatten_equal_states;
           Alcotest.test_case "an odd flatten's emergent ray" `Quick test_flatten_odd;
           Alcotest.test_case "an ambiguous flatten suggests an item per state" `Quick
             test_flatten_suggestions;

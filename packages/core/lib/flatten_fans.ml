@@ -840,14 +840,6 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
             | l -> Ok l))
       patterns
   in
-  let same_state a b =
-    Fold_state.same_order a b
-    && List.for_all
-         (fun i ->
-           Array.for_all2 Geom.point_equal (Fold_state.table_polygon a i)
-             (Fold_state.table_polygon b i))
-         (List.init nf Fun.id)
-  in
   let all =
     List.fold_left
       (fun acc res ->
@@ -855,7 +847,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         | Ok sts ->
             List.fold_left
               (fun acc s ->
-                if List.exists (same_state s) acc then acc else acc @ [ s ])
+                if List.exists (Fold_state.same_state s) acc then acc else acc @ [ s ])
               acc sts
         | Error _ -> acc)
       [] results

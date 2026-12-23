@@ -216,6 +216,10 @@ val same_order : t -> t -> bool
 (** Two states of the same number of faces overlap in the same pairs and
     order each alike. *)
 
+val same_state : t -> t -> bool
+(** Two states have the same faces, at the same table positions and in the
+    same layer order. *)
+
 val hinge_motion : hinge -> Isometry3.t
 (** The 3D motion a hinge applies in the sheet frame: identity when flat,
     else a half-turn about its crease line embedded in z=0. *)

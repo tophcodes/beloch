@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; A rabbit ear whose item --eb names the whole line. Both pieces of --eb at
+; the vertex give a fan: with either one given, the other is the emergent
+; ray, so both fans fold the same four rays into the same state. One state
+; left is the value (spec multifold, "Every item of a flatten is a condition
+; on its states"), and the statement needs no `& .b`.
+
+paper square
+mark (through .a .c) as --diag
+mark (map --ab onto --diag) as --ea
+mark (map --ab onto --bc) as --eb
+mark (map --bc onto --diag) as --ec
+.s = free on --ab from .a at 1/3
+flatten (--ea & .a mountain) (--ec & .c valley) (--eb mountain) (staying .s)
+
+; assert faces = 6
