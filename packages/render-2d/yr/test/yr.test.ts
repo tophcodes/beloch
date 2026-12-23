@@ -256,7 +256,7 @@ const drawnPoints = (svg: string): Vec2[] => {
 };
 
 test("every panel is large enough for everything it draws, and its caption stands below it", async () => {
-  for (const name of ["kite", "book-twice", "rotate", "shrink", "inside-reverse", "outside-reverse", "mountain", "top-layer", "turn-over", "turn-over-square", "petal"]) {
+  for (const name of ["kite", "book-twice", "rotate", "shrink", "inside-reverse", "outside-reverse", "mountain", "mountain-bottom", "mountain-back-layer", "top-layer", "turn-over", "turn-over-square", "petal"]) {
     const svg = renderYr(await scene(name)).doc.toString();
     for (const number of [...svg.matchAll(/data-panel="([^"]+)"/g)].map((m) => m[1]!)) {
       const panel = panelSvg(svg, number);
@@ -281,7 +281,7 @@ test("every panel is large enough for everything it draws, and its caption stand
 
 // The lift the diagram uses, on a table no orient turns, and its largest step.
 const LIFT: Vec2 = [-0.75, -0.66], LARGEST = 0.024;
-const FIXTURES = ["kite", "book-twice", "rotate", "shrink", "inside-reverse", "outside-reverse", "mountain", "top-layer", "turn-over", "turn-over-square", "petal", "swivel-rabbit", "corner-behind"];
+const FIXTURES = ["kite", "book-twice", "rotate", "shrink", "inside-reverse", "outside-reverse", "mountain", "top-layer", "turn-over", "turn-over-square", "petal", "swivel-rabbit", "corner-behind", "mountain-bottom", "mountain-back-layer"];
 
 test("an edge that runs straight past the end of a flat crease stays straight when the layers open", async () => {
   let checked = 0;
@@ -392,7 +392,7 @@ test("two faces that overlap only in the drawing are ordered by their heights", 
 
 // The drawings beside the programs are what the pull request shows; this
 // keeps them equal to what the library draws. To write them again:
-//   for f in kite book-twice rotate shrink inside-reverse outside-reverse mountain top-layer turn-over turn-over-square petal swivel-rabbit corner-behind; do bun cli/bin/fold2svg.ts yr/test/fixtures/$f.fold yr/test/fixtures/$f-yr.svg --view yr; done
+//   for f in kite book-twice rotate shrink inside-reverse outside-reverse mountain top-layer turn-over turn-over-square petal swivel-rabbit corner-behind mountain-bottom mountain-back-layer; do bun cli/bin/fold2svg.ts yr/test/fixtures/$f.fold yr/test/fixtures/$f-yr.svg --view yr; done
 test("the committed drawings are the library's output", async () => {
   for (const name of FIXTURES) {
     const drawn = renderYr(await scene(name)).doc.toString();
@@ -495,6 +495,26 @@ test("a fold that lays its paper under the paper that stays is a mountain fold",
   expect(count(one, "mountain-line")).toBeGreaterThan(0);
   expect(count(one, "mountain-arrow")).toBe(1);
   expect(count(one, "valley-line") + count(one, "valley-arrow")).toBe(0);
+});
+
+test("the front layer hides the arrow of a mountain fold of the back layer up to the edge", async () => {
+  const s = await scene("mountain-back-layer");
+  const m = foldMotion(s, s.writes[1]!);
+  expect(m.kind).toBe("mountain");
+  expect(m.hooked).toBe(true);
+  near(m.edge, [0.5, 1]);
+  const two = panelSvg(renderYr(s).doc.toString(), "2");
+  expect(count(two, "mountain-arrow")).toBe(1);
+  // the front layer, the upper half of the sheet, covers all of the back one
+  expect(m.beside).toHaveLength(1);
+  expect(Math.abs(signedArea(m.beside[0]!))).toBeCloseTo(0.5, 9);
+  const arrow = two.slice(two.indexOf('data-kind="mountain-arrow"'));
+  const stems = [...arrow.matchAll(/(<g mask="url\(#yr-behind-\d+-front\)">)?<path d="M([\d.]+),([\d.]+) /g)];
+  // the part on the back layer is masked by the front one; the part past the
+  // edge starts at the edge and is not
+  expect(stems.map((x) => x[1] !== undefined)).toEqual([true, false]);
+  const view = panelView(s, panels(s).panels[1]!);
+  expect(Math.abs(Number(stems[1]![3]) - view.px(m.edge)[1])).toBeLessThan(10);
 });
 
 test("a fold of the top layer of a stack hooks the tail of its arrow", async () => {

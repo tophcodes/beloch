@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+; A mountain fold of some layers: the back layer of a folded square goes
+; behind, the front layer stays, and the arrow comes out from between them.
+
+paper square
+
+@say "Fold in half upward."
+fold (map --ab onto --cd)
+
+.p = free on --da from .d at 1/4
+.q = free on --bc from .c at 1/4
+@say "Mountain-fold the back layer behind."
+fold (through .p .q) (moving .d) (up to .d) (mountain)
+
+@say "Done."

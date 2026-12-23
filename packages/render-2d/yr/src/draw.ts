@@ -207,10 +207,13 @@ function hollowHalfHead(base: Vec2, dir: Vec2, side: Vec2, ink: Ink): SvgNode {
 // hollow half head. The head lies behind the paper `paper` (polygons in page
 // pixels): its point reaches a third of its length past the edge, and the
 // part of it over the paper is hidden, so the paper's edge passes in front of
-// it. `id` names the mask that hides it and must be unique in the document. A
-// hooked fold also hooks the tail around the layers that move.
+// it. The stem lies on the moving paper as far as `edge`, so the paper
+// `front`, which stays in front of the moving paper, hides what it covers
+// of that part: where it covers all of it, the arrow comes out at the edge,
+// from between the layers. `id` starts the names of the masks and must be
+// unique in the document.
 export function mountainArrow(
-  tail: Vec2, edge: Vec2, hooked: boolean, paper: Vec2[][], id: string, ink: Ink,
+  tail: Vec2, edge: Vec2, front: Vec2[][], paper: Vec2[][], id: string, ink: Ink,
 ): SvgNode {
   const d = unit([edge[0] - tail[0], edge[1] - tail[1]]);
   // the curl turns toward the right of the page, or up the page when the
@@ -220,15 +223,40 @@ export function mountainArrow(
   const r = 17;
   const end = at(edge, [16, d], [3 * r, n]);
   const c1 = at(edge, [2.8 * r, d]), c2 = at(end, [1.8 * r, d]);
-  const stem = el("path", { d: cubic(tail, c1, c2, end), fill: "none", stroke: ink.ink, "stroke-width": 2 });
-  const mask = el("mask", { id, maskUnits: "userSpaceOnUse", x: -10000, y: -10000, width: 20000, height: 20000 }, [
-    el("rect", { x: -10000, y: -10000, width: 20000, height: 20000, fill: "white" }),
-    ...paper.map((poly) => el("polygon", { points: poly.map(pt).join(" "), fill: "black" })),
-  ]);
+  const stroke = { fill: "none", stroke: ink.ink, "stroke-width": 2 };
+  const hiddenBy = (name: string, polys: Vec2[][]) =>
+    el("mask", { id: name, maskUnits: "userSpaceOnUse", x: -10000, y: -10000, width: 20000, height: 20000 }, [
+      el("rect", { x: -10000, y: -10000, width: 20000, height: 20000, fill: "white" }),
+      ...polys.map((poly) => el("polygon", { points: poly.map(pt).join(" "), fill: "black" })),
+    ]);
+  let stem = [el("path", { d: cubic(tail, c1, c2, end), ...stroke })];
+  if (front.length) {
+    const [on, past] = splitCubic([tail, c1, c2, end], (p) => (p[0] - edge[0]) * d[0] + (p[1] - edge[1]) * d[1] >= 0);
+    stem = [
+      hiddenBy(`${id}-front`, front),
+      el("g", { mask: `url(#${id}-front)` }, [el("path", { d: cubic(...on), ...stroke })]),
+      el("path", { d: cubic(...past), ...stroke }),
+    ];
+  }
   const behind = el("g", { mask: `url(#${id})` }, [hollowHalfHead(end, [end[0] - c2[0], end[1] - c2[1]], n, ink)]);
-  const children = [mask, stem, behind];
-  if (hooked) children.push(hook(tail, c1, n, ink));
-  return el("g", { "data-kind": "mountain-arrow" }, children);
+  return el("g", { "data-kind": "mountain-arrow" }, [hiddenBy(id, paper), ...stem, behind]);
+}
+
+type Cubic = [Vec2, Vec2, Vec2, Vec2];
+
+// A cubic curve cut in two at the first of 256 even steps along it whose
+// point `past` holds for, by repeated interpolation between its control points.
+function splitCubic(curve: Cubic, past: (p: Vec2) => boolean): [Cubic, Cubic] {
+  const mix = (p: Vec2, q: Vec2, t: number): Vec2 => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const cut = (t: number): [Cubic, Cubic] => {
+    const [a, b, c, e] = curve;
+    const ab = mix(a, b, t), bc = mix(b, c, t), ce = mix(c, e, t);
+    const abc = mix(ab, bc, t), bce = mix(bc, ce, t), m = mix(abc, bce, t);
+    return [[a, ab, abc, m], [m, bce, ce, e]];
+  };
+  let k = 0;
+  while (k < 256 && !past(cut(k / 256)[1][0])) k++;
+  return cut(k / 256);
 }
 
 export type TurnDirection = "side-to-side" | "top-to-bottom";

@@ -1,0 +1,10 @@
+@author "Claude (Anthropic)"
+; A mountain fold whose moving part lies at the bottom of the panel: the
+; arrow curls below the paper, above the caption.
+
+paper square
+
+@say "Mountain-fold the lower half behind."
+fold (map --ab onto --cd) (mountain)
+
+@say "Folded in half."

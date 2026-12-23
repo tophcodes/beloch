@@ -350,7 +350,7 @@ function overlays(scene: FoldScene, panel: Panel, view: PanelView, ink: Ink): Sv
       const tail = view.px(motion.tail);
       if (motion.kind === "mountain") {
         for (const s of hinge) out.push(mountainLine(s, w.index, ink));
-        out.push(mountainArrow(tail, view.px(motion.edge), motion.hooked, paper, `yr-behind-${w.index}`, ink));
+        out.push(mountainArrow(tail, view.px(motion.edge), motion.beside.map((f) => f.map(view.px)), paper, `yr-behind-${w.index}`, ink));
       } else if (motion.hooked) {
         // the hook wraps the outer edge of the layers that move, and the arrow
         // carries that point of the edge to where it lands

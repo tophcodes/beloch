@@ -31,6 +31,7 @@ export interface FoldMotion {
   moved: Vec2[][];            // the paper that moves, one convex polygon per face, in paper coordinates
   hinge: [Vec2, Vec2][];      // the crease the write folds, in table coordinates
   hooked: boolean;            // true when some paper on the moving side of the crease stays
+  beside: Vec2[][];           // the faces of that paper, in table coordinates; a mountain fold has them in front of the moving paper
   tail: Vec2;                 // where the arrow starts, on the table before (see foldMotion)
   head: Vec2;                 // where that point lands
   edge: Vec2;                 // where the line from `tail` away from the hinge, square to it, leaves the moving paper
@@ -249,7 +250,8 @@ export function foldMotion(scene: FoldScene, write: Statement): FoldMotion {
     : null;
 
   const tableBefore = (f: number) => facePaper(A, f).map((p) => toTable(beforeMatrix[f]!, p));
-  const hooked = movedFaces.some((m) => stayingFaces.some((s) => overlapArea(tableBefore(m), table(s)) > EPS));
+  const beside = stayingFaces.map(table)
+    .filter((s) => movedFaces.some((m) => overlapArea(tableBefore(m), s) > EPS));
   // every moved face turns by the same motion of the table, so the first one
   // carries a point
   const f0 = movedFaces[0]!;
@@ -295,7 +297,7 @@ export function foldMotion(scene: FoldScene, write: Statement): FoldMotion {
     }
   }
   return {
-    statement: write.index, kind, before, after, hooked,
+    statement: write.index, kind, before, after, hooked: beside.length > 0, beside,
     moved: movedFaces.map((f) => facePaper(A, f)),
     hinge,
     tail, head: carry(tail),
