@@ -127,6 +127,11 @@
  (libraries beloch alcotest qcheck-core qcheck-alcotest zarith unix))
 
 (test
+ (name test_prop_state)
+ (modules test_prop_state arb)
+ (libraries beloch alcotest qcheck-core qcheck-alcotest zarith unix))
+
+(test
  (name test_float_agreement)
  (modules test_float_agreement)
  (libraries beloch beloch_float alcotest yojson str))

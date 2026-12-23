@@ -25,10 +25,13 @@ let to_alcotest (t : QCheck2.Test.t) : unit Alcotest.test_case =
       (Random.State.make [| seed; Hashtbl.hash (QCheck2.Test.get_name cell) |])
     t
 
-let run suite groups =
+(* [cases] are groups of plain tests that run before the properties. *)
+let run ?(cases = []) suite groups =
   Printf.printf "qcheck seed %d (set QCHECK_SEED to draw other cases)\n%!" seed;
   Alcotest.run suite
-    (List.map (fun (name, tests) -> (name, List.map to_alcotest tests)) groups)
+    (cases
+    @ List.map (fun (name, tests) -> (name, List.map to_alcotest tests)) groups
+    )
 
 (* [QCheck2.Test.make], timed: with BELOCH_PROP_SLOW=<seconds> set, every case
    that takes longer is printed to stderr (run the suite with --verbose to
@@ -420,3 +423,235 @@ let poly : poly G.t =
 let proper_poly (v : Geom.point array) =
   Array.length v >= 3 && Num.sign (Geom.signed_area v) > 0
 
+(* ---- folding programs ---- *)
+
+(* A short program that folds, as numbers: a sheet, the folds it opens with,
+   and moves whose operands are indices into the names bound so far, taken
+   modulo their number. The text of a move depends on the statements that ran
+   before it, and [run_folding] leaves out a move the language refuses, so
+   shrinking can drop any move. *)
+type verb =
+  | Fold
+  | Fold_along
+  | Mark
+  | Unfold
+  | Reverse
+  | Squash
+  | Sink
+  | Flip
+  | Free
+  | Meet
+
+type move = {
+  verb : verb;
+  kind : int;  (** the axiom of the construction, 1 to 5 *)
+  pts : int * int * int;  (** two points of the construction, one that moves *)
+  lns : int * int;
+  frac : int * int;  (** where on its paper edge a free point lies *)
+  option : bool;  (** the direction of an unfold, `(outside)` of a reverse *)
+}
+
+type folding = { sheet : int; opening : int; moves : move list }
+
+(* Points, paper edges and creases a program has bound. An edge is named after
+   its two ends. *)
+type names = {
+  points : string list;
+  edges : string list;
+  creases : string list;
+}
+
+let sheets =
+  let corners points edges = { points; edges; creases = [] } in
+  let quad = corners [ "a"; "b"; "c"; "d" ] [ "ab"; "bc"; "cd"; "da" ] in
+  [|
+    ("square", quad);
+    ("rectangle 2 1", quad);
+    ("silver 1", quad);
+    ("triangle 1", corners [ "a"; "b"; "t" ] [ "ab"; "bt"; "ta" ]);
+  |]
+
+(* What a program on the square can open with: nothing, a triangle folded in
+   half, or the preliminary base. Few random moves reach a state a squash or a
+   sink applies to; these are such states. Each statement stands with the
+   points and the creases it binds. *)
+let openings =
+  [|
+    [];
+    [
+      ("fold (map .a onto .c) as --bd", [], [ "bd" ]);
+      ("fold (map .b onto .d) as --ac", [], [ "ac" ]);
+    ];
+    [
+      ("fold (map .a onto .c) as --bd", [], [ "bd" ]);
+      ("reverse (map .b onto .c) as --h", [], [ "h" ]);
+      ("reverse (map .d onto .c) as --v", [], [ "v" ]);
+      (".o = --h * --v", [ "o" ], []);
+      ("mark (through .c .o) as --mid", [], [ "mid" ]);
+      (".m = free on (--h & --bc) from .o at 1/4", [ "m" ], []);
+    ];
+  |]
+
+let move : move G.t =
+  let index = G.int_range 0 20 in
+  G.(
+    let* verb =
+      oneof_list_weighted
+        [
+          (6, Fold);
+          (2, Fold_along);
+          (2, Mark);
+          (2, Unfold);
+          (3, Reverse);
+          (4, Squash);
+          (3, Sink);
+          (1, Flip);
+          (3, Free);
+          (1, Meet);
+        ]
+    and* kind = int_range 1 5
+    and* pts = triple index index index
+    and* lns = pair index index
+    and* frac =
+      map2 (fun a b -> (min a (b - 1), b)) (int_range 1 4) (int_range 2 5)
+    and* option = bool in
+    return { verb; kind; pts; lns; frac; option })
+
+let folding : folding G.t =
+  G.(
+    let* sheet = oneof_list_weighted [ (5, 0); (1, 1); (1, 2); (1, 3) ]
+    and* opening = int_range 0 2
+    and* moves = list_size (int_range 2 7) move in
+    return { sheet; opening = (if sheet = 0 then opening else 0); moves })
+
+(* The ways to write move [i] over [names], each with the points and the
+   creases it binds: one per point that can move, for a sink also one per point
+   its line can run through, for a squash one per paper edge its spine can
+   reach. [run_folding] takes the first the language accepts. A move along a crease folds a new one where there is none yet. *)
+let move_stmts i (names : names) (m : move) =
+  let pick pool k = List.nth pool (k mod List.length pool) in
+  (* two different names of a pool *)
+  let pair pool j k =
+    let x = pick pool j in
+    (x, pick (List.filter (( <> ) x) pool) k)
+  in
+  let from pool k = List.mapi (fun i _ -> pick pool (k + i)) pool in
+  let j, k, r = m.pts and l1, l2 = m.lns in
+  let p, q = pair names.points j k in
+  let l, l' = pair (names.edges @ names.creases) l1 l2 in
+  let edge = pick names.edges l2 and name = Printf.sprintf "x%d" i in
+  (* A bisector of two lines nests one more square root in the numbers, and
+     exact arithmetic on four of them takes seconds: only the first three
+     moves bisect, and none bisects a crease an earlier move made. *)
+  let given = List.filter (fun c -> c.[0] <> 'x') names.creases in
+  let construction =
+    match m.kind with
+    | 5 when i <= 3 ->
+        let l, l' = pair (names.edges @ given) l1 l2 in
+        Printf.sprintf "(map --%s onto --%s)" l l'
+    | 1 -> Printf.sprintf "(through .%s .%s)" p q
+    | 3 -> Printf.sprintf "(perp --%s through .%s)" l p
+    | 4 -> Printf.sprintf "(map .%s onto --%s perp --%s)" p l l'
+    | _ -> Printf.sprintf "(map .%s onto .%s)" p q
+  in
+  let creased s = (s ^ " as --" ^ name, [], [ name ])
+  and moving = from names.points r in
+  let moved verb extra =
+    List.map
+      (fun p ->
+        creased
+          (Printf.sprintf "%s %s (moving .%s)%s" verb construction p extra))
+      moving
+  in
+  match (m.verb, names.creases) with
+  | Fold, _ | (Fold_along | Unfold | Squash | Sink), [] -> moved "fold" ""
+  | Reverse, _ -> moved "reverse" (if m.option then " (outside)" else "")
+  | Mark, _ -> [ creased ("mark " ^ construction) ]
+  | Fold_along, creases ->
+      List.map
+        (fun p ->
+          (Printf.sprintf "fold (--%s) (moving .%s)" (pick creases l1) p, [], []))
+        moving
+  | Unfold, creases ->
+      List.map
+        (fun p ->
+          ( Printf.sprintf "unfold (--%s) (moving .%s%s)" (pick creases l1) p
+              (if m.option then " down" else ""),
+            [],
+            [] ))
+        moving
+  | Sink, creases ->
+      List.concat_map
+        (fun p ->
+          List.map
+            (fun tip ->
+              creased
+                (Printf.sprintf "sink (perp --%s through .%s) (moving .%s)"
+                   (pick creases l1) p tip))
+            moving)
+        (from names.points j)
+  | Squash, creases ->
+      List.map
+        (fun edge ->
+          creased
+            (Printf.sprintf "squash (--%s & --%s onto %s)" (pick creases l1)
+               edge
+               (if m.option then "." ^ q else "--" ^ l')))
+        (from names.edges l2)
+  | Flip, _ -> [ ("flip", [], []) ]
+  | Free, _ ->
+      let a, b = m.frac in
+      [
+        ( Printf.sprintf ".%s = free on --%s from .%c at %d/%d" name edge
+            edge.[0] a b,
+          [ name ],
+          [] );
+      ]
+  | Meet, _ -> [ (Printf.sprintf ".%s = --%s * --%s" name l l', [ name ], []) ]
+
+(* Runs a program and calls [check] with the sheet, the program so far and the
+   state, before the first statement and after every one that succeeds. Gives
+   back the program: the header and the statements that succeeded. *)
+let run_folding (check : Sheet.t -> string -> Fold_state.t -> unit)
+    (f : folding) : string =
+  let sheet, names = sheets.(f.sheet) in
+  let header = "paper " ^ sheet ^ "\n" in
+  let parse stmt = Beloch.parse ~filename:"prop.bel" (header ^ stmt ^ "\n") in
+  let check src (fd : Eval.folded) = check fd.Eval.sheet src fd.Eval.state in
+  check header (Eval.eval_folded (parse ""));
+  let rec step (src, names, before) = function
+    | [] -> (src, names, before)
+    | (stmt, points, creases) :: others -> (
+        let after = ref None in
+        match
+          Eval.eval_program ?resume:before
+            ~on_step:(fun ctx -> after := Some (Eval.snapshot ctx))
+            (parse stmt)
+        with
+        | exception Error.Beloch_error _ -> step (src, names, before) others
+        | fd ->
+            let src = src ^ stmt ^ "\n" in
+            check src fd;
+            ( src,
+              {
+                names with
+                points = names.points @ points;
+                creases = names.creases @ creases;
+              },
+              !after ))
+  in
+  let opened =
+    List.fold_left
+      (fun ((before, _, _) as acc) ((stmt, _, _) as opening) ->
+        let ((after, _, _) as acc) = step acc [ opening ] in
+        if after = before then failwith ("an opening is refused: " ^ stmt);
+        acc)
+      (header, names, None) openings.(f.opening)
+  in
+  let src, _, _ =
+    List.fold_left
+      (fun ((_, names, _) as acc) (i, m) -> step acc (move_stmts i names m))
+      opened
+      (List.mapi (fun i m -> (i + 1, m)) f.moves)
+  in
+  src
