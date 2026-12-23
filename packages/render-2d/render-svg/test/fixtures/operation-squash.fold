@@ -1,0 +1,1838 @@
+{
+  "file_spec": 1.1,
+  "file_creator": "beloch 0.5.0",
+  "file_author": "Claude (Anthropic)",
+  "frame_classes": [ "creasePattern" ],
+  "frame_unit": "unit",
+  "vertices_coords": [
+    [ 0.0, 0.0 ],
+    [ 0.5, 0.0 ],
+    [ 0.5, 0.5 ],
+    [ 0.0, 0.2928932188134525 ],
+    [ 0.0, 0.5 ],
+    [ 1.0, 0.0 ],
+    [ 1.0, 0.5 ],
+    [ 0.5, 1.0 ],
+    [ 0.0, 1.0 ],
+    [ 0.0, 0.7071067811865476 ],
+    [ 1.0, 1.0 ]
+  ],
+  "edges_vertices": [
+    [ 0, 1 ],
+    [ 1, 2 ],
+    [ 2, 0 ],
+    [ 2, 3 ],
+    [ 3, 0 ],
+    [ 2, 4 ],
+    [ 4, 3 ],
+    [ 5, 6 ],
+    [ 6, 2 ],
+    [ 2, 5 ],
+    [ 1, 5 ],
+    [ 7, 8 ],
+    [ 8, 2 ],
+    [ 2, 7 ],
+    [ 8, 9 ],
+    [ 9, 2 ],
+    [ 9, 4 ],
+    [ 6, 10 ],
+    [ 10, 2 ],
+    [ 10, 7 ]
+  ],
+  "edges_assignment": [
+    "B", "V", "M", "V", "B", "F", "B", "B", "V", "M", "B", "B", "M", "V",
+    "B", "V", "B", "B", "F", "B"
+  ],
+  "edges_foldAngle": [
+    0.0, 180.0, -180.0, 180.0, 0.0, 0.0, 0.0, 0.0, 180.0, -180.0, 0.0, 0.0,
+    -180.0, 180.0, 0.0, 180.0, 0.0, 0.0, 0.0, 0.0
+  ],
+  "edges_faces": [
+    [ 0 ],
+    [ 0, 4 ],
+    [ 0, 1 ],
+    [ 1, 2 ],
+    [ 1 ],
+    [ 2, 7 ],
+    [ 2 ],
+    [ 3 ],
+    [ 3, 8 ],
+    [ 3, 4 ],
+    [ 4 ],
+    [ 5 ],
+    [ 5, 6 ],
+    [ 5, 9 ],
+    [ 6 ],
+    [ 6, 7 ],
+    [ 7 ],
+    [ 8 ],
+    [ 8, 9 ],
+    [ 9 ]
+  ],
+  "faces_vertices": [
+    [ 0, 1, 2 ],
+    [ 0, 2, 3 ],
+    [ 2, 4, 3 ],
+    [ 5, 6, 2 ],
+    [ 1, 5, 2 ],
+    [ 7, 8, 2 ],
+    [ 8, 9, 2 ],
+    [ 9, 4, 2 ],
+    [ 6, 10, 2 ],
+    [ 10, 7, 2 ]
+  ],
+  "beloch:edges": [
+    null,
+    {
+      "axiom": "axiom5",
+      "sources": [ "--da", "--bc" ],
+      "span": "operation-squash.bel:9:1-33",
+      "statement": 5,
+      "name": "v",
+      "crease_id": 3
+    },
+    {
+      "axiom": "axiom1",
+      "sources": [ ".a", ".c" ],
+      "span": "operation-squash.bel:6:1-29",
+      "statement": 6,
+      "name": "ac",
+      "crease_id": 0
+    },
+    {
+      "axiom": "squash",
+      "sources": [ "--h & --da", "--ac" ],
+      "span": "operation-squash.bel:12:1-37",
+      "statement": 6,
+      "name": "s",
+      "crease_id": 4
+    },
+    null,
+    {
+      "axiom": "axiom5",
+      "sources": [ "--ab", "--cd" ],
+      "span": "operation-squash.bel:8:1-33",
+      "statement": 5,
+      "name": "h",
+      "crease_id": 2
+    },
+    null,
+    null,
+    {
+      "axiom": "axiom5",
+      "sources": [ "--ab", "--cd" ],
+      "span": "operation-squash.bel:8:1-33",
+      "statement": 5,
+      "name": "h",
+      "crease_id": 2
+    },
+    {
+      "axiom": "axiom1",
+      "sources": [ ".b", ".d" ],
+      "span": "operation-squash.bel:7:1-29",
+      "statement": 5,
+      "name": "bd",
+      "crease_id": 1
+    },
+    null,
+    null,
+    {
+      "axiom": "axiom1",
+      "sources": [ ".b", ".d" ],
+      "span": "operation-squash.bel:7:1-29",
+      "statement": 5,
+      "name": "bd",
+      "crease_id": 1
+    },
+    {
+      "axiom": "axiom5",
+      "sources": [ "--da", "--bc" ],
+      "span": "operation-squash.bel:9:1-33",
+      "statement": 5,
+      "name": "v",
+      "crease_id": 3
+    },
+    null,
+    {
+      "axiom": "squash",
+      "sources": [ "--h & --da", "--ac" ],
+      "span": "operation-squash.bel:12:1-37",
+      "statement": 6,
+      "name": "s",
+      "crease_id": 4
+    },
+    null,
+    null,
+    {
+      "axiom": "axiom1",
+      "sources": [ ".a", ".c" ],
+      "span": "operation-squash.bel:6:1-29",
+      "statement": 6,
+      "name": "ac",
+      "crease_id": 0
+    },
+    null
+  ],
+  "beloch:inspect": {
+    "creases": {
+      "1": {
+        "name": "bd",
+        "axiom": "axiom1",
+        "sources": [ ".b", ".d" ],
+        "span": "operation-squash.bel:7:1-29",
+        "segments": [
+          {
+            "faces": [ 5, 6 ],
+            "paper": [ [ 0.0, 1.0 ], [ 0.5, 0.5 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 0.5, 0.5 ] ],
+            "assignment": "M"
+          },
+          {
+            "faces": [ 3, 4 ],
+            "paper": [ [ 0.5, 0.5 ], [ 1.0, 0.0 ] ],
+            "table": [ [ 0.5, 0.5 ], [ 1.0, 1.0 ] ],
+            "assignment": "M"
+          }
+        ]
+      },
+      "0": {
+        "name": "ac",
+        "axiom": "axiom1",
+        "sources": [ ".a", ".c" ],
+        "span": "operation-squash.bel:6:1-29",
+        "segments": [
+          {
+            "faces": [ 8, 9 ],
+            "paper": [ [ 1.0, 1.0 ], [ 0.5, 0.5 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 0.5, 0.5 ] ],
+            "assignment": "F"
+          },
+          {
+            "faces": [ 0, 1 ],
+            "paper": [ [ 0.5, 0.5 ], [ 0.0, 0.0 ] ],
+            "table": [ [ 0.5, 0.5 ], [ 1.0, 1.0 ] ],
+            "assignment": "M"
+          }
+        ]
+      },
+      "4": {
+        "name": "s",
+        "axiom": "squash",
+        "sources": [ "--h & --da", "--ac" ],
+        "span": "operation-squash.bel:12:1-37",
+        "segments": [
+          {
+            "faces": [ 1, 2 ],
+            "paper": [ [ 0.5, 0.5 ], [ 0.0, 0.2928932188134525 ] ],
+            "table": [ [ 0.5, 0.5 ], [ 1.0, 0.7071067811865476 ] ],
+            "assignment": "V"
+          },
+          {
+            "faces": [ 6, 7 ],
+            "paper": [ [ 0.5, 0.5 ], [ 0.0, 0.7071067811865476 ] ],
+            "table": [ [ 0.5, 0.5 ], [ 0.7071067811865476, 1.0 ] ],
+            "assignment": "V"
+          }
+        ]
+      },
+      "3": {
+        "name": "v",
+        "axiom": "axiom5",
+        "sources": [ "--da", "--bc" ],
+        "span": "operation-squash.bel:9:1-33",
+        "segments": [
+          {
+            "faces": [ 5, 9 ],
+            "paper": [ [ 0.5, 0.5 ], [ 0.5, 1.0 ] ],
+            "table": [ [ 0.5, 0.5 ], [ 0.5, 1.0 ] ],
+            "assignment": "V"
+          },
+          {
+            "faces": [ 0, 4 ],
+            "paper": [ [ 0.5, 0.0 ], [ 0.5, 0.5 ] ],
+            "table": [ [ 1.0, 0.5 ], [ 0.5, 0.5 ] ],
+            "assignment": "V"
+          }
+        ]
+      },
+      "2": {
+        "name": "h",
+        "axiom": "axiom5",
+        "sources": [ "--ab", "--cd" ],
+        "span": "operation-squash.bel:8:1-33",
+        "segments": [
+          {
+            "faces": [ 3, 8 ],
+            "paper": [ [ 1.0, 0.5 ], [ 0.5, 0.5 ] ],
+            "table": [ [ 1.0, 0.5 ], [ 0.5, 0.5 ] ],
+            "assignment": "V"
+          },
+          {
+            "faces": [ 2, 7 ],
+            "paper": [ [ 0.5, 0.5 ], [ 0.0, 0.5 ] ],
+            "table": [
+              [ 0.5, 0.5 ], [ 0.8535533905932737, 0.8535533905932737 ]
+            ],
+            "assignment": "F"
+          }
+        ]
+      }
+    },
+    "faces": {
+      "0": {
+        "vertices": [ [ 0.0, 0.0 ], [ 0.5, 0.0 ], [ 0.5, 0.5 ] ],
+        "flap": 0
+      },
+      "1": {
+        "vertices": [
+          [ 0.0, 0.0 ], [ 0.5, 0.5 ], [ 0.0, 0.2928932188134525 ]
+        ],
+        "flap": 1
+      },
+      "2": {
+        "vertices": [
+          [ 0.5, 0.5 ], [ 0.0, 0.5 ], [ 0.0, 0.2928932188134525 ]
+        ],
+        "flap": 7
+      },
+      "3": {
+        "vertices": [ [ 1.0, 0.0 ], [ 1.0, 0.5 ], [ 0.5, 0.5 ] ],
+        "flap": 3
+      },
+      "4": {
+        "vertices": [ [ 0.5, 0.0 ], [ 1.0, 0.0 ], [ 0.5, 0.5 ] ],
+        "flap": 4
+      },
+      "5": {
+        "vertices": [ [ 0.5, 1.0 ], [ 0.0, 1.0 ], [ 0.5, 0.5 ] ],
+        "flap": 5
+      },
+      "6": {
+        "vertices": [
+          [ 0.0, 1.0 ], [ 0.0, 0.7071067811865476 ], [ 0.5, 0.5 ]
+        ],
+        "flap": 6
+      },
+      "7": {
+        "vertices": [
+          [ 0.0, 0.7071067811865476 ], [ 0.0, 0.5 ], [ 0.5, 0.5 ]
+        ],
+        "flap": 7
+      },
+      "8": {
+        "vertices": [ [ 1.0, 0.5 ], [ 1.0, 1.0 ], [ 0.5, 0.5 ] ],
+        "flap": 9
+      },
+      "9": {
+        "vertices": [ [ 1.0, 1.0 ], [ 0.5, 1.0 ], [ 0.5, 0.5 ] ],
+        "flap": 9
+      }
+    },
+    "points": {
+      "a": { "face": null, "flap": null },
+      "b": { "face": null, "flap": null },
+      "c": { "face": null, "flap": null },
+      "d": { "face": null, "flap": null },
+      "hd": { "face": null, "flap": null }
+    },
+    "edges": {
+      "ab": {
+        "name": "ab",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 0 ],
+            "paper": [ [ 0.0, 0.0 ], [ 0.5, 0.0 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 1.0, 0.5 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 4 ],
+            "paper": [ [ 0.5, 0.0 ], [ 1.0, 0.0 ] ],
+            "table": [ [ 1.0, 0.5 ], [ 1.0, 1.0 ] ],
+            "assignment": "B"
+          }
+        ]
+      },
+      "da": {
+        "name": "da",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 1 ],
+            "paper": [ [ 0.0, 0.2928932188134525 ], [ 0.0, 0.0 ] ],
+            "table": [ [ 1.0, 0.7071067811865476 ], [ 1.0, 1.0 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 2 ],
+            "paper": [ [ 0.0, 0.5 ], [ 0.0, 0.2928932188134525 ] ],
+            "table": [
+              [ 0.8535533905932737, 0.8535533905932737 ],
+              [ 1.0, 0.7071067811865476 ]
+            ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 6 ],
+            "paper": [ [ 0.0, 1.0 ], [ 0.0, 0.7071067811865476 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 0.7071067811865476, 1.0 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 7 ],
+            "paper": [ [ 0.0, 0.7071067811865476 ], [ 0.0, 0.5 ] ],
+            "table": [
+              [ 0.7071067811865476, 1.0 ],
+              [ 0.8535533905932737, 0.8535533905932737 ]
+            ],
+            "assignment": "B"
+          }
+        ]
+      },
+      "bc": {
+        "name": "bc",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 3 ],
+            "paper": [ [ 1.0, 0.0 ], [ 1.0, 0.5 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 1.0, 0.5 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 8 ],
+            "paper": [ [ 1.0, 0.5 ], [ 1.0, 1.0 ] ],
+            "table": [ [ 1.0, 0.5 ], [ 1.0, 1.0 ] ],
+            "assignment": "B"
+          }
+        ]
+      },
+      "cd": {
+        "name": "cd",
+        "assignment": "B",
+        "segments": [
+          {
+            "faces": [ 5 ],
+            "paper": [ [ 0.5, 1.0 ], [ 0.0, 1.0 ] ],
+            "table": [ [ 0.5, 1.0 ], [ 1.0, 1.0 ] ],
+            "assignment": "B"
+          },
+          {
+            "faces": [ 9 ],
+            "paper": [ [ 1.0, 1.0 ], [ 0.5, 1.0 ] ],
+            "table": [ [ 1.0, 1.0 ], [ 0.5, 1.0 ] ],
+            "assignment": "B"
+          }
+        ]
+      }
+    }
+  },
+  "beloch:vertices_names": [
+    "a", null, null, null, "hd", "b", null, null, "d", null, "c"
+  ],
+  "beloch:named_points": {
+    "a": {
+      "paper": [ 0.0, 0.0 ],
+      "table": [ 1.0, 1.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "b": {
+      "paper": [ 1.0, 0.0 ],
+      "table": [ 1.0, 1.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "c": {
+      "paper": [ 1.0, 1.0 ],
+      "table": [ 1.0, 1.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "d": {
+      "paper": [ 0.0, 1.0 ],
+      "table": [ 1.0, 1.0 ],
+      "step": 0,
+      "statement": null
+    },
+    "hd": {
+      "paper": [ 0.0, 0.5 ],
+      "table": [ 0.8535533905932737, 0.8535533905932737 ],
+      "step": 0,
+      "statement": 4
+    }
+  },
+  "beloch:named_lines": {
+    "ac": { "coeffs": [ 1.0, -1.0, 0.0 ], "step": 0, "statement": 0 },
+    "bd": { "coeffs": [ -0.5, 0.5, 0.0 ], "step": 0, "statement": 1 }
+  },
+  "beloch:named_lines_frame": "creasePattern",
+  "beloch:marks": [],
+  "beloch:free": {},
+  "beloch:statements": [
+    {
+      "mark": {
+        "kind": "seg",
+        "a": [ 0.0, 0.0 ],
+        "b": [ 1.0, 1.0 ],
+        "line": [ 1.0, -1.0, 0.0 ],
+        "intent": "V",
+        "crease_id": 0
+      },
+      "kind": "mark",
+      "parent": null,
+      "source_line": 6,
+      "span": "operation-squash.bel:6:1-29",
+      "frame_index": 0,
+      "kept_marks": [
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.0 ],
+          "b": [ 1.0, 1.0 ],
+          "line": [ 1.0, -1.0, 0.0 ],
+          "intent": "V",
+          "crease_id": 0
+        }
+      ]
+    },
+    {
+      "mark": {
+        "kind": "seg",
+        "a": [ 1.0, 0.0 ],
+        "b": [ 0.0, 1.0 ],
+        "line": [ 1.0, 1.0, 1.0 ],
+        "intent": "V",
+        "crease_id": 1
+      },
+      "kind": "mark",
+      "parent": null,
+      "source_line": 7,
+      "span": "operation-squash.bel:7:1-29",
+      "frame_index": 0,
+      "kept_marks": [
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.0 ],
+          "b": [ 1.0, 1.0 ],
+          "line": [ 1.0, -1.0, 0.0 ],
+          "intent": "V",
+          "crease_id": 0
+        },
+        {
+          "kind": "seg",
+          "a": [ 1.0, 0.0 ],
+          "b": [ 0.0, 1.0 ],
+          "line": [ 1.0, 1.0, 1.0 ],
+          "intent": "V",
+          "crease_id": 1
+        }
+      ]
+    },
+    {
+      "mark": {
+        "kind": "seg",
+        "a": [ 0.0, 0.5 ],
+        "b": [ 1.0, 0.5 ],
+        "line": [ 0.0, -1.0, -0.5 ],
+        "intent": "V",
+        "crease_id": 2
+      },
+      "kind": "mark",
+      "parent": null,
+      "source_line": 8,
+      "span": "operation-squash.bel:8:1-33",
+      "frame_index": 0,
+      "kept_marks": [
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.0 ],
+          "b": [ 1.0, 1.0 ],
+          "line": [ 1.0, -1.0, 0.0 ],
+          "intent": "V",
+          "crease_id": 0
+        },
+        {
+          "kind": "seg",
+          "a": [ 1.0, 0.0 ],
+          "b": [ 0.0, 1.0 ],
+          "line": [ 1.0, 1.0, 1.0 ],
+          "intent": "V",
+          "crease_id": 1
+        },
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.5 ],
+          "b": [ 1.0, 0.5 ],
+          "line": [ 0.0, -1.0, -0.5 ],
+          "intent": "V",
+          "crease_id": 2
+        }
+      ]
+    },
+    {
+      "mark": {
+        "kind": "seg",
+        "a": [ 0.5, 1.0 ],
+        "b": [ 0.5, 0.0 ],
+        "line": [ -1.0, 0.0, -0.5 ],
+        "intent": "V",
+        "crease_id": 3
+      },
+      "kind": "mark",
+      "parent": null,
+      "source_line": 9,
+      "span": "operation-squash.bel:9:1-33",
+      "frame_index": 0,
+      "kept_marks": [
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.0 ],
+          "b": [ 1.0, 1.0 ],
+          "line": [ 1.0, -1.0, 0.0 ],
+          "intent": "V",
+          "crease_id": 0
+        },
+        {
+          "kind": "seg",
+          "a": [ 1.0, 0.0 ],
+          "b": [ 0.0, 1.0 ],
+          "line": [ 1.0, 1.0, 1.0 ],
+          "intent": "V",
+          "crease_id": 1
+        },
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.5 ],
+          "b": [ 1.0, 0.5 ],
+          "line": [ 0.0, -1.0, -0.5 ],
+          "intent": "V",
+          "crease_id": 2
+        },
+        {
+          "kind": "seg",
+          "a": [ 0.5, 1.0 ],
+          "b": [ 0.5, 0.0 ],
+          "line": [ -1.0, 0.0, -0.5 ],
+          "intent": "V",
+          "crease_id": 3
+        }
+      ]
+    },
+    {
+      "mark": null,
+      "kind": "bind",
+      "parent": null,
+      "source_line": 10,
+      "span": "operation-squash.bel:10:1-17",
+      "frame_index": 0,
+      "kept_marks": [
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.0 ],
+          "b": [ 1.0, 1.0 ],
+          "line": [ 1.0, -1.0, 0.0 ],
+          "intent": "V",
+          "crease_id": 0
+        },
+        {
+          "kind": "seg",
+          "a": [ 1.0, 0.0 ],
+          "b": [ 0.0, 1.0 ],
+          "line": [ 1.0, 1.0, 1.0 ],
+          "intent": "V",
+          "crease_id": 1
+        },
+        {
+          "kind": "seg",
+          "a": [ 0.0, 0.5 ],
+          "b": [ 1.0, 0.5 ],
+          "line": [ 0.0, -1.0, -0.5 ],
+          "intent": "V",
+          "crease_id": 2
+        },
+        {
+          "kind": "seg",
+          "a": [ 0.5, 1.0 ],
+          "b": [ 0.5, 0.0 ],
+          "line": [ -1.0, 0.0, -0.5 ],
+          "intent": "V",
+          "crease_id": 3
+        }
+      ]
+    },
+    {
+      "mark": null,
+      "kind": "fold",
+      "parent": null,
+      "source_line": 11,
+      "span": "operation-squash.bel:11:1-120",
+      "frame_index": 1,
+      "kept_marks": []
+    },
+    {
+      "mark": null,
+      "kind": "fold",
+      "parent": null,
+      "source_line": 12,
+      "span": "operation-squash.bel:12:1-37",
+      "frame_index": 2,
+      "kept_marks": []
+    }
+  ],
+  "beloch:references": [
+    { "span": "operation-squash.bel:8:11-15", "edge": "ab" },
+    { "span": "operation-squash.bel:8:21-25", "edge": "cd" },
+    { "span": "operation-squash.bel:9:11-15", "edge": "da" },
+    { "span": "operation-squash.bel:9:21-25", "edge": "bc" },
+    { "span": "operation-squash.bel:10:7-10", "crease_id": 2 },
+    { "span": "operation-squash.bel:10:13-17", "edge": "da" },
+    { "span": "operation-squash.bel:11:10-13", "crease_id": 2 },
+    { "span": "operation-squash.bel:11:23-26", "crease_id": 3 },
+    { "span": "operation-squash.bel:11:43-46", "crease_id": 2 },
+    { "span": "operation-squash.bel:11:63-66", "crease_id": 3 },
+    { "span": "operation-squash.bel:11:76-80", "crease_id": 1 },
+    { "span": "operation-squash.bel:11:97-101", "crease_id": 1 },
+    { "span": "operation-squash.bel:11:16-20", "edge": "bc" },
+    { "span": "operation-squash.bel:11:29-33", "edge": "cd" },
+    { "span": "operation-squash.bel:11:49-53", "edge": "da" },
+    { "span": "operation-squash.bel:11:69-73", "edge": "ab" },
+    { "span": "operation-squash.bel:12:25-29", "crease_id": 0 },
+    { "span": "operation-squash.bel:12:9-12", "crease_id": 2 },
+    { "span": "operation-squash.bel:12:15-19", "edge": "da" }
+  ],
+  "beloch:annotations": [
+    {
+      "key": "author",
+      "namespace": null,
+      "target": "program",
+      "frame_index": 0,
+      "source_line": 1,
+      "span": "operation-squash.bel:1:1-2:1",
+      "args": [
+        {
+          "text": "Claude (Anthropic)",
+          "span": "operation-squash.bel:1:9-29"
+        }
+      ]
+    }
+  ],
+  "file_frames": [
+    {
+      "frame_classes": [ "foldedForm" ],
+      "frame_parent": 0,
+      "frame_inherit": false,
+      "vertices_coords": [
+        [ 0.0, 0.0 ], [ 1.0, 0.0 ], [ 1.0, 1.0 ], [ 0.0, 1.0 ]
+      ],
+      "edges_vertices": [ [ 0, 1 ], [ 1, 2 ], [ 2, 3 ], [ 3, 0 ] ],
+      "edges_assignment": [ "B", "B", "B", "B" ],
+      "edges_foldAngle": [ 0.0, 0.0, 0.0, 0.0 ],
+      "edges_faces": [ [ 0 ], [ 0 ], [ 0 ], [ 0 ] ],
+      "faces_vertices": [ [ 0, 1, 2, 3 ] ],
+      "beloch:faces_matrix": [ [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ] ],
+      "faceOrders": [],
+      "beloch:source_line": null,
+      "beloch:edges": [ null, null, null, null ],
+      "beloch:vertices_names": [ "a", "b", "c", "d" ]
+    },
+    {
+      "frame_classes": [ "foldedForm" ],
+      "frame_parent": 0,
+      "frame_inherit": false,
+      "vertices_coords": [
+        [ 1.0, 1.0 ],
+        [ 1.0, 0.5 ],
+        [ 0.5, 0.5 ],
+        [ 0.5, 1.0 ],
+        [ 1.0, 1.0 ],
+        [ 1.0, 0.5 ],
+        [ 0.5, 1.0 ],
+        [ 1.0, 1.0 ],
+        [ 1.0, 1.0 ]
+      ],
+      "edges_vertices": [
+        [ 0, 1 ],
+        [ 1, 2 ],
+        [ 2, 0 ],
+        [ 2, 3 ],
+        [ 3, 0 ],
+        [ 4, 5 ],
+        [ 5, 2 ],
+        [ 2, 4 ],
+        [ 1, 4 ],
+        [ 6, 7 ],
+        [ 7, 2 ],
+        [ 2, 6 ],
+        [ 7, 3 ],
+        [ 5, 8 ],
+        [ 8, 2 ],
+        [ 8, 6 ]
+      ],
+      "edges_assignment": [
+        "B", "V", "F", "V", "B", "B", "V", "M", "B", "B", "M", "V", "B", "B",
+        "F", "B"
+      ],
+      "edges_foldAngle": [
+        0.0, 180.0, 0.0, 180.0, 0.0, 0.0, 180.0, -180.0, 0.0, 0.0, -180.0,
+        180.0, 0.0, 0.0, 0.0, 0.0
+      ],
+      "edges_faces": [
+        [ 0 ],
+        [ 0, 3 ],
+        [ 0, 1 ],
+        [ 1, 5 ],
+        [ 1 ],
+        [ 2 ],
+        [ 2, 6 ],
+        [ 2, 3 ],
+        [ 3 ],
+        [ 4 ],
+        [ 4, 5 ],
+        [ 4, 7 ],
+        [ 5 ],
+        [ 6 ],
+        [ 6, 7 ],
+        [ 7 ]
+      ],
+      "faces_vertices": [
+        [ 0, 1, 2 ],
+        [ 0, 2, 3 ],
+        [ 4, 5, 2 ],
+        [ 1, 4, 2 ],
+        [ 6, 7, 2 ],
+        [ 7, 3, 2 ],
+        [ 5, 8, 2 ],
+        [ 8, 6, 2 ]
+      ],
+      "beloch:faces_matrix": [
+        [ 0.0, -1.0, -1.0, 0.0, 1.0, 1.0 ],
+        [ 0.0, -1.0, -1.0, 0.0, 1.0, 1.0 ],
+        [ 1.0, 0.0, 0.0, -1.0, 0.0, 1.0 ],
+        [ 0.0, -1.0, 1.0, 0.0, 1.0, 0.0 ],
+        [ -1.0, 0.0, 0.0, 1.0, 1.0, 0.0 ],
+        [ 0.0, 1.0, -1.0, 0.0, 0.0, 1.0 ],
+        [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ],
+        [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ]
+      ],
+      "faceOrders": [
+        [ 0, 2, -1 ],
+        [ 0, 3, 1 ],
+        [ 0, 6, 1 ],
+        [ 1, 4, -1 ],
+        [ 1, 5, 1 ],
+        [ 1, 7, 1 ],
+        [ 2, 3, -1 ],
+        [ 2, 6, 1 ],
+        [ 3, 6, 1 ],
+        [ 4, 5, -1 ],
+        [ 4, 7, 1 ],
+        [ 5, 7, 1 ]
+      ],
+      "beloch:source_line": 11,
+      "beloch:edges": [
+        null,
+        {
+          "axiom": "axiom5",
+          "sources": [ "--da", "--bc" ],
+          "span": "operation-squash.bel:9:1-33",
+          "statement": 5,
+          "name": "v",
+          "crease_id": 3
+        },
+        {
+          "axiom": "axiom1",
+          "sources": [ ".a", ".c" ],
+          "span": "operation-squash.bel:6:1-29",
+          "statement": 0,
+          "name": "ac",
+          "crease_id": 0
+        },
+        {
+          "axiom": "axiom5",
+          "sources": [ "--ab", "--cd" ],
+          "span": "operation-squash.bel:8:1-33",
+          "statement": 5,
+          "name": "h",
+          "crease_id": 2
+        },
+        null,
+        null,
+        {
+          "axiom": "axiom5",
+          "sources": [ "--ab", "--cd" ],
+          "span": "operation-squash.bel:8:1-33",
+          "statement": 5,
+          "name": "h",
+          "crease_id": 2
+        },
+        {
+          "axiom": "axiom1",
+          "sources": [ ".b", ".d" ],
+          "span": "operation-squash.bel:7:1-29",
+          "statement": 5,
+          "name": "bd",
+          "crease_id": 1
+        },
+        null,
+        null,
+        {
+          "axiom": "axiom1",
+          "sources": [ ".b", ".d" ],
+          "span": "operation-squash.bel:7:1-29",
+          "statement": 5,
+          "name": "bd",
+          "crease_id": 1
+        },
+        {
+          "axiom": "axiom5",
+          "sources": [ "--da", "--bc" ],
+          "span": "operation-squash.bel:9:1-33",
+          "statement": 5,
+          "name": "v",
+          "crease_id": 3
+        },
+        null,
+        null,
+        {
+          "axiom": "axiom1",
+          "sources": [ ".a", ".c" ],
+          "span": "operation-squash.bel:6:1-29",
+          "statement": 0,
+          "name": "ac",
+          "crease_id": 0
+        },
+        null
+      ],
+      "beloch:vertices_names": [
+        "a", null, null, "hd", "b", null, null, "d", "c"
+      ]
+    },
+    {
+      "frame_classes": [ "foldedForm" ],
+      "frame_parent": 0,
+      "frame_inherit": false,
+      "vertices_coords": [
+        [ 1.0, 1.0 ],
+        [ 1.0, 0.5 ],
+        [ 0.5, 0.5 ],
+        [ 1.0, 0.7071067811865476 ],
+        [ 0.8535533905932737, 0.8535533905932737 ],
+        [ 1.0, 1.0 ],
+        [ 1.0, 0.5 ],
+        [ 0.5, 1.0 ],
+        [ 1.0, 1.0 ],
+        [ 0.7071067811865476, 1.0 ],
+        [ 1.0, 1.0 ]
+      ],
+      "edges_vertices": [
+        [ 0, 1 ],
+        [ 1, 2 ],
+        [ 2, 0 ],
+        [ 2, 3 ],
+        [ 3, 0 ],
+        [ 2, 4 ],
+        [ 4, 3 ],
+        [ 5, 6 ],
+        [ 6, 2 ],
+        [ 2, 5 ],
+        [ 1, 5 ],
+        [ 7, 8 ],
+        [ 8, 2 ],
+        [ 2, 7 ],
+        [ 8, 9 ],
+        [ 9, 2 ],
+        [ 9, 4 ],
+        [ 6, 10 ],
+        [ 10, 2 ],
+        [ 10, 7 ]
+      ],
+      "edges_assignment": [
+        "B", "V", "M", "V", "B", "F", "B", "B", "V", "M", "B", "B", "M", "V",
+        "B", "V", "B", "B", "F", "B"
+      ],
+      "edges_foldAngle": [
+        0.0, 180.0, -180.0, 180.0, 0.0, 0.0, 0.0, 0.0, 180.0, -180.0, 0.0,
+        0.0, -180.0, 180.0, 0.0, 180.0, 0.0, 0.0, 0.0, 0.0
+      ],
+      "edges_faces": [
+        [ 0 ],
+        [ 0, 4 ],
+        [ 0, 1 ],
+        [ 1, 2 ],
+        [ 1 ],
+        [ 2, 7 ],
+        [ 2 ],
+        [ 3 ],
+        [ 3, 8 ],
+        [ 3, 4 ],
+        [ 4 ],
+        [ 5 ],
+        [ 5, 6 ],
+        [ 5, 9 ],
+        [ 6 ],
+        [ 6, 7 ],
+        [ 7 ],
+        [ 8 ],
+        [ 8, 9 ],
+        [ 9 ]
+      ],
+      "faces_vertices": [
+        [ 0, 1, 2 ],
+        [ 0, 2, 3 ],
+        [ 2, 4, 3 ],
+        [ 5, 6, 2 ],
+        [ 1, 5, 2 ],
+        [ 7, 8, 2 ],
+        [ 8, 9, 2 ],
+        [ 9, 4, 2 ],
+        [ 6, 10, 2 ],
+        [ 10, 7, 2 ]
+      ],
+      "beloch:faces_matrix": [
+        [ 0.0, -1.0, -1.0, 0.0, 1.0, 1.0 ],
+        [ -1.0, 0.0, 0.0, -1.0, 1.0, 1.0 ],
+        [
+          -0.7071067811865476, -0.7071067811865476, -0.7071067811865476,
+          0.7071067811865476, 1.2071067811865475, 0.5
+        ],
+        [ 1.0, 0.0, 0.0, -1.0, 0.0, 1.0 ],
+        [ 0.0, -1.0, 1.0, 0.0, 1.0, 0.0 ],
+        [ -1.0, 0.0, 0.0, 1.0, 1.0, 0.0 ],
+        [ 0.0, 1.0, -1.0, 0.0, 0.0, 1.0 ],
+        [
+          -0.7071067811865476, -0.7071067811865476, -0.7071067811865476,
+          0.7071067811865476, 1.2071067811865475, 0.5
+        ],
+        [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ],
+        [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ]
+      ],
+      "faceOrders": [
+        [ 0, 1, -1 ],
+        [ 0, 2, 1 ],
+        [ 0, 3, -1 ],
+        [ 0, 4, 1 ],
+        [ 0, 8, 1 ],
+        [ 1, 2, 1 ],
+        [ 1, 3, -1 ],
+        [ 1, 4, 1 ],
+        [ 1, 8, 1 ],
+        [ 2, 3, -1 ],
+        [ 2, 4, 1 ],
+        [ 2, 8, 1 ],
+        [ 3, 4, -1 ],
+        [ 3, 8, 1 ],
+        [ 4, 8, 1 ],
+        [ 5, 6, -1 ],
+        [ 5, 7, 1 ],
+        [ 5, 9, 1 ],
+        [ 6, 7, 1 ],
+        [ 6, 9, 1 ],
+        [ 7, 9, 1 ]
+      ],
+      "beloch:source_line": 12,
+      "beloch:edges": [
+        null,
+        {
+          "axiom": "axiom5",
+          "sources": [ "--da", "--bc" ],
+          "span": "operation-squash.bel:9:1-33",
+          "statement": 5,
+          "name": "v",
+          "crease_id": 3
+        },
+        {
+          "axiom": "axiom1",
+          "sources": [ ".a", ".c" ],
+          "span": "operation-squash.bel:6:1-29",
+          "statement": 6,
+          "name": "ac",
+          "crease_id": 0
+        },
+        {
+          "axiom": "squash",
+          "sources": [ "--h & --da", "--ac" ],
+          "span": "operation-squash.bel:12:1-37",
+          "statement": 6,
+          "name": "s",
+          "crease_id": 4
+        },
+        null,
+        {
+          "axiom": "axiom5",
+          "sources": [ "--ab", "--cd" ],
+          "span": "operation-squash.bel:8:1-33",
+          "statement": 5,
+          "name": "h",
+          "crease_id": 2
+        },
+        null,
+        null,
+        {
+          "axiom": "axiom5",
+          "sources": [ "--ab", "--cd" ],
+          "span": "operation-squash.bel:8:1-33",
+          "statement": 5,
+          "name": "h",
+          "crease_id": 2
+        },
+        {
+          "axiom": "axiom1",
+          "sources": [ ".b", ".d" ],
+          "span": "operation-squash.bel:7:1-29",
+          "statement": 5,
+          "name": "bd",
+          "crease_id": 1
+        },
+        null,
+        null,
+        {
+          "axiom": "axiom1",
+          "sources": [ ".b", ".d" ],
+          "span": "operation-squash.bel:7:1-29",
+          "statement": 5,
+          "name": "bd",
+          "crease_id": 1
+        },
+        {
+          "axiom": "axiom5",
+          "sources": [ "--da", "--bc" ],
+          "span": "operation-squash.bel:9:1-33",
+          "statement": 5,
+          "name": "v",
+          "crease_id": 3
+        },
+        null,
+        {
+          "axiom": "squash",
+          "sources": [ "--h & --da", "--ac" ],
+          "span": "operation-squash.bel:12:1-37",
+          "statement": 6,
+          "name": "s",
+          "crease_id": 4
+        },
+        null,
+        null,
+        {
+          "axiom": "axiom1",
+          "sources": [ ".a", ".c" ],
+          "span": "operation-squash.bel:6:1-29",
+          "statement": 6,
+          "name": "ac",
+          "crease_id": 0
+        },
+        null
+      ],
+      "beloch:vertices_names": [
+        "a", null, null, null, "hd", "b", null, null, "d", null, "c"
+      ]
+    }
+  ],
+  "beloch:trace": [
+    {
+      "statement": 0,
+      "frame_index": 0,
+      "axiom": "axiom1",
+      "toward": null,
+      "toward_segments": [],
+      "toward_name": null,
+      "subject": null,
+      "moving_name": null,
+      "moving_point": null,
+      "operands": [
+        { "name": ".a", "point": [ 0.0, 0.0 ], "segments": [] },
+        { "name": ".c", "point": [ 1.0, 1.0 ], "segments": [] }
+      ],
+      "heading_line": null,
+      "heading_name": null,
+      "alignments": [],
+      "spans": {
+        "alignments": [
+          "operation-squash.bel:6:15-17", "operation-squash.bel:6:18-20"
+        ],
+        "heading": null,
+        "toward": null,
+        "moving": null
+      },
+      "candidates": [
+        {
+          "line": [ 1.0, -1.0, 0.0 ],
+          "removed_by": null,
+          "removed_at": null,
+          "selected": true,
+          "angle": null,
+          "side": null,
+          "side_from": "first",
+          "attempts": [
+            { "side": 1, "alignments": [], "motions": [] },
+            { "side": -1, "alignments": [], "motions": [] }
+          ],
+          "subject_folds": null,
+          "landed": null,
+          "distance": null,
+          "nearest": null,
+          "suggestion": null
+        }
+      ],
+      "circle": null
+    },
+    {
+      "statement": 1,
+      "frame_index": 0,
+      "axiom": "axiom1",
+      "toward": null,
+      "toward_segments": [],
+      "toward_name": null,
+      "subject": null,
+      "moving_name": null,
+      "moving_point": null,
+      "operands": [
+        { "name": ".b", "point": [ 1.0, 0.0 ], "segments": [] },
+        { "name": ".d", "point": [ 0.0, 1.0 ], "segments": [] }
+      ],
+      "heading_line": null,
+      "heading_name": null,
+      "alignments": [],
+      "spans": {
+        "alignments": [
+          "operation-squash.bel:7:15-17", "operation-squash.bel:7:18-20"
+        ],
+        "heading": null,
+        "toward": null,
+        "moving": null
+      },
+      "candidates": [
+        {
+          "line": [ 1.0, 1.0, 1.0 ],
+          "removed_by": null,
+          "removed_at": null,
+          "selected": true,
+          "angle": null,
+          "side": null,
+          "side_from": "first",
+          "attempts": [
+            { "side": 1, "alignments": [], "motions": [] },
+            { "side": -1, "alignments": [], "motions": [] }
+          ],
+          "subject_folds": null,
+          "landed": null,
+          "distance": null,
+          "nearest": null,
+          "suggestion": null
+        }
+      ],
+      "circle": null
+    },
+    {
+      "statement": 2,
+      "frame_index": 0,
+      "axiom": "axiom5",
+      "toward": null,
+      "toward_segments": [],
+      "toward_name": null,
+      "subject": null,
+      "moving_name": null,
+      "moving_point": null,
+      "operands": [
+        {
+          "name": "--ab",
+          "point": null,
+          "segments": [ [ [ 1.0, 0.0 ], [ 0.0, 0.0 ] ] ]
+        },
+        {
+          "name": "--cd",
+          "point": null,
+          "segments": [ [ [ 0.0, 1.0 ], [ 1.0, 1.0 ] ] ]
+        }
+      ],
+      "heading_line": null,
+      "heading_name": null,
+      "alignments": [
+        {
+          "objects": [
+            {
+              "name": "--ab",
+              "point": null,
+              "segments": [ [ [ 1.0, 0.0 ], [ 0.0, 0.0 ] ] ]
+            },
+            {
+              "name": "--cd",
+              "point": null,
+              "segments": [ [ [ 0.0, 1.0 ], [ 1.0, 1.0 ] ] ]
+            }
+          ],
+          "span": "operation-squash.bel:8:11-25"
+        }
+      ],
+      "spans": {
+        "alignments": [ "operation-squash.bel:8:11-25" ],
+        "heading": null,
+        "toward": null,
+        "moving": null
+      },
+      "candidates": [
+        {
+          "line": [ 0.0, -1.0, -0.5 ],
+          "removed_by": null,
+          "removed_at": null,
+          "selected": true,
+          "angle": null,
+          "side": 1,
+          "side_from": "first",
+          "attempts": [
+            {
+              "side": 1,
+              "alignments": [ 0 ],
+              "motions": [
+                {
+                  "source": [ [ [ 1.0, 0.0 ], [ 0.0, 0.0 ] ] ],
+                  "image": [ [ [ 1.0, 1.0 ], [ 0.0, 1.0 ] ] ]
+                }
+              ]
+            },
+            {
+              "side": -1,
+              "alignments": [ 1 ],
+              "motions": [
+                {
+                  "source": [ [ [ 0.0, 1.0 ], [ 1.0, 1.0 ] ] ],
+                  "image": [ [ [ 0.0, 0.0 ], [ 1.0, 0.0 ] ] ]
+                }
+              ]
+            }
+          ],
+          "subject_folds": null,
+          "landed": null,
+          "distance": null,
+          "nearest": null,
+          "suggestion": null
+        }
+      ],
+      "circle": null
+    },
+    {
+      "statement": 3,
+      "frame_index": 0,
+      "axiom": "axiom5",
+      "toward": null,
+      "toward_segments": [],
+      "toward_name": null,
+      "subject": null,
+      "moving_name": null,
+      "moving_point": null,
+      "operands": [
+        {
+          "name": "--da",
+          "point": null,
+          "segments": [ [ [ 0.0, 0.0 ], [ 0.0, 1.0 ] ] ]
+        },
+        {
+          "name": "--bc",
+          "point": null,
+          "segments": [ [ [ 1.0, 1.0 ], [ 1.0, 0.0 ] ] ]
+        }
+      ],
+      "heading_line": null,
+      "heading_name": null,
+      "alignments": [
+        {
+          "objects": [
+            {
+              "name": "--da",
+              "point": null,
+              "segments": [ [ [ 0.0, 0.0 ], [ 0.0, 1.0 ] ] ]
+            },
+            {
+              "name": "--bc",
+              "point": null,
+              "segments": [ [ [ 1.0, 1.0 ], [ 1.0, 0.0 ] ] ]
+            }
+          ],
+          "span": "operation-squash.bel:9:11-25"
+        }
+      ],
+      "spans": {
+        "alignments": [ "operation-squash.bel:9:11-25" ],
+        "heading": null,
+        "toward": null,
+        "moving": null
+      },
+      "candidates": [
+        {
+          "line": [ -1.0, 0.0, -0.5 ],
+          "removed_by": null,
+          "removed_at": null,
+          "selected": true,
+          "angle": null,
+          "side": 1,
+          "side_from": "first",
+          "attempts": [
+            {
+              "side": 1,
+              "alignments": [ 0 ],
+              "motions": [
+                {
+                  "source": [ [ [ 0.0, 0.0 ], [ 0.0, 1.0 ] ] ],
+                  "image": [ [ [ 1.0, 0.0 ], [ 1.0, 1.0 ] ] ]
+                }
+              ]
+            },
+            {
+              "side": -1,
+              "alignments": [ 1 ],
+              "motions": [
+                {
+                  "source": [ [ [ 1.0, 1.0 ], [ 1.0, 0.0 ] ] ],
+                  "image": [ [ [ 0.0, 1.0 ], [ 0.0, 0.0 ] ] ]
+                }
+              ]
+            }
+          ],
+          "subject_folds": null,
+          "landed": null,
+          "distance": null,
+          "nearest": null,
+          "suggestion": null
+        }
+      ],
+      "circle": null
+    },
+    {
+      "statement": 5,
+      "frame_index": 0,
+      "write": "flatten",
+      "terms": { "point": [ 0.5, 0.5 ] },
+      "candidates": [
+        {
+          "rays": [
+            [ [ 0.5, 0.5 ], [ 1.0, 0.5 ] ],
+            [ [ 0.5, 0.5 ], [ 0.5, 1.0 ] ],
+            [ [ 0.5, 0.5 ], [ 0.0, 0.5 ] ],
+            [ [ 0.5, 0.5 ], [ 0.5, 0.0 ] ],
+            [ [ 0.5, 0.5 ], [ 1.0, 0.0 ] ],
+            [ [ 0.5, 0.5 ], [ 0.0, 1.0 ] ]
+          ],
+          "emergent": null,
+          "stayer": [ [ 1.0, 0.5 ], [ 0.5, 1.0 ] ],
+          "suggestion": null,
+          "frame": {
+            "frame_classes": [ "foldedForm" ],
+            "frame_parent": 0,
+            "frame_inherit": false,
+            "vertices_coords": [
+              [ 1.0, 1.0 ],
+              [ 1.0, 0.5 ],
+              [ 0.5, 0.5 ],
+              [ 0.5, 1.0 ],
+              [ 1.0, 1.0 ],
+              [ 1.0, 0.5 ],
+              [ 0.5, 1.0 ],
+              [ 1.0, 1.0 ],
+              [ 1.0, 1.0 ]
+            ],
+            "edges_vertices": [
+              [ 0, 1 ],
+              [ 1, 2 ],
+              [ 2, 0 ],
+              [ 2, 3 ],
+              [ 3, 0 ],
+              [ 4, 5 ],
+              [ 5, 2 ],
+              [ 2, 4 ],
+              [ 1, 4 ],
+              [ 6, 7 ],
+              [ 7, 2 ],
+              [ 2, 6 ],
+              [ 7, 3 ],
+              [ 5, 8 ],
+              [ 8, 2 ],
+              [ 8, 6 ]
+            ],
+            "edges_assignment": [
+              "B", "V", "F", "V", "B", "B", "V", "M", "B", "B", "M", "V",
+              "B", "B", "F", "B"
+            ],
+            "edges_foldAngle": [
+              0.0, 180.0, 0.0, 180.0, 0.0, 0.0, 180.0, -180.0, 0.0, 0.0,
+              -180.0, 180.0, 0.0, 0.0, 0.0, 0.0
+            ],
+            "edges_faces": [
+              [ 0 ],
+              [ 0, 3 ],
+              [ 0, 1 ],
+              [ 1, 5 ],
+              [ 1 ],
+              [ 2 ],
+              [ 2, 6 ],
+              [ 2, 3 ],
+              [ 3 ],
+              [ 4 ],
+              [ 4, 5 ],
+              [ 4, 7 ],
+              [ 5 ],
+              [ 6 ],
+              [ 6, 7 ],
+              [ 7 ]
+            ],
+            "faces_vertices": [
+              [ 0, 1, 2 ],
+              [ 0, 2, 3 ],
+              [ 4, 5, 2 ],
+              [ 1, 4, 2 ],
+              [ 6, 7, 2 ],
+              [ 7, 3, 2 ],
+              [ 5, 8, 2 ],
+              [ 8, 6, 2 ]
+            ],
+            "beloch:faces_matrix": [
+              [ 0.0, -1.0, -1.0, 0.0, 1.0, 1.0 ],
+              [ 0.0, -1.0, -1.0, 0.0, 1.0, 1.0 ],
+              [ 1.0, 0.0, 0.0, -1.0, 0.0, 1.0 ],
+              [ 0.0, -1.0, 1.0, 0.0, 1.0, 0.0 ],
+              [ -1.0, 0.0, 0.0, 1.0, 1.0, 0.0 ],
+              [ 0.0, 1.0, -1.0, 0.0, 0.0, 1.0 ],
+              [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ],
+              [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ]
+            ],
+            "faceOrders": [
+              [ 0, 2, -1 ],
+              [ 0, 3, 1 ],
+              [ 0, 6, 1 ],
+              [ 1, 4, -1 ],
+              [ 1, 5, 1 ],
+              [ 1, 7, 1 ],
+              [ 2, 3, -1 ],
+              [ 2, 6, 1 ],
+              [ 3, 6, 1 ],
+              [ 4, 5, -1 ],
+              [ 4, 7, 1 ],
+              [ 5, 7, 1 ]
+            ],
+            "beloch:source_line": null,
+            "beloch:edges": [
+              null,
+              {
+                "axiom": "axiom5",
+                "sources": [ "--da", "--bc" ],
+                "span": "operation-squash.bel:9:1-33",
+                "statement": 5,
+                "name": "v",
+                "crease_id": 3
+              },
+              {
+                "axiom": "axiom1",
+                "sources": [ ".a", ".c" ],
+                "span": "operation-squash.bel:6:1-29",
+                "statement": 0,
+                "name": "ac",
+                "crease_id": 0
+              },
+              {
+                "axiom": "axiom5",
+                "sources": [ "--ab", "--cd" ],
+                "span": "operation-squash.bel:8:1-33",
+                "statement": 5,
+                "name": "h",
+                "crease_id": 2
+              },
+              null,
+              null,
+              {
+                "axiom": "axiom5",
+                "sources": [ "--ab", "--cd" ],
+                "span": "operation-squash.bel:8:1-33",
+                "statement": 5,
+                "name": "h",
+                "crease_id": 2
+              },
+              {
+                "axiom": "axiom1",
+                "sources": [ ".b", ".d" ],
+                "span": "operation-squash.bel:7:1-29",
+                "statement": 5,
+                "name": "bd",
+                "crease_id": 1
+              },
+              null,
+              null,
+              {
+                "axiom": "axiom1",
+                "sources": [ ".b", ".d" ],
+                "span": "operation-squash.bel:7:1-29",
+                "statement": 5,
+                "name": "bd",
+                "crease_id": 1
+              },
+              {
+                "axiom": "axiom5",
+                "sources": [ "--da", "--bc" ],
+                "span": "operation-squash.bel:9:1-33",
+                "statement": 5,
+                "name": "v",
+                "crease_id": 3
+              },
+              null,
+              null,
+              {
+                "axiom": "axiom1",
+                "sources": [ ".a", ".c" ],
+                "span": "operation-squash.bel:6:1-29",
+                "statement": 0,
+                "name": "ac",
+                "crease_id": 0
+              },
+              null
+            ],
+            "beloch:vertices_names": [
+              "a", null, null, "hd", "b", null, null, "d", "c"
+            ]
+          },
+          "removed_by": null,
+          "selected": true
+        }
+      ]
+    },
+    {
+      "statement": 6,
+      "frame_index": 1,
+      "write": "flatten",
+      "terms": { "point": [ 0.5, 0.5 ] },
+      "candidates": [
+        {
+          "rays": [
+            [ [ 0.5, 0.5 ], [ 0.5, 1.0 ] ],
+            [ [ 0.5, 0.5 ], [ 0.7071067811865476, 1.0 ] ],
+            [ [ 0.5, 0.5 ], [ 0.7071067811865476, 1.0 ] ],
+            [ [ 0.5, 0.5 ], [ 1.0, 1.0 ] ]
+          ],
+          "emergent": null,
+          "stayer": [ [ 0.5, 1.0 ], [ 1.0, 1.0 ] ],
+          "suggestion": null,
+          "frame": {
+            "frame_classes": [ "foldedForm" ],
+            "frame_parent": 0,
+            "frame_inherit": false,
+            "vertices_coords": [
+              [ 1.0, 1.0 ],
+              [ 1.0, 0.5 ],
+              [ 0.5, 0.5 ],
+              [ 1.0, 0.7071067811865476 ],
+              [ 0.8535533905932737, 0.8535533905932737 ],
+              [ 1.0, 1.0 ],
+              [ 1.0, 0.5 ],
+              [ 0.5, 1.0 ],
+              [ 1.0, 1.0 ],
+              [ 0.7071067811865476, 1.0 ],
+              [ 1.0, 1.0 ]
+            ],
+            "edges_vertices": [
+              [ 0, 1 ],
+              [ 1, 2 ],
+              [ 2, 0 ],
+              [ 2, 3 ],
+              [ 3, 0 ],
+              [ 2, 4 ],
+              [ 4, 3 ],
+              [ 5, 6 ],
+              [ 6, 2 ],
+              [ 2, 5 ],
+              [ 1, 5 ],
+              [ 7, 8 ],
+              [ 8, 2 ],
+              [ 2, 7 ],
+              [ 8, 9 ],
+              [ 9, 2 ],
+              [ 9, 4 ],
+              [ 6, 10 ],
+              [ 10, 2 ],
+              [ 10, 7 ]
+            ],
+            "edges_assignment": [
+              "B", "V", "M", "V", "B", "F", "B", "B", "V", "M", "B", "B",
+              "M", "V", "B", "V", "B", "B", "F", "B"
+            ],
+            "edges_foldAngle": [
+              0.0, 180.0, -180.0, 180.0, 0.0, 0.0, 0.0, 0.0, 180.0, -180.0,
+              0.0, 0.0, -180.0, 180.0, 0.0, 180.0, 0.0, 0.0, 0.0, 0.0
+            ],
+            "edges_faces": [
+              [ 0 ],
+              [ 0, 4 ],
+              [ 0, 1 ],
+              [ 1, 2 ],
+              [ 1 ],
+              [ 2, 7 ],
+              [ 2 ],
+              [ 3 ],
+              [ 3, 8 ],
+              [ 3, 4 ],
+              [ 4 ],
+              [ 5 ],
+              [ 5, 6 ],
+              [ 5, 9 ],
+              [ 6 ],
+              [ 6, 7 ],
+              [ 7 ],
+              [ 8 ],
+              [ 8, 9 ],
+              [ 9 ]
+            ],
+            "faces_vertices": [
+              [ 0, 1, 2 ],
+              [ 0, 2, 3 ],
+              [ 2, 4, 3 ],
+              [ 5, 6, 2 ],
+              [ 1, 5, 2 ],
+              [ 7, 8, 2 ],
+              [ 8, 9, 2 ],
+              [ 9, 4, 2 ],
+              [ 6, 10, 2 ],
+              [ 10, 7, 2 ]
+            ],
+            "beloch:faces_matrix": [
+              [ 0.0, -1.0, -1.0, 0.0, 1.0, 1.0 ],
+              [ -1.0, 0.0, 0.0, -1.0, 1.0, 1.0 ],
+              [
+                -0.7071067811865476, -0.7071067811865476,
+                -0.7071067811865476, 0.7071067811865476, 1.2071067811865475,
+                0.5
+              ],
+              [ 1.0, 0.0, 0.0, -1.0, 0.0, 1.0 ],
+              [ 0.0, -1.0, 1.0, 0.0, 1.0, 0.0 ],
+              [ -1.0, 0.0, 0.0, 1.0, 1.0, 0.0 ],
+              [ 0.0, 1.0, -1.0, 0.0, 0.0, 1.0 ],
+              [
+                -0.7071067811865476, -0.7071067811865476,
+                -0.7071067811865476, 0.7071067811865476, 1.2071067811865475,
+                0.5
+              ],
+              [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ],
+              [ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 ]
+            ],
+            "faceOrders": [
+              [ 0, 1, -1 ],
+              [ 0, 2, 1 ],
+              [ 0, 3, -1 ],
+              [ 0, 4, 1 ],
+              [ 0, 8, 1 ],
+              [ 1, 2, 1 ],
+              [ 1, 3, -1 ],
+              [ 1, 4, 1 ],
+              [ 1, 8, 1 ],
+              [ 2, 3, -1 ],
+              [ 2, 4, 1 ],
+              [ 2, 8, 1 ],
+              [ 3, 4, -1 ],
+              [ 3, 8, 1 ],
+              [ 4, 8, 1 ],
+              [ 5, 6, -1 ],
+              [ 5, 7, 1 ],
+              [ 5, 9, 1 ],
+              [ 6, 7, 1 ],
+              [ 6, 9, 1 ],
+              [ 7, 9, 1 ]
+            ],
+            "beloch:source_line": null,
+            "beloch:edges": [
+              null,
+              {
+                "axiom": "axiom5",
+                "sources": [ "--da", "--bc" ],
+                "span": "operation-squash.bel:9:1-33",
+                "statement": 5,
+                "name": "v",
+                "crease_id": 3
+              },
+              {
+                "axiom": "axiom1",
+                "sources": [ ".a", ".c" ],
+                "span": "operation-squash.bel:6:1-29",
+                "statement": 6,
+                "name": "ac",
+                "crease_id": 0
+              },
+              {
+                "axiom": "squash",
+                "sources": [ "--h & --da", "--ac" ],
+                "span": "operation-squash.bel:12:1-37",
+                "statement": 6,
+                "name": "s",
+                "crease_id": 4
+              },
+              null,
+              {
+                "axiom": "axiom5",
+                "sources": [ "--ab", "--cd" ],
+                "span": "operation-squash.bel:8:1-33",
+                "statement": 5,
+                "name": "h",
+                "crease_id": 2
+              },
+              null,
+              null,
+              {
+                "axiom": "axiom5",
+                "sources": [ "--ab", "--cd" ],
+                "span": "operation-squash.bel:8:1-33",
+                "statement": 5,
+                "name": "h",
+                "crease_id": 2
+              },
+              {
+                "axiom": "axiom1",
+                "sources": [ ".b", ".d" ],
+                "span": "operation-squash.bel:7:1-29",
+                "statement": 5,
+                "name": "bd",
+                "crease_id": 1
+              },
+              null,
+              null,
+              {
+                "axiom": "axiom1",
+                "sources": [ ".b", ".d" ],
+                "span": "operation-squash.bel:7:1-29",
+                "statement": 5,
+                "name": "bd",
+                "crease_id": 1
+              },
+              {
+                "axiom": "axiom5",
+                "sources": [ "--da", "--bc" ],
+                "span": "operation-squash.bel:9:1-33",
+                "statement": 5,
+                "name": "v",
+                "crease_id": 3
+              },
+              null,
+              {
+                "axiom": "squash",
+                "sources": [ "--h & --da", "--ac" ],
+                "span": "operation-squash.bel:12:1-37",
+                "statement": 6,
+                "name": "s",
+                "crease_id": 5
+              },
+              null,
+              null,
+              {
+                "axiom": "axiom1",
+                "sources": [ ".a", ".c" ],
+                "span": "operation-squash.bel:6:1-29",
+                "statement": 6,
+                "name": "ac",
+                "crease_id": 0
+              },
+              null
+            ],
+            "beloch:vertices_names": [
+              "a", null, null, null, "hd", "b", null, null, "d", null, "c"
+            ]
+          },
+          "removed_by": null,
+          "selected": true
+        }
+      ]
+    }
+  ]
+}

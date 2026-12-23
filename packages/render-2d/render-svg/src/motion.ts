@@ -165,7 +165,6 @@ function turn(from: Frame, to: Frame): StepMotion | null {
           facesMatrix: toMatrix.map((m, i) => (moves[i] ? compose(squeeze, m) : m)),
         },
         occlude: true,
-        place: (p) => p,
       };
     },
   };

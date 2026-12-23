@@ -1,0 +1,12 @@
+@author "Claude (Anthropic)"
+; The squash of one flap of the preliminary base. The middle .hd of the side
+; --da ends the spine of the flap, a corner of the base, and the squash moves
+; it onto the center line --ac.
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+mark (map --da onto --bc) as --v
+.hd = --h * --da
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)
+squash (--h & --da onto --ac) as --s

@@ -21,7 +21,6 @@ export interface ResolvedFrame {
   above: Set<number>[]; // per face: the faces that overlap it and lie above it (facesAbove)
   faceUp: boolean[]; // per face: front side up? (front fill vs back fill)
   occlude: boolean; // folded frames occlude; the flat sheet does not
-  place: (p: Vec2) => Vec2; // a table point of the step to where `frame` draws it
 }
 
 // The frame turned counterclockwise by `turn` radians about the center of its
@@ -65,7 +64,6 @@ export function resolveIsometry(scene: FoldScene, iso: Isometry): ResolvedFrame 
       above: facesAbove(frame.faceOrders, n),
       faceUp: frame.facesVertices.map(() => true),
       occlude: false,
-      place: (p) => p,
     };
   }
   if (iso.kind === "motion") return iso.motion.at(iso.t);
@@ -75,12 +73,12 @@ export function resolveIsometry(scene: FoldScene, iso: Isometry): ResolvedFrame 
       `isometry step ${iso.index} out of range — ${scene.steps.length} step(s)`,
     );
   }
-  const { frame, place } = turnFrame(step.frame, iso.turn ?? 0);
+  const { frame } = turnFrame(step.frame, iso.turn ?? 0);
   const V = frame.vertices;
   const faceUp = frame.facesVertices.map(
     (f) => sideUp(f.map((i) => V[i]!)) === "front",
   );
   const order = linearExtension(frame.faceOrders, frame.facesVertices.length, faceUp);
   const above = facesAbove(frame.faceOrders, frame.facesVertices.length, faceUp);
-  return { frame, order, above, faceUp, occlude: true, place };
+  return { frame, order, above, faceUp, occlude: true };
 }

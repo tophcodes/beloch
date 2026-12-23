@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
 import { parseFold } from "@beloch/scene";
-import { renderCandidates, renderOperation } from "@beloch/render-svg";
+import { renderCandidates, renderOperation, sceneLayout } from "@beloch/render-svg";
 
 // Written with `beloch fold --trace`: the preliminary base by two inside
 // reverse folds, the same base by one flatten with `toward`, and a pocket tuck.
@@ -79,4 +79,23 @@ test("a sink's operation view draws the axis and the sunk point", async () => {
   expect(count(s, /data-kind="tip-outline"/g) + count(s, /data-kind="tip"/g)).toBeGreaterThanOrEqual(1);
   expect(count(s, /data-kind="axis"/g)).toBeGreaterThanOrEqual(1);
   expect(s).toContain("sink");
+});
+
+test("a highlighted point lies where each panel's state holds it", async () => {
+  const scene = parseFold(await fixture("operation-squash.fold"));
+  const s = renderOperation(scene, { highlight: [".hd"] }).toString();
+  const dots = [...s.matchAll(/data-kind="point" data-name="hd"><circle cx="([^"]+)" cy="([^"]+)"/g)]
+    .map((m) => [Number(m[1]), Number(m[2])]);
+  const lay = sceneLayout(scene);
+  const page = ([x, y]: [number, number]) => [lay.tx(x), lay.ty(y)];
+  // the base covers the quarter of the sheet at .c: the spine ends at its
+  // corner beside .c before the squash and on the diagonal --ac after it, half
+  // a side from the closed point (1/2, 1/2)
+  const k = 0.5 + Math.SQRT1_2 / 2;
+  expect(dots).toHaveLength(2);
+  [[0.5, 1], [k, k]].forEach((p, i) => {
+    const [x, y] = page(p as [number, number]);
+    expect(dots[i]![0]).toBeCloseTo(x!, 6);
+    expect(dots[i]![1]).toBeCloseTo(y!, 6);
+  });
 });

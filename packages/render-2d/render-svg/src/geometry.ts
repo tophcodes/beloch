@@ -421,6 +421,22 @@ export function segmentsInFrame(frame: Frame, segments: [Vec2, Vec2][]): [Vec2, 
   return distinctSegments(out);
 }
 
+// A paper point as it lies in a frame, in that frame's coordinates: taken to
+// the table through the face that holds it. Faces that share the point carry
+// it to one place. A frame without matrices is the flat sheet, where paper and
+// table coincide. Null when no face holds the point.
+export function pointInFrame(frame: Frame, p: Vec2): Vec2 | null {
+  const FM = frame.facesMatrix;
+  if (!FM) return p;
+  for (const [fi, face] of frame.facesVertices.entries()) {
+    const M = FM[fi];
+    if (!M) continue;
+    const q = toTable(M, p);
+    if (pointInPolygonInclusive(q, face.map((vi) => frame.vertices[vi]!))) return q;
+  }
+  return null;
+}
+
 // The part of the segment p→q inside a convex polygon of either orientation,
 // or null when less than a point of it is (Cyrus-Beck). A segment along an
 // edge of the polygon counts as inside.
