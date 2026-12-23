@@ -331,16 +331,33 @@ as Hull and Zakharevich restate them [@hullzakharevich2023, §2.1], stated
 here for faces instead of points, plus two conditions that a decomposition into faces has to satisfy to
 be one sheet.
 
-Three of the six properties in the literature need no condition here.
+Two of the six properties in the literature need no condition here.
 Existence says that $\lambda$ is defined exactly on overlapping pairs, and
 antisymmetry says that reversing a pair reverses the value; both are part of
-[#def-flat-state]. Tortilla-tortilla says that two uncreased regions which
-fully overlap are ordered as wholes; [#def-flat-state] takes one value per
-pair of faces, and the paragraph after it says why that is legitimate.
+[#def-flat-state]. A third, tortilla-tortilla, says that two uncreased
+regions which fully overlap are ordered as wholes. For two faces it is part of
+[#def-flat-state], which takes one value per pair. A flat hinge splits one
+uncreased region into two faces, and [#cond-tortilla-tortilla] says what
+$\lambda$ has to satisfy there.
 
 ::: {.condition #cond-order name="order condition" uses="def-flat-state"}
 For faces $A$, $B$, $C$ whose images share a region of positive area: if $A$
 is above $B$ and $B$ is above $C$, then $A$ is above $C$.
+:::
+
+::: {.condition #cond-tortilla-tortilla name="tortilla-tortilla condition" uses="def-flat-state cond-order"}
+Let $A$ and $B$ be joined by a hinge $h$ of angle $0$.
+
+- Let $C$ be a face whose image contains a neighborhood of an interior point
+  of $f(h)$, so that $C$ overlaps both $A$ and $B$ there. Then $C$ lies on the
+  same side of both: $\lambda(A, C) = \lambda(B, C)$.
+- Let $C$ and $D$ be joined by a hinge $k$ of angle $0$ such that $f(h)$ and
+  $f(k)$ overlap in a segment of positive length, with $f(A)$ and $f(C)$ on one
+  side of that segment and $f(B)$ and $f(D)$ on the other. Then the two sides
+  are ordered alike: $\lambda(A, C) = \lambda(B, D)$.
+
+A flat hinge joins two faces into one flat piece of paper, and two such pieces
+do not change places at a line on which neither is folded.
 :::
 
 The next two conditions speak about folded hinges. Let $h$ be a folded hinge
@@ -396,17 +413,18 @@ reachable from every other through shared edges. This restates that the
 decomposition covers a single sheet.
 :::
 
-These five conditions are what a layer ordering needs to describe paper. Each
-of the first three names one way in which paper would pass through itself; the
+These six conditions are what a layer ordering needs to describe paper. Each
+of the first four names one way in which paper would pass through itself; the
 last two say that $f$ folds one sheet. That they are also enough, so that
 every ordering which satisfies them describes a sheet that can be folded, is
 a theorem rather than a definition, stated as [#lem-noncrossing-adequate]
 after the definition that collects them.
 
-::: {.definition #def-noncrossing name="non-crossing layer ordering" uses="def-flat-state cond-order cond-taco-tortilla cond-taco-taco cond-hinge-closure cond-connected" defines="term-noncrossing"}
+::: {.definition #def-noncrossing name="non-crossing layer ordering" uses="def-flat-state cond-order cond-tortilla-tortilla cond-taco-tortilla cond-taco-taco cond-hinge-closure cond-connected" defines="term-noncrossing"}
 $\lambda$ is a non-crossing layer ordering for $f$ when it satisfies
 
 - the [order condition](#cond-order),
+- the [tortilla-tortilla condition](#cond-tortilla-tortilla),
 - the [taco-tortilla condition](#cond-taco-tortilla), and
 - the [taco-taco condition](#cond-taco-taco).
 
@@ -1270,12 +1288,12 @@ state can be reached by some folding motion.
 ::: {.lemma #lem-fold-closed name="an outward-closed fold crosses nothing" uses="def-fold def-reflection def-noncrossing cond-hinge-closure"}
 Let $M$ be the moving set of a fold placed *top* or *bottom*. If the
 reflection of $(M, \pi)$ satisfies the hinge closure condition, it satisfies
-the order, taco-tortilla and taco-taco conditions as well.
+the order, tortilla-tortilla, taco-tortilla and taco-taco conditions as well.
 
 *Proof.* Pending. The order condition holds because the relation on
 stationary pairs is unchanged, the relation on moving pairs is reversed, and
-every moving face lies outside every stationary face it overlaps. The two
-taco conditions need the case analysis at a crease image: a new taco on
+every moving face lies outside every stationary face it overlaps. The other
+three conditions need the case analysis at a crease image: a new taco on
 $\ell$ has its moving side outside its stationary side, and an old taco or
 tortilla lies wholly in $M$ or wholly outside it by outward closure and
 the closure under hinges off the axis.
@@ -1342,8 +1360,8 @@ is defined on every state.
 The value of `flip` is a state. Every hinge keeps its angle and every folded
 hinge keeps its letter; every face changes between face up and face down.
 
-*Proof.* The order, taco-tortilla and taco-taco conditions are stated
-symmetrically in above and below, so $\lambda^{op}$ satisfies them when
+*Proof.* The order, tortilla-tortilla, taco-tortilla and taco-taco conditions
+are stated symmetrically in above and below, so $\lambda^{op}$ satisfies them when
 $\lambda$ does. For a hinge between $A$ and $B$ with $f|_B = f|_A \circ r$,
 also $\rho \circ f|_B = \rho \circ f|_A \circ r$, so hinge closure and the
 angles are unchanged; connectivity does not involve $f$. Composing with

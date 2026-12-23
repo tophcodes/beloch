@@ -1909,6 +1909,43 @@ let test_order_layer_cycle () =
   | Ok l -> Alcotest.failf "cycle: %d states" (List.length l)
   | Error v -> Alcotest.failf "cycle: %s" (Fold_state.violation_to_string v)
 
+let check_count name geo above n =
+  match fixed_orders geo above with
+  | Ok l -> Alcotest.(check int) name n (List.length l)
+  | Error v -> Alcotest.failf "%s: %s" name (Fold_state.violation_to_string v)
+
+(* The strip [0,4]x[0,1], folded at x = 2 and flat at x = 1: face 2 covers
+   the flat hinge between faces 0 and 1. It lies over both or under both
+   (MODEL cond-tortilla-tortilla). *)
+let test_order_face_over_flat_hinge () =
+  let geo =
+    geometry_of
+      ~faces:[| strip_face 0 1; strip_face 1 1; strip_face 2 2 |]
+      ~hinges:[| mkh 0 1 (vline 1) (q 0); mkh 1 2 (vline 2) (q 1) |]
+      ()
+  in
+  check_count "over both" geo [ (2, 0); (2, 1) ] 1;
+  check_count "under both" geo [ (0, 2); (1, 2) ] 1;
+  check_count "over one, under the other" geo [ (2, 1); (0, 2) ] 0;
+  check_count "one side fixed" geo [ (2, 1) ] 1
+
+(* The same strip with a second flat hinge at x = 3, which lands on the one
+   at x = 1: face 3 lies on face 0, and face 2 on face 1. Neither face covers
+   the other sheet's hinge, and the two sheets still pass through each other
+   when the order changes at the line (MODEL cond-tortilla-tortilla). *)
+let test_order_two_flat_hinges () =
+  let geo =
+    geometry_of
+      ~faces:[| strip_face 0 1; strip_face 1 1; strip_face 2 1; strip_face 3 1 |]
+      ~hinges:
+        [| mkh 0 1 (vline 1) (q 0); mkh 1 2 (vline 2) (q 1);
+           mkh 2 3 (vline 3) (q 0) |]
+      ()
+  in
+  check_count "one sheet over the other" geo [ (2, 1); (3, 0) ] 1;
+  check_count "the order changes at the line" geo [ (2, 1); (0, 3) ] 0;
+  check_count "one side fixed" geo [ (2, 1) ] 1
+
 (* a point given in halves: [tw 13 0] is (13/2, 0) *)
 let tw x y : Geom.point =
   { Geom.x = Num.of_q (Q.of_ints x 2); y = Num.of_q (Q.of_ints y 2) }
@@ -2076,6 +2113,10 @@ let () =
             test_waterbomb_tear_rejected ] );
       ( "orders",
         [ Alcotest.test_case "round trip" `Quick test_order_round_trip;
+          Alcotest.test_case "a face over a flat hinge" `Quick
+            test_order_face_over_flat_hinge;
+          Alcotest.test_case "two flat hinges on one line" `Quick
+            test_order_two_flat_hinges;
           Alcotest.test_case "layer cycle" `Quick test_order_layer_cycle;
           Alcotest.test_case "square twist" `Quick test_order_square_twist;
           Alcotest.test_case "the search finds the square twist" `Quick

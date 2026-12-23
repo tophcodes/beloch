@@ -553,15 +553,17 @@ let with_rank ?(marks = [||]) (geo : geometry) ~(rank : int array) :
   with V v -> Error v
 
 (* Every layer order of [geo] that keeps the sides [kept] gives, puts [i]
-   above [j] for each [(i, j)] of [fixed], and satisfies the taco-tortilla,
-   taco-taco and order conditions. [kept i j], asked for two overlapping faces [i] < [j], is
+   above [j] for each [(i, j)] of [fixed], and satisfies the
+   tortilla-tortilla, taco-tortilla, taco-taco and order conditions. [kept i j], asked for two overlapping faces [i] < [j], is
    [Some up] where the caller knows the side ([i] above [j] iff [up]) and
    [None] where the search decides it.
 
    The search relates the open sides before it tries any: a face that covers
    part of a hinge's crease lies on one side of both faces of the hinge, the
-   taco-tortilla condition at a folded hinge and one uncreased sheet at a
-   flat one (MODEL cond-taco-tortilla, def-flat-state). The sides this leaves
+   taco-tortilla condition at a folded hinge and the tortilla-tortilla
+   condition at a flat one (MODEL cond-taco-tortilla,
+   cond-tortilla-tortilla), and two flat hinges on one line order their faces
+   alike on both sides of it. The sides this leaves
    open fall into classes that turn together. The classes are set one after
    the other, and a partial order that breaks a condition among the sides
    set so far is given up. Ceiling: the order condition and the taco-taco
@@ -630,6 +632,29 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
               then acc := Layer_sides.relate uf (lit c h.fa) (lit c h.fb) ~why:()
             done)
           geo.g_hinges;
+        (* two flat hinges on one line of the table: the faces [a] and [c] on
+           one side of it are ordered as [b] and [d] on the other. Faces on
+           different sides do not overlap, which tells the pairs apart. *)
+        let m = Array.length geo.g_hinges in
+        let alike hi hj (a, b) (c, d) =
+          if
+            !acc = Ok ()
+            && (is_open.(a).(c) || is_open.(b).(d))
+            && overlap_in p a c && overlap_in p b d
+            && memo p.p_overlaps hi hj (fun () ->
+                   Geom.segments_overlap_collinear p.p_tsegs.(hi) p.p_tsegs.(hj))
+          then acc := Layer_sides.relate uf (lit a c) (lit b d) ~why:()
+        in
+        for hi = 0 to m - 1 do
+          if not p.p_folded.(hi) then
+            for hj = hi + 1 to m - 1 do
+              if not p.p_folded.(hj) then begin
+                let h = geo.g_hinges.(hi) and k = geo.g_hinges.(hj) in
+                alike hi hj (h.fa, h.fb) (k.fa, k.fb);
+                alike hi hj (h.fa, h.fb) (k.fb, k.fa)
+              end
+            done
+        done;
         !acc
       in
       match related with

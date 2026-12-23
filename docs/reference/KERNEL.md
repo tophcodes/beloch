@@ -108,7 +108,7 @@ Three functions build the layer order of a state:
 ::: {.include api="Fold_state.with_rank"}
 :::
 
-The checks on the pairs are three conditions of the model:
+The checks on the pairs are four conditions of the model:
 
 - The order condition ([[reference/model#cond-order|cond-order]]): no three
   faces whose table polygons share a region of positive area lie in a cycle.
@@ -117,6 +117,10 @@ The checks on the pairs are three conditions of the model:
   The kernel computes the shared region exactly, and only for a triple that
   lies in a cycle. `with_rank` skips the check, since a stacking holds no
   cycle.
+- The tortilla-tortilla condition
+  ([[reference/model#cond-tortilla-tortilla|cond-tortilla-tortilla]]), at a
+  hinge of angle 0. `Fold_state.orders` keeps it when it relates the sides it
+  has to decide (below); `with_rank` does not check it.
 - The taco-tortilla condition
   ([[reference/model#cond-taco-tortilla|cond-taco-tortilla]]), in its form
   for a face that crosses a folded hinge and in its form for a flat hinge
@@ -146,8 +150,10 @@ passes its sides on to its pieces.
 `Fold_state.orders` works in two steps. It first relates the sides it has to
 decide: a face that covers part of a hinge's crease lies on the same side of
 both faces of the hinge. At a folded hinge this is the taco-tortilla
-condition, and at a hinge of angle 0 the two faces are one uncreased sheet
-([[reference/model#def-flat-state|def-flat-state]]). The sides this leaves
+condition, and at a hinge of angle 0 the tortilla-tortilla condition. Where
+two hinges of angle 0 lie on one table line and overlap there, the same
+condition gives the faces on one side of the line the order of the faces on
+the other side. The sides this leaves
 open fall into classes whose members turn together. The search then sets one
 class after the other, to one value and to the other, and gives up a partial
 order as soon as the sides set so far break the order condition or a taco

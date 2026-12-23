@@ -166,8 +166,8 @@ val orders :
   (t list, violation) result
 (** Every state of a [geometry] whose layer order keeps the sides [kept]
     gives, puts [i] above [j] for each pair [(i, j)] of [fixed], and
-    satisfies the taco-tortilla and taco-taco conditions and the order
-    condition: no three faces that share a region lie in a cycle. It is the
+    satisfies the tortilla-tortilla, taco-tortilla and taco-taco conditions
+    and the order condition: no three faces that share a region lie in a cycle. It is the
     one constructor of a state whose layers lie in a cycle. [kept i j] is
     asked for two
     overlapping faces [i] < [j]: [Some up] says that [i] lies above [j] iff
