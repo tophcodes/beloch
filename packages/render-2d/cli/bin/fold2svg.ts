@@ -86,9 +86,33 @@ const alongName = (): string => {
   return along.replace(/^--/, "");
 };
 
+// The FOLD file as an object, from the path given or from stdin.
+const readFold = async (): Promise<object> => {
+  const stdin = !inPath || inPath === "-";
+  let raw: string;
+  try {
+    raw = stdin ? await Bun.stdin.text() : await Bun.file(inPath).text();
+  } catch (err) {
+    const { code, message } = err as { code?: string; message: string };
+    const why = code === "ENOENT" ? "no such file" : code === "EISDIR" ? "it is a directory" : message;
+    throw new SceneError(`cannot read '${inPath}': ${why}`);
+  }
+  let fold: unknown = null;
+  try {
+    fold = JSON.parse(raw);
+  } catch {
+    if (!stdin && inPath.endsWith(".bel")) {
+      throw new SceneError(`'${inPath}' is a Beloch program, not a FOLD file; fold it first: beloch fold '${inPath}' | beloch-render -`);
+    }
+  }
+  if (typeof fold !== "object" || fold === null || Array.isArray(fold)) {
+    throw new SceneError(`${stdin ? "the input on stdin" : `'${inPath}'`} is not a FOLD file`);
+  }
+  return fold;
+};
+
 try {
-  const raw = !inPath || inPath === "-" ? await Bun.stdin.text() : await Bun.file(inPath).text();
-  const scene = parseFold(raw);
+  const scene = parseFold(await readFold());
   // --plain: no name written out (annotate: []) and so no point dot either
   // (dots: "annotated" draws the dots of written names alone), and no
   // backdrop, so the page the drawing sits on shows through.

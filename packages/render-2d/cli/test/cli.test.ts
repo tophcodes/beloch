@@ -168,3 +168,31 @@ test("CLI: --view yr reports a yr key it does not know as a hint with its line",
   expect(await p.exited).toBe(0);
   expect(await new Response(p.stderr).text()).toMatch(/hint: .*yr:veiw.* line 28/);
 });
+
+test("CLI: a file that is missing, a directory or no FOLD exits 1 with a plain error", async () => {
+  const dir = (await Bun.$`mktemp -d`.text()).trim();
+  await Bun.write(`${dir}/program.bel`, "paper square\n");
+  await Bun.write(`${dir}/list.json`, "[1, 2]");
+  await Bun.write(`${dir}/null.json`, "null");
+  const run = async (path: string) => {
+    const p = Bun.spawn(["bun", CLI, path], { stdout: "pipe", stderr: "pipe" });
+    const err = await new Response(p.stderr).text();
+    expect(await p.exited).toBe(1);
+    return err;
+  };
+  expect(await run(`${dir}/none.fold`)).toBe(`beloch-render: cannot read '${dir}/none.fold': no such file\n`);
+  expect(await run(dir)).toBe(`beloch-render: cannot read '${dir}': it is a directory\n`);
+  expect(await run(`${dir}/program.bel`)).toBe(
+    `beloch-render: '${dir}/program.bel' is a Beloch program, not a FOLD file; fold it first: beloch fold '${dir}/program.bel' | beloch-render -\n`,
+  );
+  for (const f of ["list", "null"]) {
+    expect(await run(`${dir}/${f}.json`)).toBe(`beloch-render: '${dir}/${f}.json' is not a FOLD file\n`);
+  }
+});
+
+test("CLI: input on stdin that is not JSON exits 1 with a plain error", async () => {
+  const p = Bun.spawn(["bun", CLI, "-"], { stdin: new Blob(["{oops"]), stderr: "pipe" });
+  const err = await new Response(p.stderr).text();
+  expect(await p.exited).toBe(1);
+  expect(err).toBe("beloch-render: the input on stdin is not a FOLD file\n");
+});

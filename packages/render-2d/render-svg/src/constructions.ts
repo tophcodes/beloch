@@ -24,7 +24,8 @@ export function appendConstructions(
   layout: Layout,
   theme: Theme,
   selection: string[] | undefined,
-  folded: null | { frame: Frame },
+  // the state drawn, and whether it is seen from below, which mirrors the page
+  folded: null | { frame: Frame; bottom: boolean },
   // The palette color of each entity the caller highlights, keyed by the
   // selection entry (".p", "--l"). An entry outside it keeps the crease or
   // construction color it had.
@@ -40,7 +41,9 @@ export function appendConstructions(
   const labeled = (name: string): boolean =>
     annotate === undefined || annotate.includes(name);
   const annotations = doc.layer("annotations");
-  const { tx, ty, minX, maxX, minY, maxY } = layout;
+  const { ty, minX, maxX, minY, maxY } = layout;
+  const mirrored = folded?.bottom ?? false;
+  const mx = (x: number) => (mirrored ? layout.W - layout.tx(x) : layout.tx(x));
 
   // No `--labels` flag => no overlay at all. An explicit list always draws
   // exactly what's named, even a line/point also drawn elsewhere (a named
@@ -61,13 +64,13 @@ export function appendConstructions(
       if (drawn.length === 0) continue;
       const color = hl?.stroke ?? creaseColor(folded?.frame ?? scene.cp, name, theme) ?? theme.construction;
       const g: SvgNode[] = drawn.map(([[x1, y1], [x2, y2]]) => el("line", {
-        x1: tx(x1), y1: ty(y1), x2: tx(x2), y2: ty(y2),
+        x1: mx(x1), y1: ty(y1), x2: mx(x2), y2: ty(y2),
         stroke: color, "stroke-width": 3,
         "stroke-dasharray": "6 3", opacity: 0.8,
       }));
       if (labeled(`--${name}`)) {
         const [[x1, y1], [x2, y2]] = drawn[0]!;
-        const a: Vec2 = [tx(x1), ty(y1)], b: Vec2 = [tx(x2), ty(y2)];
+        const a: Vec2 = [mx(x1), ty(y1)], b: Vec2 = [mx(x2), ty(y2)];
         anchors.push({
           x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2,
           text: `--${name}`, key: `--${name}`,
@@ -89,15 +92,15 @@ export function appendConstructions(
       if (!at) continue;
       const [px, py] = at;
       const color = hl?.stroke ?? theme.ink;
-      const ox = px < (minX + maxX) / 2 ? -14 : 10;
+      const ox = (px < (minX + maxX) / 2) !== mirrored ? -14 : 10;
       const oy = py < (minY + maxY) / 2 ? 16 : -7;
       annotations.children.push(el("g", {
         class: "construction", "data-construction": name,
         "data-kind": "point", "data-name": name,
-      }, [el("circle", { cx: tx(px), cy: ty(py), r: 4.5, fill: color, opacity: 0.85 })]));
+      }, [el("circle", { cx: mx(px), cy: ty(py), r: 4.5, fill: color, opacity: 0.85 })]));
       if (labeled(`.${name}`)) {
         anchors.push({
-          x: tx(px), y: ty(py), text: `.${name}`, key: `.${name}`,
+          x: mx(px), y: ty(py), text: `.${name}`, key: `.${name}`,
           preferOffset: [ox, oy],
           group: "point",
           attrs: { fill: color, "data-bel-name": name, "data-construction": name,

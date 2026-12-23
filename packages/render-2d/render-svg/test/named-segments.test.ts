@@ -69,3 +69,21 @@ test("a highlighted crease is named once in each view", () => {
   // Without the highlight the crease still names itself.
   expect(names(renderCP(scar).toString())).toBe(1);
 });
+
+// The overlay draws in the coordinates of the view: seen from below, it lies
+// on the mirrored paper. `--m` is a line that is no crease, so only the
+// overlay draws it.
+test("from below, the overlay lies on the mirrored drawing", () => {
+  const width = 572;
+  const ends = (view: "top" | "bottom") => {
+    const svg = renderFolded(chord, { view, highlight: ["--m", ".b"] }).toString();
+    const group = svg.match(/<g class="construction" data-construction="m"[^>]*>([\s\S]*?)<\/g>/)![1]!;
+    const line = [...group.matchAll(/ x[12]="([^"]+)"/g)].map((m) => Number(m[1]));
+    const dot = Number(svg.match(/data-kind="point" data-name="b"><circle cx="([^"]+)"/)![1]);
+    return [...line, dot];
+  };
+  const top = ends("top");
+  expect(top.length).toBeGreaterThan(2);
+  ends("bottom").forEach((x, i) => expect(x).toBeCloseTo(width - top[i]!, 6));
+  expect(ends("bottom")).not.toEqual(top);
+});
