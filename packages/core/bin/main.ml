@@ -18,6 +18,8 @@ let usage () =
 usage:
   beloch fold   FILE.bel              evaluate and emit FOLD (stdout)
   beloch fold --trace FILE.bel      the same, with every candidate a selection chose from
+  beloch fold --emit LIST FILE.bel  which of Beloch's fields the FOLD holds: full (the default),
+                                      diagram or plain, or a list of parts such as steps,names
   beloch check  FILE.bel              parse and type-check only        (not yet implemented)
   beloch lsp                          run as an LSP server             (not yet implemented)
   beloch render FILE.fold|FILE.bel    render to a visual output (SVG/PNG) — see `beloch render --help`%s
@@ -37,13 +39,13 @@ let render_unavailable_msg =
 
 (* Shared by `run_fold` and `.bel` render dispatch: read + evaluate a .bel
    file, rendering evaluator errors as source-context diagnostics. *)
-let eval_bel_file file =
+let eval_bel_file ?parts file =
   match In_channel.with_open_text file In_channel.input_all with
   | exception Sys_error msg ->
       Printf.eprintf "%s\n" msg;
       exit 1
   | src -> (
-      try Beloch.fold_string ~filename:file src
+      try Beloch.fold_string ?parts ~filename:file src
       with Error.Beloch_error (span, msg, hint) ->
         prerr_string (Diagnostic.render ~source:src ~span ~msg ~hint);
         exit 1)
@@ -55,13 +57,13 @@ let eval_to_fold_json file = Yojson.Safe.to_string (eval_bel_file file)
 (* A .bel file evaluated with its trace (docs/reference/FOLD.md, "The trace"). A
    program that fails still yields the file up to the failing statement; the
    diagnostic goes to stderr and [true] says it failed. *)
-let eval_bel_file_traced file =
+let eval_bel_file_traced ?parts file =
   match In_channel.with_open_text file In_channel.input_all with
   | exception Sys_error msg ->
       Printf.eprintf "%s\n" msg;
       exit 1
   | src -> (
-      match Beloch.fold_traced ~filename:file src with
+      match Beloch.fold_traced ?parts ~filename:file src with
       | exception Error.Beloch_error (span, msg, hint) ->
           prerr_string (Diagnostic.render ~source:src ~span ~msg ~hint);
           exit 1
@@ -158,14 +160,14 @@ let run_render args =
           | _, (Unix.WSIGNALED _ | Unix.WSTOPPED _) -> exit 1)
       | _ -> Unix.execv resolved (Array.of_list (render_bin :: args)))
 
-let run_fold file =
-  print_endline (Yojson.Safe.pretty_to_string (eval_bel_file file))
+let run_fold ~parts file =
+  print_endline (Yojson.Safe.pretty_to_string (eval_bel_file ~parts file))
 
 (* `beloch fold --trace FILE`: the FOLD with every construction's candidates
    (docs/reference/FOLD.md, "The trace"). A program that fails still prints the file up
    to the failing statement, then the diagnostic, and exits 1. *)
-let run_fold_trace file =
-  let json, failed = eval_bel_file_traced file in
+let run_fold_trace ~parts file =
+  let json, failed = eval_bel_file_traced ~parts file in
   print_endline (Yojson.Safe.pretty_to_string json);
   if failed then exit 1
 
@@ -174,7 +176,7 @@ let run_fold_trace file =
    lib/session.ml). Polls [mtime] rather than inotify: no new dependency
    beyond `unix`, and .bel edits are human-paced so a 200ms poll is
    imperceptible. *)
-let run_fold_watch file =
+let run_fold_watch ~parts file =
   let session = Session.create () in
   let last_mtime = ref 0.0 in
   let fold_once () =
@@ -183,7 +185,7 @@ let run_fold_watch file =
     | src -> (
         try
           let folded = Session.eval session ~filename:file src in
-          print_string (Yojson.Safe.pretty_to_string (Fold_emit.to_json_folded folded));
+          print_string (Yojson.Safe.pretty_to_string (Fold_emit.to_json_folded ~parts ~program:(file, src) folded));
           print_newline ();
           let n = Session.last_ran session in
           Printf.eprintf "[watch] refolded %s (%d statement%s recomputed)\n%!" file n
@@ -200,12 +202,28 @@ let run_fold_watch file =
     Unix.sleepf 0.2
   done
 
+(* `beloch fold [--emit LIST] [--trace|--watch] FILE` *)
+let run_fold_args args =
+  let rec go run parts = function
+    | "--emit" :: list :: rest -> (
+        match Fold_emit.parts_of_string list with
+        | Ok parts -> go run parts rest
+        | Error msg ->
+            Printf.eprintf "beloch fold: --emit %s\n" msg;
+            exit 2)
+    | "--watch" :: rest -> go run_fold_watch parts rest
+    | "--trace" :: rest -> go run_fold_trace parts rest
+    | file :: _ when not (String.starts_with ~prefix:"--" file) -> run ~parts file
+    | _ ->
+        usage ();
+        exit 2
+  in
+  go run_fold Fold_emit.all_parts args
+
 let () =
   match Array.to_list Sys.argv with
   | _ :: ("--version" | "-v") :: _ -> print_endline Beloch.version
-  | _ :: "fold" :: "--watch" :: file :: _ -> run_fold_watch file
-  | _ :: "fold" :: "--trace" :: file :: _ -> run_fold_trace file
-  | _ :: "fold" :: file :: _ -> run_fold file
+  | _ :: "fold" :: args -> run_fold_args args
   | _ :: "check" :: _ -> todo "check"
   | _ :: "lsp" :: _ -> todo "lsp"
   | _ :: "render" :: rest -> run_render rest

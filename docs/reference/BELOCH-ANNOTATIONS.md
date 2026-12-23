@@ -10,9 +10,9 @@ An annotation tells a reader of the program something the geometry does not
 contain: which folds a diagram shows as one step, the sentence that tells
 the folder what to do, the name a reader knows a corner by, how the model is
 turned on the page, who wrote the program and whose model it folds. It never
-changes the geometry. A program with its annotations removed evaluates to the
-same FOLD without the annotations and without the `file_author` that
-`@author` fills, and the evaluator passes them into the FOLD unchanged
+changes the geometry. Apart from the text of the program the FOLD holds, a
+program with its annotations removed evaluates to the same FOLD without the
+annotations and without the `file_author` that `@author` fills, and the evaluator passes them into the FOLD unchanged
 (spec `annotations`, "An annotation never changes the geometry").
 
 An annotation is one line. It starts with `@`, and the end of the line ends

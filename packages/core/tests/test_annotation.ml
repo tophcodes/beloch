@@ -334,6 +334,9 @@ let invariant_programs =
 let test_invariant () =
   List.iter
     (fun (name, src) ->
+      (* the text of the program holds its annotations *)
+      let fold = Beloch.fold_string
+          ~parts:Fold_emit.[ Steps; Names; Notes; Editor ] ~filename:"t.bel" in
       let with_ = fold src and without = fold (blank_annotations src) in
       Alcotest.(check bool) (name ^ ": annotations were emitted") true
         (annotations with_ <> []);

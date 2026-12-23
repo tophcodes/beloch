@@ -17,6 +17,58 @@ it represents, and which fields it carries.
 The output refers to the model by statement ids and to the kernel by module.
 Neither refers back.
 
+A FOLD file with these fields is called a *bfold* file, short for
+beloch-fold. Its file name ends in `.fold` like any other, and every program
+that reads FOLD opens it.
+
+## The head of the file
+
+The first fields say what the file is:
+
+```json
+{
+  "file_spec": 1.1,
+  "file_creator": "beloch 0.5.0",
+  "file_description": "bfold 1 (beloch-fold): a FOLD file annotated by Beloch …",
+  "beloch:bfold": { "version": 1, "parts": ["steps", "names", "notes", "editor", "text", "source"] },
+```
+
+`file_description` is FOLD's own field for a description, and tells a person
+who opens the file. `beloch:bfold` tells a program. Its `version` is an
+integer, the version of the fields under the `beloch:` prefix. It rises when
+a reader of the previous version would misread the file; a new field alone
+leaves it. Its `parts` name what the file holds of these fields. A FOLD
+without `beloch:bfold` comes from another program, from Beloch 0.5.0 or
+older, or was written as `plain`.
+
+## The parts of a bfold file
+
+Beloch's fields divide into six parts, and `beloch fold --emit` chooses which
+a file holds ([[reference/cli]]):
+
+| Part | Its fields | What reads it |
+|---|---|---|
+| `steps` | `beloch:statements`, `beloch:edges`, `beloch:faces_matrix`, `beloch:source_line`, `beloch:marks` | folding diagrams |
+| `names` | `beloch:vertices_names`, `beloch:named_points`, `beloch:named_lines`, `beloch:named_lines_frame`, `beloch:free` | labels in a drawing |
+| `notes` | `beloch:annotations` | the steps, sentences and turns of a diagram |
+| `editor` | `beloch:inspect`, `beloch:references` | the playground and other editors |
+| `text` | `text` on each entry of `beloch:statements` | a person who reads the file |
+| `source` | `beloch:source` | whoever continues the program |
+
+Every part but `source` points at entries of `beloch:statements`, so it brings
+`steps` with it. Three mixes have a name:
+
+- `full` holds all six parts. It is the default.
+- `diagram` holds `steps`, `names`, `notes` and `text`. Every drawing of
+  `beloch render` that reads no trace comes out of it as out of `full`.
+- `plain` holds none. The file is FOLD without Beloch's fields and carries no
+  `beloch:bfold`.
+
+The credits of a program stay in every bfold file: without `notes`,
+`beloch:annotations` holds `author`, `design` and `source` alone. A `plain`
+file has the author in `file_author`, and the design and the sources in
+`file_description`.
+
 ## A file is the path, frame by frame
 
 The model's meaning of a program is the sequence of states it passes through
@@ -71,8 +123,8 @@ Each frame uses the FOLD vocabulary for what FOLD can express:
 - `faceOrders`: the layer relation $\lambda$ as FOLD encodes it, one triple
   per pair of overlapping faces with the sign taken relative to the second
   face's normal. Pairs that do not overlap are absent, as in the model.
-- `file_spec` and `file_creator`: the FOLD version the file follows and
-  `beloch` with its version.
+- `file_spec`, `file_creator` and `file_description`: the FOLD version the
+  file follows, `beloch` with its version, and the description above.
 - `frame_classes`, `frame_parent`, `frame_inherit`: FOLD's frame bookkeeping;
   frame 0 is a `creasePattern`, every other frame a `foldedForm` that is a
   child of frame 0 without inheritance.
@@ -114,7 +166,8 @@ What the language knows about a state and FOLD cannot say:
   `apply` runs a definition and names it in `def`; the statements of its
   body follow it, each with the index of the `apply` entry as its `parent`,
   once per execution, and with the span where the body writes them.
-  `parent` is null at the top level. A reader stepping through the fold
+  `parent` is null at the top level. `text` is the statement as the program
+  writes it (see "The program in the file"). A reader stepping through the fold
   sequence walks the writes; a reader of the program walks every entry. A
   FOLD written before `parent` existed carries neither `apply` entries nor
   the bindings of a body.
@@ -145,8 +198,8 @@ What the language knows about a state and FOLD cannot say:
   (with the table line's `coeffs` and the `crease_id` when the argument
   names a crease) or `flap` (with its `faces`, indices into the faces of the
   frame `frame_index`, the frame the arguments were read against). A reader
-  that removes this field and `file_author` has the FOLD of the same program
-  without its annotations.
+  that removes this field and `file_author` from a file without the parts
+  `text` and `source` has the FOLD of the same program without its annotations.
 - `beloch:named_points[].statement` and `beloch:named_lines[].statement`: the
   statement that binds the name, as an index into `beloch:statements`. The
   `step` beside it counts frames and cannot separate two names bound between
@@ -187,6 +240,23 @@ What the language knows about a state and FOLD cannot say:
 
 Everything under `beloch:` is optional to a FOLD reader that does not know
 Beloch; the standard fields alone describe each state completely.
+
+## The program in the file
+
+The file holds the program it was folded from, in two forms:
+
+- `beloch:source`: the whole program with its comments, an object from the
+  file name to the text. The file name is the one every `span` begins with,
+  without the folders the file lies in, so a reader cuts any span of the file out of this text.
+- `text`, on each entry of `beloch:statements`: the text of that statement
+  alone, which is what its `span` covers. A comment after the statement is
+  not part of it. The entry of a `def` has its whole body, and a statement in the
+  body has the text the body writes,
+  once per execution.
+
+Whoever passes the file on passes the comments of the program on with it,
+unless the part `source` is left out. No output evaluates the text: everything an
+output draws stands in the other fields.
 
 ## The trace
 

@@ -34,7 +34,7 @@ test.each([
   expect(longest).toBeLessThanOrEqual(cap);
 });
 
-// Provenance fields carry the source file's path and line numbers, which
+// Provenance fields carry the source file's path, line numbers and text, which
 // differ between a display copy and its corpus file even when every
 // statement means the same thing, since the header comment and the asserts
 // shift line numbers and each source is written to its own temp file before
@@ -48,6 +48,8 @@ function stripProvenance(value: unknown): unknown {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([key]) => key !== "span" && key !== "source_line" && key !== "beloch:source_line")
+        // the program, and the text of an entry of beloch:statements
+        .filter(([key]) => key !== "beloch:source" && !(key === "text" && "kept_marks" in value))
         .map(([key, v]) => [key, stripProvenance(v)]),
     );
   }

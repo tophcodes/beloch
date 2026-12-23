@@ -307,7 +307,8 @@ let folded_frame_of_state ?(display = fun st -> cp_display st) (sheet : Sheet.t)
 let stmt_json (stmt : int option) : Yojson.Safe.t =
   match stmt with Some i -> `Int i | None -> `Null
 
-let beloch_statements_json (statements : Eval.stmt_log_entry list) : Yojson.Safe.t =
+let beloch_statements_json ~(text : Error.span -> string option)
+    (statements : Eval.stmt_log_entry list) : Yojson.Safe.t =
   `List
     (List.map
        (fun (s : Eval.stmt_log_entry) ->
@@ -329,6 +330,11 @@ let beloch_statements_json (statements : Eval.stmt_log_entry list) : Yojson.Safe
                match s.Eval.sl_parent with Some i -> `Int i | None -> `Null );
              ("source_line", `Int (fst s.Eval.sl_span).Lexing.pos_lnum);
              ("span", `String (Error.span_to_string s.Eval.sl_span));
+           ]
+           @ (match text s.Eval.sl_span with
+             | Some t -> [ ("text", `String t) ]
+             | None -> [])
+           @ [
              ("frame_index", `Int s.Eval.sl_frame_index);
              ("kept_marks", `List (List.map mark_json s.Eval.sl_kept));
            ]
@@ -610,7 +616,76 @@ let beloch_inspect_json (state : Fold_state.t)
       ("edges", `Assoc edges_json);
     ]
 
-let emit ~(trace : bool) (fd : Eval.folded) : Yojson.Safe.t =
+(* The version of Beloch's own fields. It rises when a reader of the previous
+   version would misread a file (docs/reference/FOLD.md, "The head of the
+   file"); a new field alone leaves it. *)
+let bfold_version = 1
+
+(* The parts of Beloch's fields a file can hold (docs/reference/FOLD.md, "The
+   parts of a bfold file"). *)
+type part = Steps | Names | Notes | Editor | Text | Source
+
+let part_names =
+  [ ("steps", Steps); ("names", Names); ("notes", Notes); ("editor", Editor);
+    ("text", Text); ("source", Source) ]
+
+let all_parts = List.map snd part_names
+
+(* The mixes with a name of their own. *)
+let mixes =
+  [ ("full", all_parts); ("diagram", [ Steps; Names; Notes; Text ]); ("plain", []) ]
+
+(* The value of [--emit]: parts and mixes joined by a comma. *)
+let parts_of_string (s : string) : (part list, string) result =
+  let known = mixes @ List.map (fun (name, part) -> (name, [ part ])) part_names in
+  let rec go = function
+    | [] -> Ok []
+    | name :: rest -> (
+        match List.assoc_opt name known with
+        | Some parts -> Result.map (List.append parts) (go rest)
+        | None ->
+            Error
+              (Printf.sprintf "does not know `%s`; it takes %s, joined by commas" name
+                 (String.concat ", " (List.map fst known))))
+  in
+  go (String.split_on_char ',' s)
+
+(* The part a field belongs to; none for a field of FOLD's own, and for
+   beloch:trace, which [--trace] asks for. *)
+let part_of_field = function
+  | "beloch:statements" | "beloch:edges" | "beloch:faces_matrix" | "beloch:source_line"
+  | "beloch:marks" ->
+      Some Steps
+  | "beloch:vertices_names" | "beloch:named_points" | "beloch:named_lines"
+  | "beloch:named_lines_frame" | "beloch:free" ->
+      Some Names
+  | "beloch:inspect" | "beloch:references" -> Some Editor
+  | "beloch:annotations" -> Some Notes
+  | "beloch:source" -> Some Source
+  | _ -> None
+
+let select_fields parts fields =
+  List.filter
+    (fun (key, _) ->
+      match part_of_field key with Some p -> List.mem p parts | None -> true)
+    fields
+
+let emit ~(trace : bool) ~(parts : part list) ~(program : (string * string) option)
+    (fd : Eval.folded) : Yojson.Safe.t =
+  (* every part but the program itself points at the statements, as the trace
+     does *)
+  let parts =
+    if trace || List.exists (fun p -> p <> Source) parts then Steps :: parts else parts
+  in
+  let bfold = parts <> [] in
+  (* a span of the prelude lies in another file and has no text here *)
+  let text ((start, stop) : Error.span) =
+    match program with
+    | Some (filename, src) when List.mem Text parts && start.Lexing.pos_fname = filename ->
+        let from = start.Lexing.pos_cnum in
+        Some (String.sub src from (stop.Lexing.pos_cnum - from))
+    | _ -> None
+  in
   Scale.current := fd.Eval.scale;
   let sheet = fd.Eval.sheet in
   let cp_display = cp_display ~known:fd.Eval.graduated in
@@ -765,13 +840,61 @@ let emit ~(trace : bool) (fd : Eval.folded) : Yojson.Safe.t =
         | _ -> None)
       fd.Eval.annotations
   in
+  let credits = List.filter is_program_annotation fd.Eval.annotations in
+  (* a file without Beloch's fields names the model in FOLD's description *)
+  let plain_credits =
+    let texts key =
+      List.concat_map
+        (fun (a : Ctx.annot_entry) ->
+          if a.Ctx.an_key <> key then []
+          else
+            List.filter_map
+              (function
+                | Ctx.AvText t, _ -> Some t
+                | Ctx.AvWord w, _ -> Some w
+                | _ -> None)
+              a.Ctx.an_args)
+        credits
+    in
+    let line label key =
+      match texts key with [] -> [] | ts -> [ label ^ ": " ^ String.concat ", " ts ]
+    in
+    match line "Design" "design" @ line "Source" "source" with
+    | [] -> []
+    | lines -> [ ("file_description", `String (String.concat ". " lines ^ ".")) ]
+  in
+  let annotations_json entries =
+    ( "beloch:annotations",
+      beloch_annotations_json entries (List.length fd.Eval.statements) )
+  in
   `Assoc
     ([
       ("file_spec", `Float 1.1);
       ("file_creator", `String ("beloch " ^ Version.version));
     ]
+    @ (if bfold then
+         [
+           ( "file_description",
+             `String
+               (Printf.sprintf
+                  "bfold %d (beloch-fold): a FOLD file annotated by Beloch with the \
+                   program's steps, names and constructions. Any FOLD reader can open it."
+                  bfold_version) );
+           ( "beloch:bfold",
+             `Assoc
+               [
+                 ("version", `Int bfold_version);
+                 ( "parts",
+                   `List
+                     (List.filter_map
+                        (fun (name, p) -> if List.mem p parts then Some (`String name) else None)
+                        part_names) );
+               ] );
+         ]
+       else plain_credits)
     @ Option.to_list file_author
-    @ [
+    @ select_fields parts
+    ([
       ("frame_classes", `List [ `String "creasePattern" ]);
       ("frame_unit", `String fd.Eval.unit_name);
       ("vertices_coords", `List verts_paper);
@@ -788,22 +911,34 @@ let emit ~(trace : bool) (fd : Eval.folded) : Yojson.Safe.t =
       ("beloch:named_lines_frame", `String "creasePattern");
       ("beloch:marks", `List beloch_marks);
       ("beloch:free", beloch_free);
-      ("beloch:statements", beloch_statements_json fd.Eval.statements);
+    ]
+    @ (match program with
+      | Some (filename, src) ->
+          [ ("beloch:source", `Assoc [ (Filename.basename filename, `String src) ]) ]
+      | None -> [])
+    @ [
+      ("beloch:statements", beloch_statements_json ~text fd.Eval.statements);
       ("beloch:references", beloch_references_json fd.Eval.references);
-      ( "beloch:annotations",
-        beloch_annotations_json fd.Eval.annotations (List.length fd.Eval.statements) );
+      annotations_json fd.Eval.annotations;
+    ])
+    (* the credits stay in every bfold file (spec architecture, "Declared
+       credits reach the FOLD file without loss") *)
+    @ (if bfold && credits <> [] && not (List.mem Notes parts) then
+         [ annotations_json credits ]
+       else [])
+    @ [
       ( "file_frames",
         (* Step 0: the flat, unfolded sheet, so a folded-diagram stepper opens
            on the starting paper rather than on the first fold. It is a viewing
            frame only: not counted as a fold (the `steps` assertion reads
            Eval.frames, which excludes it). *)
         `List
-          (folded_frame_of_state ~display sheet named_points_2 sheet.Sheet.start
-             None
-          :: List.map
-               (fun (st, span) ->
-                 folded_frame_of_state ~display sheet named_points_2 st span)
-               fd.Eval.frames) );
+          (List.map
+             (fun (st, span) ->
+               match folded_frame_of_state ~display sheet named_points_2 st span with
+               | `Assoc fields -> `Assoc (select_fields parts fields)
+               | json -> json)
+             ((sheet.Sheet.start, None) :: fd.Eval.frames)) );
     ]
     @
     if trace then
@@ -813,8 +948,9 @@ let emit ~(trace : bool) (fd : Eval.folded) : Yojson.Safe.t =
 
 (* The file compares positions of its own, such as whether two faces of a
    frame overlap; a near miss there is reported against the last write. *)
-let to_json_folded ?(trace = false) (fd : Eval.folded) : Yojson.Safe.t =
-  try emit ~trace fd
+let to_json_folded ?(trace = false) ?(parts = all_parts)
+    ?(program : (string * string) option) (fd : Eval.folded) : Yojson.Safe.t =
+  try emit ~trace ~parts ~program fd
   with Num.Near_miss d ->
     let span =
       List.fold_left

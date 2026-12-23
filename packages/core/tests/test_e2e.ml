@@ -1716,6 +1716,121 @@ let test_traditional_frog_flaps () =
   let flaps = List.length (List.filter (fun i -> find i = i) (List.init n Fun.id)) in
   Alcotest.(check int) "flaps" 170 flaps
 
+(* (spec output, "The FOLD names itself as a bfold file") and
+   (spec output, "The FOLD holds the program it was folded from") *)
+let bfold_src =
+  "paper square\nmark (through .a .c) as --ac ; a diagonal\nfold (map .b\n  onto .d) as --bd\n"
+
+let test_bfold_head () =
+  let open Yojson.Safe.Util in
+  let json = Beloch.fold_string ~filename:"t.bel" bfold_src in
+  Alcotest.(check (list string)) "first fields"
+    [ "file_spec"; "file_creator"; "file_description"; "beloch:bfold" ]
+    (List.filteri (fun i _ -> i < 4) (keys json));
+  Alcotest.(check int) "version" Fold_emit.bfold_version
+    (json |> member "beloch:bfold" |> member "version" |> to_int);
+  Alcotest.(check bool) "the description opens with the name" true
+    (String.starts_with
+       ~prefix:(Printf.sprintf "bfold %d " Fold_emit.bfold_version)
+       (json |> member "file_description" |> to_string))
+
+let texts json =
+  let open Yojson.Safe.Util in
+  json |> member "beloch:statements" |> to_list
+  |> List.map (fun e -> e |> member "text" |> to_string_option)
+
+let test_bfold_program () =
+  let open Yojson.Safe.Util in
+  let json = Beloch.fold_string ~filename:"t.bel" bfold_src in
+  Alcotest.(check string) "source" bfold_src
+    (json |> member "beloch:source" |> member "t.bel" |> to_string);
+  Alcotest.(check (list (option string))) "texts"
+    [ Some "mark (through .a .c) as --ac"; Some "fold (map .b\n  onto .d) as --bd" ]
+    (texts json)
+
+let test_bfold_def_text () =
+  let src =
+    "paper square\ndef half(.p .q) {\n  fold (map .p onto .q)\n}\napply half(.b .d)\n"
+  in
+  Alcotest.(check (list (option string))) "the def, the apply and its body"
+    [ Some "def half(.p .q) {\n  fold (map .p onto .q)\n}"; Some "apply half(.b .d)"; Some "fold (map .p onto .q)" ]
+    (texts (Beloch.fold_string ~filename:"t.bel" src))
+
+let bfold_parts s = Result.get_ok (Fold_emit.parts_of_string s)
+
+(* every key of the file and of its frames that begins with beloch: *)
+let beloch_keys json =
+  let open Yojson.Safe.Util in
+  json :: (json |> member "file_frames" |> to_list)
+  |> List.concat_map keys
+  |> List.filter (String.starts_with ~prefix:"beloch:")
+  |> List.sort_uniq compare
+
+let test_bfold_parts () =
+  let open Yojson.Safe.Util in
+  let fold emit =
+    Beloch.fold_string ~parts:(bfold_parts emit) ~filename:"t.bel" bfold_src
+  in
+  let parts json =
+    json |> member "beloch:bfold" |> member "parts" |> to_list |> List.map to_string
+  in
+  let check name emit expected =
+    Alcotest.(check (list string)) name expected (parts (fold emit))
+  in
+  check "full" "full" [ "steps"; "names"; "notes"; "editor"; "text"; "source" ];
+  check "diagram" "diagram" [ "steps"; "names"; "notes"; "text" ];
+  check "a part brings the steps" "names" [ "steps"; "names" ];
+  check "the program stands alone" "source" [ "source" ];
+  check "a mix and a part" "diagram,editor" [ "steps"; "names"; "notes"; "editor"; "text" ];
+  Alcotest.(check (list string)) "the fields of the steps"
+    [ "beloch:bfold"; "beloch:edges"; "beloch:faces_matrix"; "beloch:marks";
+      "beloch:source_line"; "beloch:statements" ]
+    (beloch_keys (fold "steps"));
+  Alcotest.(check (list (option string))) "no text without its part" [ None; None ]
+    (texts (fold "steps"));
+  (* what stays is written as in the full file *)
+  let full = fold "full" and diagram = fold "diagram" in
+  List.iter
+    (fun key ->
+      if key <> "beloch:bfold" && key <> "file_frames" then
+        Alcotest.(check string) key
+          (Yojson.Safe.to_string (member key full))
+          (Yojson.Safe.to_string (member key diagram)))
+    (keys diagram);
+  Alcotest.(check bool) "an unknown part is refused" true
+    (Result.is_error (Fold_emit.parts_of_string "sauce"))
+
+let credited =
+  "@author \"Claude\"\n@design \"Someone\"\n@source \"[a, p. 1]\"\npaper square\n\
+   @say \"Fold it.\"\nfold (map .a onto .c)\n"
+
+let test_bfold_plain () =
+  let open Yojson.Safe.Util in
+  let plain src = Beloch.fold_string ~parts:[] ~filename:"t.bel" src in
+  let json = plain credited in
+  Alcotest.(check (list string)) "no field of Beloch's" [] (beloch_keys json);
+  Alcotest.(check string) "the credits" "Design: Someone. Source: [a, p. 1]."
+    (json |> member "file_description" |> to_string);
+  Alcotest.(check bool) "no description without credits" true
+    (plain bfold_src |> member "file_description" = `Null)
+
+let test_bfold_credits () =
+  let open Yojson.Safe.Util in
+  let json = Beloch.fold_string ~parts:(bfold_parts "steps") ~filename:"t.bel" credited in
+  Alcotest.(check (list string)) "the credits and no other annotation"
+    [ "author"; "design"; "source" ]
+    (json |> member "beloch:annotations" |> to_list
+    |> List.map (fun a -> a |> member "key" |> to_string))
+
+let test_bfold_file_name () =
+  let open Yojson.Safe.Util in
+  let json = Beloch.fold_string ~filename:"/home/someone/t.bel" bfold_src in
+  Alcotest.(check (list string)) "source" [ "t.bel" ] (json |> member "beloch:source" |> keys);
+  Alcotest.(check bool) "no folder in the file" false
+    (let s = Yojson.Safe.to_string json and sub = "someone" in
+     let n = String.length sub in
+     List.exists (fun i -> String.sub s i n = sub) (List.init (String.length s - n) Fun.id))
+
 let () =
   Alcotest.run "beloch-e2e"
     [
@@ -1852,6 +1967,16 @@ let () =
             test_folded_provenance;
           Alcotest.test_case "beloch:inspect enumerates crease segments" `Quick
             test_inspect_enumerates_crease_segments;
+        ] );
+      ( "bfold",
+        [
+          Alcotest.test_case "the head names the format" `Quick test_bfold_head;
+          Alcotest.test_case "the file holds the program" `Quick test_bfold_program;
+          Alcotest.test_case "a statement in a def body" `Quick test_bfold_def_text;
+          Alcotest.test_case "a file holds the parts asked for" `Quick test_bfold_parts;
+          Alcotest.test_case "a plain file has no field of Beloch's" `Quick test_bfold_plain;
+          Alcotest.test_case "the credits stay without the notes" `Quick test_bfold_credits;
+          Alcotest.test_case "a file goes by its name alone" `Quick test_bfold_file_name;
         ] );
       ( "cycle",
         [ Alcotest.test_case "the square twist program folds into a cycle" `Quick

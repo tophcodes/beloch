@@ -10,8 +10,9 @@ let version = Version.version
 let parse ~(filename : string) (src : string) : Ast.program =
   Parse.parse ~filename src
 
-let fold_string ~(filename : string) (src : string) : Yojson.Safe.t =
-  parse ~filename src |> Eval.eval_folded |> Fold_emit.to_json_folded
+let fold_string ?parts ~(filename : string) (src : string) : Yojson.Safe.t =
+  parse ~filename src |> Eval.eval_folded
+  |> Fold_emit.to_json_folded ?parts ~program:(filename, src)
 
 (** The FOLD with its trace (docs/reference/FOLD.md, "The trace"), and the
     program's failure. A program that fails still yields the file up to the
@@ -39,10 +40,10 @@ let eval_traced (prog : Ast.program) : Eval.folded * failure option =
   in
   (Eval.build_output ctx root_scope, failure)
 
-let fold_traced ~(filename : string) (src : string) :
+let fold_traced ?parts ~(filename : string) (src : string) :
     Yojson.Safe.t * failure option =
   let fd, failure = parse ~filename src |> eval_traced in
-  match (Fold_emit.to_json_folded ~trace:true fd, failure) with
+  match (Fold_emit.to_json_folded ~trace:true ?parts ~program:(filename, src) fd, failure) with
   | json, None -> (json, None)
   | `Assoc kv, Some f ->
       let error =
