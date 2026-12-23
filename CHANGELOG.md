@@ -19,6 +19,11 @@ parts of them the file has. The file holds the program, whole in
 diagram` writes what the diagrams read, and `--emit plain` writes FOLD without
 Beloch's fields. A span names its file without the folders.
 
+**Warnings.** A program that runs can be told about an item it could do
+without: a `moving` beside a `toward` that already names the side. The
+warning looks like an error, leaves the exit code at 0 and stands in
+`beloch:warnings`. The playground underlines the item.
+
 ## [0.5.0] - 2026-11-27
 
 The crane folds from the square to its lowered wings, five more traditional

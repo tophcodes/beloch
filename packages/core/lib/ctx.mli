@@ -123,6 +123,16 @@ type reference =
     bundle": not recoverable from the text, since one spelling means
     different creases inside a [def] body and after a [--x!] rebinding. *)
 
+type warning = {
+  w_span : Error.span;  (** the item *)
+  w_message : string;
+  w_hint : string option;
+  w_statement : int;  (** the log entry of the statement it stands in *)
+}
+(** A report on an item of a program that runs, in the shape of an error (spec
+    diagnostics, "A warning reports a program that runs, in the shape of an
+    error"). *)
+
 type name_ctx = Root | InInstance of string | Anon
 
 type ctx = {
@@ -167,6 +177,11 @@ type ctx = {
   mutable trace_rev : Trace.entry list;
       (** Every construction's candidates, newest first (docs/reference/FOLD.md, "The
           trace"). *)
+  mutable warnings_rev : warning list;
+      (** One per execution that could do without the item, newest first; see
+          {!warnings}. *)
+  mutable needed_rev : Error.span list;
+      (** The items a warning could name that an execution did need. *)
   mutable parent : int option;
       (** The log entry of the [apply] whose body is running, [None] at the
           top level: the [sl_parent] of every entry logged meanwhile. *)
@@ -252,6 +267,12 @@ val push_entry : ctx -> stmt_kind -> Error.span -> unit
 
 val kind_of_stmt : Ast.stmt -> stmt_kind
 (** The axis a statement moves, read off its syntax. *)
+
+val warnings : ctx -> warning list
+(** The warnings of the statements run so far, in statement order. A
+    statement of a [def] body runs once per application: its item is reported
+    once, at the first of them, and only when every one could do without it,
+    since the author can drop it for all of them alone. *)
 
 val record_trace : ctx -> Trace.construction -> unit
 (** Record the candidates of the construction the current statement

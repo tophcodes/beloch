@@ -10,14 +10,19 @@ let version = Version.version
 let parse ~(filename : string) (src : string) : Ast.program =
   Parse.parse ~filename src
 
-let fold_string ?parts ~(filename : string) (src : string) : Yojson.Safe.t =
-  parse ~filename src |> Eval.eval_folded
-  |> Fold_emit.to_json_folded ?parts ~program:(filename, src)
+(** The FOLD of a program. [on_warning] is called with each warning of a
+    program that runs, in statement order. *)
+let fold_string ?parts ?(on_warning : Eval.warning -> unit = ignore)
+    ~(filename : string) (src : string) : Yojson.Safe.t =
+  let fd = parse ~filename src |> Eval.eval_folded in
+  List.iter on_warning fd.Eval.warnings;
+  Fold_emit.to_json_folded ?parts ~program:(filename, src) fd
 
 (** The FOLD with its trace (docs/reference/FOLD.md, "The trace"), and the
     program's failure. A program that fails still yields the file up to the
-    failing statement, with the failure in `beloch:error`. A parse error
-    raises as in [fold_string]. *)
+    failing statement, with the failure in `beloch:error`, and
+    [on_warning] is called with the warnings of the statements before it. A
+    parse error raises as in [fold_string]. *)
 type failure = {
   f_span : Error.span;
   f_message : string;
@@ -40,20 +45,16 @@ let eval_traced (prog : Ast.program) : Eval.folded * failure option =
   in
   (Eval.build_output ctx root_scope, failure)
 
-let fold_traced ?parts ~(filename : string) (src : string) :
-    Yojson.Safe.t * failure option =
+let fold_traced ?parts ?(on_warning : Eval.warning -> unit = ignore)
+    ~(filename : string) (src : string) : Yojson.Safe.t * failure option =
   let fd, failure = parse ~filename src |> eval_traced in
+  List.iter on_warning fd.Eval.warnings;
   match (Fold_emit.to_json_folded ~trace:true ?parts ~program:(filename, src) fd, failure) with
   | json, None -> (json, None)
   | `Assoc kv, Some f ->
       let error =
-        `Assoc
-          [
-            ("message", `String f.f_message);
-            ("hint", match f.f_hint with Some h -> `String h | None -> `Null);
-            ("span", `String (Error.span_to_string f.f_span));
-            ("statement", `Int f.f_statement);
-          ]
+        Fold_emit.report_json ~message:f.f_message ~hint:f.f_hint ~span:f.f_span
+          ~statement:f.f_statement
       in
       (`Assoc (kv @ [ ("beloch:error", error) ]), Some f)
   | json, Some f -> (json, Some f)

@@ -25,6 +25,11 @@ program that fails writes nothing to standard output, prints a diagnostic to
 standard error, with the source line, the span and a hint where the
 evaluator has one, and exits with 1.
 
+A program that runs and warns ([[reference/beloch-errors#warnings]]) prints
+each warning to standard error in the same block, headed `warning:`, writes
+its document and exits with 0. Every form of the command below prints
+warnings, and so does `beloch render` of a `.bel` file.
+
 ```sh
 beloch fold --trace FILE.bel
 ```
@@ -32,6 +37,7 @@ beloch fold --trace FILE.bel
 Writes the same document with the trace added: every candidate a selection
 chose from and what removed the others (`FOLD.md`, "The trace"). A program
 that fails still writes the file up to the failing statement, then prints the
+warnings of the statements before it and the
 diagnostic and exits with 1, so the candidates of an ambiguous statement can
 be read.
 
