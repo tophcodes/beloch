@@ -2099,12 +2099,10 @@ let fold_opening (rf : reverse_fan) (geo : geometry) ~(turned : bool array)
 type reverse_failure =
   | No_spine
   | Several_openings of spine_attempt list
-  | Bodies_interleaved
   | Invalid of violation
 
 and spine_outcome =
   | No_body
-  | Interleaved
   | Crossing of violation
   | Reversed of t
 
@@ -2122,9 +2120,6 @@ let reverse_failure_to_string = function
        not split into two halves"
   | Several_openings attempts ->
       Printf.sprintf "the tip opens at %d places" (List.length attempts)
-  | Bodies_interleaved ->
-      "the two halves are hinged to interleaved layers; that is not a reverse \
-       fold"
   | Invalid v -> violation_to_string v
 
 let reverse_attempts (g : t) ~(axis : Geom.line) ~(move_side : int)
@@ -2290,9 +2285,6 @@ let reverse_attempts (g : t) ~(axis : Geom.line) ~(move_side : int)
     in
     let blo = body lower and bup = body upper in
     if blo = [] || bup = [] then [ tried (Some (blo, bup)) No_body ]
-    else if
-      List.exists (fun i -> List.exists (fun j -> below_overlapping i j) blo) bup
-    then [ tried (Some (blo, bup)) Interleaved ]
     else
       (* the layers of a body that no layer of it overlaps from the side
          facing the opening: the block lies directly on each of them. *)
@@ -2351,7 +2343,6 @@ let reverse_of_attempts (attempts : spine_attempt list) :
         List.find_map
           (fun a ->
             match a.outcome with
-            | Interleaved -> Some Bodies_interleaved
             | Crossing v -> Some (Invalid v)
             | _ -> None)
           attempts

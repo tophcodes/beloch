@@ -689,8 +689,9 @@ they decide, and `Fold_state.orders` decides the rest. For `outside`, the
 lower block lies below every face that stays and the upper block above
 them, and the search only checks the result. The body of a block is its
 faces that the axis cuts, whose stationary pieces stay. Where one body is
-empty the opening is removed, and where a face of the upper body lies below
-a face of the lower body that it overlaps, it is removed as interleaved.
+empty the opening is removed. No face of the upper body lies below a face of
+the lower body that it overlaps: an opening puts every face below one of its
+lower block into that block.
 
 A letter item names hinges by the segments `&` selects from a crease; the
 hinges of the tip among them are the ones it constrains. An opening keeps
@@ -711,14 +712,13 @@ where it lies when no named point does.
 |---|---|
 | `reverse needs a tip folded along one spine; the moving material does not split into two halves` | |
 | `the tip opens at <n> places` | `add one letter, which keeps one opening: (--e & .q mountain) or …` |
-| `the two halves are hinged to interleaved layers; that is not a reverse fold` | |
 | `the letter names no hinge of the tip` | |
 | `reversing the tip would pierce layer <n>` | |
 | `reversing the tip would pierce another layer` | |
 
 The first is the failure when no opening gives a state and none was
-removed as interleaved or by a violation. Otherwise the lowest such opening
-names the failure: interleaved bodies, or the violation its fold met.
+removed by a violation. Otherwise the lowest opening a violation removed names
+the failure, the violation its fold met.
 
 ### Sink
 

@@ -6,7 +6,6 @@ type removal =
   | By_moved
   | By_letter
   | By_bodies
-  | By_interleaved
   | By_crossing
 
 type segment = Geom.point * Geom.point
@@ -145,7 +144,6 @@ let removal_json = function
         | By_moved -> "moved"
         | By_letter -> "letter"
         | By_bodies -> "bodies"
-        | By_interleaved -> "interleaved"
         | By_crossing -> "crossing")
 
 let stage_name = function
@@ -346,7 +344,6 @@ let reverse_write st ~axis ~move_side ~tip ~inside ~keeps attempts =
       | Fold_state.Reversed st' when keeps a -> (Some st', None)
       | Fold_state.Reversed _ -> (None, Some By_letter)
       | Fold_state.No_body -> (None, Some By_bodies)
-      | Fold_state.Interleaved -> (None, Some By_interleaved)
       | Fold_state.Crossing _ -> (None, Some By_crossing)
     in
     let lower, upper = a.halves in

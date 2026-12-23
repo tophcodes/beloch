@@ -412,16 +412,10 @@ type reverse_failure =
   | No_spine  (** no place between the tip's layers opens along a spine *)
   | Several_openings of spine_attempt list
       (** the openings that give different states, one each *)
-  | Bodies_interleaved
-      (** a hinge layer of the upper block lies below a hinge layer of the
-          lower block it overlaps *)
   | Invalid of violation  (** the one candidate's state violated an invariant *)
 
 and spine_outcome =
   | No_body  (** a block has no parent cut by the axis *)
-  | Interleaved
-      (** a hinge layer of the upper block lies below one of the lower block
-          it overlaps *)
   | Crossing of violation  (** the two-block fold violated an invariant *)
   | Reversed of t
 

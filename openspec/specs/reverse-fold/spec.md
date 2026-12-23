@@ -18,13 +18,6 @@ An opening SHALL be a place between two consecutive layers of the tip where ever
 - **WHEN** `reverse (map .a onto .d) (outside)` runs
 - **THEN** both blocks wrap around the body, `.a` lands on `.d`, and the state has 4 faces
 
-### Requirement: Inside and outside place the blocks at their bodies
-For `inside`, the lower block SHALL land over its body and the upper block under its body, in the gap between the two bodies. For `outside`, the lower block SHALL go under every face that stays and the upper block over them. An opening whose two bodies are empty or interleaved SHALL give no state.
-
-#### Scenario: Interleaved bodies
-- **WHEN** the only opening of a reverse fold joins its blocks to interleaved layers
-- **THEN** the fold fails with `the two halves are hinged to interleaved layers; that is not a reverse fold`
-
 ### Requirement: A tip with several openings needs a letter
 A reverse fold whose tip opens at more than one place SHALL fail, and the hint SHALL offer one letter item per opening: a letter on a hinge of the spine, named by its crease and a point on it. A letter item SHALL keep the openings after which each hinge it names has that letter.
 
@@ -48,3 +41,11 @@ A reverse fold SHALL be the fan at the point where its axis meets the line of it
 - **GIVEN** a square folded in half along `--d`
 - **WHEN** `reverse (through .m .n) (moving .t) as --r` runs along a line parallel to `--d`
 - **THEN** the strip between the axis and the crest goes in between the two layers, and each layer takes a crease on the axis
+
+### Requirement: The blocks of an opening land at their bodies
+For `inside`, the lower block SHALL land over its body and the upper block under its body, in the gap between the two bodies. For `outside`, the lower block SHALL go under every face that stays and the upper block over them. An opening with an empty body SHALL give no state.
+
+#### Scenario: An inside reverse of a square folded in half
+- **GIVEN** a square folded in half with `fold (map .d onto .a) as --e`
+- **WHEN** `reverse (map .a onto .b)` runs
+- **THEN** both blocks land between the two staying halves, and the state has 4 faces

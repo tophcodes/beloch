@@ -302,10 +302,9 @@ none of this appears, and every other field is the same with and without it.
   `halves`, the lower and the upper block, and its `bodies` as two regions
   each, the lower first, and `removed_by`: `"letter"` when a letter item
   gives a hinge of the spine's line another letter, `"bodies"` when a block
-  has no body, `"interleaved"` when the bodies are not separated, and
-  `"crossing"` when the reflection is no state. `bodies` is null on a
-  candidate removed before it exists, and `frame` is null on every removed
-  candidate.
+  has no body, and `"crossing"` when the reflection is no state. `bodies` is
+  null on a candidate removed before it exists, and `frame` is null on every
+  removed candidate.
 - `flatten` ([[reference/model#def-flatten|def-flatten]]): the `terms` are the
   vertex `point`. The entry has one candidate per candidate state, each with the
   `rays` of its fan that the program gave, its `emergent` ray or null, and

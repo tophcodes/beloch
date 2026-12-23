@@ -11,7 +11,6 @@ type removal =
       (** its fold cannot move everything the construction moves at once *)
   | By_letter  (** a letter item gives a hinge of the spine's line another letter *)
   | By_bodies  (** a block of the tip has no body *)
-  | By_interleaved  (** the bodies of the two blocks are not separated *)
   | By_crossing  (** the reflection violates a non-crossing condition *)
 
 type segment = Geom.point * Geom.point
