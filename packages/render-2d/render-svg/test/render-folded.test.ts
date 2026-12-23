@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { orientationAt, parseFold, SceneError, type Mark } from "@beloch/scene";
+import { orientationAt, parseFold, SceneError, type FaceOrder, type FoldScene, type Mark } from "@beloch/scene";
 import { renderFolded, WEB_THEME, DEFAULT_THEME } from "@beloch/render-svg";
 import { makeLayout, PAD, SZ } from "../src/layout";
 import { pointInPolygon, sideUp } from "../src/geometry";
@@ -495,4 +495,40 @@ test("hideFlat leaves out the creases that lie flat", async () => {
   expect(flat(renderFolded(scene).toString())).toBeGreaterThan(0);
   expect(flat(renderFolded(scene, { hideFlat: true }).toString())).toBe(0);
   expect(flat(renderFolded(scene, { view: "bottom", hideFlat: true }).toString())).toBe(0);
+});
+
+// The state of `step` with face f numbered perm[f].
+function renumbered(scene: FoldScene, step: number, perm: number[]): FoldScene {
+  const frame = scene.steps[step]!.frame;
+  const old: number[] = [];
+  perm.forEach((n, f) => { old[n] = f; });
+  const next = {
+    ...frame,
+    facesVertices: old.map((f) => frame.facesVertices[f]!),
+    facesMatrix: frame.facesMatrix && old.map((f) => frame.facesMatrix![f]!),
+    faceOrders: frame.faceOrders.map(([f, g, s]): FaceOrder => [perm[f]!, perm[g]!, s]),
+    edgesFaces: frame.edgesFaces && frame.edgesFaces.map((fs) => fs.map((f) => perm[f]!)),
+  };
+  return { ...scene, steps: scene.steps.map((s, i) => (i === step ? { ...s, frame: next } : s)) };
+}
+
+test("the numbering of the faces changes no line and no point of the drawing", async () => {
+  for (const name of ["bird-base", "bird-base-petal", "crane", "square-twist", "operation-squash", "side-cupboard"]) {
+    const scene = parseFold(await Bun.file(new URL(`./fixtures/${name}.fold`, import.meta.url)).text());
+    for (const { index, frame } of scene.steps) {
+      const n = frame.facesVertices.length;
+      const reversed = Array.from({ length: n }, (_, f) => n - 1 - f);
+      const rotated = Array.from({ length: n }, (_, f) => (f + (n >> 1)) % n);
+      for (const view of ["top", "bottom"] as const) {
+        const drawn = (s: FoldScene) =>
+          renderFolded(s, { step: String(index), view, hidden: "depth" }).toString()
+            .match(/<(line|circle) [^>]*>/g)!.sort();
+        const before = drawn(scene);
+        for (const perm of [reversed, rotated]) {
+          expect({ name, index, view, drawn: drawn(renumbered(scene, index, perm)) })
+            .toEqual({ name, index, view, drawn: before });
+        }
+      }
+    }
+  }
 });

@@ -10,7 +10,8 @@ import { DEFAULT_THEME, Theme, LineStyle, HighlightColor, highlightColor } from 
 import { sceneLayout } from "./layout";
 import type { Layout } from "./layout";
 import { appendConstructions, appendLegend, appendTitle } from "./constructions";
-import { coverageDepth, coveredIntervals, faceEdgeIndex, sideUp, namedSegments, segmentsInFrame, paperAssignment, paperEdgeSegments, pointCovered, pointInPolygonInclusive, segInsideIntervals, paperClippedIntervals } from "./geometry";
+import { BESIDE, coverageDepth, coveredIntervals, faceEdgeIndex, sideUp, namedSegments, segmentsInFrame, paperAssignment, paperEdgeSegments, pointCovered, pointInPolygonInclusive, segInsideIntervals, paperClippedIntervals } from "./geometry";
+import type { Cover } from "./geometry";
 import { resolveIsometry, type Isometry } from "./isometry";
 import { besideLine, placeLabels, type LabelAnchor } from "./primitives/labels";
 
@@ -288,16 +289,6 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
         else phantom.push({ a, b, fi });
       }
     });
-    // The faces that lie over the uppermost of `faces` in this view: those
-    // painted after it that the layer relation does not put under it, and
-    // those painted before it that the relation puts over it. Without a cycle
-    // the second group is empty and the first is every face painted after it.
-    const rank = new Map(paint.map((f, i) => [f, i]));
-    const coverOf = (faces: number[]): number[] => {
-      const free = faces.filter((f) => !faces.some((g) => g !== f && over(g, f)));
-      const top = (free.length ? free : faces).reduce((a, b) => (rank.get(b)! > rank.get(a)! ? b : a));
-      return paint.filter((g) => g !== top && (rank.get(g)! > rank.get(top)! ? !over(top, g) : over(g, top)));
-    };
     const dashedLines: SvgNode[] = [];
     const showHidden = opts.hidden === "dashed" || opts.hidden === "depth";
 
@@ -312,7 +303,7 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
       Number(Math.max(HIDDEN_FLOOR, HIDDEN_BASE * HIDDEN_FALLOFF ** (n - 1)).toFixed(3));
     // The buried runs of one edge, as {t0,t1,depth}. depth is 0 for the
     // uniform mode, which is the signal not to stamp a fade at all.
-    const buriedRuns = (a0: Vec2, b0: Vec2, cover: number[], cov: [number, number][]) =>
+    const buriedRuns = (a0: Vec2, b0: Vec2, cover: Cover[], cov: [number, number][]) =>
       opts.hidden === "depth"
         ? coverageDepth(a0, b0, cover, F, V)
         : cov.map(([t0, t1]) => ({ t0, t1, depth: 0 }));
@@ -331,6 +322,22 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
     };
     const sideOf = (a0: Vec2, b0: Vec2, p: Vec2): number =>
       (b0[0] - a0[0]) * (p[1] - a0[1]) - (b0[1] - a0[1]) * (p[0] - a0[0]);
+    // The faces that lie over the edge a0→b0 of `faces` in this view, each with
+    // the sides of the edge it does so on. On a side, a face covers the edge
+    // where it lies over every face of the edge on that side. Each side is read
+    // against the paper lying there: a face beside the edge overlaps that
+    // paper, so the layer relation orders the two, where it says nothing about
+    // a face on one side and a face on the other. A crease that lies flat is
+    // left out as soon as one side is covered: the covering face ends along it
+    // there, and that face's own edge is what shows.
+    const coverOf = (a0: Vec2, b0: Vec2, faces: number[]): Cover[] => {
+      const on = (side: 1 | -1) => faces.filter((f) => (sideOf(a0, b0, centroid(f)) >= 0 ? 1 : -1) === side);
+      const beside = ([1, -1] as const).map((side) => ({ side, fs: on(side) })).filter(({ fs }) => fs.length > 0);
+      return F.flatMap((_, face) => {
+        const sides = beside.filter(({ fs }) => fs.every((f) => over(face, f))).map(({ side }) => side);
+        return sides.length ? [{ face, sides }] : [];
+      });
+    };
     const onSilhouette = (a0: Vec2, b0: Vec2, faces: number[]): boolean => {
       if (faces.length < 2) return true;
       let pos = false, neg = false;
@@ -396,7 +403,7 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
             : outline
               ? { stroke: theme.boundary, strokeWidth: 2 }
               : theme.lineStyle(assignment, theme);
-        const cover = coverOf(faces);
+        const cover = coverOf(a0, b0, faces);
         const covered = coveredIntervals(a0, b0, cover, F, V);
         const lerp = (t: number): [number, number] =>
           [a0[0] + (b0[0] - a0[0]) * t, a0[1] + (b0[1] - a0[1]) * t];
@@ -480,7 +487,7 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
 
       for (const { a, b, fi } of phantom) {
         const a0 = V[a]!, b0 = V[b]!;
-        const cover = coverOf([fi]);
+        const cover = coverOf(a0, b0, [fi]);
         const covered = coveredIntervals(a0, b0, cover, F, V);
         const lerp = (t: number): [number, number] =>
           [a0[0] + (b0[0] - a0[0]) * t, a0[1] + (b0[1] - a0[1]) * t];
@@ -518,7 +525,9 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
         }
       }
 
-      creases.children.push(...dashedLines);
+      // Under the visible lines: a buried edge often runs exactly under one,
+      // and its dashes would break that line up.
+      creases.children.unshift(...dashedLines);
     }
 
     // Ghost overlay: future creases projected onto the current folded faces as
@@ -551,10 +560,22 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
     const centreY = (minY + maxY) / 2;
     const vertexFaces: number[][] = fverts.map(() => []);
     F.forEach((face, fi) => face.forEach((vi) => vertexFaces[vi]!.push(fi)));
+    // A vertex is hidden when the paper of every face at it is covered there,
+    // read just inside the face at three places of its corner: beside each of
+    // the two edges and between them.
     const occludedPt = (i: number): boolean => {
-      const faces = vertexFaces[i]!;
-      if (!faces.length) return false;
-      return pointCovered(fverts[i]!, coverOf(faces), F, V);
+      const p = fverts[i]!;
+      const toward = (j: number): Vec2 => {
+        const q = fverts[j]!, d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+        return [(q[0] - p[0]) / d, (q[1] - p[1]) / d];
+      };
+      return vertexFaces[i]!.length > 0 && vertexFaces[i]!.every((f) => {
+        const face = F[f]!, k = face.indexOf(i);
+        const u = toward(face[(k + 1) % face.length]!), v = toward(face[(k + face.length - 1) % face.length]!);
+        const cover = F.map((_, g) => g).filter((g) => over(g, f));
+        return [0.02, 0.5, 0.98].every((s) =>
+          pointCovered([p[0] + BESIDE * (u[0] * (1 - s) + v[0] * s), p[1] + BESIDE * (u[1] * (1 - s) + v[1] * s)], cover, F, V));
+      });
     };
     const MUTED = "#94a3b8"; // matches occluded (non-boundary) crease gray
     frame.verticesNames.forEach((nm, i) => {

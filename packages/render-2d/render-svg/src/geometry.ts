@@ -189,12 +189,20 @@ export function pointInPolygonInclusive(pt: Vec2, poly: Vec2[], eps = 1e-9): boo
   return false;
 }
 
+// How far from a segment or a point the paper beside it is read, in table
+// units: above the error of the coordinates, below any feature of a face.
+export const BESIDE = 1e-6;
+
 // Parameter sub-intervals [t0,t1] of segment a→b that lie inside `poly`.
 // Breakpoints are the segment's crossings of the polygon's edges; each gap is
 // classified inside/outside by its midpoint. Works for convex or non-convex,
-// CW or CCW polygons. Returns merged intervals in [0,1].
-export function segInsideIntervals(a: Vec2, b: Vec2, poly: Vec2[]): [number, number][] {
+// CW or CCW polygons. Returns merged intervals in [0,1]. With `side` 1 or -1
+// the paper just left or just right of the segment is classified in place of
+// the segment itself, which tells the two sides apart where the segment runs
+// along an edge of the polygon.
+export function segInsideIntervals(a: Vec2, b: Vec2, poly: Vec2[], side: -1 | 0 | 1 = 0): [number, number][] {
   const dx = b[0] - a[0], dy = b[1] - a[1];
+  const off = (side * BESIDE) / (Math.hypot(dx, dy) || 1);
   const ts = [0, 1];
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const c = poly[j]!, d = poly[i]!;
@@ -212,7 +220,7 @@ export function segInsideIntervals(a: Vec2, b: Vec2, poly: Vec2[]): [number, num
     const t0 = ts[k]!, t1 = ts[k + 1]!;
     if (t1 - t0 < 1e-9) continue;
     const tm = (t0 + t1) / 2;
-    if (pointInPolygon([a[0] + dx * tm, a[1] + dy * tm], poly)) {
+    if (pointInPolygon([a[0] + dx * tm - dy * off, a[1] + dy * tm + dx * off], poly)) {
       const last = out[out.length - 1];
       if (last && t0 - last[1] < 1e-9) last[1] = t1; // merge adjacent
       else out.push([t0, t1]);
@@ -227,6 +235,11 @@ export function segInsideIntervals(a: Vec2, b: Vec2, poly: Vec2[]): [number, num
 export function paperClippedIntervals(a: Vec2, b: Vec2, F: number[][], V: Vec2[]): [number, number][] {
   const spans: [number, number][] = [];
   for (const face of F) spans.push(...segInsideIntervals(a, b, face.map((i) => V[i]!)));
+  return mergeSpans(spans);
+}
+
+// The union of the spans, as disjoint spans in ascending order.
+function mergeSpans(spans: [number, number][]): [number, number][] {
   if (!spans.length) return spans;
   spans.sort((p, q) => p[0] - q[0]);
   const merged: [number, number][] = [spans[0]!.slice() as [number, number]];
@@ -237,32 +250,26 @@ export function paperClippedIntervals(a: Vec2, b: Vec2, F: number[][], V: Vec2[]
   }
   return merged;
 }
+
+// A face that lies over a segment, and the sides of the segment, left 1 and
+// right -1, on which it does. A bare number is a face that hides whatever lies
+// inside it.
+export type Cover = number | { face: number; sides: (1 | -1)[] };
 
 // One span per covering face: the sub-intervals of a→b that lie inside a face
 // of `cover`, the faces that lie over the segment in the view. Overlapping
 // spans are kept apart, so a caller can either merge them (coveredIntervals)
 // or count them (coverageDepth).
-function coveringSpans(a: Vec2, b: Vec2, cover: number[], F: number[][], V: Vec2[]): [number, number][] {
-  const spans: [number, number][] = [];
-  for (const f of cover) {
-    for (const iv of segInsideIntervals(a, b, F[f]!.map((i) => V[i]!))) spans.push(iv);
-  }
-  return spans;
+function coveringSpans(a: Vec2, b: Vec2, cover: Cover[], F: number[][], V: Vec2[]): [number, number][] {
+  const inside = (f: number, side?: 1 | -1) => segInsideIntervals(a, b, F[f]!.map((i) => V[i]!), side);
+  return cover.flatMap((c) =>
+    typeof c === "number" ? inside(c) : mergeSpans(c.sides.flatMap((side) => inside(c.face, side))));
 }
 
 // Sub-intervals of segment a→b hidden by a face of `cover`: the union over
 // all such covering faces.
-export function coveredIntervals(a: Vec2, b: Vec2, cover: number[], F: number[][], V: Vec2[]): [number, number][] {
-  const spans = coveringSpans(a, b, cover, F, V);
-  if (!spans.length) return spans;
-  spans.sort((p, q) => p[0] - q[0]);
-  const merged: [number, number][] = [spans[0]!.slice() as [number, number]];
-  for (let k = 1; k < spans.length; k++) {
-    const last = merged[merged.length - 1]!;
-    if (spans[k]![0] <= last[1] + 1e-9) last[1] = Math.max(last[1], spans[k]![1]);
-    else merged.push(spans[k]!.slice() as [number, number]);
-  }
-  return merged;
+export function coveredIntervals(a: Vec2, b: Vec2, cover: Cover[], F: number[][], V: Vec2[]): [number, number][] {
+  return mergeSpans(coveringSpans(a, b, cover, F, V));
 }
 
 export interface DepthSpan {
@@ -276,7 +283,7 @@ export interface DepthSpan {
 // uses it to say how deeply an edge is buried rather than only that it is.
 // Cost is O(cuts x spans); both are the count of faces above the edge, which
 // is small enough that a sweep structure would only add code.
-export function coverageDepth(a: Vec2, b: Vec2, cover: number[], F: number[][], V: Vec2[]): DepthSpan[] {
+export function coverageDepth(a: Vec2, b: Vec2, cover: Cover[], F: number[][], V: Vec2[]): DepthSpan[] {
   const spans = coveringSpans(a, b, cover, F, V);
   if (!spans.length) return [];
   const cuts = [...new Set(spans.flat())].sort((p, q) => p - q);
