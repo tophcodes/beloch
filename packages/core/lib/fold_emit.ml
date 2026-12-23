@@ -106,7 +106,7 @@ let cp_display
                call (beloch:inspect vs each folded frame) allocates a fresh id,
                and the inspector's data-crease-id on an F/U precrease no longer
                matches its beloch:inspect key. *)
-            Fold_state.subdivide_paper_segment s (a, b)
+            Fold_state.subdivide_paper_segments s [ (a, b) ]
               ~crease_id:m.Fold_state.mcrease_id ~prov:m.Fold_state.mprov
         | Fold_state.MPoint _ -> s)
       st grad

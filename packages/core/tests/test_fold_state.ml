@@ -599,9 +599,45 @@ let test_subdivide_cuts_nothing () =
   in
   let bottom = { Geom.x = half; y = q 0 } and top = { Geom.x = half; y = q 1 } in
   Alcotest.(check bool) "segment: same state" true
-    (Fold_state.subdivide_paper_segment g (bottom, top) ~prov:None == g);
+    (Fold_state.subdivide_paper_segments g [ (bottom, top) ] ~prov:None == g);
   Alcotest.(check bool) "fan: same state" true
     (Fold_state.subdivide_fan g ~o:bottom ~rays:[ (7, axis, top) ] ~prov:None == g)
+
+(* Segments cut together give the faces, hinges, root and layer order that
+   cutting them one after another gives. The square is folded in half first,
+   the second segment crosses faces the first one cut, and the third runs
+   along the first and cuts nothing. *)
+let test_subdivide_segments_together () =
+  Fold_state.reset_ids ();
+  let half = Num.div Num.one (Num.of_int 2) in
+  let g =
+    Axis_fan.fold (Fold_state.flat [| Sheet.square_corners Num.one |])
+      ~axis:{ Geom.a = q 1; b = q 0; c = half } ~move_side:1 ~valley:true ~prov:None
+  in
+  let p x y = { Geom.x; y } in
+  let segs =
+    [ (p (q 0) half, p (q 1) half); (p (q 0) (q 0), p (q 1) (q 1));
+      (p (q 0) half, p half half) ]
+  in
+  let together = Fold_state.subdivide_paper_segments g segs ~crease_id:9 ~prov:None in
+  let in_turn =
+    List.fold_left
+      (fun s seg -> Fold_state.subdivide_paper_segments s [ seg ] ~crease_id:9 ~prov:None)
+      g segs
+  in
+  Alcotest.(check int) "six faces" 6 (Array.length (Fold_state.faces in_turn));
+  Alcotest.(check bool) "faces" true
+    (Array.for_all2 (Array.for_all2 Geom.point_equal)
+       (Fold_state.faces together) (Fold_state.faces in_turn));
+  let hinges s =
+    Array.to_list (Fold_state.hinges s)
+    |> List.map (fun (h : Fold_state.hinge) ->
+           (h.Fold_state.fa, h.Fold_state.fb, h.Fold_state.crease_id))
+  in
+  Alcotest.(check (list (triple int int int))) "hinges" (hinges in_turn) (hinges together);
+  Alcotest.(check int) "root" (Fold_state.root in_turn) (Fold_state.root together);
+  Alcotest.(check (list (pair int int))) "layer order"
+    (Fold_state.order in_turn) (Fold_state.order together)
 
 (* Asserts the concrete face/hinge layout of THIS construction, pinned from
    a scratch run of the same fold graph: the guard confines the axis crease to the y>1/2 side, so the
@@ -2068,7 +2104,9 @@ let () =
           Alcotest.test_case "keep_side parity" `Quick
             test_subdivide_keep_side;
           Alcotest.test_case "a split that cuts nothing keeps the state" `Quick
-            test_subdivide_cuts_nothing ] );
+            test_subdivide_cuts_nothing;
+          Alcotest.test_case "segments cut together" `Quick
+            test_subdivide_segments_together ] );
       ( "task4-fold",
         [ Alcotest.test_case "single fold parity" `Quick test_fold_parity_single;
           Alcotest.test_case "mountain parity" `Quick test_fold_parity_mountain;

@@ -311,9 +311,7 @@ and material_cid (ctx : Ctx.ctx) (cr : Ast.crease_ref) : int =
         (match Fold_state.mark_chords !(ctx.state) mid with
         | [] -> Fold_state.subdivide_paper !(ctx.state) line ~crease_id:cid ~prov
         | chords ->
-            List.fold_left
-              (fun st chord -> Fold_state.subdivide_paper_segment st chord ~crease_id:cid ~prov)
-              !(ctx.state) chords);
+            Fold_state.subdivide_paper_segments !(ctx.state) chords ~crease_id:cid ~prov);
       promote_crease ctx cr.Ast.cname (Material (cid, line));
       cid
   | Bundle _ ->

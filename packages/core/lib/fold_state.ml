@@ -965,25 +965,30 @@ let inherit_order (g : t) ~(prov : State.provenance option)
             side g parent.(i) parent.(j) > 0)
       with V v -> fail_of_violation prov v)
 
-(* Shared splitter for [subdivide] (table-space axis, optional ray guard) and
-   [subdivide_paper] (paper-space line). [cut_of i] gives the PRE-CLIPPED
-   paper-space children plus the paper chord for face i, or None to keep it
-   whole (the caller decides: not cut, guard-excluded, or a degenerate part
-   with fewer than 3 vertices). Children order per parent: plus side first,
-   then minus. FOLD emit enumerates faces by array index, so this order is
-   observable output, not an implementation detail. Clipping the caller's
-   canonical line/axis directly (rather than reconstructing a line from the
-   chord via [Geom.line_through], whose sign depends on point order) is what
-   keeps that order deterministic. When [cut_of] keeps every face whole,
-   [g] itself is the result. *)
-let split_with_flat_hinges (g : t) ~(cid : int)
-    ~(prov : State.provenance option)
+(* The faces and hinges of a state while cuts are made in them, without
+   placements or a layer order: [s_parent] gives the face of the state each
+   face was cut from. Cutting along several segments here and building the
+   state once at the end costs one [inherit_order] for all of them. *)
+type sheet_cut = {
+  s_faces : face array;
+  s_hinges : hinge array;
+  s_root : int;
+  s_parent : int array;
+}
+
+let uncut_sheet (g : t) : sheet_cut =
+  { s_faces = g.faces; s_hinges = g.hinges; s_root = g.root;
+    s_parent = Array.init (Array.length g.faces) Fun.id }
+
+(* Cut the faces of [s] by [cut_of], as [split_with_flat_hinges] describes;
+   [None] when it keeps every face whole. *)
+let cut_sheet (s : sheet_cut) ~(cid : int) ~(prov : State.provenance option)
     ~(cut_of :
        int ->
        (Geom.point array * Geom.point array * (Geom.point * Geom.point))
-       option) : t =
-  let cuts = Array.init (Array.length g.faces) cut_of in
-  if Array.for_all Option.is_none cuts then g
+       option) : sheet_cut option =
+  let cuts = Array.init (Array.length s.s_faces) cut_of in
+  if Array.for_all Option.is_none cuts then None
   else
   let out = ref [] in (* ([paper_poly], parent): prepended, reversed at the end *)
   let chords = ref [] in (* (parent, a, b) for each cut face *)
@@ -994,7 +999,7 @@ let split_with_flat_hinges (g : t) ~(cid : int)
       | Some (pp, pm, (a, b)) ->
           chords := (fi, a, b) :: !chords;
           out := (pm, fi) :: (pp, fi) :: !out)
-    g.faces;
+    s.s_faces;
   let arr = Array.of_list (List.rev !out) in
   let faces' = Array.map fst arr in
   let parent = Array.map snd arr in
@@ -1013,10 +1018,36 @@ let split_with_flat_hinges (g : t) ~(cid : int)
         | _ -> assert false)
       !chords
   in
-  let carried = reattach_hinges ~faces' ~children_of g.hinges in
-  let root' = List.hd (children_of g.root) in
-  inherit_order g ~prov ~faces' ~hinges':(Array.of_list (new_hinges @ carried))
-    ~root' ~parent
+  let carried = reattach_hinges ~faces' ~children_of s.s_hinges in
+  Some
+    { s_faces = faces'; s_hinges = Array.of_list (new_hinges @ carried);
+      s_root = List.hd (children_of s.s_root);
+      s_parent = Array.map (fun p -> s.s_parent.(p)) parent }
+
+let state_of_sheet (g : t) ~(prov : State.provenance option) (s : sheet_cut) : t =
+  inherit_order g ~prov ~faces':s.s_faces ~hinges':s.s_hinges ~root':s.s_root
+    ~parent:s.s_parent
+
+(* Shared splitter for [subdivide] (table-space axis, optional ray guard) and
+   [subdivide_paper] (paper-space line). [cut_of i] gives the PRE-CLIPPED
+   paper-space children plus the paper chord for face i, or None to keep it
+   whole (the caller decides: not cut, guard-excluded, or a degenerate part
+   with fewer than 3 vertices). Children order per parent: plus side first,
+   then minus. FOLD emit enumerates faces by array index, so this order is
+   observable output, not an implementation detail. Clipping the caller's
+   canonical line/axis directly (rather than reconstructing a line from the
+   chord via [Geom.line_through], whose sign depends on point order) is what
+   keeps that order deterministic. When [cut_of] keeps every face whole,
+   [g] itself is the result. *)
+let split_with_flat_hinges (g : t) ~(cid : int)
+    ~(prov : State.provenance option)
+    ~(cut_of :
+       int ->
+       (Geom.point array * Geom.point array * (Geom.point * Geom.point))
+       option) : t =
+  match cut_sheet (uncut_sheet g) ~cid ~prov ~cut_of with
+  | None -> g
+  | Some s -> state_of_sheet g ~prov s
 
 let subdivide ?crease_id ?keep_side ?(only = fun _ -> true) (g : t)
     (axis : Geom.line) ~(prov : State.provenance option) : t =
@@ -1449,9 +1480,9 @@ let subdivide_paper ?crease_id (g : t) (paper_axis : Geom.line)
   in
   split_with_flat_hinges g ~cid ~prov ~cut_of
 
-(* How the paper segment from [a] to [b] cuts face [fi] of [g]: its two
+(* How the paper segment from [a] to [b] cuts face [fi] of [faces]: its two
    parts and the chord, or [None] where it leaves the face whole. *)
-let paper_segment_cut (g : t) ((a, b) : Geom.point * Geom.point) (fi : int) =
+let paper_segment_cut (faces : face array) ((a, b) : Geom.point * Geom.point) (fi : int) =
   let paper_axis = Geom.line_through a b in
   let within (p : Geom.point) =
     let t = Geom.seg_param (a, b) p in
@@ -1461,7 +1492,7 @@ let paper_segment_cut (g : t) ((a, b) : Geom.point * Geom.point) (fi : int) =
      the line beyond the segment, and a face the segment only enters, stay
      whole *)
   let cut_of fi =
-    let f = g.faces.(fi) in
+    let f = faces.(fi) in
     (* a face with no vertex on one side of the line and fewer than three on
        it has no part of three vertices on that side, so it stays whole
        without the exact clip *)
@@ -1481,14 +1512,22 @@ let paper_segment_cut (g : t) ((a, b) : Geom.point * Geom.point) (fi : int) =
 
 let paper_segment_cuts_a_face (g : t) (seg : Geom.point * Geom.point) : bool =
   let rec go fi =
-    fi < Array.length g.faces && (Option.is_some (paper_segment_cut g seg fi) || go (fi + 1))
+    fi < Array.length g.faces && (Option.is_some (paper_segment_cut g.faces seg fi) || go (fi + 1))
   in
   go 0
 
-let subdivide_paper_segment ?crease_id (g : t) (seg : Geom.point * Geom.point)
-    ~(prov : State.provenance option) : t =
+let subdivide_paper_segments ?crease_id (g : t)
+    (segs : (Geom.point * Geom.point) list) ~(prov : State.provenance option) : t =
   let cid = match crease_id with Some c -> c | None -> fresh_crease_id () in
-  split_with_flat_hinges g ~cid ~prov ~cut_of:(paper_segment_cut g seg)
+  let whole = uncut_sheet g in
+  let cut =
+    List.fold_left
+      (fun s seg ->
+        Option.value ~default:s
+          (cut_sheet s ~cid ~prov ~cut_of:(paper_segment_cut s.s_faces seg)))
+      whole segs
+  in
+  if cut == whole then g else state_of_sheet g ~prov cut
 
 (* Where a moved block lands after a fold. *)
 type placement = Top | Bottom | Over of int list | Under of int list

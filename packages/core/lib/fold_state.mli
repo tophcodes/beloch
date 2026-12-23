@@ -376,18 +376,20 @@ val subdivide_paper :
     crosses is split, regardless of current table placement. *)
 
 val paper_segment_cuts_a_face : t -> Geom.point * Geom.point -> bool
-(** True when [subdivide_paper_segment] along the segment would split a
+(** True when [subdivide_paper_segments] along the segment would split a
     face of the state. *)
 
-val subdivide_paper_segment :
+val subdivide_paper_segments :
   ?crease_id:int ->
   t ->
-  Geom.point * Geom.point ->
+  (Geom.point * Geom.point) list ->
   prov:State.provenance option ->
   t
-(** Like [subdivide_paper], for the PAPER-space segment between the two
-    points: a face is split only where the segment crosses it from boundary
-    to boundary. The line beyond the segment splits nothing. *)
+(** Like [subdivide_paper], for PAPER-space segments, each given by its two
+    ends and cut in turn: a face, or a part an earlier segment left of it, is
+    split only where the segment crosses it from boundary to boundary. The
+    line beyond a segment splits nothing. All cuts carry one crease id, and
+    the folded state is built once, after the last of them. *)
 
 type placement =
   | Top  (** outside: above every stationary layer in the footprint *)
