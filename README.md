@@ -13,6 +13,8 @@
 <a href="https://doi.org/10.5281/zenodo.22884252"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22884252.svg" alt="DOI" align="absmiddle"></a>
 </p>
 
+Origami models are passed on as pictures today: a folding diagram shows each step, and the folder works out what it means. Beloch writes the folding sequence down as a program, so precisely that the computer folds along and knows the paper after every step. Diagrams, crease patterns and other views can be generated from that one description.
+
 Beloch is a programming language for origami. A program writes a folding sequence step by step, the way a diagram shows it: fold this corner onto that line, squash this flap, reverse that point. Beloch folds the paper along with it and computes the (exact) folded state after every step.
 
 Beloch only folds. It returns the folded paper after each step as a standard [FOLD](https://github.com/edemaine/fold) file that other origami software opens as well. Its own renderer, on the command line and in the browser, draws that file as a crease pattern, as the folded model or as a folding diagram.
@@ -21,6 +23,17 @@ Beloch only folds. It returns the folded paper after each step as a standard [FO
 > The language specification and the implementation still contain
 > inconsistencies, and both may change while I work through them. If you want to
 > help, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Quick start
+
+Try it in the browser: open the [playground](https://belochlang.org/playground/).
+
+Or run it locally with [Nix](https://nixos.org/download/):
+
+```sh
+printf 'paper square\nfold (map .d onto .b) as --ac\n' > first.bel
+nix run github:tophcodes/beloch -- render first.bel first.svg --view folded
+```
 
 ## The traditional crane
 
