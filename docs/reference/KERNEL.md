@@ -211,7 +211,7 @@ choice of the tried hinges whose paths close. `Fan.stackings` searches the
 layer order of one folded state over the units and conditions the verb
 gives (`Fold_state.unit_orders`; Layer order, above): `Fan.Letters` for
 `flatten` and `squash`, whose units are the pieces of one motion and whose
-letters fix the side at the hinges of each ray, `Fan.Sides` for `sink`,
+letters fix the side at the hinges of each ray that states one, `Fan.Sides` for `sink`,
 whose units are the same and which fixes the sides of single pairs of faces
 (Sink, below), and `Fan.Opening` for `fold`, `unfold` and `reverse`, whose
 units are the faces that stay and each block (Reverse, below).
@@ -377,8 +377,8 @@ the vertices in the front layer: the state that two reverse folds and a
 valley fold reach.
 
 `Fan.make` and `Fan.stackings` take the regions as the parts of the tip and
-find the motions and the layer orders as for one fan. The letters of a fan run through Maekawa's
-parity only where the vertex's paper point lies inside the sheet and on no
+find the motions and the layer orders as for one fan. Maekawa's parity holds
+for the letters of a fan, read off each state, only where the vertex's paper point lies inside the sheet and on no
 folded crease. More than
 one state left is an error. One ceiling remains: a statement derives a crease between
 vertices only for two fans; with more, the program names each such crease
@@ -463,7 +463,7 @@ added; the order the evaluator runs them in follows the tables.
 | 10 | two elements of one crease resolve to the same ray (the same direction from O) | `duplicate ray in collapse` | |
 | 11 | Kawasaki fails: where the anchor surrounds O on the paper, the reflection composition around O does not close (exact) [@hull2020](#ref-hull2020) ch. 5; elsewhere no combination of the hinges the fan may change closes its paper paths, which surfaces as check 13 | `vertex not flat-foldable (angles)` | |
 | 12 | the statement has no `staying` item (spec `multifold`, "A flatten names the part that stays") | `` flatten needs (staying .p) `` | `name a point in the part that stays` |
-| 13 | no realization keeps the stayer still: every candidate × Maekawa pattern died before a stacking closed, the paper-path closure of check 11 included | `no realization keeps the staying flap still` | |
+| 13 | no realization keeps the stayer still: every candidate died before a stacking closed, the paper-path closure of check 11 included | `no realization keeps the staying flap still` | |
 | 14 | two different segment combinations ([[reference/beloch-writes#flatten-and-flip]]) both survive with realizations of their own; a state several combinations reach counts once, under the first | `` <name> is ambiguous at the vertex `` | `` select a segment with `&` `` |
 
 Checks 7 and 9–11 run against a **candidate ray set**: the given rays, plus
@@ -476,15 +476,14 @@ the paper. Elsewhere its test, whether some combination of the hinges the
 fan may change closes the paper paths (spec `multifold`, "A fan moves each piece
 by the changing hinges on its paper path"), runs per admissible
 stayer sector after checks 16 and 6, and a fan that fails it reports
-`` no realization keeps the staying flap still ``. A candidate that fails any of them fails for **every**
-Maekawa pattern tried against it, and checks 7–11 have no per-pattern
-variant. With an odd count their own messages never reach the program: when
+`` no realization keeps the staying flap still ``. A candidate that fails any of them fails
+whatever its letters are. With an odd count their own messages never reach the program: when
 no candidate survives, the evaluator reports
 `` the derived crease does not close the vertex `` for all of them, unless a
 more specific failure stands in the pool (Pipeline, step 4). Check 12
 runs once per statement, before any candidate is tried. Check 13 is the
-fallback the evaluator reports once every candidate and every Maekawa
-pattern has been tried and none produced a live realization (\|S\| = 0,
+fallback the evaluator reports once every candidate has been tried and
+none produced a live realization (\|S\| = 0,
 under Pipeline). Check 14 runs once every segment combination has been
 attempted in full: a genuine contradiction between combinations, distinct
 from an ambiguity among the states of one combination.
@@ -516,8 +515,8 @@ the segment combinations. Each segment
 combination runs check 8 (odd count only), and each candidate fan of it
 checks 7, 9, 10 and 11, then the stayer: checks 17, 19 and 18. Per admissible
 stayer sector follow check 16, check 6 and, where the anchor does not
-surround O, the paper-path closure of check 11; then per Maekawa pattern
-the pattern's parity, where the anchor surrounds O, and the stacking. Check 14 runs once every combination has been tried, and check 20
+surround O, the paper-path closure of check 11; then the
+stacking and the parity of the letters read off each state. Check 14 runs once every combination has been tried, and check 20
 once one combination's states reach the selection.
 
 ### Pipeline
@@ -553,24 +552,24 @@ the stayer (Sectors, below).
    (above), the tip is found first: the parts of the paper the fan's hinges
    separate from the staying sector's faces (Fan, above). A face
    of the tip that lies in no sector fails the sector with check 6, and an
-   empty tip with check 16; both are M/V-independent. Otherwise enumerate every Maekawa-consistent completion of the *unpinned*
-   slots (\|M − V\| = 2 over the rays; a pinned `mountain`/`valley` fixes
-   its own slot; a pattern that can't satisfy Maekawa at all is never
-   tried) and try each through the collapse oracle: Kawasaki closure
-   (checks 7–11, already candidate-level and shared across every pattern,
+   empty tip with check 16; both are M/V-independent. Otherwise try the
+   candidate through the collapse oracle: Kawasaki closure (checks 7–11,
    where the anchor surrounds O), the stayer sector's admissibility
    (checks 12, 13 and 17–19), the closure of the paper paths where the
-   anchor does not surround O, then, per pattern, Maekawa itself where it
-   does, self-intersection, and `over`. An `over` pair holds where the face
+   anchor does not surround O, then one layer search per way the fan folds.
+   A stated `mountain`/`valley` is a condition on that search. A ray without
+   one takes its letter from each state the search finds (`Fan.letters`),
+   and a state stays where the letters of its rays satisfy Maekawa
+   (\|M − V\| = 2) and its layers satisfy `over`. The work follows the
+   number of layer orders, which the stated letters reduce. An `over` pair holds where the face
    of its upper point overlaps the face of its lower point and lies above
    it; no other face of their pieces is compared (spec `multifold`, "An over
-   item orders the faces of its two points"). A failing
-   pattern contributes one
-   of `` Maekawa violated by the stated assignment `` / `` assignment
-   forces self-intersection `` / `` contradictory `over` `` to a
-   failure pool; a succeeding one becomes a **realization**, deduped
-   against the others by observable stacking signature (two attempts that
-   place and stack every face identically count once). If literally nothing
+   item orders the faces of its two points"). Stated letters
+   that no completion brings to Maekawa's parity try no candidate. A candidate
+   without a state contributes `` contradictory `over` `` or the message of its
+   failed check to a failure pool; every state found becomes a **realization**, deduped against the
+   others by observable stacking signature (two attempts that place and stack
+   every face identically count once). If literally nothing
    survives across every combination and every admissible sector, that is
    check 13, `` no realization keeps the staying flap still ``.
 3. **Segment-choice ambiguity** (check 14). If **more than one** segment
@@ -601,7 +600,7 @@ the stayer (Sectors, below).
      close the vertex ``; else (even count) the pool's own dominant
      failure: the first that isn't `` assignment forces self-intersection
      ``, falling back to that, or to `` Maekawa violated by the stated
-     assignment `` if no pattern was even tried.
+     assignment `` if no candidate was tried.
    - \|S\| = 1 → fold it.
    - \|S\| > 1 → an error with a hint (Ambiguity, below).
 
@@ -630,8 +629,7 @@ letter the layer order gives them.
 
 More than one realization is `` flatten is ambiguous: <n>
 realizations ``. `Flatten.suggest` writes its
-hint from the pattern each realization came from, the letter of every
-given ray: for up to four realizations an item per realization, a letter no
+hint from the letters of the given rays in each realization: for up to four realizations an item per realization, a letter no
 other realization shares or two that together part it, and above four the
 ray whose letter splits them most evenly. A several-fan flatten builds the
 same hint.

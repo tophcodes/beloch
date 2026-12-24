@@ -353,11 +353,10 @@ let rays_of (o : Geom.point) (es : elem list) :
 (* Checks common to every stayer run: vertex, count, boundary, duplicate
    ray, and Kawasaki's condition where the anchor surrounds the vertex. All
    are rotation- and valley-invariant, so they run once, before the
-   admissible-sector fan-out. Returns the vertex O, the CCW-sorted rays and
-   whether the anchor surrounds O. Maekawa's parity is the one per-pattern
-   check, split into [maekawa_ok]. *)
+   admissible-sector fan-out. Returns the vertex O and the CCW-sorted rays.
+   Maekawa's parity reads the letters, in [complete_maekawa]. *)
 let prepipeline_geom ?anchor (g : Fold_state.t) (es : elem list) :
-    (Geom.point * (Geom.point * elem) array * bool, string) result =
+    (Geom.point * (Geom.point * elem) array, string) result =
   let n = List.length es in
   match common_vertex es with
   | None -> Error e_no_vertex
@@ -373,12 +372,40 @@ let prepipeline_geom ?anchor (g : Fold_state.t) (es : elem list) :
         | Ok rays ->
             let sur = surrounded g o (anchor_faces g o anchor) in
             if sur && not (closure_ok o rays) then Error e_kawasaki
-            else Ok (o, rays, sur))
+            else Ok (o, rays))
 
-let maekawa_ok (valley : bool list) : bool =
-  let n = List.length valley in
-  let nm = List.length (List.filter (fun v -> not v) valley) in
-  abs ((n - nm) - nm) = 2
+(* The letter an item states, true for a valley, [None] where it leaves the
+   letter open. *)
+let stated_letter : Ast.mv_constraint -> bool option = function
+  | Ast.MvValley -> Some true
+  | Ast.MvMountain -> Some false
+  | Ast.MvFree -> None
+
+(* The letters of the rays at a vertex, true for a valley, with those left
+   open filled in so that mountains and valleys differ by two (Maekawa), or
+   [None] where no choice does. A ray that opens has no letter to read, and
+   which one it gets here decides no state: the valleys go to the first open
+   rays, as many as the parity allows. *)
+let complete_maekawa (letters : bool option list) : bool list option =
+  let n = List.length letters in
+  let count l = List.length (List.filter (( = ) l) letters) in
+  let stated = count (Some true) and opened = count None in
+  let fits v = v >= 0 && v <= opened in
+  let more = (n / 2) + 1 - stated in
+  let fill valleys =
+    let left = ref valleys in
+    List.map
+      (function
+        | Some v -> v
+        | None ->
+            decr left;
+            !left >= 0)
+      letters
+  in
+  if n mod 2 = 1 then None
+  else if fits more then Some (fill more)
+  else if fits (more - 2) then Some (fill (more - 2))
+  else None
 
 (* The tip of the fan (spec multifold,
    "A fan with an anchor moves the tip of its anchor") on rays rotated so that
@@ -522,33 +549,39 @@ let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
   | Some fans -> Ok fans
   | None -> Error e_kawasaki
 
-(* The states of one way the fan folds for the letter of each element
-   ([Fan.stackings] with [Fan.Letters]) that put the upper face of each pair
-   of [over] above its lower face. The two faces must overlap:
-   a pair that lies apart holds in no state. Only the named faces are
-   compared, so a flap can lie between two layers of one piece (spec
-   multifold, "An over item orders the faces of its two points"). *)
-let pipeline_solve (fan : Fan.t) ~(valley : bool array)
-    ~(over : (int * int) list) : (Fold_state.t list, string) result =
+(* The states of one way the fan folds, each with the letter of every element
+   ([Fan.letters]): one layer search under the letters [valley] states, whose
+   states [complete] keeps by filling in the letters no hinge shows, and that
+   put the upper face of each pair of [over] above its lower face. The two
+   faces must overlap: a pair that lies apart holds in no state. Only the
+   named faces are compared, so a flap can lie between two layers of one piece
+   (spec multifold, "An over item orders the faces of its two points"). *)
+let pipeline_solve (fan : Fan.t) ~(valley : bool option array)
+    ~(complete : bool option array -> bool list option)
+    ~(over : (int * int) list) : ((Fold_state.t * bool list) list, string) result =
+  let lettered st =
+    Option.bind (Fan.letters fan ~nelem:(Array.length valley) st) (fun read ->
+        let known = Array.map2 (fun r v -> if r = None then v else r) read valley in
+        Option.map (fun l -> (st, l)) (complete known))
+  in
   match Fan.stackings fan (Fan.Letters valley) with
-  | Error _ | Ok [] -> Error e_selfint
+  | Error _ -> Error e_selfint
   | Ok states -> (
-      let over_ok st =
+      let over_ok (st, _) =
         List.for_all
           (fun (up, lo) -> Fold_state.rel st up lo = Fold_state.Above)
           over
       in
-      match List.filter over_ok states with
-      | [] -> Error e_contra
-      | l -> Ok l)
+      match List.filter_map lettered states with
+      | [] -> Error e_selfint
+      | l -> (
+          match List.filter over_ok l with [] -> Error e_contra | l -> Ok l))
 
 (* pool the per-sector runs: every state of every run ([Ok] pool); an empty
    pool surfaces [e_contra] > [e_unaligned] > [e_anchor_stays] >
-   [e_stayer_dead], below the layer error of a [tip_rule].
-   Shared by every pattern of [collapse_all_patterns]. *)
-let pool_of_runs
-    (results : [ `Err of string | `Run of Fold_state.t list ] list) :
-    (Fold_state.t list, string) result =
+   [e_stayer_dead], below the layer error of a [tip_rule]. *)
+let pool_of_runs (results : [ `Err of string | `Run of 'a list ] list) :
+    ('a list, string) result =
   let pool =
     List.concat_map (function `Run rs -> rs | `Err _ -> []) results
   in
@@ -571,7 +604,7 @@ let pool_of_runs
 let fan_setup ?anchor (g : Fold_state.t) (es : elem list) ~(stayer : stayer) =
   match prepipeline_geom ?anchor g es with
   | Error e -> Error e
-  | Ok (o, rays, sur) -> (
+  | Ok (o, rays) -> (
       let faces = Fold_state.faces g in
       let nf = Array.length faces in
       let sec_orig =
@@ -581,55 +614,45 @@ let fan_setup ?anchor (g : Fold_state.t) (es : elem list) ~(stayer : stayer) =
       let anchor = anchor_faces g o anchor in
       match stayer_sectors ~stayer ~anchor o rays sec_orig with
       | Error e -> Error e
-      | Ok sectors -> Ok (o, rays, sur, faces, nf, anchor, sectors))
+      | Ok sectors -> Ok (o, rays, faces, nf, anchor, sectors))
 
-(* The states of every way the fan folds with one stayer sector, for the
-   letters [valley]. *)
-let runs_of_sector sgs ~(valley : bool array) ~(over : (int * int) list) =
-  match sgs with
-  | Error e -> [ `Err e ]
-  | Ok sgs ->
-      List.map
-        (fun sg ->
-          match pipeline_solve sg ~valley ~over with
-          | Error e -> `Err e
-          | Ok states -> `Run states)
-        sgs
-
-(* The many-pattern entry: solve a whole batch of patterns over ONE fixed
-   vertex geometry, sharing the sector geometry (placements, overlap set)
-   across every pattern instead of rebuilding it per pattern. [es] carries
-   the geometry; [patterns.(p)] is the letter of
-   each element, in [es] order. Returns one result per pattern,
-   parallel to [patterns], not ranked by the outline: the caller ranks the
-   states of all its patterns together. Maekawa's parity applies where the anchor
-   surrounds the vertex. [vertices] are the vertices [Fan.make] takes. *)
-let collapse_all_patterns ?anchor ?sectors:only ?tip_rule ?(vertices = [])
+(* The states of the fan of [es] under the letters [valley] states, in [es]
+   order, each with the letter of every element. The search runs once per way
+   the fan folds, whatever letters are open, and Maekawa's parity holds for the
+   letters read off a state. The states come in the order of their letters, a
+   valley before a mountain, the last element first. Not ranked by the
+   outline. [vertices] are the vertices [Fan.make] takes. *)
+let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
     (g : Fold_state.t)
     (es : elem list) ~(over : (int * int) list) ~(stayer : stayer)
-    ~(patterns : bool list list) : (Fold_state.t list, string) result list =
+    ~(valley : bool option list) : ((Fold_state.t * bool list) list, string) result =
   match fan_setup ?anchor g es ~stayer with
-  | Error e -> List.map (fun _ -> Error e) patterns
-  | Ok (o, rays, sur, faces, nf, anchor, sectors) ->
+  | Error e -> Error e
+  | Ok _ when complete_maekawa valley = None -> Error e_maekawa
+  | Ok (o, rays, faces, nf, anchor, sectors) ->
       let sectors =
         match only with
         | None -> sectors
         | Some l -> List.filter (fun s -> List.mem s l) sectors
       in
       let es = Array.of_list es in
-      (* per-sector geometry, built ONCE and reused across all patterns *)
-      let sgs =
-        List.map
-          (fun s0 ->
-            mk_sector_geoms ?tip_rule ~vertices g ~o ~rays:(rotate_rays rays s0) ~es
-              ~faces ~nf ~anchor)
-          sectors
+      let valley = Array.of_list valley in
+      let complete l = complete_maekawa (Array.to_list l) in
+      let runs s0 =
+        match
+          mk_sector_geoms ?tip_rule ~vertices g ~o ~rays:(rotate_rays rays s0)
+            ~es ~faces ~nf ~anchor
+        with
+        | Error e -> [ `Err e ]
+        | Ok sgs ->
+            List.map
+              (fun sg ->
+                match pipeline_solve sg ~valley ~complete ~over with
+                | Error e -> `Err e
+                | Ok states -> `Run states)
+              sgs
       in
-      List.map
-        (fun pat ->
-          if sur && not (maekawa_ok pat) then Error e_maekawa
-          else
-            let valley = Array.of_list pat in
-            pool_of_runs
-              (List.concat_map (runs_of_sector ~valley ~over) sgs))
-        patterns
+      let key (_, l) = List.rev_map not l in
+      Result.map
+        (List.stable_sort (fun a b -> compare (key a) (key b)))
+        (pool_of_runs (List.concat_map runs sectors))

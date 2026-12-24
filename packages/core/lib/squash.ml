@@ -165,7 +165,7 @@ let own_hinges (ctx : Ctx.ctx) (st : Fold_state.t) ~(o : Geom.point)
     | Some sgs ->
         List.concat_map
           (fun sg ->
-            match Collapse.pipeline_solve sg ~valley:[| true; true |] ~over:[] with
+            match Fan.stackings sg (Fan.Letters [| Some true; Some true |]) with
             | Ok states -> states
             | Error _ -> [])
           sgs

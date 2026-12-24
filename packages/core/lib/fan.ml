@@ -237,9 +237,27 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
   if fans = [] then None else Some fans
 
 type conditions =
-  | Letters of bool array
+  | Letters of bool option array
   | Sides of (int -> int -> bool option)
   | Opening of Fold_state.reverse_fan * (bool array * Fold_state.placement) list
+
+(* a valley puts the face across the ray above the face on its clockwise
+   side, as seen from that side's final face *)
+let letters (f : t) ~(nelem : int) (st : Fold_state.t) : bool option array option =
+  let read = Array.make nelem None in
+  let agree =
+    List.for_all
+      (fun (k, fl, fo, down) ->
+        match Fold_state.rel st fo fl with
+        | Fold_state.Apart -> false
+        | r ->
+            let valley = (r = Fold_state.Above) <> down in
+            let same = read.(k) = None || read.(k) = Some valley in
+            read.(k) <- Some valley;
+            same)
+      f.letters
+  in
+  if agree then Some read else None
 
 let stackings (f : t) (c : conditions) :
     (Fold_state.t list, Fold_state.violation) result =
@@ -262,12 +280,12 @@ let stackings (f : t) (c : conditions) :
       in
       match c with
       | Letters valley ->
-          (* a valley puts the face across the ray above the face on its
-             clockwise side, as seen from that side's final face *)
           let fixed =
-            List.map
+            List.filter_map
               (fun (k, fl, fo, down) ->
-                if valley.(k) <> down then (fo, fl) else (fl, fo))
+                Option.map
+                  (fun v -> if v <> down then (fo, fl) else (fl, fo))
+                  valley.(k))
               f.letters
           in
           over_pieces ~across:(fun _ _ -> None) ~fixed

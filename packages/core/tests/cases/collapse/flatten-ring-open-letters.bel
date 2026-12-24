@@ -1,0 +1,76 @@
+@author "Claude (Anthropic)"
+
+; The preliminary base with its four flaps squashed, sunk along one ring of 16
+; creases. Half of its 32 rays state no letter: a search per combination of
+; the missing letters would run 2^16 times and not end.
+
+paper square
+mark (map --da onto --bc) as --v                 ; step 1: in half and unfold
+mark (map --ab onto --cd) as --h                 ; step 2: in half the other way
+mark (through .a .c) as --ac                     ; step 3: one diagonal
+mark (through .b .d) as --bd                     ; step 3: the other diagonal
+
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)   ; step 5
+
+.o = --h * --v
+.ml = --v * --cd                                 ; the side corners
+.mr = --v * --ab
+.x6 = --h * --da                                 ; the ends of the folded edges
+.x7 = --h * --bc                                 ; that steps 6 and 7 open
+
+.k = free on --bc from .b at 1/4
+.e = free on --da from .d at 1/4
+
+squash (--h & --da onto --ac) as --s1            ; step 6
+
+flip                                             ; step 7
+squash (--h & --bc onto --ac) as --s2            ; step 7
+
+fold (--h & --bc) (moving .k) (up to .k)         ; step 8
+squash (--v & --ab onto --bd) as --s3            ; step 8
+flip                                             ; step 8
+fold (--h & --da) (moving .e) (up to .e)         ; step 8
+squash (--v & --cd onto --bd) as --s4            ; step 8
+.e2 = free on --da from .a at 1/4
+.k2 = free on --bc from .c at 1/4
+.f1 = free on --ab from .a at 1/4
+.f2 = free on --ab from .b at 1/4
+.g1 = free on --cd from .d at 1/4
+.g2 = free on --cd from .c at 1/4
+.m = free on --ac from .c at 3/8
+mark (perp --ac through .m) as --ring
+.p1 = (--h & --bc) * --ring
+.p2 = (--s2 & #[.k2]) * --ring
+.p3 = (--ac & .c) * --ring
+.p4 = (--s4 & #[.g2]) * --ring
+.p5 = (--s4 & #[.g1]) * --ring
+.p6 = (--bd & .d) * --ring
+.p7 = (--s1 & #[.e]) * --ring
+.p8 = (--h & --da) * --ring
+.p9 = (--s1 & #[.e2]) * --ring
+.p10 = (--ac & .a) * --ring
+.p11 = (--s3 & #[.f1]) * --ring
+.p12 = (--s3 & #[.f2]) * --ring
+.p13 = (--bd & .b) * --ring
+.p14 = (--s2 & #[.k]) * --ring
+.v1 = (--v & --cd) * --ring
+.v2 = (--v & --ab) * --ring
+flatten (fan at .p1 (--ring & .p14 & .p1) (--ring & .p1 & .p2))
+        (fan at .p2 (--ring & .p1 & .p2) (--ring & .p2 & .p3))
+        (fan at .p3 (--ring & .p2 & .p3) (--ring & .p3 & .p4))
+        (fan at .p4 (--ring & .p3 & .p4) (--ring & .p4 & .v1))
+        (fan at .v1 (--ring & .p4 & .v1) (--ring & .v1 & .p5))
+        (fan at .p5 (--ring & .v1 & .p5) (--ring & .p5 & .p6))
+        (fan at .p6 (--ring & .p5 & .p6) (--ring & .p6 & .p7))
+        (fan at .p7 (--ring & .p6 & .p7) (--ring & .p7 & .p8))
+        (fan at .p8 (--ring & .p7 & .p8 valley) (--ring & .p8 & .p9 valley))
+        (fan at .p9 (--ring & .p8 & .p9 valley) (--ring & .p9 & .p10 valley))
+        (fan at .p10 (--ring & .p9 & .p10 valley) (--ring & .p10 & .p11 valley))
+        (fan at .p11 (--ring & .p10 & .p11 valley) (--ring & .p11 & .v2 valley))
+        (fan at .v2 (--ring & .p11 & .v2 valley) (--ring & .v2 & .p12 valley))
+        (fan at .p12 (--ring & .v2 & .p12 valley) (--ring & .p12 & .p13 valley))
+        (fan at .p13 (--ring & .p12 & .p13 valley) (--ring & .p13 & .p14 valley))
+        (fan at .p14 (--ring & .p13 & .p14 valley) (--ring & .p14 & .p1 valley))
+        (staying .c)
+
+; expect error "flatten is ambiguous: 150 realizations"

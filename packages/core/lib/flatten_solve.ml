@@ -277,7 +277,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   in
   (* run one combination: pool every (state, emergent-binding, letters of
      the given rays) that
-     a candidate x M/V-pattern attempt closed, and every failure message.
+     a candidate closed, and every failure message.
      [given_fars] is this combination's given rays' far tips (the emergent
      scan excludes them). *)
   let run_combo combo (stayer : Collapse.stayer) =
@@ -297,41 +297,38 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     let given_rays =
       List.map (fun (_, a, b, _) -> (o, far_at_o a b)) combo
     in
-    let try_patterns ?sectors (st' : Fold_state.t)
+    let try_rays ?sectors (st' : Fold_state.t)
         (emergent : (int * Geom.line) option)
         (emergent_seg : Trace.segment option)
         (all_rays :
           (int * Geom.point * Geom.point * Ast.mv_constraint) list) =
-      let constraints = List.map (fun (_, _, _, d) -> d) all_rays in
-      let patterns = Flatten.mv_patterns constraints in
-      (* one call solves every Maekawa pattern over the fixed vertex
-         geometry, sharing placements/overlaps across patterns instead of
-         refolding per pattern; the letter of each ray rides in
-         [patterns]. *)
       let es_geom =
         List.map (fun (fcid, fea, feb, _) -> elem_of (fcid, fea, feb))
           all_rays
       in
-      (* the letters of the given rays: the pattern without the emergent ray,
-         which stands first *)
-      let given_letters pat =
-        List.filteri (fun i _ -> i >= List.length pat - n_given) pat
+      (* the letters of the given rays: those of all rays without the emergent
+         ray, which stands first *)
+      let given_letters l =
+        List.filteri (fun i _ -> i >= List.length l - n_given) l
       in
-      List.iter2
-        (fun pat res ->
-          match res with
-          | Ok sts ->
-              List.iter
-                (fun s -> local_real :=
-                    (s, emergent, (given_rays, emergent_seg), given_letters pat)
-                    :: !local_real)
-                sts
-          | Error msg -> local_err := msg :: !local_err)
-        patterns
-        (Collapse.collapse_all_patterns ?anchor:anchor_pv ?sectors
-           ~tip_rule:(tip_rule_for all_rays)
-           ~vertices:(if verb = "flatten" then [ pv ] else [])
-           st' es_geom ~over ~stayer ~patterns)
+      let valley =
+        List.map (fun (_, _, _, d) -> Collapse.stated_letter d) all_rays
+      in
+      if Collapse.complete_maekawa valley <> None then
+      match
+        Collapse.collapse_all ?anchor:anchor_pv ?sectors
+          ~tip_rule:(tip_rule_for all_rays)
+          ~vertices:(if verb = "flatten" then [ pv ] else [])
+          st' es_geom ~over ~stayer ~valley
+      with
+      | Ok sts ->
+          List.iter
+            (fun (s, l) ->
+              local_real :=
+                (s, emergent, (given_rays, emergent_seg), given_letters l)
+                :: !local_real)
+            sts
+      | Error msg -> local_err := msg :: !local_err
     in
     (if odd then
        let fixed = Collapse.sort_ccw o elems_geom in
@@ -438,7 +435,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
                  (fun (cid, far) ->
                    let emergent_ray = (cid, o, far, Ast.MvFree) in
                    let all_rays = emergent_ray :: combo in
-                   try_patterns st_all (Some (cid, line)) (Some (o, far)) all_rays)
+                   try_rays st_all (Some (cid, line)) (Some (o, far)) all_rays)
                  (* a ray scored through several layers has one piece per
                     layer, all ending at the same table point: one
                     candidate *)
@@ -455,7 +452,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
              cands
      else
        (* the even fan folds along the pieces its items name *)
-       try_patterns pre_st None None combo);
+       try_rays pre_st None None combo);
     (!local_real, !local_err, given_fars)
   in
   (* enumerate combinations; each yields realizations + errors. A
@@ -632,9 +629,8 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         match List.find_opt (fun m -> m <> Collapse.e_selfint) pool with
         | Some m -> Error.fail ?hint:(Collapse.hint_of m) span m
         | None ->
-            (* pool = [] only when every candidate's pin set was itself
-               Maekawa-unsatisfiable (no pattern to even try); a pool of
-               all-[e_selfint] falls back to [e_selfint] itself. *)
+            (* the pool is empty only where the stated letters break Maekawa's
+               parity, so that no candidate was tried *)
             Error.fail span
               (if pool = [] then Collapse.e_maekawa else Collapse.e_selfint)
       end)

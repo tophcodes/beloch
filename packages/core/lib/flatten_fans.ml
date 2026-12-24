@@ -783,33 +783,24 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     | Some fans -> Ok fans
     | None -> Error Collapse.e_kawasaki
   in
-  (* the letters: free where the program left them, held to Maekawa's
-     parity at a vertex whose paper is flat before the flatten *)
+  (* the letters: read off each state where the program left them open, held
+     to Maekawa's parity at a vertex whose paper is flat before the flatten *)
   let surrounded = Array.map (Collapse.flat_around st) pverts in
-  let patterns =
-    let rec all = function
-      | [] -> [ [] ]
-      | (r : ray) :: rest ->
-          let tails = all rest in
-          let heads =
-            match r.dir with
-            | Ast.MvValley -> [ true ]
-            | Ast.MvMountain -> [ false ]
-            | Ast.MvFree -> [ true; false ]
-          in
-          List.concat_map (fun h -> List.map (fun t -> h :: t) tails) heads
+  let valley = Array.map (fun (r : ray) -> Collapse.stated_letter r.dir) rays in
+  let complete letters =
+    let full = Array.map (Option.value ~default:true) letters in
+    let holds j =
+      (not surrounded.(j))
+      ||
+      let ks = List.filter (fun k -> rays.(k).fan = j) (List.init nr Fun.id) in
+      match Collapse.complete_maekawa (List.map (Array.get letters) ks) with
+      | None -> false
+      | Some l ->
+          List.iter2 (Array.set full) ks l;
+          true
     in
-    all (Array.to_list rays)
-    |> List.filter (fun pat ->
-           let pat = Array.of_list pat in
-           List.for_all
-             (fun j ->
-               (not surrounded.(j))
-               || Collapse.maekawa_ok
-                    (List.filter_map
-                       (fun k -> if rays.(k).fan = j then Some pat.(k) else None)
-                       (List.init nr Fun.id)))
-             (List.init m Fun.id))
+    if List.for_all holds (List.init m Fun.id) then Some (Array.to_list full)
+    else None
   in
   let over =
     List.map
@@ -817,40 +808,26 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         (Resolve.resolve_sector_face ctx u span, Resolve.resolve_sector_face ctx l span))
       overs
   in
-  (* every realization of every pattern *)
-  let results =
-    List.map
-      (fun pat ->
-        match sgs with
-        | Error e -> Error e
-        | Ok sgs -> (
-            let runs =
-              List.map
-                (fun sg ->
-                  match Collapse.pipeline_solve sg ~valley:(Array.of_list pat) ~over with
-                  | Error e -> Error e
-                  | Ok states -> Ok states)
-                sgs
-            in
-            match List.concat_map (function Ok l -> l | Error _ -> []) runs with
-            | [] -> (
-                match List.find_map (function Error e -> Some e | Ok _ -> None) runs with
-                | Some e -> Error e
-                | None -> Error Collapse.e_selfint)
-            | l -> Ok l))
-      patterns
+  (* one layer search per way the fans fold *)
+  let runs =
+    match sgs with
+    | Error e -> [ Error e ]
+    | Ok sgs ->
+        List.map (fun sg -> Collapse.pipeline_solve sg ~valley ~complete ~over) sgs
+  in
+  (* every state with the letters of its rays, in the order of the letters, a
+     valley before a mountain, the first ray first *)
+  let lettered =
+    let key (_, l) = List.map not l in
+    List.concat_map (Result.value ~default:[]) runs
+    |> List.stable_sort (fun a b -> compare (key a) (key b))
   in
   let all =
-    List.fold_left
-      (fun acc res ->
-        match res with
-        | Ok sts ->
-            List.fold_left
-              (fun acc s ->
-                if List.exists (Fold_state.same_state s) acc then acc else acc @ [ s ])
-              acc sts
-        | Error _ -> acc)
-      [] results
+    List.rev
+      (List.fold_left
+         (fun acc (s, _) ->
+           if List.exists (Fold_state.same_state s) acc then acc else s :: acc)
+         [] lettered)
   in
   (* The layers of one `up to` keep their order relative to each other in
      every sector: two faces of them in one region that overlap before the
@@ -877,16 +854,8 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     !ok
   in
   let all = if stacked then List.filter keeps_order all else all in
-  (* the letters of the rays in each state, for the hint of an ambiguous
-     statement: a state carries the pattern it came from *)
-  let pattern_of =
-    List.concat
-      (List.map2
-         (fun pat res -> match res with Ok sts -> List.map (fun s -> (s, pat)) sts | Error _ -> [])
-         patterns results)
-  in
   let states = all in
-  let errors = List.filter_map (function Error e -> Some e | Ok _ -> None) results in
+  let errors = List.filter_map (function Error e -> Some e | Ok _ -> None) runs in
   let segs =
     Array.to_list (Array.map (fun (r : ray) -> (verts.(r.fan), r.far)) rays)
   in
@@ -956,7 +925,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         i < nf && j < nf && Fold_state.rel s i j = Fold_state.Above
       in
       let message, hint, suggestions =
-        Flatten.suggest ~verb:"flatten" ~items ~letters:(fun s -> List.assq s pattern_of)
+        Flatten.suggest ~verb:"flatten" ~items ~letters:(fun s -> List.assq s lettered)
           ~points:(Resolve.named_point_faces ctx) ~above many
       in
       trace ~suggest:(fun s -> Option.join (List.assq_opt s (List.combine many suggestions))) None;

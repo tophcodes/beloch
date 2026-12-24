@@ -57,15 +57,16 @@ val geometry : t -> (Fold_state.geometry, Fold_state.violation) result
 
 (** What the verb fixes of the layer order. [Letters valley]: the units are
     the pieces, the faces of one motion, the faces that stay forming one
-    piece, and [valley.(k)] is the letter of element [k] (spec layer-order,
-    "A verb gives the units of its fan's layer search"). [Sides s]: the same
+    piece, and [valley.(k)] is the letter of element [k], [None] where the
+    search leaves it open (spec layer-order, "A verb gives the units of its
+    fan's layer search"). [Sides s]: the same
     units, and [s i j] says whether face [i] lies above face [j] of another
     piece, [None] where the search decides. [Opening (cut,
     blocks)]: the fan of [cut], at the point at infinity of its axis, with
     [blocks] placed as {!Fold_state.fold_opening} places them; the units are
     the faces that stay and each block. *)
 type conditions =
-  | Letters of bool array
+  | Letters of bool option array
   | Sides of (int -> int -> bool option)
   | Opening of Fold_state.reverse_fan * (bool array * Fold_state.placement) list
 
@@ -77,3 +78,10 @@ val stackings : t -> conditions -> (Fold_state.t list, Fold_state.violation) res
     piece that turns over is open where every path between them inside the
     piece crosses a folded crease that reaches a vertex, directly or through
     other such creases that meet inside the sheet. *)
+
+val letters : t -> nelem:int -> Fold_state.t -> bool option array option
+(** The letter each of the [nelem] elements has in a state of {!stackings},
+    true for a valley: the one at the hinges {!make} says carry it, [None]
+    where the element has no such hinge, because its hinges open or do not
+    fold. [None] for the whole state where two hinges of one element differ,
+    so that no letter of the element holds. *)

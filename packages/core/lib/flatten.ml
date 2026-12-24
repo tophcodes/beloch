@@ -7,11 +7,10 @@
     one (`OppositeRay`). It does NOT check feasibility or M/V and does NOT
     pick a winner.
 
-    Choosing among them is [Flatten_solve]'s job: it enumerates every
-    Maekawa-consistent M/V pattern ([mv_patterns], pure and unit-testable) over
-    each candidate's full ray set, tries each via [Collapse.collapse_all_patterns], pools
-    the results, and keeps the states the items leave. Feasibility-filtering
-    and the items belong there rather than here because they need [Collapse.collapse_all_patterns] and
+    Choosing among them is [Flatten_solve]'s job: it solves each candidate's
+    full ray set via [Collapse.collapse_all], pools the results, and keeps the
+    states the items leave. Feasibility-filtering and the items belong there
+    rather than here because they need [Collapse.collapse_all] and
     [Ast.mv_constraint], neither of which this module should depend on beyond
     the generator's own geometry. *)
 
@@ -46,8 +45,8 @@ let in_gap (o : Geom.point) (lo : Geom.point) (hi : Geom.point) (q : Geom.point)
    constructible by any Huzita axiom": a completion that only re-uses a
    given line's far side is the degenerate, `OppositeRay` case; a completion
    on a new line is `LineNew`). No feasibility check and no
-   item: both are the caller's job, over the pooled
-   realizations of every (candidate x M/V pattern). *)
+   item: both are the caller's job, over the pooled realizations of every
+   candidate. *)
 let candidates (o : Geom.point) ~(fixed : (Geom.point * Collapse.elem) list) :
     (Geom.line * Geom.point * [ `LineNew | `OppositeRay ]) list =
   let sorted = Array.of_list (Collapse.sort_ccw o (List.map snd fixed)) in
@@ -132,36 +131,6 @@ let candidates (o : Geom.point) ~(fixed : (Geom.point * Collapse.elem) list) :
   List.map
     (fun (l, r) -> (l, r, if line_new (l, r) then `LineNew else `OppositeRay))
     uniq
-
-(* Pure, unit-testable Maekawa-consistent M/V pattern enumerator (spec step
-   3): given a per-ray constraint list, every [bool list] (parallel to the
-   input, true = valley) honoring every pinned slot (`MvValley` -> true,
-   `MvMountain` -> false) and satisfying Maekawa (|#M - #V| = 2) over the
-   free slots. [] if no assignment satisfies both. *)
-let mv_patterns (constraints : Ast.mv_constraint list) : bool list list =
-  let n = List.length constraints in
-  let base = Array.make n false in
-  let free_idx = ref [] in
-  List.iteri
-    (fun i (c : Ast.mv_constraint) ->
-      match c with
-      | Ast.MvValley -> base.(i) <- true
-      | Ast.MvMountain -> base.(i) <- false
-      | Ast.MvFree -> free_idx := i :: !free_idx)
-    constraints;
-  let free_idx = List.rev !free_idx in
-  let rec free_combos = function
-    | [] -> [ [] ]
-    | _ :: rest -> List.concat_map (fun t -> [ true :: t; false :: t ]) (free_combos rest)
-  in
-  free_combos free_idx
-  |> List.filter_map (fun combo ->
-         let arr = Array.copy base in
-         List.iter2 (fun i v -> arr.(i) <- v) free_idx combo;
-         let lst = Array.to_list arr in
-         let nv = List.length (List.filter (fun v -> v) lst) in
-         let nm = n - nv in
-         if abs (nm - nv) = 2 then Some lst else None)
 
 (* The error of a flatten that leaves several states, and its hint: the
    items that would leave one (spec multifold,

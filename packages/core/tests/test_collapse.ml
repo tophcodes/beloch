@@ -44,12 +44,9 @@ let in_face st i =
 (* every state of the fan [es] on [st] with the letters [valleys] (in [es]
    order), the part that holds the points [staying] kept still *)
 let collapse st es valleys ~over ~staying =
-  match
-    Collapse.collapse_all_patterns st es ~over ~stayer:(Collapse.Points staying)
-      ~patterns:[ Array.to_list valleys ]
-  with
-  | [ r ] -> r
-  | _ -> assert false
+  Collapse.collapse_all st es ~over ~stayer:(Collapse.Points staying)
+    ~valley:(List.map Option.some (Array.to_list valleys))
+  |> Result.map (List.map fst)
 
 let prefix pre s =
   let lp = String.length pre in
@@ -220,6 +217,37 @@ let test_ambiguous_returns_all () =
   | Ok sts ->
       Alcotest.(check int) "the fan gives the 4 distinct orders" 4
         (List.length sts)
+
+(* one search with every letter open finds the states of the 112 choices
+   of letters that satisfy Maekawa, each state with its own letters *)
+let test_open_letters_match_stated () =
+  let st, rays = precreased () in
+  let es = elems_of rays and staying = [ in_face st 0 ] in
+  let rec choices = function
+    | 0 -> [ [] ]
+    | n -> List.concat_map (fun l -> [ true :: l; false :: l ]) (choices (n - 1))
+  in
+  let states l =
+    match collapse st es (Array.of_list l) ~over:[] ~staying with
+    | Ok sts -> List.map (fun s -> (s, l)) sts
+    | Error _ -> []
+  in
+  let stated = List.concat_map states (choices 8) in
+  match
+    Collapse.collapse_all st es ~over:[] ~stayer:(Collapse.Points staying)
+      ~valley:(List.init 8 (fun _ -> None))
+  with
+  | Error e -> Alcotest.fail ("expected the states, got: " ^ e)
+  | Ok found ->
+      let within a b =
+        List.for_all
+          (fun (s, l) ->
+            List.exists (fun (s', l') -> l = l' && Fold_state.same_state s s') b)
+          a
+      in
+      Alcotest.(check int) "as many states" (List.length stated) (List.length found);
+      Alcotest.(check bool) "the same states with the same letters" true
+        (within stated found && within found stated)
 
 (* -- [eassign] parity hand-verify ([fold_with_records] convention) ------------- *)
 
@@ -576,11 +604,14 @@ let test_square_twist () =
   match sgs with
   | None -> Alcotest.fail "the twist does not close"
   | Some [ sg ] -> (
-      match Collapse.pipeline_solve sg ~valley ~over:[] with
+      match 
+        Collapse.pipeline_solve sg ~valley:(Array.map Option.some valley)
+          ~complete:(fun l -> Some (List.map Option.get (Array.to_list l))) ~over:[]
+      with
       | Error e -> Alcotest.failf "the twist does not fold flat: %s" e
       | Ok states ->
           Alcotest.(check int) "one state" 1 (List.length states);
-          let st = List.hd states in
+          let st = fst (List.hd states) in
           List.iter
             (fun (i, j) ->
               Alcotest.(check bool)
@@ -640,6 +671,8 @@ let () =
         [
           Alcotest.test_case "ambiguous case returns all 4 distinct orders"
             `Quick test_ambiguous_returns_all;
+          Alcotest.test_case "open letters find the states of every choice"
+            `Quick test_open_letters_match_stated;
           Alcotest.test_case "stayer picks the physical world (mirror stacks)"
             `Quick test_stayer_picks_world;
         ] );

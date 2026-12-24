@@ -81,9 +81,8 @@ let test_flatten_unbound_still_parses () =
 
 (* ONE pipeline for both parities: an ODD ray
    count adds an emergent-ray candidate ([Flatten.candidates]); the solver
-   enumerates Maekawa-consistent M/V patterns ([Flatten.mv_patterns]) through
-   [Collapse.collapse_all_patterns]; the items are conditions on the pooled
-   realizations, and one left is the result. *)
+   finds the states of each candidate through [Collapse.collapse_all]; the items
+   are conditions on the pooled realizations, and one left is the result. *)
 
 (* `\` (Drop) must be accepted inside a flatten item exactly like `&` (Keep):
    both are ordinary [line_operand] [LFilter] productions, not new grammar;
@@ -316,7 +315,7 @@ let test_flatten_emergent_beside_no_state () =
    [candidates] is a pure generator, so feasibility has no
    Flatten-module-level unit test; the evaluation-level fish-base
    test below covers it, where the two LineNew candidates fail via
-   `Collapse.collapse_all_patterns` returning `Error` for every pattern.) *)
+   `Collapse.collapse_all` returning `Error`.) *)
 let test_flatten_derive_opposite_ray_unit () =
   let mk x y = { Geom.x; y } in
   let half = Num.of_q (Q.of_ints 1 2) in
@@ -408,9 +407,6 @@ let test_flatten_candidates_fish_vertex () =
   Alcotest.(check int) "one OppositeRay (O→c)" 1 (count `OppositeRay);
   Alcotest.(check int) "two LineNew (the side candidates)" 2 (count `LineNew)
 
-(* The pure Maekawa-consistent M/V pattern enumerator
-   ([Flatten.mv_patterns]). n=4: valid (M,V) splits are (3,1)/(1,3), where
-   |diff|=2, never (2,2)/(4,0)/(0,4). *)
 (* [Flatten.suggest]: up to four states, the letter that keeps each one
    alone; above four, the letter that splits them most evenly *)
 let test_flatten_suggest_one_letter_each () =
@@ -444,26 +440,25 @@ let test_flatten_suggest_split () =
          ~above:(fun _ _ _ -> false) states in
      h)
 
-let test_flatten_mv_patterns_all_free () =
-  Alcotest.(check int) "4 free rays -> 8 Maekawa patterns" 8
-    (List.length (Flatten.mv_patterns [ Ast.MvFree; Ast.MvFree; Ast.MvFree; Ast.MvFree ]))
-
-let test_flatten_mv_patterns_one_pinned () =
-  (* one pinned Mountain, 3 free: total M must be 3 (free contributes 1 more
-     M, 3 ways) or 1 (impossible, ray 0 alone is already M) union total M=3
-     via the OTHER free-V-count-3 case (all three free = Valley) -> 3 + 1 = 4. *)
-  Alcotest.(check int) "one pinned Mountain, 3 free -> 4 patterns" 4
-    (List.length
-       (Flatten.mv_patterns [ Ast.MvMountain; Ast.MvFree; Ast.MvFree; Ast.MvFree ]))
-
-let test_flatten_mv_patterns_beyond_maekawa () =
-  (* all four pinned to the SAME polarity (Mountain): nm=4, nv=0, diff=4 ≠ 2:
-     Maekawa-unsatisfiable regardless of free assignment (there is none;
-     everything is pinned) -> 0 patterns. *)
-  Alcotest.(check int) "four pinned Mountain (beyond Maekawa) -> 0 patterns" 0
-    (List.length
-       (Flatten.mv_patterns
-          [ Ast.MvMountain; Ast.MvMountain; Ast.MvMountain; Ast.MvMountain ]))
+(* [Collapse.complete_maekawa] fills open letters so that mountains and
+   valleys differ by two: at four rays 3-1 or 1-3 *)
+let test_complete_maekawa () =
+  let check name want given =
+    Alcotest.(check (option (list bool))) name want (Collapse.complete_maekawa given)
+  in
+  check "open letters: valleys first" (Some [ true; true; true; false ])
+    [ None; None; None; None ];
+  check "one mountain stated" (Some [ false; true; true; true ])
+    [ Some false; None; None; None ];
+  check "two mountains stated" (Some [ false; false; true; false ])
+    [ Some false; Some false; None; None ];
+  check "stated letters that satisfy it stay" (Some [ false; true; false; false ])
+    [ Some false; Some true; Some false; Some false ];
+  check "stated letters that break it" None
+    [ Some false; Some false; Some false; Some false ];
+  check "no open letter mends two and two" None
+    [ Some false; Some false; Some true; Some true ];
+  check "an odd count" None [ None; None; None ]
 
 (* A flat (angle 0) hinge is a tortilla: its two faces are one continuous
    sheet across the hinge segment. Where that segment lies collinear on a
@@ -672,12 +667,8 @@ let () =
             test_flatten_suggest_pair_and_layers;
           Alcotest.test_case "suggest: split above four" `Quick
             test_flatten_suggest_split;
-          Alcotest.test_case "mv_patterns: 4 free -> 8" `Quick
-            test_flatten_mv_patterns_all_free;
-          Alcotest.test_case "mv_patterns: one pinned Mountain -> 4" `Quick
-            test_flatten_mv_patterns_one_pinned;
-          Alcotest.test_case "mv_patterns: beyond Maekawa -> 0" `Quick
-            test_flatten_mv_patterns_beyond_maekawa;
+          Alcotest.test_case "open letters completed to Maekawa" `Quick
+            test_complete_maekawa;
           Alcotest.test_case "no flat hinge splits a taco (two-ear fish)"
             `Quick test_flatten_no_flat_hinge_splits_taco;
           Alcotest.test_case "over compares the faces of its points"
