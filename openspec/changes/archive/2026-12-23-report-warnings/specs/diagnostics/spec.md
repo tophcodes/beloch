@@ -26,8 +26,30 @@ A fold that names both `toward` and `moving` SHALL warn on its `moving` item whe
 - **WHEN** a fold names `moving` with the side the default would take and no `toward`
 - **THEN** no warning is reported
 
+#### Scenario: A moving that decides between two folds
+- **WHEN** a program folds one diagonal of the square onto the other with `(toward .b)`, which leaves two candidates, and `(moving .c)`, which leaves one of them
+- **THEN** no warning is reported
+
+### Requirement: A moving that starts a walk does not warn
+Where `up to` names a crease, the walk to it starts at the flap `moving` names. Such a `moving` SHALL NOT warn, since it says more than the side.
+
+#### Scenario: A walk to a crease
+- **WHEN** a fold names `(toward .a)`, `(moving .c)` and `(up to --v)`
+- **THEN** no warning is reported
+
+### Requirement: A fold in a definition warns once for all applications
+A fold in the body of a `def` SHALL warn once, at its first application, and only when no application of the program needs its `moving`: the author can drop the item for all of them alone.
+
+#### Scenario: A definition that needs its moving once
+- **WHEN** a program applies a `def` twice, and the `moving` of its fold is redundant in the second application alone
+- **THEN** no warning is reported
+
+#### Scenario: A definition that never needs it
+- **WHEN** a program applies a `def` twice, and the `moving` of its fold is redundant both times
+- **THEN** one warning is reported, whose `statement` index is that of the fold's first execution
+
 ### Requirement: The FOLD carries the warnings
-A FOLD file SHALL carry `beloch:warnings`, a list in statement order, each entry with the `message`, the `hint`, the `span` and the `statement` index, as in `beloch:error`. The field SHALL appear with and without `--trace`, and SHALL be absent when the list is empty.
+A bfold file SHALL carry `beloch:warnings`, a list in statement order, each entry with the `message`, the `hint`, the `span` and the `statement` index, as in `beloch:error`. The field SHALL appear with and without `--trace` and whatever parts the file holds, and SHALL be absent when the list is empty. A file written as `plain` holds no field of Beloch's and so none of the warnings; the command line prints them all the same.
 
 #### Scenario: A program without warnings
 - **WHEN** a program runs and reports no warning
@@ -36,3 +58,7 @@ A FOLD file SHALL carry `beloch:warnings`, a list in statement order, each entry
 #### Scenario: A program that warns, without trace
 - **WHEN** `beloch fold` runs a program whose second statement warns, without `--trace`
 - **THEN** its FOLD file carries `beloch:warnings` with one entry whose `statement` index is that of the second statement
+
+#### Scenario: A plain file
+- **WHEN** `beloch fold --emit plain` runs a program that warns
+- **THEN** its FOLD file has no field `beloch:warnings`, and standard error shows the warning

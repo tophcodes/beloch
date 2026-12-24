@@ -238,6 +238,12 @@ What the language knows about a state and FOLD cannot say:
 - `beloch:inspect`: an inventory of creases, segments and flaps of the final
   state keyed by crease id, for the playground's entity inspector.
 
+- `beloch:warnings`: the warnings of the program
+  ([[reference/beloch-errors#warnings]]) in statement order, each with the
+  `message`, the `hint`, the `span` of the item and the `statement` index,
+  as in `beloch:error`. Every bfold file carries the field, whatever its parts,
+  and a program without a warning has none.
+
 Everything under `beloch:` is optional to a FOLD reader that does not know
 Beloch; the standard fields alone describe each state completely.
 

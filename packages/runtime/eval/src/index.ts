@@ -12,6 +12,7 @@ import {
   type EvaluatorBackend,
   type EvaluatorHost,
   type EvaluatorState,
+  type ProgramReport,
   type ProgramSpan,
   type Scheduler,
   type SpawnEvaluator,
@@ -57,12 +58,8 @@ export interface EvaluatorOptions {
   evalTimeoutMs?: number;
 }
 
-// The envelope the evaluator answers in. `ok` carries a FOLD document;
-// anything else carries a message, and `kind` tells the refusals apart.
-interface Envelope {
-  ok?: boolean;
-  fold?: unknown;
-  kind?: string;
+// An error or a warning as the answer carries it.
+interface Report {
   message?: string;
   hint?: string;
   line?: number;
@@ -71,14 +68,31 @@ interface Envelope {
   endColumn?: number;
 }
 
+// The envelope the evaluator answers in. `ok` carries a FOLD document and the
+// program's warnings; anything else carries a message, and `kind` tells the
+// refusals apart. An answer from before warnings existed has no `warnings`.
+interface Envelope extends Report {
+  ok?: boolean;
+  fold?: unknown;
+  warnings?: Report[];
+  kind?: string;
+}
+
 const said = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 // An answer from before the span's end was carried names a line and a column
 // only, and makes no span.
-const spanOf = (e: Envelope): ProgramSpan | null =>
+const spanOf = (e: Report): ProgramSpan | null =>
   e.line === undefined || e.column === undefined || e.endLine === undefined || e.endColumn === undefined
     ? null
     : { fromLine: e.line, fromCol: e.column, toLine: e.endLine, toCol: e.endColumn };
+
+const reportOf = (e: Report): ProgramReport => ({
+  message: e.message ?? "Unknown error.",
+  hint: e.hint ?? null,
+  line: e.line ?? null,
+  span: spanOf(e),
+});
 
 export function createEvaluator(options: EvaluatorOptions): Evaluator {
   const { runtime, spawn, host } = options;
@@ -172,13 +186,7 @@ export function createEvaluator(options: EvaluatorOptions): Evaluator {
       return;
     }
     if (!envelope.ok) {
-      host.diagnostic({
-        kind: "program",
-        message: envelope.message ?? "Unknown error.",
-        hint: envelope.hint ?? null,
-        line: envelope.line ?? null,
-        span: spanOf(envelope),
-      });
+      host.diagnostic({ kind: "program", ...reportOf(envelope) });
       return;
     }
     let scene: FoldScene;
@@ -191,7 +199,7 @@ export function createEvaluator(options: EvaluatorOptions): Evaluator {
       return;
     }
     runtime.dispatch({ type: "document/set", scene });
-    host.document(scene);
+    host.document(scene, (envelope.warnings ?? []).map(reportOf));
   };
 
   // Spawns unless something is already there, and answers whether it did.

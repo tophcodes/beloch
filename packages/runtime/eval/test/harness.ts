@@ -1,7 +1,7 @@
 // A backend that answers when a test says so, and a scheduler whose timers
 // fire on demand. Together they make every phase, both limits and the queue
 // instant and exact: no worker, no wasm, no waiting.
-import type { BackendEvents, Diagnostic, EvaluatorState, Scheduler, SpawnEvaluator } from "../src/index";
+import type { BackendEvents, Diagnostic, EvaluatorState, ProgramReport, Scheduler, SpawnEvaluator } from "../src/index";
 import type { FoldScene } from "@beloch/scene";
 
 export interface FakeBackend {
@@ -61,6 +61,7 @@ export function fakeScheduler() {
 
 export interface Told {
   documents: FoldScene[];
+  warnings: ProgramReport[][];
   diagnostics: Diagnostic[];
   states: EvaluatorState[];
 }

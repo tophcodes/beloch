@@ -2,7 +2,7 @@ import { test, expect, beforeAll } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "codemirror";
-import { stepMarkerExtensions, setStepLineOn, setErrorOn } from "./cm-step-marker";
+import { stepMarkerExtensions, setStepLineOn, setReportsOn } from "./cm-step-marker";
 
 beforeAll(() => { if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register(); });
 
@@ -41,7 +41,7 @@ test("moving to a different line clears the previous marker", () => {
 test("the step line and the error line stand at once", () => {
   const view = mountEditor("paper square\nfold X\nfold Y\n");
   setStepLineOn(view, 2);
-  setErrorOn(view, { line: 3, span: null, message: "boom", hint: null });
+  setReportsOn(view, [{ severity: "error", line: 3, span: null, message: "boom", hint: null }]);
   expect(view.dom.querySelector(".cm-step-line")).not.toBeNull();
   expect(view.dom.querySelector(".cm-error-line")).not.toBeNull();
 });
@@ -75,6 +75,7 @@ test("clearing dispatches once either way", () => {
 // A failed run, shown in the code: the offending word underlined, a caret row
 // with the message and a hint row under its line, and the rest dimmed.
 const failed = {
+  severity: "error" as const,
   line: 2,
   span: { fromLine: 2, fromCol: 6, toLine: 2, toCol: 10 },
   message: "unknown line --dx",
@@ -83,7 +84,7 @@ const failed = {
 
 test("the span a failed run names is underlined, and only it", () => {
   const view = mountEditor("paper square\nfold --dx\nfold Y\n");
-  setErrorOn(view, failed);
+  setReportsOn(view, [failed]);
   const words = view.dom.querySelectorAll(".cm-error-word");
   expect(words.length).toBe(1);
   expect(words[0]!.textContent).toBe("--dx");
@@ -91,48 +92,90 @@ test("the span a failed run names is underlined, and only it", () => {
 
 test("the caret row stands under the word with the message, the hint under it", () => {
   const view = mountEditor("paper square\nfold --dx\nfold Y\n");
-  setErrorOn(view, failed);
-  const caret = view.dom.querySelector(".cm-error-caret")!;
+  setReportsOn(view, [failed]);
+  const caret = view.dom.querySelector(".cm-report-caret")!;
   expect(caret.textContent).toBe("     ^~~~ unknown line --dx");
-  expect(view.dom.querySelector(".cm-error-hint")!.textContent).toBe("     in scope: --ab --bc");
+  expect(view.dom.querySelector(".cm-report-hint")!.textContent).toBe("     in scope: --ab --bc");
 });
 
 test("no hint, no hint row", () => {
   const view = mountEditor("paper square\nfold --dx\n");
-  setErrorOn(view, { ...failed, hint: null });
-  expect(view.dom.querySelector(".cm-error-caret")).not.toBeNull();
-  expect(view.dom.querySelector(".cm-error-hint")).toBeNull();
+  setReportsOn(view, [{ ...failed, hint: null }]);
+  expect(view.dom.querySelector(".cm-report-caret")).not.toBeNull();
+  expect(view.dom.querySelector(".cm-report-hint")).toBeNull();
 });
 
 test("the lines after the failed one are dimmed, the ones before are not", () => {
   const view = mountEditor("paper square\nfold --dx\nfold Y\nfold Z\n");
-  setErrorOn(view, failed);
+  setReportsOn(view, [failed]);
   expect(view.dom.querySelectorAll(".cm-after-error").length).toBe(3);
   expect(view.dom.querySelector(".cm-line.cm-after-error")?.textContent).toBe("fold Y");
 });
 
 test("an error without a span marks its line and writes the message under it", () => {
   const view = mountEditor("paper square\nfold X\n");
-  setErrorOn(view, { line: 2, span: null, message: "boom", hint: null });
+  setReportsOn(view, [{ severity: "error", line: 2, span: null, message: "boom", hint: null }]);
   expect(view.dom.querySelector(".cm-error-line")).not.toBeNull();
   expect(view.dom.querySelector(".cm-error-word")).toBeNull();
-  expect(view.dom.querySelector(".cm-error-caret")!.textContent).toBe("boom");
+  expect(view.dom.querySelector(".cm-report-caret")!.textContent).toBe("boom");
 });
 
 test("clearing takes every mark away", () => {
   const view = mountEditor("paper square\nfold --dx\nfold Y\n");
-  setErrorOn(view, failed);
-  setErrorOn(view, null);
-  for (const cls of ["cm-error-line", "cm-error-word", "cm-error-caret", "cm-after-error"]) {
+  setReportsOn(view, [failed]);
+  setReportsOn(view, []);
+  for (const cls of ["cm-error-line", "cm-error-word", "cm-report-caret", "cm-after-error"]) {
     expect(view.dom.querySelector(`.${cls}`)).toBeNull();
   }
 });
 
 test("an edit takes the marks away: the text they described is gone", () => {
   const view = mountEditor("paper square\nfold --dx\nfold Y\n");
-  setErrorOn(view, failed);
+  setReportsOn(view, [failed]);
   view.dispatch({ changes: { from: 0, insert: "; note\n" } });
-  for (const cls of ["cm-error-line", "cm-error-word", "cm-error-caret", "cm-after-error"]) {
+  for (const cls of ["cm-error-line", "cm-error-word", "cm-report-caret", "cm-after-error"]) {
     expect(view.dom.querySelector(`.${cls}`)).toBeNull();
   }
+});
+
+// The warnings of a run that drew its result: the same rows in their own
+// classes, and nothing dimmed.
+const warned = {
+  severity: "warning" as const,
+  line: 2,
+  span: { fromLine: 2, fromCol: 6, toLine: 2, toCol: 17 },
+  message: "moving .a changes nothing",
+  hint: "drop (moving .a)",
+};
+
+test("a warning underlines its item, with the message and the hint under it", () => {
+  const view = mountEditor("paper square\nfold (moving .a)\nfold Y\n");
+  setReportsOn(view, [warned]);
+  expect(view.dom.querySelector(".cm-warning-word")?.textContent).toBe("(moving .a)");
+  expect(view.dom.querySelector(".cm-warning-detail .cm-report-caret")?.textContent)
+    .toBe(`     ^${"~".repeat(10)} moving .a changes nothing`);
+  expect(view.dom.querySelector(".cm-warning-detail .cm-report-hint")?.textContent)
+    .toBe("     drop (moving .a)");
+  expect(view.dom.querySelector(".cm-warning-line")).not.toBeNull();
+});
+
+test("a warning dims nothing and borrows no class of an error", () => {
+  const view = mountEditor("paper square\nfold (moving .a)\nfold Y\n");
+  setReportsOn(view, [warned]);
+  expect(view.dom.querySelector(".cm-after-error, .cm-error-line, .cm-error-word, .cm-error-detail"))
+    .toBeNull();
+});
+
+test("two warnings stand at once, each under its own line", () => {
+  const view = mountEditor("paper square\nfold (moving .a)\nfold (moving .b)\n");
+  const span = { ...warned.span, fromLine: 3, toLine: 3 };
+  setReportsOn(view, [warned, { ...warned, line: 3, span, message: "second" }]);
+  expect(view.dom.querySelectorAll(".cm-warning-word").length).toBe(2);
+  expect(view.dom.querySelectorAll(".cm-warning-detail").length).toBe(2);
+});
+
+test("a warning scrolls nothing, an error scrolls to its line", () => {
+  const view = mountEditor("paper square\nfold (moving .a)\n");
+  expect(countDispatches(view, () => setReportsOn(view, [warned]))).toBe(1);
+  expect(countDispatches(view, () => setReportsOn(view, [failed]))).toBe(2);
 });

@@ -1,6 +1,6 @@
 ---
 title: Errors
-description: How a rejected program is reported, and the catalog of the errors a program meets, each with the message the kernel prints, its hint, and the page that states the rule it breaks.
+description: How a rejected program is reported, the catalog of the errors a program meets, each with the message the kernel prints, its hint, and the page that states the rule it breaks, and the warnings of a program that runs.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -259,6 +259,37 @@ A statement compared two positions that lie further apart than the tolerance
 and closer than ten times it. The usual cause is a free point set by a rounded
 decimal, such as `at 0.70710678`, where the program means the crossing of two
 creases.
+
+## Warnings
+
+A warning reports an item of a program that runs to its end. It has the
+shape of an error, a span, a message and a hint, and changes neither the
+result nor the exit code (spec `diagnostics`, "A warning reports a program
+that runs, in the shape of an error"). It names only an item the author can
+drop or rewrite without changing what the program means, and following its
+hint silences it. Warnings have no codes, and nothing suppresses one.
+
+The command line prints a warning as it prints an error, headed `warning:`.
+The FOLD file carries it in `beloch:warnings`
+([[reference/fold#belochs-fields]]).
+
+| message | hint |
+|---|---|
+| `moving <p> changes nothing: toward already names the side that stays` | `drop (moving <p>)` |
+
+A fold with `toward` folds over the side opposite it, so a `moving` beside
+it that names this side adds nothing:
+
+```{.bel .frag}
+fold (map .a onto .b) (toward .b) (moving .a)
+```
+
+Three folds do not warn, because their `moving` says something or can come
+to: one without `toward`, where the default side depends on the order of the
+alignments; one whose `toward` alone leaves two folds; and one whose
+`(up to --l)` walks to the crease from the moving flap. A fold in the body of
+a `def` warns once for all applications, and only when none of them needs the
+item.
 
 ## Stated elsewhere
 

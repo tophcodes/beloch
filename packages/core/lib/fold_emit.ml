@@ -670,6 +670,19 @@ let select_fields parts fields =
       match part_of_field key with Some p -> List.mem p parts | None -> true)
     fields
 
+(* One report with the statement it stands in, the shape of `beloch:error` and
+   of an entry of `beloch:warnings`. *)
+let report_json ~message ~hint ~span ~statement : Yojson.Safe.t =
+  `Assoc
+    [ ("message", `String message);
+      ("hint", match hint with Some h -> `String h | None -> `Null);
+      ("span", `String (Error.span_to_string span));
+      ("statement", `Int statement) ]
+
+let warning_json (w : Eval.warning) =
+  report_json ~message:w.Eval.w_message ~hint:w.Eval.w_hint ~span:w.Eval.w_span
+    ~statement:w.Eval.w_statement
+
 let emit ~(trace : bool) ~(parts : part list) ~(program : (string * string) option)
     (fd : Eval.folded) : Yojson.Safe.t =
   (* every part but the program itself points at the statements, as the trace
@@ -925,6 +938,10 @@ let emit ~(trace : bool) ~(parts : part list) ~(program : (string * string) opti
        credits reach the FOLD file without loss") *)
     @ (if bfold && credits <> [] && not (List.mem Notes parts) then
          [ annotations_json credits ]
+       else [])
+    (* a bfold file holds them whatever its parts *)
+    @ (if bfold && fd.Eval.warnings <> [] then
+         [ ("beloch:warnings", `List (List.map warning_json fd.Eval.warnings)) ]
        else [])
     @ [
       ( "file_frames",

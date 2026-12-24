@@ -1,6 +1,6 @@
 // CM6 line markers for the Playground: the line of the statement the drawing
-// stands at, marked with a background, and a failed run shown in the code
-// under the line it names.
+// stands at, marked with a background, and what a run reports, its error or
+// its warnings, shown in the code under the line each names.
 // Read-only/display-only by design: it never moves the text cursor/selection,
 // so it can't interfere with editing.
 //
@@ -40,12 +40,15 @@ const stepLineField = StateField.define<StepLineValue>({
   provide: (f) => EditorView.decorations.from(f, (v) => v.deco),
 });
 
-// A failed run, shown in the code (spec architecture, "Every reader shows an
-// error's hint apart from its message"): its line marked, the span it names
+// What a run reports, shown in the code (spec architecture, "Every reader
+// shows an error's hint apart from its message" and "The browser readers carry
+// a warning as they carry an error"): the line marked, the span it names
 // underlined, a caret row with the message and a hint row inserted under that
-// line, and every line after it dimmed. Its own effect and field, so the
-// step marker and this one never clear each other.
-export interface ErrorMark {
+// line. An error also dims every line after it, which the run never reached.
+// Its own effect and field, so the step marker and this one never clear each
+// other.
+export interface ReportMark {
+  severity: "error" | "warning";
   line: number;
   // 1-based, the end one past the last character; null marks the line only.
   span: { fromLine: number; fromCol: number; toLine: number; toCol: number } | null;
@@ -53,21 +56,22 @@ export interface ErrorMark {
   hint: string | null;
 }
 
-export const setError = StateEffect.define<ErrorMark | null>();
+export const setReports = StateEffect.define<ReportMark[]>();
 
 // Held as document offsets; `to` is clipped to the first line, since the caret
 // row can only stand under one. Any edit drops the marks: they describe the
 // text the run saw, and the next run says what holds for the new one.
-interface ErrorValue {
-  at: { from: number; to: number } | null;
+interface PlacedReport {
+  severity: ReportMark["severity"];
+  at: { from: number; to: number };
   message: string;
   hint: string | null;
-  deco: DecorationSet;
 }
+interface ReportsValue { reports: PlacedReport[]; deco: DecorationSet }
 
-const noError: ErrorValue = { at: null, message: "", hint: null, deco: Decoration.none };
+const noReports: ReportsValue = { reports: [], deco: Decoration.none };
 
-function offsetsOf(state: EditorState, mark: ErrorMark): { from: number; to: number } | null {
+function offsetsOf(state: EditorState, mark: ReportMark): { from: number; to: number } | null {
   const { doc } = state;
   if (mark.span) {
     const s = mark.span;
@@ -85,8 +89,9 @@ function offsetsOf(state: EditorState, mark: ErrorMark): { from: number; to: num
 // The caret row counts columns in characters, so a tab before the span
 // shifts it. Programs are written with spaces; tabs would need the editor's
 // tab size here.
-class ErrorDetail extends WidgetType {
+class ReportDetail extends WidgetType {
   constructor(
+    readonly severity: ReportMark["severity"],
     readonly indent: number,
     readonly width: number,
     readonly message: string,
@@ -94,25 +99,25 @@ class ErrorDetail extends WidgetType {
   ) {
     super();
   }
-  eq(other: ErrorDetail) {
-    return other.indent === this.indent && other.width === this.width &&
+  eq(other: ReportDetail) {
+    return other.severity === this.severity && other.indent === this.indent && other.width === this.width &&
       other.message === this.message && other.hint === this.hint;
   }
   toDOM() {
     const box = document.createElement("div");
-    box.className = "cm-error-detail";
-    // The alert region beside the drawing announces the same words.
+    box.className = `cm-report-detail cm-${this.severity}-detail`;
+    // The region beside the drawing announces the same words.
     box.setAttribute("aria-hidden", "true");
     const pad = " ".repeat(this.indent);
     const caret = document.createElement("div");
-    caret.className = "cm-error-caret";
+    caret.className = "cm-report-caret";
     caret.textContent = this.width > 0
       ? `${pad}^${"~".repeat(this.width - 1)} ${this.message}`
       : this.message;
     box.appendChild(caret);
     if (this.hint !== null) {
       const hint = document.createElement("div");
-      hint.className = "cm-error-hint";
+      hint.className = "cm-report-hint";
       hint.textContent = this.width > 0 ? `${pad}${this.hint}` : this.hint;
       box.appendChild(hint);
     }
@@ -123,60 +128,68 @@ class ErrorDetail extends WidgetType {
   }
 }
 
-function errorDecorations(state: EditorState, v: Omit<ErrorValue, "deco">): DecorationSet {
-  if (!v.at) return Decoration.none;
-  const line = state.doc.lineAt(v.at.from);
-  const width = v.at.to - v.at.from;
-  const ranges = [
-    Decoration.line({ attributes: { class: "cm-error-line" } }).range(line.from),
-  ];
-  if (width > 0) ranges.push(Decoration.mark({ class: "cm-error-word" }).range(v.at.from, v.at.to));
-  ranges.push(
-    Decoration.widget({
-      widget: new ErrorDetail(width > 0 ? v.at.from - line.from : 0, width, v.message, v.hint),
-      block: true,
-      side: 1,
-    }).range(line.to),
-  );
-  for (let n = line.number + 1; n <= state.doc.lines; n++) {
-    ranges.push(Decoration.line({ attributes: { class: "cm-after-error" } }).range(state.doc.line(n).from));
-  }
+function reportDecorations(state: EditorState, reports: PlacedReport[]): DecorationSet {
+  const ranges = reports.flatMap(({ severity, at, message, hint }) => {
+    const line = state.doc.lineAt(at.from);
+    const width = at.to - at.from;
+    const own = [
+      Decoration.line({ attributes: { class: `cm-${severity}-line` } }).range(line.from),
+      Decoration.widget({
+        widget: new ReportDetail(severity, width > 0 ? at.from - line.from : 0, width, message, hint),
+        block: true,
+        side: 1,
+      }).range(line.to),
+    ];
+    if (width > 0) own.push(Decoration.mark({ class: `cm-${severity}-word` }).range(at.from, at.to));
+    if (severity === "error") {
+      for (let n = line.number + 1; n <= state.doc.lines; n++) {
+        own.push(Decoration.line({ attributes: { class: "cm-after-error" } }).range(state.doc.line(n).from));
+      }
+    }
+    return own;
+  });
   return Decoration.set(ranges, true);
 }
 
-const errorField = StateField.define<ErrorValue>({
-  create: () => noError,
+const reportsField = StateField.define<ReportsValue>({
+  create: () => noReports,
   update(value, tr) {
-    let next: Omit<ErrorValue, "deco"> | null = null;
+    let next: PlacedReport[] | null = null;
     for (const e of tr.effects) {
-      if (!e.is(setError)) continue;
-      next = e.value === null
-        ? noError
-        : { at: offsetsOf(tr.state, e.value), message: e.value.message, hint: e.value.hint };
+      if (!e.is(setReports)) continue;
+      next = e.value.flatMap((mark) => {
+        const at = offsetsOf(tr.state, mark);
+        return at ? [{ severity: mark.severity, at, message: mark.message, hint: mark.hint }] : [];
+      });
     }
-    if (next === null) {
-      return tr.docChanged && value.at ? noError : value;
-    }
-    return { ...next, deco: errorDecorations(tr.state, next) };
+    if (next === null) return tr.docChanged ? noReports : value;
+    return { reports: next, deco: reportDecorations(tr.state, next) };
   },
   provide: (f) => EditorView.decorations.from(f, (v) => v.deco),
 });
 
-class ErrorGutterMark extends GutterMarker {
-  elementClass = "cm-error-gutter";
+class ReportGutterMark extends GutterMarker {
+  constructor(severity: ReportMark["severity"]) {
+    super();
+    this.elementClass = `cm-${severity}-gutter`;
+  }
 }
-const errorGutterMark = new ErrorGutterMark();
+const gutterMarks = {
+  error: new ReportGutterMark("error"),
+  warning: new ReportGutterMark("warning"),
+};
 
-// The failed line's number carries a cross, in every gutter that draws it.
-const errorGutter = gutterLineClass.compute([errorField], (state) => {
-  const { at } = state.field(errorField);
-  if (!at) return RangeSet.empty;
-  return RangeSet.of([errorGutterMark.range(state.doc.lineAt(at.from).from)]);
-});
+// The number of a reported line carries a sign, in every gutter that draws it.
+const reportGutter = gutterLineClass.compute([reportsField], (state) =>
+  RangeSet.of(
+    state.field(reportsField).reports.map(({ severity, at }) =>
+      gutterMarks[severity].range(state.doc.lineAt(at.from).from)),
+    true,
+  ));
 
 /** The marker extensions. */
 export function stepMarkerExtensions(): Extension[] {
-  return [stepLineField, errorField, errorGutter];
+  return [stepLineField, reportsField, reportGutter];
 }
 
 /** Show (or, with `line: null`, clear) the step marker on `line`. Never
@@ -189,10 +202,12 @@ export function setStepLineOn(view: EditorView, line: number | null) {
   view.dispatch({ effects: setStepLine.of(line) });
 }
 
-/** Show (or, with `null`, clear) a failed run in the code, and scroll its
- * line into view. Never touches the selection/cursor. */
-export function setErrorOn(view: EditorView, mark: ErrorMark | null) {
-  view.dispatch({ effects: setError.of(mark) });
-  const { at } = view.state.field(errorField);
-  if (at) view.dispatch({ effects: EditorView.scrollIntoView(at.from, { y: "center" }) });
+/** Show what a run reports in the code, or clear it with an empty list, and
+ * scroll the line of an error into view. A warning leaves the text where the
+ * reader put it, since the run drew its result. Never touches the
+ * selection/cursor. */
+export function setReportsOn(view: EditorView, marks: ReportMark[]) {
+  view.dispatch({ effects: setReports.of(marks) });
+  const error = view.state.field(reportsField).reports.find((r) => r.severity === "error");
+  if (error) view.dispatch({ effects: EditorView.scrollIntoView(error.at.from, { y: "center" }) });
 }

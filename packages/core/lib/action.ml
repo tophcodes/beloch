@@ -421,6 +421,56 @@ let eval_mark (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
       let flap = Resolve.resolve_mark_flap ctx layer_opt rep span in
       dispatch_partial ~flap ~extent_geom ~paper_axis
 
+(* Whether a fold with both side items folds the same way without its
+   `moving` (spec diagnostics, "A redundant moving warns"), judged on the
+   state the fold reads: the span of the item, with the warning when it can
+   go. A walk to a crease that `up to` names starts at `moving`, so there it
+   says more than the side. *)
+let judge_moving (ctx : Ctx.ctx) (span : Error.span) (m : Ast.markable)
+    (fs : Ast.fold_spec) (sides : Ast.sides) ~(axis : Geom.line)
+    ~(side_override : int option) : (Error.span * Ctx.warning option) option =
+  match (fs.Ast.toward, fs.Ast.moving, fs.Ast.spans.Ast.moving_span) with
+  | Some _, Some fa, Some item ->
+      let references = ctx.references_rev in
+      let walks =
+        match (fs.Ast.place, fs.Ast.up_to) with
+        | None, Some d -> (
+            match Resolve.target_of ctx d span with
+            | Fold_state.TargetHinged _ -> true
+            | Fold_state.TargetFaces _ -> false)
+        | _ -> false
+      in
+      let same_without () =
+        match m with
+        | Ast.MLine _ -> true
+        | Ast.MConstruction c -> (
+            try
+              let _, pending = Axiom.axis_of ~trace:false ctx span c in
+              let k =
+                Axiom.select ~trace:false ctx span pending ~fold:true
+                  { sides with Ast.s_moving = None }
+              in
+              Geom.same_line k.Axiom.line axis && k.Axiom.fold_side = side_override
+            with Error.Beloch_error _ | Num.Near_miss _ -> false)
+      in
+      let redundant = (not walks) && same_without () in
+      ctx.references_rev <- references;
+      let name = Resolve.fstr fa in
+      Some
+        ( item,
+          if redundant then
+            Some
+              { Ctx.w_span = item;
+                w_message =
+                  Printf.sprintf
+                    "moving %s changes nothing: toward already names the side \
+                     that stays"
+                    name;
+                w_hint = Some (Printf.sprintf "drop (moving %s)" name);
+                w_statement = Ctx.stmt_index ctx }
+          else None )
+  | _ -> None
+
 let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     (fs : Ast.fold_spec) (span : Error.span) : unit =
   let sides = { Ast.s_toward = fs.Ast.toward; s_moving = fs.Ast.moving; s_spans = fs.Ast.spans } in
@@ -431,13 +481,23 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     | Ast.MLine lo -> (Resolve.lstr lo, Ast.MLine (Resolve.unname ctx lo))
     | Ast.MConstruction _ -> ("", m)
   in
+  (* the fold and its frame, then what its `moving` came to: a fold that
+     fails reports nothing else *)
+  let fold ~axis ~implied ~side_override ~crease_id ~prov =
+    let judged = judge_moving ctx span m fs sides ~axis ~side_override in
+    run_fold ctx ~span ~axis ~fs ~implied ~side_override ~crease_id ~prov;
+    push_frame ctx (Some span);
+    match judged with
+    | Some (_, Some w) -> ctx.warnings_rev <- w :: ctx.warnings_rev
+    | Some (item, None) -> ctx.needed_rev <- item :: ctx.needed_rev
+    | None -> ()
+  in
   match resolve_markable ctx span out ~fold:true sides m with
   | `Fresh (cid, bind_out, axis, prov, side_override, implied) ->
-      run_fold ctx ~span ~axis ~fs ~implied ~side_override ~crease_id:cid ~prov;
-      (* push the frame BEFORE binding the name: a first-fold crease's
+      (* bind the name AFTER the frame is pushed: a first-fold crease's
          creation step must count that fold (step 1), not the
          pre-fold count (step 0): see scope.line_steps. *)
-      push_frame ctx (Some span);
+      fold ~axis ~implied ~side_override ~crease_id:cid ~prov;
       bind_out (Material (cid, axis))
   | `Existing (Ast.LNamed cr)
     when (match lookup_crease ctx cr with
@@ -472,10 +532,9 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
         Some { State.axiom = "fold"; sources = [ written ];
                span; name = None; stmt = Ctx.stmt_index ctx }
       in
-      run_fold ctx ~span ~axis ~fs ~implied:None
+      fold ~axis ~implied:None
         ~side_override:(Axiom.fold_side_of_line ctx span axis sides)
         ~crease_id:cid ~prov;
-      push_frame ctx (Some span);
       bind_out (Material (cid, axis))
   | `Existing lo ->
       (* fold along an existing material crease.
@@ -513,10 +572,9 @@ let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
             stmt = Ctx.stmt_index ctx;
           }
       in
-      run_fold ctx ~span ~axis ~fs ~implied:None
+      fold ~axis ~implied:None
         ~side_override:(Axiom.fold_side_of_line ctx span axis sides)
         ~crease_id:cid ~prov;
-      push_frame ctx (Some span);
       bind_out (Material (cid, axis))
 
 (* One letter item per opening that keeps that opening alone (spec

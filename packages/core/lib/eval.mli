@@ -42,6 +42,14 @@ type free_info = Ctx.free_info = {
 val snapshot : Ctx.ctx -> snapshot
 val restore : Ctx.ctx -> snapshot -> unit
 
+type warning = Ctx.warning = {
+  w_span : Error.span;
+  w_message : string;
+  w_hint : string option;
+  w_statement : int;
+}
+(** See {!Ctx.warning}. *)
+
 type folded = {
   state : Fold_state.t;
   named_points : (string * Geom.point * int * int option) list;
@@ -73,6 +81,7 @@ type folded = {
   trace : Trace.entry list;
       (** every construction's candidates in the order they were evaluated
           (docs/reference/FOLD.md, "The trace") *)
+  warnings : warning list;  (** in statement order; see {!Ctx.warnings} *)
   sheet : Sheet.t;
       (** The sheet the program opened; its unfolded state is the first
           frame of the output. *)

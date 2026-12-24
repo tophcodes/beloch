@@ -25,6 +25,13 @@ type free_info = Ctx.free_info = {
 let snapshot = Ctx.snapshot
 let restore = Ctx.restore
 
+type warning = Ctx.warning = {
+  w_span : Error.span;
+  w_message : string;
+  w_hint : string option;
+  w_statement : int;
+}
+
 type folded = {
   state : Fold_state.t;
   named_points : (string * Geom.point * int * int option) list;
@@ -43,6 +50,7 @@ type folded = {
   references : Ctx.reference list;
   annotations : Ctx.annot_entry list;
   trace : Trace.entry list;
+  warnings : warning list;
   sheet : Sheet.t;
       (* the sheet the program opened, whose unfolded state is frame 0 *)
   unit_name : string;  (* the unit the file declares, "unit" for none *)
@@ -538,7 +546,8 @@ let build_output (ctx : Ctx.ctx) (root_scope : Ctx.scope) : folded =
     (* the annotations after the program's last statement belong to the final
        state; they keep the target -1 *)
     annotations = List.rev (ctx.annots_pending @ ctx.annots_rev);
-    trace = List.rev ctx.trace_rev }
+    trace = List.rev ctx.trace_rev;
+    warnings = Ctx.warnings ctx }
 
 let near_miss_message (d : float) : string =
   Printf.sprintf

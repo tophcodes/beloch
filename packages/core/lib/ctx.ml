@@ -125,6 +125,13 @@ type reference =
   | RCrease of int * Error.span  (* crease id *)
   | REdge of string * Error.span  (* paper edge, by its name: "ab" *)
 
+type warning = {
+  w_span : Error.span;  (* the item *)
+  w_message : string;
+  w_hint : string option;
+  w_statement : int;  (* the log entry of the statement it stands in *)
+}
+
 type name_ctx = Root | InInstance of string | Anon
 
 type ctx = {
@@ -165,6 +172,8 @@ type ctx = {
   mutable annots_rev : annot_entry list;
   mutable trace_rev : Trace.entry list;
       (* every construction's candidates, newest first *)
+  mutable warnings_rev : warning list;
+  mutable needed_rev : Error.span list;
   mutable parent : int option;
       (* the log entry of the [apply] whose body is running, [None] at the
          top level: the [sl_parent] of every entry logged meanwhile *)
@@ -339,6 +348,8 @@ type snapshot = {
   s_annots_pending : annot_entry list;
   s_annots_rev : annot_entry list;
   s_trace_rev : Trace.entry list;
+  s_warnings_rev : warning list;
+  s_needed_rev : Error.span list;
   s_state : Fold_state.t;
   s_sheet : Sheet.t;
   s_next_id : int;
@@ -384,6 +395,8 @@ let snapshot (ctx : ctx) : snapshot =
         s_annots_pending = ctx.annots_pending;
         s_annots_rev = ctx.annots_rev;
         s_trace_rev = ctx.trace_rev;
+        s_warnings_rev = ctx.warnings_rev;
+        s_needed_rev = ctx.needed_rev;
         s_state = !(ctx.state);
         s_sheet = ctx.sheet;
         s_next_id = Fold_state.next_id_value ();
@@ -428,6 +441,8 @@ let restore (ctx : ctx) (s : snapshot) : unit =
       ctx.annots_pending <- s.s_annots_pending;
       ctx.annots_rev <- s.s_annots_rev;
       ctx.trace_rev <- s.s_trace_rev;
+      ctx.warnings_rev <- s.s_warnings_rev;
+      ctx.needed_rev <- s.s_needed_rev;
       ctx.parent <- None;
       ctx.state := s.s_state;
       ctx.sheet <- s.s_sheet;
@@ -464,6 +479,17 @@ let kind_of_stmt : Ast.stmt -> stmt_kind = function
   | Ast.Annotation _ | Ast.BindBundle _ | Ast.Point _
   | Ast.Def _ | Ast.Export _ ->
       SBind
+
+let warnings (ctx : ctx) : warning list =
+  List.fold_left
+    (fun acc w ->
+      if List.mem w.w_span ctx.needed_rev
+         || List.exists (fun k -> k.w_span = w.w_span) acc
+      then acc
+      else w :: acc)
+    []
+    (List.rev ctx.warnings_rev)
+  |> List.rev
 
 let record_trace (ctx : ctx) (c : Trace.construction) =
   ctx.trace_rev <-
@@ -511,6 +537,8 @@ let create () : ctx =
     annots_pending = [];
     annots_rev = [];
     trace_rev = [];
+    warnings_rev = [];
+    needed_rev = [];
     parent = None;
     pending = true;
   }

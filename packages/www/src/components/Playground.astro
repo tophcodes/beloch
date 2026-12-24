@@ -626,11 +626,18 @@ const codeLines = code ? code.split("\n").length : 0;
     background: color-mix(in srgb, var(--bel-ui-code-error) 12%, transparent);
     box-shadow: inset 3px 0 0 var(--bel-ui-code-error);
   }
-  .pg-source :global(.cm-error-caret) {
+  /* The rows wrap at the pane's edge: without a width of their own they do
+     not widen the code, so a message under the end of a line stays readable. */
+  .pg-source :global(.cm-report-detail) {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+  }
+  .pg-source :global(.cm-report-caret) {
     color: var(--bel-ui-code-text);
     font-weight: 600;
   }
-  .pg-source :global(.cm-error-hint) {
+  .pg-source :global(.cm-report-hint) {
     color: var(--bel-ui-code-gutter);
   }
   .pg-source :global(.cm-after-error) {
@@ -641,6 +648,28 @@ const codeLines = code ? code.split("\n").length : 0;
   }
   .pg-source :global(.cm-lineNumbers .cm-error-gutter)::before {
     content: "✕ ";
+  }
+  /* A warning stands as an error does, in a color of its own, and dims
+     nothing, since the run reached the end (spec architecture, "The browser
+     readers carry a warning as they carry an error"). */
+  .pg-source :global(.cm-warning-line),
+  .pg-source :global(.cm-warning-detail) {
+    background: color-mix(in srgb, var(--bel-ui-code-warning) 10%, transparent);
+    box-shadow: inset 3px 0 0 var(--bel-ui-code-warning);
+  }
+  .pg-source :global(.cm-warning-detail) {
+    padding: 0 18px 2px;
+    white-space: pre-wrap;
+  }
+  .pg-source :global(.cm-warning-word) {
+    text-decoration: underline wavy var(--bel-ui-code-warning) 1px;
+    text-underline-offset: 3px;
+  }
+  .pg-source :global(.cm-lineNumbers .cm-warning-gutter) {
+    color: var(--bel-ui-code-warning);
+  }
+  .pg-source :global(.cm-lineNumbers .cm-warning-gutter)::before {
+    content: "! ";
   }
 
   /* Beside the editor this pane adds nothing to the height of the row, so the
@@ -1056,8 +1085,8 @@ const codeLines = code ? code.split("\n").length : 0;
   import {
     stepMarkerExtensions,
     setStepLineOn,
-    setErrorOn,
-    type ErrorMark,
+    setReportsOn,
+    type ReportMark,
   } from "../lib/cm-step-marker";
   import {
     debugExtensions,
@@ -1121,6 +1150,7 @@ const codeLines = code ? code.split("\n").length : 0;
     runUi,
     type Diagnostic,
     type EvaluatorState,
+    type ProgramReport,
   } from "@beloch/runtime-eval";
 
   const editorTheme = EditorView.theme(
@@ -2332,23 +2362,38 @@ const codeLines = code ? code.split("\n").length : 0;
     // The alert region is written before it is shown, and hidden before it is
     // emptied. A screen reader announces whatever lands in a live region, so
     // emptying a visible one reads the clearing out as a message of its own.
-    const showDiagnostic = (message: string, where: string, mark: ErrorMark | null) => {
-      const said = mark?.hint ? `${message}. ${mark.hint}` : message;
-      errorBox!.innerHTML = `<span class="pg-error-where">${escapeHtml(where)}</span>${escapeHtml(said)}`;
+    const spoken = (where: string, message: string, hint: string | null) =>
+      `<span class="pg-error-where">${escapeHtml(where)}</span>${escapeHtml(hint ? `${message}. ${hint}` : message)}`;
+    const showDiagnostic = (message: string, where: string, mark: ReportMark | null) => {
+      errorBox!.innerHTML = spoken(where, message, mark?.hint ?? null);
       errorBox!.classList.toggle("is-in-code", mark !== null);
       errorBox!.hidden = false;
-      setErrorOn(editor, mark);
+      setReportsOn(editor, mark ? [mark] : []);
+    };
+    // The warnings of a program that ran, in the code like an error; the
+    // region beside the drawing speaks them.
+    const showWarnings = (warnings: ProgramReport[]) => {
+      const marks = warnings.flatMap((w): ReportMark[] =>
+        w.line === null ? [] : [{ severity: "warning", ...w, line: w.line }]);
+      if (marks.length === 0) return;
+      errorBox!.innerHTML = marks
+        .map((m) => `<p>${spoken(`warning, line ${m.line}`, m.message, m.hint)}</p>`)
+        .join("");
+      errorBox!.classList.add("is-in-code");
+      errorBox!.hidden = false;
+      setReportsOn(editor, marks);
     };
     const clearDiagnostic = () => {
       errorBox!.hidden = true;
       errorBox!.textContent = "";
-      setErrorOn(editor, null);
+      setReportsOn(editor, []);
     };
     const showError = (message: string) => showDiagnostic(message, "error", null);
     const showProgramError = (d: Extract<Diagnostic, { kind: "program" }>) =>
       d.line === null
         ? showError(d.message)
         : showDiagnostic(d.message, `line ${d.line}`, {
+            severity: "error",
             line: d.line,
             span: d.span,
             message: d.message,
@@ -2540,7 +2585,10 @@ const codeLines = code ? code.split("\n").length : 0;
         };
       },
       host: {
-        document: showDocument,
+        document: (scene, warnings) => {
+          showDocument(scene);
+          showWarnings(warnings);
+        },
         diagnostic: sayDiagnostic,
         changed: (state) => {
           runState = state;

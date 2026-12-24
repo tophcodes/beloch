@@ -39,6 +39,12 @@
  (libraries beloch alcotest str))
 
 (test
+ (name test_warning)
+ (modules test_warning)
+ (deps ../bin/main.exe)
+ (libraries beloch alcotest yojson str))
+
+(test
  (name test_qqbar)
  (modules test_qqbar)
  (libraries beloch alcotest zarith))

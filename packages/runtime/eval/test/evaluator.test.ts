@@ -12,13 +12,16 @@ const setup = () => {
   const runtime = createRuntime();
   const { backend, spawn } = fakeBackend();
   const clock = fakeScheduler();
-  const told: Told = { documents: [], diagnostics: [], states: [] };
+  const told: Told = { documents: [], warnings: [], diagnostics: [], states: [] };
   const evaluator = createEvaluator({
     runtime,
     spawn,
     scheduler: clock.scheduler,
     host: {
-      document: (scene) => told.documents.push(scene),
+      document: (scene, warnings) => {
+        told.documents.push(scene);
+        told.warnings.push(warnings);
+      },
       diagnostic: (d) => told.diagnostics.push(d),
       changed: (state) => told.states.push(state),
     },
@@ -122,6 +125,22 @@ test("an answer fills the document slot and hands the scene on", () => {
   expect(runtime.state.scene).toBe(told.documents[0]!);
   expect(told.diagnostics).toEqual([]);
   expect(evaluator.state.running).toBe(false);
+});
+
+test("the warnings of a program that ran come with its document", () => {
+  const { backend, told } = throughToDocument();
+  const answer = { ok: true, fold: JSON.parse(FOLD) };
+  const warning = { message: "moving .a changes nothing", hint: "drop (moving .a)" };
+  backend.events().answer(
+    JSON.stringify({ ...answer, warnings: [{ ...warning, line: 2, column: 36, endLine: 2, endColumn: 45 }] }),
+  );
+  expect(told.warnings.at(-1)).toEqual([
+    { ...warning, line: 2, span: { fromLine: 2, fromCol: 36, toLine: 2, toCol: 45 } },
+  ]);
+  // An answer from before warnings existed is a run without any.
+  backend.events().answer(JSON.stringify(answer));
+  expect(told.warnings.at(-1)).toEqual([]);
+  expect(told.diagnostics).toEqual([]);
 });
 
 test("the source of the answered run is what an editor holds its marks against", () => {

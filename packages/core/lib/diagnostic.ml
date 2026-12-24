@@ -1,9 +1,9 @@
-(** Render a [Beloch_error] as a rustc-style source-context block, with the hint
+(** Render an error or a warning as a rustc-style source-context block, with the hint
     as a [help] line under the caret when there is one. Pure: source
-    text + span + message + hint -> string. Uses whatever span the error
+    text + span + message + hint -> string. Uses whatever span the report
     carries. *)
 
-let render ~(source : string) ~(span : Error.span) ~(msg : string)
+let block ~(kind : string) ~(source : string) ~(span : Error.span) ~(msg : string)
     ~(hint : string option) : string =
   let start, finish = span in
   let lines = String.split_on_char '\n' source in
@@ -27,7 +27,7 @@ let render ~(source : string) ~(span : Error.span) ~(msg : string)
     String.make (gutter_w - String.length s) ' ' ^ s
   in
   let buf = Buffer.create 256 in
-  Buffer.add_string buf (Printf.sprintf "error: %s\n" msg);
+  Buffer.add_string buf (Printf.sprintf "%s: %s\n" kind msg);
   Buffer.add_string buf
     (Printf.sprintf "%s--> %s:%d:%d\n" blank file line_no (start_col + 1));
   Buffer.add_string buf (Printf.sprintf "%s |\n" blank);
@@ -40,3 +40,6 @@ let render ~(source : string) ~(span : Error.span) ~(msg : string)
     (fun h -> Buffer.add_string buf (Printf.sprintf "%s = help: %s\n" blank h))
     hint;
   Buffer.contents buf
+
+let render = block ~kind:"error"
+let warning = block ~kind:"warning"

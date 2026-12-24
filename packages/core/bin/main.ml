@@ -37,6 +37,11 @@ let render_unavailable_msg =
      shell puts this checkout's renderer there\n"
     render_bin
 
+let print_warning src (w : Eval.warning) =
+  prerr_string
+    (Diagnostic.warning ~source:src ~span:w.Eval.w_span
+       ~msg:w.Eval.w_message ~hint:w.Eval.w_hint)
+
 (* Shared by `run_fold` and `.bel` render dispatch: read + evaluate a .bel
    file, rendering evaluator errors as source-context diagnostics. *)
 let eval_bel_file ?parts file =
@@ -45,7 +50,7 @@ let eval_bel_file ?parts file =
       Printf.eprintf "%s\n" msg;
       exit 1
   | src -> (
-      try Beloch.fold_string ?parts ~filename:file src
+      try Beloch.fold_string ?parts ~on_warning:(print_warning src) ~filename:file src
       with Error.Beloch_error (span, msg, hint) ->
         prerr_string (Diagnostic.render ~source:src ~span ~msg ~hint);
         exit 1)
@@ -63,7 +68,7 @@ let eval_bel_file_traced ?parts file =
       Printf.eprintf "%s\n" msg;
       exit 1
   | src -> (
-      match Beloch.fold_traced ?parts ~filename:file src with
+      match Beloch.fold_traced ?parts ~on_warning:(print_warning src) ~filename:file src with
       | exception Error.Beloch_error (span, msg, hint) ->
           prerr_string (Diagnostic.render ~source:src ~span ~msg ~hint);
           exit 1
@@ -185,6 +190,7 @@ let run_fold_watch ~parts file =
     | src -> (
         try
           let folded = Session.eval session ~filename:file src in
+          List.iter (print_warning src) folded.Eval.warnings;
           print_string (Yojson.Safe.pretty_to_string (Fold_emit.to_json_folded ~parts ~program:(file, src) folded));
           print_newline ();
           let n = Session.last_ran session in

@@ -55,6 +55,14 @@ the rule that a warning names something the author can drop or rewrite.
     program that reads a FOLD file would need a channel of their own.
   - Rejected: a flag that turns warnings into failures; no user needs one
     yet, and one can be added later without changing this decision.
+- **`beloch:warnings` belongs to no part of a bfold file.** Every bfold file
+  carries it, as every one carries the credits.
+  - Rejected: the part `editor`; whoever reads a `diagram` file is no less
+    concerned by a warning than an editor.
+- **A fold in a `def` body warns once, and only when no application needs the
+  item.** The author can drop the item for all applications alone.
+  - Rejected: one warning per application; following the hint of one could
+    change what another application folds.
 
 ## Risks / Trade-offs
 
