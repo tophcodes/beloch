@@ -28,7 +28,7 @@
 // a place in that level as a node does, so it passes no node.
 // `beloch:faces_matrix` brings a folded face back onto the paper.
 import type { Assignment, FoldScene, Vec2 } from "@beloch/scene";
-import { faceGraph, pickStep, SceneError } from "@beloch/scene";
+import { creditText, faceGraph, pickStep, SceneError } from "@beloch/scene";
 import { createDoc, el, SvgDoc } from "./svgdoc";
 import type { SvgNode } from "./svgdoc";
 import { colorLineStyle, DEFAULT_THEME } from "./theme";
@@ -359,7 +359,7 @@ export function renderFaces(scene: FoldScene, opts: FacesOptions = {}): SvgDoc {
   ));
 
   const H = Math.max(lay.H, SH);
-  const doc = createDoc(lay.W + SW, H);
+  const doc = createDoc(lay.W + SW, H, creditText(scene));
   doc.root.children.push(
     el("defs", {}, [el("marker", {
       // 8 px wide, its tip on the rim of the node it points to

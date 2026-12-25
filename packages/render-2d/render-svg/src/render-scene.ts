@@ -5,6 +5,7 @@
 // knobs (texture.upToStatement filtering, ghosted future creases) are strictly
 // additive and dormant for the presets.
 import type { EdgeProvenance, FoldScene, Mark, Vec2, Isometry as FaceMatrix } from "@beloch/scene";
+import { creditText } from "@beloch/scene";
 import { createDoc, el, SvgDoc, SvgNode } from "./svgdoc";
 import { DEFAULT_THEME, Theme, LineStyle, HighlightColor, highlightColor } from "./theme";
 import { sceneLayout } from "./layout";
@@ -202,7 +203,7 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
   // relative size on the flat sheet's baseline.
   const layout = opts.layout ?? sceneLayout(scene);
   const { tx, ty, minX, maxX, minY, maxY } = layout;
-  const doc = createDoc(layout.W, layout.H);
+  const doc = createDoc(layout.W, layout.H, creditText(scene));
 
   // Background + shadow filter (shared by both views)
   // A theme whose background is "none" draws no backdrop, so the page shows through.

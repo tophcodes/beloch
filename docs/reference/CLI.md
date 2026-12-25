@@ -83,6 +83,11 @@ as by `beloch fold`. The drawing is done by a second program,
 Without `OUT` the drawing goes to standard output; otherwise the extension of
 `OUT` picks the format.
 
+Both formats carry the credits the program declares, one line for each
+`@author`, `@design` and `@source` as the program states it: an SVG in its
+`<metadata>` element, a PNG in an `iTXt` chunk with the keyword `Credits`.
+The drawing does not show them. A program without credits adds neither.
+
 | Flag | Effect |
 |---|---|
 | `--view cp` | The crease pattern, the flat sheet with every crease. The default. |

@@ -5,7 +5,7 @@
 // panel that turns the model over draws the turn-over arrow below or beside
 // the model.
 import type { Assignment, FoldScene, Frame, Statement, Vec2 } from "@beloch/scene";
-import { orientationAt, SceneError } from "@beloch/scene";
+import { creditText, orientationAt, SceneError } from "@beloch/scene";
 import {
   clipHalfPlane, createDoc, DEFAULT_THEME, el, makeLayout, renderFolded, segInsideIntervals, segmentsInFrame, turnFrame,
 } from "@beloch/render-svg";
@@ -525,7 +525,7 @@ export function renderYr(scene: FoldScene, opts: YrOptions = {}): { doc: SvgDoc;
   const side = Math.ceil(Math.max(0, ...drawn.map(({ box }) => Math.max(-box[0], box[2] - S))));
   const W = S + 2 * side;
   const H = drawn.reduce((s, d, i) => s + d.height + (turns[i] ? ROTATION : 0), 0);
-  const column = createDoc(W, H);
+  const column = createDoc(W, H, creditText(scene));
   if (theme.background !== "none") column.root.children.push(el("rect", { width: W, height: H, fill: theme.background }));
   let y = 0;
   drawn.forEach(({ panel, doc, flips, caption, box, top, height }, i) => {
