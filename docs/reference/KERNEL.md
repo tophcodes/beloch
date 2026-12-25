@@ -263,7 +263,12 @@ vertex's paper point keeps its angle. A layer under the table vertex that
 holds a face of the tip and on which no hinge of the fan lies fails the
 fan with `the layer of .p lies under the vertex and moves, but no ray of
 the fan folds it`, naming the layer by the first point of the program on
-it in alphabetical order (`Fan_paper.unfolded_layer`). A squash keeps its
+it in alphabetical order (`Fan_paper.unfolded_layer`). For fan items a
+layer is all faces under the vertex that hold one paper point there: a
+mark that stays flat cuts it into faces that border no hinge, and one
+hinge serves them all. A `flatten` with bare rays asks for a hinge at each
+of those faces, which rules out the wrong half where a ray names both
+halves of a line. A squash keeps its
 anchor and skips that check. A face of the tip that lies in no sector
 fails with `collapse through unaligned layers`, and an empty tip with
 `the anchor flap has no material outside the staying sector`.

@@ -713,7 +713,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   in
   let tip = Array.map (fun k -> not (List.mem k staying_parts)) part in
   Option.iter (Error.fail span)
-    (Fan_paper.unfolded_layer ctx ~pre:pre_st ~st ~v:(Array.to_list verts)
+    (Fan_paper.unfolded_layer ~whole:true ctx ~pre:pre_st ~st ~v:(Array.to_list verts)
        ~parent:par ~tip ~fan_hinge:ray_hinge);
   if not (Array.exists Fun.id tip) then Error.fail span Collapse.e_anchor_stays;
   (* the parts of the tip, numbered from 1; 0 stays *)

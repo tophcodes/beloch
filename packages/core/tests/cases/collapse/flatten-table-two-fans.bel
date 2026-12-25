@@ -1,0 +1,43 @@
+@author "Claude (Anthropic)"
+
+; The table fold on a cupboard base, as two fans in one statement: the near
+; edge rises along --low, and the sides folded in open out again above it.
+;
+; The marks --ul and --ur pass through both layers. On the back layer they
+; stay flat and cut the paper under each vertex, so one piece of it borders
+; no hinge of the fan. That piece still belongs to a layer the fan folds, at
+; --low (spec multifold, "A fan moves every part the stayer does not hold").
+
+paper square
+
+mark (map --ab onto --cd) as --h
+mark (map --bc onto --da) as --v
+fold (map --da onto --v) as --left
+fold (map --bc onto --v) as --right
+
+.e = --v * --ab
+.mm = --v * --h
+.far = --v * --cd
+.l = --h * --da
+.r = --h * --bc
+mark (map .e onto .mm) as --low
+.cl = --low * --left
+.cr = --low * --right
+mark (through .cl .mm) (between .cl .mm) as --tl
+mark (through .cr .mm) (between .cr .mm) as --tr
+mark (through .cl .e) (between .cl .e) as --ul
+mark (through .cr .e) (between .cr .e) as --ur
+
+flatten (fan at .cl (--low & .cl & --v valley) (--ul & .cl & .a mountain)
+             (--tl & .cl & .l) (--left & .cl & --cd))
+        (fan at .cr (--low & .cr & --v) (--ur & .cr & .b mountain)
+             (--tr & .cr & .r) (--right & .cr & --cd))
+        (staying .far)
+
+; assert .e = .mm
+; assert .a = .mm
+; assert .b = .mm
+; assert .l = (0, 1/2)
+; assert .r = (1, 1/2)
+; assert .cl = (1/4, 1/4)
+; assert .d = (0, 1)

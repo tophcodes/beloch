@@ -257,7 +257,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     match
       if verb <> "flatten" then None
       else
-      Fan_paper.unfolded_layer ctx ~pre:pre_st ~st:g ~v:[ o ]
+      Fan_paper.unfolded_layer ~whole:false ctx ~pre:pre_st ~st:g ~v:[ o ]
         ~parent:(Fan_paper.parents pre g) ~tip ~fan_hinge:(fun i -> cut.(i))
     with
     | Some e -> Error e

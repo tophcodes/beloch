@@ -181,14 +181,18 @@ let named_on (ctx : Ctx.ctx) (poly : Geom.point array) : string option =
 
 (* The layer check of the fan at the table points [v] (spec multifold,
    "A fan moves every part the stayer does not hold"): a face of
-   [pre] under [v] that holds a moving face of [st] and on which no hinge of
-   the fan lies makes the write undefined. [parent] maps a face of [st] to
+   [pre] under [v] that holds a moving face of [st] makes the write undefined
+   where no hinge of the fan lies on its layer. A layer is the faces under the
+   vertex that hold one paper point there; [whole] takes it as one, since a
+   mark that stays flat cuts it into faces that border no hinge. Without
+   [whole] each face needs a hinge of its own, which rules out the wrong half
+   where a ray item names both halves of a line. [parent] maps a face of [st] to
    the face of [pre] that holds it, [tip] tells the moving faces, and
    [fan_hinge] the hinges of the fan. Returns the error message for the
    first such layer. *)
 let unfolded_layer (ctx : Ctx.ctx) ~(pre : Fold_state.t) ~(st : Fold_state.t)
     ~(v : Geom.point list) ~(parent : int array) ~(tip : bool array)
-    ~(fan_hinge : int -> bool) : string option =
+    ~(fan_hinge : int -> bool) ~(whole : bool) : string option =
   let npre = Array.length (Fold_state.faces pre) in
   let moves = Array.make npre false and folds = Array.make npre false in
   Array.iteri (fun i t -> if t && parent.(i) >= 0 then moves.(parent.(i)) <- true) tip;
@@ -199,10 +203,25 @@ let unfolded_layer (ctx : Ctx.ctx) ~(pre : Fold_state.t) ~(st : Fold_state.t)
           (fun f -> if parent.(f) >= 0 then folds.(parent.(f)) <- true)
           [ h.Fold_state.fa; h.Fold_state.fb ])
     (Fold_state.hinges st);
-  let under i =
-    List.exists (Geom.in_convex_polygon (Fold_state.table_polygon_ccw pre i)) v
+  let all = List.init npre Fun.id in
+  let paper i p =
+    Isometry.apply_point (Isometry.inverse (Fold_state.face_iso2 pre i)) p
   in
-  List.find_opt (fun i -> moves.(i) && (not folds.(i)) && under i) (List.init npre Fun.id)
+  let bare i =
+    moves.(i)
+    && List.exists
+         (fun p ->
+           let under k = Geom.in_convex_polygon (Fold_state.table_polygon_ccw pre k) p in
+           under i
+           && not
+                (List.exists
+                   (fun k ->
+                     folds.(k) && under k && (whole || k = i)
+                     && Geom.point_equal (paper k p) (paper i p))
+                   all))
+         v
+  in
+  List.find_opt bare all
   |> Option.map (fun i ->
          match named_on ctx (Fold_state.faces pre).(i) with
          | Some k ->
