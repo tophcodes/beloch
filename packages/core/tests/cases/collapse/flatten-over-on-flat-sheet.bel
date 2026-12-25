@@ -1,0 +1,18 @@
+@author "Claude (Anthropic)"
+
+; .b and .d lie on one flap, the flat sheet, and in two faces. The over item
+; orders the faces and keeps one of the 4 states (spec folded-state, "A flap
+; operand names a flap at every slot").
+
+paper square
+
+mark (map .a onto .d) as --h
+mark (map .a onto .b) as --v
+
+flatten (--h & --bc) (--h & --da) (--v & --ab valley) (--v & --cd)
+        (.d over .b) (staying .c)
+
+; assert faces = 4
+; assert .a = .c
+; assert .b = .c
+; assert .d = .c
