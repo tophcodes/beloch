@@ -15,7 +15,7 @@
 // creases in. A folded hinge carries the name of its crease at its turn, or
 // the line of the statement that scored a crease the program never named.
 import type { FoldScene, Vec2 } from "@beloch/scene";
-import { pickStep, SceneError } from "@beloch/scene";
+import { creditText, pickStep, SceneError } from "@beloch/scene";
 import { createDoc, el, SvgDoc } from "./svgdoc";
 import type { SvgNode } from "./svgdoc";
 import { colorLineStyle, DEFAULT_THEME } from "./theme";
@@ -590,7 +590,7 @@ export function renderSide(scene: FoldScene, opts: SideOptions): SvgDoc {
   }
 
   const H = Math.max(lay.H, sideH);
-  const doc = createDoc(2 * lay.W + sideW, H);
+  const doc = createDoc(2 * lay.W + sideW, H, creditText(scene));
   doc.root.children.push(
     el("rect", { width: 2 * lay.W + sideW, height: H, fill: theme.background }),
     el("svg", { ...folded.attrs, x: 0, y: 0 }, [...folded.children, ...cut]),

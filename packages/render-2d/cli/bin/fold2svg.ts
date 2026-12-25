@@ -13,9 +13,10 @@
 //   beloch fold f.bel | bun bin/fold2svg.ts - out.png --title f.bel
 //   beloch fold f.bel | bun bin/fold2svg.ts - --view folded --plain   paper and creases, no names or point dots
 //   beloch fold f.bel | bun bin/fold2svg.ts - --view yr               the YR folding diagram, one panel per step
-import { parseFold, SceneError, StepNotFoundError } from "@beloch/scene";
+import { creditText, parseFold, SceneError, StepNotFoundError } from "@beloch/scene";
 import { renderCandidates, renderCP, renderFaces, renderFolded, renderOperation, renderSide, renderStages } from "@beloch/render-svg";
 import { renderYr } from "@beloch/yr";
+import { withCredits } from "../src/png";
 
 const args = process.argv.slice(2);
 const flagVal = (name: string): string | undefined => {
@@ -157,8 +158,10 @@ try {
   if (format === "png") {
     const { Resvg } = await import("@resvg/resvg-js");
     const width = widthFlag ? Number(widthFlag) : doc.width;
-    const png = new Resvg(svg, { background: "white", fitTo: { mode: "width", value: width } })
-      .render().asPng();
+    const png = withCredits(
+      new Resvg(svg, { background: "white", fitTo: { mode: "width", value: width } }).render().asPng(),
+      creditText(scene),
+    );
     if (outPath) await Bun.write(outPath, png);
     else process.stdout.write(png);
   } else if (outPath) {

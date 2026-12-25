@@ -6,7 +6,7 @@
 // point of a sink. The second is the state the write yields. Reads
 // `beloch:trace` (docs/reference/FOLD.md, "The trace").
 import type { FoldScene, Frame, Region, Segment, Vec2, WriteCandidate, WriteEntry } from "@beloch/scene";
-import { SceneError } from "@beloch/scene";
+import { creditText, SceneError } from "@beloch/scene";
 import { createDoc, el, SvgDoc } from "./svgdoc";
 import type { SvgNode } from "./svgdoc";
 import { DEFAULT_THEME } from "./theme";
@@ -243,7 +243,7 @@ export function renderOperation(scene: FoldScene, opts: OperationOptions = {}): 
     }).node();
     return el("svg", { ...base.attrs, x: i * lay.W, y: 0 }, [...base.children, ...nodes]);
   };
-  const doc = createDoc(lay.W * 2, lay.H);
+  const doc = createDoc(lay.W * 2, lay.H, creditText(scene));
   doc.root.children.push(panel(entry.frameIndex,
     [...termNodes(entry, faces, lay, theme), caption(termCaption(entry), lay, theme)], 0, opts.title));
   if (after >= 0) {

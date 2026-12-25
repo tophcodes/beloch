@@ -196,3 +196,44 @@ test("CLI: input on stdin that is not JSON exits 1 with a plain error", async ()
   expect(await p.exited).toBe(1);
   expect(err).toBe("beloch-render: the input on stdin is not a FOLD file\n");
 });
+
+// fold-quarter.fold with credits, or as it is, without any
+const quarter = async (credits: [string, object][]) => {
+  const fold = JSON.parse(await Bun.file(FIX).text());
+  fold["beloch:annotations"] = credits.map(([key, arg]) => ({
+    key, namespace: null, target: "program", frame_index: 0, source_line: 1, span: "", args: [arg],
+  }));
+  return new Blob([JSON.stringify(fold)]);
+};
+const CREDITS: [string, object][] = [["author", { text: "Änn" }], ["design", { word: "traditional" }]];
+const CREDIT_TEXT = '@author "Änn"\n@design traditional';
+
+// the text chunks of a PNG by keyword, each checksum compared
+const textChunks = (png: Buffer): Record<string, string> => {
+  const found: Record<string, string> = {};
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at);
+    const body = png.subarray(at + 4, at + 8 + length);
+    expect(png.readUInt32BE(at + 8 + length)).toBe(Bun.hash.crc32(body));
+    if (body.toString("latin1", 0, 4) === "iTXt") {
+      const end = body.indexOf(0, 4);
+      found[body.toString("latin1", 4, end)] = body.toString("utf8", end + 5);
+    }
+    at += 12 + length;
+  }
+  return found;
+};
+
+test("CLI: an SVG and a PNG carry the credits the program declares", async () => {
+  const run = async (credits: [string, object][], ...flags: string[]) => {
+    const p = Bun.spawn(["bun", CLI, "-", ...flags], { stdin: await quarter(credits) });
+    const out = Buffer.from(await new Response(p.stdout).arrayBuffer());
+    expect(await p.exited).toBe(0);
+    return out;
+  };
+  expect((await run(CREDITS)).toString()).toContain(
+    '<metadata>@author &quot;Änn&quot;\n@design traditional</metadata>');
+  expect((await run([])).toString()).not.toContain("<metadata>");
+  expect(textChunks(await run(CREDITS, "--format", "png"))).toEqual({ Credits: CREDIT_TEXT });
+  expect(textChunks(await run([], "--format", "png"))).toEqual({});
+});

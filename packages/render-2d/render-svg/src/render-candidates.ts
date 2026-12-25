@@ -5,7 +5,7 @@
 // `beloch:trace` (docs/reference/FOLD.md, "The trace"), so the file has to be written by
 // `beloch fold --trace`.
 import type { Conic, FoldScene, LineCoeffs, Removal, TraceCandidate, TraceEntry, Vec2, WriteEntry } from "@beloch/scene";
-import { SceneError } from "@beloch/scene";
+import { creditText, SceneError } from "@beloch/scene";
 import { createDoc, el, SvgDoc } from "./svgdoc";
 import type { SvgNode } from "./svgdoc";
 import { colorLineStyle, DEFAULT_THEME } from "./theme";
@@ -207,11 +207,11 @@ function overlay(
 // Panels in rows of at most four.
 const COLS = 4;
 
-function grid(n: number, lay: Layout): { doc: SvgDoc; at: (i: number) => { x: number; y: number } } {
+function grid(n: number, lay: Layout, credits: string | null): { doc: SvgDoc; at: (i: number) => { x: number; y: number } } {
   const cols = Math.min(Math.max(n, 1), COLS);
   const rows = Math.ceil(Math.max(n, 1) / cols);
   return {
-    doc: createDoc(lay.W * cols, lay.H * rows),
+    doc: createDoc(lay.W * cols, lay.H * rows, credits),
     at: (i) => ({ x: (i % cols) * lay.W, y: Math.floor(i / cols) * lay.H }),
   };
 }
@@ -220,7 +220,7 @@ function renderWriteCandidates(scene: FoldScene, entry: WriteEntry, opts: Candid
   const [ext] = withCandidateSteps(scene, entry);
   const theme: Theme = { ...DEFAULT_THEME, ...opts.theme };
   const lay = sceneLayout(ext);
-  const { doc, at } = grid(entry.candidates.length, lay);
+  const { doc, at } = grid(entry.candidates.length, lay, creditText(scene));
   const before = ext.steps[entry.frameIndex];
   if (!before) throw new SceneError(`frame ${entry.frameIndex} is not in the file`);
   const faces = before.frame.facesVertices.map((f) => f.map((v) => before.frame.vertices[v]!));
@@ -270,7 +270,7 @@ export function renderCandidates(scene: FoldScene, opts: CandidatesOptions = {})
     return el("svg", { ...base.attrs, ...at(i) }, [...base.children, ...nodes]);
   };
   const cands = entry.candidates;
-  const { doc, at } = grid(cands.length, lay);
+  const { doc, at } = grid(cands.length, lay, creditText(scene));
   if (cands.length === 0) {
     doc.root.children.push(panel([el("text", {
       x: lay.W / 2, y: lay.H - 16, "text-anchor": "middle", "font-size": 15, fill: theme.ink,

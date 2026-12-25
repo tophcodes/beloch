@@ -22,7 +22,9 @@ word now.
 parts of them the file has. The file holds the program, whole in
 `beloch:source` and statement by statement in `text`. `beloch fold --emit
 diagram` writes what the diagrams read, and `--emit plain` writes FOLD without
-Beloch's fields. A span names its file without the folders.
+Beloch's fields. A span names its file without the folders. An SVG or
+PNG carries the credits its program declares, as metadata the drawing does
+not show.
 
 **Warnings.** A program that runs can be told about an item it could do
 without: a `moving` beside a `toward` that already names the side. The

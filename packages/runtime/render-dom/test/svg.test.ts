@@ -109,3 +109,18 @@ test("the marks dangling at a statement are drawn over both of its views", async
     expect(drawn).toContain(DEFAULT_THEME.construction);
   }
 });
+
+// The playground's download and copy write what `commandToSvg` returns.
+test("every drawing the playground exports carries the program's credits", async () => {
+  const scene = await fixture("fold-quarter.fold");
+  scene.annotations = [{
+    key: "source", namespace: null, target: "program", frameIndex: 0, sourceLine: 1, span: "",
+    args: [{ kind: "text", text: "[ida2020, Fig. 7.19]" }],
+  }];
+  for (const view of ["cp", "folded"] as const) {
+    for (const step of [0, scene.statements.length]) {
+      expect(fromCommand(scene, step, view, "hide")).toContain(
+        "<metadata>@source &quot;[ida2020, Fig. 7.19]&quot;</metadata>");
+    }
+  }
+});

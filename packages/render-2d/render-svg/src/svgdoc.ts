@@ -44,7 +44,9 @@ export class SvgDoc {
   readonly root: SvgNode;
   private layers = new Map<LayerName, SvgNode>();
 
-  constructor(readonly width: number, readonly height: number) {
+  // `credits` is the text of the credits the drawn program declares
+  // (`creditText`); the document carries it as metadata, which draws nothing.
+  constructor(readonly width: number, readonly height: number, readonly credits: string | null = null) {
     this.root = el("svg", {
       xmlns: SVG_NS,
       width, height,
@@ -62,7 +64,8 @@ export class SvgDoc {
     return g;
   }
 
-  // The document as one node, layers in order, for embedding it in another.
+  // The document as one node, layers in order, for embedding it in another,
+  // without the credits, which the embedding document carries once.
   node(): SvgNode {
     return this.assembled();
   }
@@ -74,15 +77,21 @@ export class SvgDoc {
     return { ...this.root, children: [...this.root.children, ...ordered] };
   }
 
+  private file(): SvgNode {
+    const node = this.assembled();
+    if (this.credits === null) return node;
+    return { ...node, children: [el("metadata", {}, [], this.credits), ...node.children] };
+  }
+
   toString(): string {
-    return serialize(this.assembled());
+    return serialize(this.file());
   }
 
   toDOM(document: Document): Element {
-    return toElement(document, this.assembled());
+    return toElement(document, this.file());
   }
 }
 
-export function createDoc(width: number, height: number): SvgDoc {
-  return new SvgDoc(width, height);
+export function createDoc(width: number, height: number, credits: string | null = null): SvgDoc {
+  return new SvgDoc(width, height, credits);
 }

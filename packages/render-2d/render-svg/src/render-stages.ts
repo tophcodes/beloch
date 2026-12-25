@@ -10,7 +10,7 @@
 import type {
   FoldScene, LineCoeffs, Motion, Stage, TraceCandidate, TraceEntry, TraceObject, Vec2,
 } from "@beloch/scene";
-import { SceneError } from "@beloch/scene";
+import { creditText, SceneError } from "@beloch/scene";
 import { createDoc, el, SvgDoc } from "./svgdoc";
 import type { SvgNode } from "./svgdoc";
 import { DEFAULT_THEME, HIGHLIGHT_TEXT } from "./theme";
@@ -1358,7 +1358,7 @@ export function renderStages(scene: FoldScene, opts: StagesOptions = {}): SvgDoc
   body.push(el("g", { "data-kind": "legend" }, lg.nodes));
   y += lg.height + 8;
 
-  const doc = createDoc(Math.ceil(width), Math.ceil(y));
+  const doc = createDoc(Math.ceil(width), Math.ceil(y), creditText(scene));
   doc.root.children.push(el("rect", { width: Math.ceil(width), height: Math.ceil(y), fill: theme.background }), ...body);
   return doc;
 }

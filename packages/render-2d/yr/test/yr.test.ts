@@ -668,3 +668,9 @@ test("a FOLD without its statements is refused", async () => {
   delete fold["beloch:statements"];
   expect(() => renderYr(parseFold(fold))).toThrow(/--emit diagram/);
 });
+
+test("the diagram carries the program's credits once, however many panels it has", async () => {
+  const s = parseFold(await Bun.file(new URL("./fixtures/kite.fold", import.meta.url)).text());
+  const svg = renderYr(s).doc.toString();
+  expect(svg.match(/<metadata>[^<]*<\/metadata>/g)).toEqual(["<metadata>@author &quot;Claude (Anthropic)&quot;</metadata>"]);
+});
