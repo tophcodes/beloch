@@ -1,0 +1,25 @@
+@author "Claude (Anthropic)"
+
+; The program of flatten-table-one-fan.bel with the rays as ray items. They
+; need a hinge at every moving face of a layer, and the mark --ul leaves one
+; without (spec multifold, "A fan moves every part the stayer does not hold").
+
+paper square
+
+mark (map --ab onto --cd) as --h
+mark (map --bc onto --da) as --v
+fold (map --da onto --v) as --left
+
+.e = --v * --ab
+.mm = --v * --h
+.far = --v * --cd
+.l = --h * --da
+mark (map .e onto .mm) as --low
+.cl = --low * --left
+mark (through .cl .mm) (between .cl .mm) as --tl
+mark (through .cl .e) (between .cl .e) as --ul
+
+flatten (--low & .cl & --v valley) (--ul & .cl & .a mountain)
+        (--tl & .cl & .l) (--left & .cl & --cd) (staying .far)
+
+; expect error "the layer of .cl lies under the vertex and moves, but no ray of the fan folds it"

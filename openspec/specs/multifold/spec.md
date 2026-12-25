@@ -36,7 +36,7 @@ A ray SHALL be a bundle, and the fan SHALL fold the pieces of that bundle that p
 - **THEN** the statement fails with `<ray> passes through no point of the vertex`
 
 ### Requirement: A fan moves every part the stayer does not hold
-The paper SHALL be cut into parts by the hinges of the fan; a path between two pieces crosses hinges and never runs through a single point. Every part other than the stayer SHALL be the tip and move. A tip that holds a layer under the vertex on which no hinge of the fan lies SHALL fail the statement, and the error SHALL name that layer.
+The paper SHALL be cut into parts by the hinges of the fan; a path between two pieces crosses hinges and never runs through a single point. Every part other than the stayer SHALL be the tip and move. A layer under the vertex is the set of faces there that hold one paper point at the vertex. A tip that holds a layer under the vertex on which no hinge of the fan lies SHALL fail the statement, and the error SHALL name that layer. In a statement of fan items one hinge of the fan on any face of the layer SHALL suffice. In a statement of ray items every face of the layer that the tip holds SHALL need a hinge of its own, since a ray item may name both halves of a line and a face without a hinge marks the wrong half.
 
 #### Scenario: A single sheet
 - **WHEN** a flatten folds a fan on the flat sheet
@@ -46,6 +46,12 @@ The paper SHALL be cut into parts by the hinges of the fan; a path between two p
 - **GIVEN** a 2:1 rectangle folded in half, the waterbomb creases marked on the top layer alone
 - **WHEN** a flatten folds them with `(staying .b .c)`, the sector along the raw edges
 - **THEN** the statement fails with `the layer of .a lies under the vertex and moves, but no ray of the fan folds it`
+
+#### Scenario: A flat mark cuts a layer the fan folds
+- **GIVEN** a square with its left edge folded onto the middle along `--left`, and the marks `--low`, `--tl` and `--ul` through both layers at the vertex `.cl`
+- **WHEN** `flatten (fan at .cl (--low & .cl & --v valley) (--ul & .cl & .a mountain) (--tl & .cl & .l) (--left & .cl & --cd)) (staying .far)` runs
+- **THEN** the near edge rises along `--low` and the folded side opens
+- **AND** the same four rays as ray items fail with `the layer of .cl lies under the vertex and moves, but no ray of the fan folds it`
 
 ### Requirement: A fan with up to folds every layer down to a flap
 A fan item with `(up to <flap>)` SHALL stand for one fan per layer under the vertex's table position, from the topmost layer down to the named flap, each at the paper point of its layer with the same rays. The layers of that stack SHALL keep their order relative to each other in every sector, except a pair an `over` item orders. A layer that faces the other way than the topmost one SHALL take each letter the other way round.
@@ -155,15 +161,16 @@ The crease between two vertices SHALL be the paper segment between them. A state
 - **THEN** the statement fails with `a crease between two vertices is a ray of both fans`
 
 ### Requirement: A flatten takes ray items or fan items
-A `flatten` SHALL take ray items or fan items and SHALL fail when it holds both. A statement of fan items SHALL hold at least two fan items or one with `up to`; one vertex without `up to` is written with ray items.
+A `flatten` SHALL take ray items or fan items and SHALL fail when it holds both. A statement of fan items SHALL hold one fan item or more; one vertex MAY be written with ray items or as one fan item.
 
 #### Scenario: Ray items beside a fan item
 - **WHEN** a flatten holds `(fan …)` and a ray item `(--a)`
 - **THEN** it fails with `a flatten takes ray items or fan items, not both`
 
 #### Scenario: One fan item alone
-- **WHEN** a flatten holds one fan item without `up to`
-- **THEN** it fails, and the hint says to write the rays as items of the flatten or to add `(up to <flap>)`
+- **GIVEN** `paper square` with `--h` and `--v` marked across its center
+- **WHEN** `flatten (fan (--h & --bc) (--h & --da) (--v & --ab valley) (--v & --cd)) (.d over .b) (staying .c)` runs
+- **THEN** it gives the state the same rays give as ray items
 
 ### Requirement: staying names the part that holds every point
 `(staying p1 … pn)` SHALL name the part of the paper whose closure holds every named point; a point on a ray lies in the parts on both sides of it. The statement SHALL fail when no part holds every point, when more than one does, and when `staying` stands more than once. A staying point MAY lie on any layer.

@@ -551,8 +551,8 @@ other, and a point on that side names it: `.a` for the ear that ends on
 `--ab`. A point on a given ray lies on the edge of two wedges and names
 neither side. A fan with an even number of rays has no emergent ray (``
 flatten with an even ray count has no emergent ray ``, hint `` drop the
-emergent item ``), a flatten of several fans has none either (`` a
-flatten with several fans has no emergent ray ``), and a point no state
+emergent item ``), a flatten of fan items has none either (`` a
+flatten of fan items has no emergent ray ``), and a point no state
 puts its emergent ray beside is an error (`` no state has its emergent
 ray beside <point> ``, hint `` name a point in a wedge the emergent ray
 can split ``).
@@ -656,7 +656,7 @@ flatten (--d1 & .a) (--d1 & .c) (--d2 & .b mountain) (--d2 & .d)
 ; expect error "flatten needs (staying .p)"
 ```
 
-**Fans.** A flatten folds several vertices in one move when its rays
+**Fans.** A flatten folds one vertex or several in one move when its rays
 stand in fan items (spec `multifold`, "flatten folds several fans in one
 motion"). A fan item holds the rays of one
 vertex, a point of the paper (spec `multifold`, "A fan folds at a point of the
@@ -681,8 +681,12 @@ layer at its own paper point. The layers of that stack keep their order
 relative to each other in every sector, and `(.p over .q)` reorders single
 pairs. The items `staying` and `over` stand beside the fans and apply to
 the whole statement. A statement takes ray items or fan items (`` a
-flatten takes ray items or fan items, not both ``), and at least two fan
-items or one with `up to`.
+flatten takes ray items or fan items, not both ``).
+
+One vertex can stand as ray items or as one fan item. They differ where a
+flat mark cuts a layer under the vertex into faces: a fan item needs a
+crease of the fan at one of those faces, ray items at each one that moves
+(spec `multifold`, "A fan moves every part the stayer does not hold").
 
 The crease between two vertices is the paper segment between them, a ray
 of both fans. In a statement of two fans where neither fan names it, the

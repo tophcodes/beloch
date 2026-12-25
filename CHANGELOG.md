@@ -15,7 +15,8 @@ apart on a flat sheet, and failed where flat marks cut the flap. Write
 one line: `sink (through .m .n) (moving .o) as --s`. The sink is open
 without another item; `(over .p)` and `(under .p)` say on which side of a flap
 the point lies and write the closed and the mixed sinks. `sink` is a reserved
-word now.
+word now. A `flatten` takes a single fan item, `flatten (fan at .p …)`, which
+folds a vertex whose layers carry marks that stay flat.
 
 **The output.** A FOLD file from Beloch names itself: `file_description` says
 "bfold 1", and `beloch:bfold` holds the version of Beloch's fields and the

@@ -1616,7 +1616,7 @@ the other way round. Where the stayer holds a face of the stack, the parts
 that hold the faces of the other layers in the same sector stay with it.
 
 `flatten` also takes a finite set of vertices $v_1, \ldots, v_m$,
-$m \ge 2$, each with its rays, and folds them in one motion
+$m \ge 1$, each with its rays, and folds them in one motion
 (spec `multifold`, "flatten folds several fans in one motion"). A ray of $v_i$
 runs from $v_i$ to the edge of the paper, or
 to another vertex $v_j$; the paper segment $v_i v_j$ is then a ray of both.

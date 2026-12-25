@@ -257,10 +257,6 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     ~(staying_opt : Ast.point_operand list option) (span : Error.span) : unit =
   let items = Array.of_list fans in
   let stacked = Array.exists (fun f -> f.Ast.fan_up_to <> None) items in
-  if Array.length items < 2 && not stacked then
-    Error.fail ~hint:"write the rays as items of the flatten, or add (up to <flap>)" span
-      "a flatten with one fan item folds one vertex; give its rays without \
-       the fan";
   (* the rays of every fan, at its vertex. Every named crease is cut first,
      so that the segments of every operand index the faces of the state the
      statement folds. *)

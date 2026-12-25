@@ -330,7 +330,7 @@ let flatten (items : raw_item list) (out : output) (span : Error.span) : stmt =
       Option.iter
         (fun (_, sp) ->
           Error.fail ~hint:"drop the emergent item" sp
-            "a flatten with several fans has no emergent ray")
+            "a flatten of fan items has no emergent ray")
         !emergent;
       FlattenFans (out, List.rev fans, List.rev !overs, !staying, span)
 
