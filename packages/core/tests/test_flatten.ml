@@ -108,9 +108,8 @@ let test_flatten_item_accepts_backslash_filter () =
    the GENUINE emergent swivel crease among its results, a line
    axiom-unconstructible from the three givens, the ≈320.55° line meeting
    the base near x≈0.787 (verified empirically: `Flatten.candidates` returns
-   3 entries here (this one, its ≈219.45°-mirror, and the up-spine
-   opposite-ray reuse), matching 364660f's "tier 1 = {320.5°, 219.5°}"
-   finding; this test only pins down the GENUINE one's properties, not the
+   3 entries here: this one, its ≈219.45°-mirror, and the far side of the
+   spine; this test only pins down the GENUINE one's properties, not the
    full set). *)
 let test_flatten_derive_unit () =
   let mk x y = { Geom.x; y } in
@@ -154,7 +153,7 @@ let test_flatten_derive_unit () =
   in
   match
     List.find_opt
-      (fun (l, r, _tag) ->
+      (fun (l, r) ->
         Geom.side_of_line l v = 0
         && (not (Geom.parallel l spine))
         && (not (Geom.parallel l bis_a))
@@ -165,7 +164,7 @@ let test_flatten_derive_unit () =
   | None ->
       Alcotest.failf "no genuine emergent candidate found among %d"
         (List.length cands)
-  | Some (l, _, _) ->
+  | Some (l, _) ->
       (* approximate coordinates matching the spike: meets base y=0 at
          x ≈ 0.787, i.e. the ≈320.55° crease *)
       let base_x = Num.to_float (Num.div l.Geom.c l.Geom.a) in
@@ -277,7 +276,7 @@ let fish_base_src side =
      flatten (--l1 & .b valley) (--l2 & .d) (--ray & .a valley) (staying .c)\n\
      \        (emergent beside %s)\n" side
 
-let test_flatten_derive_opposite_ray_fish_base () =
+let test_flatten_fish_base_ears () =
   let result side =
     let fd =
       Eval.eval_folded (Beloch.parse ~filename:"t.bel" (fish_base_src side))
@@ -286,8 +285,10 @@ let test_flatten_derive_opposite_ray_fish_base () =
   in
   let nf_b, order_b = result ".b" in
   let nf_d, order_d = result ".d" in
-  Alcotest.(check int) "fish-base beside .b folds (6 faces)" 6 nf_b;
-  Alcotest.(check int) "fish-base beside .d folds the same face count" 6 nf_d;
+  (* seven pieces meet at the vertex: four folded rays, and the flat far
+     sides of the three marks *)
+  Alcotest.(check int) "fish-base beside .b folds (7 faces)" 7 nf_b;
+  Alcotest.(check int) "fish-base beside .d folds the same face count" 7 nf_d;
   Alcotest.(check bool)
     "beside .b and beside .d pick DIFFERENT realizations (mirror stackings)"
     false (order_b = order_d)
@@ -308,12 +309,8 @@ let test_flatten_emergent_beside_no_state () =
    The only completion is the LEFT ray (0,1/2): the OPPOSITE ray of the
    right ray's own line (y = 1/2). A same-LINE filter would drop it
    ("extend a line already drawn"); the direction filter must keep it. No
-   line-new candidate exists at all here, so [candidates] returns exactly one
-   entry, tagged `OppositeRay`. (Feasibility is not [Flatten]'s job:
-   [candidates] is a pure generator, so feasibility has no
-   Flatten-module-level unit test; the evaluation-level fish-base
-   test below covers it, where the two LineNew candidates fail via
-   `Collapse.collapse_all` returning `Error`.) *)
+   candidate on a new line exists here, so [candidates] returns exactly one
+   entry. *)
 let test_flatten_derive_opposite_ray_unit () =
   let mk x y = { Geom.x; y } in
   let half = Num.of_q (Q.of_ints 1 2) in
@@ -327,7 +324,7 @@ let test_flatten_derive_opposite_ray_unit () =
   in
   let fixed = Collapse.sort_ccw o es in
   match Flatten.candidates o ~fixed with
-  | [ (l, r, `OppositeRay) ] ->
+  | [ (l, r) ] ->
       (* the horizontal line y = 1/2 … *)
       Alcotest.(check bool) "emergent line is horizontal" true
         (Num.sign l.Geom.a = 0);
@@ -337,7 +334,7 @@ let test_flatten_derive_opposite_ray_unit () =
       Alcotest.(check bool) "emergent ray points left" true
         (Num.compare r.Geom.x o.Geom.x < 0)
   | cands ->
-      Alcotest.failf "expected exactly one OppositeRay candidate, got %d"
+      Alcotest.failf "expected exactly one candidate, got %d"
         (List.length cands)
 
 (* Conversely, a derive-mode vertex that DOES admit a proper in-bounds seating
@@ -380,10 +377,8 @@ let test_flatten_derive_in_bounds () =
    O = incenter-on-diagonal (1 − √2/2, 1 − √2/2), given rays toward b, d, a
    (the geometry [fish_base_src] resolves to; verified by evaluating
    the marks up to just before the flatten and reading off named points).
-   Must contain the opposite-ray candidate (O→c, the diagonal's continuation,
-   tagged `OppositeRay`) and the two side candidates (tagged `LineNew`):
-   exactly the shape the brief names, independent of feasibility (feasibility
-   is no longer this module's concern). *)
+   Must contain the diagonal's continuation O→c, on the line of a given ray,
+   and the two side candidates on new lines. *)
 let test_flatten_candidates_fish_vertex () =
   let mk x y = { Geom.x; y } in
   let o_coord = Num.sub Num.one (Num.div (Num.sqrt (Num.of_int 2)) (Num.of_int 2)) in
@@ -401,9 +396,11 @@ let test_flatten_candidates_fish_vertex () =
   let fixed = Collapse.sort_ccw o es in
   let cands = Flatten.candidates o ~fixed in
   Alcotest.(check int) "3 candidates" 3 (List.length cands);
-  let count tag = List.length (List.filter (fun (_, _, t) -> t = tag) cands) in
-  Alcotest.(check int) "one OppositeRay (O→c)" 1 (count `OppositeRay);
-  Alcotest.(check int) "two LineNew (the side candidates)" 2 (count `LineNew)
+  let on_given (l, _) =
+    List.exists (fun p -> Geom.side_of_line l p = 0) [ a; b; d ]
+  in
+  Alcotest.(check int) "one on a given ray's line (O→c)" 1
+    (List.length (List.filter on_given cands))
 
 (* [Flatten.suggest]: up to four states, the letter that keeps each one
    alone; above four, the letter that splits them most evenly *)
@@ -649,15 +646,15 @@ let () =
             test_flatten_derive_registers_name;
           Alcotest.test_case "--ear binds emergent crease; .tip meets base"
             `Quick test_flatten_tip;
-          Alcotest.test_case "derive opposite-ray fallback folds fish-base"
-            `Quick test_flatten_derive_opposite_ray_fish_base;
+          Alcotest.test_case "derive: the two ears of the fish base"
+            `Quick test_flatten_fish_base_ears;
           Alcotest.test_case "emergent beside a point no state has"
             `Quick test_flatten_emergent_beside_no_state;
           Alcotest.test_case "derive unit: opposite ray is a candidate (plus)"
             `Quick test_flatten_derive_opposite_ray_unit;
           Alcotest.test_case "derive in-paper fold accepted (swivel-rabbit)"
             `Quick test_flatten_derive_in_bounds;
-          Alcotest.test_case "candidates: fish vertex (1 OppositeRay + 2 LineNew)"
+          Alcotest.test_case "candidates: fish vertex (1 far side + 2 new lines)"
             `Quick test_flatten_candidates_fish_vertex;
           Alcotest.test_case "suggest: one letter per state" `Quick
             test_flatten_suggest_one_letter_each;

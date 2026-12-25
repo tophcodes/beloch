@@ -1,0 +1,16 @@
+@author "Claude (Anthropic)"
+
+; flatten-opposite-ray-given.bel with the half of --ray toward .c left out:
+; the fan has three rays, and the emergent ray lies on the far side of
+; --ray & .a (spec multifold, "An odd fan scores its emergent ray through
+; every layer at the vertex").
+
+paper square
+
+mark (map .a onto .c) as --diag
+mark (through .a .c) as --ray
+mark (map --ab onto --diag) as --l1
+mark (map --da onto --diag) as --l2
+flatten (--l1 & .b valley) (--l2 & .d valley) (--ray & .a valley) (staying .b .c) (emergent beside .c)
+
+; assert faces = 6

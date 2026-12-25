@@ -11,12 +11,9 @@
 ; stacking chain (strip low, wings, ear on top) is enumerated and survives the
 ; taco/self-int filters. Both ears (emergent beside .d). See diagnosis-vertex2.md.
 ;
-; The emergent rabbit-ear crease is selected by the tier rule LineNew >
-; OppositeRay (spec §Solver; eval.ml deciding = tier1 else tier2). LineNew is
-; the realization meant here. The OppositeRay realizations close only by
-; folding a further layer of the tip along the ray (spec multifold, "A fan moves
-; each piece by the changing hinges on its paper path"), and the tier rule
-; removes them. Verified physically: no paper through the closed first-ear
+; The letters, the stayer and (emergent beside .d) leave one state per
+; statement (spec multifold, "Every item of a flatten is a condition on its
+; states"). Verified physically: no paper through the closed first-ear
 ; joint (derive-13 taco check green, Fold_state.make succeeds), clean
 ; fish-base silhouette.
 ;

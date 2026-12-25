@@ -2,10 +2,8 @@
     Given a set of material creases ("rays") sharing one interior vertex O, an
     ODD ray count means one emergent ray is part of the solution space;
     [candidates] generates the geometric completions that could close the vertex
-   : same-direction filter, per-line dedup, and a tag that says whether the
-    completion lies on a new line (`LineNew`) or on the far side of a given
-    one (`OppositeRay`). It does NOT check feasibility or M/V and does NOT
-    pick a winner.
+   : same-direction filter and per-line dedup. It does NOT check feasibility
+    or M/V and does NOT pick a winner.
 
     Choosing among them is [Flatten_solve]'s job: it solves each candidate's
     full ray set via [Collapse.collapse_all], pools the results, and keeps the
@@ -40,15 +38,11 @@ let in_gap (o : Geom.point) (lo : Geom.point) (hi : Geom.point) (q : Geom.point)
     Geom.ccw_compare ~center:o lo q < 0 || Geom.ccw_compare ~center:o q hi < 0
 
 (* The candidate GENERATOR (spec step 1's odd branch): every geometric
-   completion of the given rays that closes Kawasaki at [o], tagged by its
-   kind (§4.9: the emergent crease is "not
-   constructible by any Huzita axiom": a completion that only re-uses a
-   given line's far side is the degenerate, `OppositeRay` case; a completion
-   on a new line is `LineNew`). No feasibility check and no
-   item: both are the caller's job, over the pooled realizations of every
-   candidate. *)
+   completion of the given rays that closes Kawasaki at [o], on a new line or
+   on the far side of a given one. No feasibility check and no item: both are
+   the caller's job, over the pooled realizations of every candidate. *)
 let candidates (o : Geom.point) ~(fixed : (Geom.point * Collapse.elem) list) :
-    (Geom.line * Geom.point * [ `LineNew | `OppositeRay ]) list =
+    (Geom.line * Geom.point) list =
   let sorted = Array.of_list (Collapse.sort_ccw o (List.map snd fixed)) in
   let k = Array.length sorted in
   let refl i =
@@ -114,23 +108,12 @@ let candidates (o : Geom.point) ~(fixed : (Geom.point * Collapse.elem) list) :
   let genuine (_, ray) =
     not (Array.exists (fun (far, _) -> Geom.ccw_compare ~center:o far ray = 0) sorted)
   in
-  let uniq =
-    List.fold_left
-      (fun acc (l, r) ->
-        if (not (genuine (l, r))) || List.exists (fun (l', _) -> same l l') acc
-        then acc
-        else (l, r) :: acc)
-      [] !raw
-  in
-  let given_lines =
-    Array.to_list (Array.map (fun (far, _) -> Geom.line_through o far) sorted)
-  in
-  let line_new (l, _) =
-    not (List.exists (fun g -> Geom.parallel l g) given_lines)
-  in
-  List.map
-    (fun (l, r) -> (l, r, if line_new (l, r) then `LineNew else `OppositeRay))
-    uniq
+  List.fold_left
+    (fun acc (l, r) ->
+      if (not (genuine (l, r))) || List.exists (fun (l', _) -> same l l') acc
+      then acc
+      else (l, r) :: acc)
+    [] !raw
 
 (* The error of a flatten that leaves several states, and its hint: the
    items that would leave one (spec multifold,

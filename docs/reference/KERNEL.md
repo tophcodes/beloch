@@ -545,11 +545,9 @@ the stayer (Sectors, below).
 
 1. **Count rays.** Odd → `Flatten.candidates` generates every geometric
    completion that could close the vertex: it tries every angular gap
-   between the sorted given rays as the insertion point, keeps the
-   candidates whose axis falls in its own gap, and tags each
-   `LineNew` (a new line) or `OppositeRay` (the far side of an
-   already-given line: degenerate in direction and not in position, it is
-   still a real, non-constructible crease). None found → check 8, under Checks.
+   between the sorted given rays as the insertion point and keeps the
+   candidates whose axis falls in its own gap, on a new line or on the far
+   side of a given ray. None found → check 8, under Checks.
    Even → no candidate; the given rays are the whole ray set.
 2. **Enumerate.** Each **segment combination** ([[reference/beloch-writes#flatten-and-flip]]: one
    chosen segment per element, when a crease carries more than one at O) is
@@ -587,8 +585,8 @@ the stayer (Sectors, below).
    combination, pooled across candidates and, per candidate, across every
    admissible stayer sector):
 
-   - S holds the realizations of `LineNew` and `OppositeRay` candidates
-     alike; the tag ranks none of them (spec `multifold`, "Every item of a
+   - S holds the realizations of every candidate alike, on a new line or on
+     the far side of a given ray; no kind ranks above the other (spec `multifold`, "Every item of a
      flatten is a condition on its states").
    - `(emergent beside .p)` keeps the realizations whose emergent ray
      lies in a wedge of the given rays, sorted counter-clockwise around O,

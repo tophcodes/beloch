@@ -25,7 +25,8 @@ bun_typecheck() {
 }
 
 if step "dune build" dune build; then
-  step "kernel suites" bash scripts/run-ocaml-tests.sh
+  # --force: a suite that passed before reports its result again.
+  step "kernel suites" env ALCOTEST_COMPACT=1 dune runtest --force
   step "bun test scripts" bun test scripts
 else
   skip "kernel suites" "dune build failed"

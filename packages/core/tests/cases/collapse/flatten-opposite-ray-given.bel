@@ -1,0 +1,16 @@
+@author "Claude (Anthropic)"
+
+; The fish-base vertex, the incenter of the triangle .a .b .d, folded along
+; the diagonal: both halves of --ray are given, so the fan has four rays and
+; no emergent ray. Six pieces meet at the vertex, between the four folded
+; rays and the flat far sides of --l1 and --l2.
+
+paper square
+
+mark (map .a onto .c) as --diag
+mark (through .a .c) as --ray
+mark (map --ab onto --diag) as --l1
+mark (map --da onto --diag) as --l2
+flatten (--l1 & .b valley) (--l2 & .d valley) (--ray & .a valley) (--ray & .c) (staying .b .c)
+
+; assert faces = 6

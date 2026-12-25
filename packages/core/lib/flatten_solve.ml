@@ -336,7 +336,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
        | [] -> local_err := Flatten.e_infeasible :: !local_err
        | cands ->
            List.iter
-             (fun (line, ray_dir, _) ->
+             (fun (line, ray_dir) ->
                (* the end of the emergent ray: the farther of [ray_dir] and
                   the farthest point along it where [line] leaves a face on
                   the table, so that the cut reaches every face of the
@@ -572,7 +572,6 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     match surviving with (_, r, _) :: _ -> r | [] -> []
   in
   let error_pool = List.concat_map (fun (_, _, e) -> e) combo_runs in
-  let deciding = realizations in
   (* records the emergent crease's (id, line) here so the name (if
      any) binds to it instead of the given rays; None if no candidate
      ray was materialized (even case) or left unbound. *)
@@ -594,7 +593,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     emergent_bind := emergent
   in
   (try
-  match deciding with
+  match realizations with
   | [] ->
       (* the odd and the even case report differently: the odd case collapses
          every closure failure into one message (364660f's original

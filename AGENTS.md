@@ -121,9 +121,6 @@ holds the maintainer's hash of each reviewed interface"). Its red check asks for
 runs it. An agent writes the hash list, `packages/core/reviewed.sha256`,
 only with his approval.
 
-The kernel suites have known failures, held against
-`scripts/known-failures.txt`; anything beyond them fails the check.
-
 Commit subjects are checked when they are pushed. The types and scopes are
 those `scripts/check-commit-subjects.sh` prints; a package's scope is its
 directory under `packages/` or its npm name without `@beloch/`.
