@@ -25,8 +25,8 @@ let vertex_src =
   "paper square\n\
    mark (map .a onto .d) as --h\n\
    mark (map .a onto .b) as --v\n\
-   flatten (--h & #[.b] mountain) (--v & #[.c]) (--h & #[.d] \
-   mountain) (--v & #[.a] mountain) (staying .c) as --r\n"
+   flatten (--h & --bc mountain) (--v & --cd) (--h & --da \
+   mountain) (--v & --ab mountain) (staying .c) as --r\n"
 
 let test_flatten_bind_parses_and_evals () =
   let fd = Eval.eval_folded (Beloch.parse ~filename:"t.bel" vertex_src) in
@@ -48,13 +48,11 @@ let test_flatten_bind_registers_name () =
         (Beloch.parse ~filename:"t.bel" (vertex_src ^ "--r = --h\n")))
 
 (* the bound name resolves as a genuine selectable bundle, not a dead label:
-   filtering it down to one of its constituent rays (crease & flap, same
-   two-level selector shape the [flatten]'s own elements used) and crossing
+   filtering it down to one of its constituent rays (crease & flap) and crossing
    two such rays with `*` exercises the same bundle_segments/resolve_line
    path a directly-named crease would, proving --r isn't special-cased or
    inert. (A single #[…] flap filter alone is ambiguous here: two of the
-   four rays border the same sector face, so the crease selector narrows
-   it the same way the flatten statement itself did.) *)
+   four rays border the same flap, so the crease selector narrows it.) *)
 let test_flatten_bind_selects_ray () =
   let fd =
     Eval.eval_folded
@@ -73,8 +71,8 @@ let test_flatten_unbound_still_parses () =
          "paper square\n\
           mark (map .a onto .d) as --h\n\
           mark (map .a onto .b) as --v\n\
-          flatten (--h & #[.b] mountain) (--v & #[.c]) (--h & #[.d] \
-          mountain) (--v & #[.a] mountain) (staying .c)\n")
+          flatten (--h & --bc mountain) (--v & --cd) (--h & --da \
+          mountain) (--v & --ab mountain) (staying .c)\n")
   in
   Alcotest.(check int) "unbound flatten still leaves 4 sector faces" 4
     (Array.length (Fold_state.faces fd.Eval.state))
@@ -93,7 +91,7 @@ let test_flatten_item_accepts_backslash_filter () =
       "paper square\n\
        mark (map .a onto .d) as --h\n\
        mark (map .a onto .b) as --v\n\
-       flatten (--h \\ #[.b]) (--v & #[.c]) (--h & #[.d] mountain) (--v & \
+       flatten (--h \\ #[.b]) (--v & --cd) (--h & --da mountain) (--v & \
        #[.a] mountain)\n"
   in
   match List.rev prog.Ast.p_stmts with

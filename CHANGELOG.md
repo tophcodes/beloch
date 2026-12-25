@@ -6,6 +6,11 @@ is pushed.
 
 ## [Unreleased]
 
+**Breaking.** The filter `--l & #[…]` keeps every piece on the flap the points
+name. It kept the pieces on one face before, so it told the pieces of a mark
+apart on a flat sheet, and failed where flat marks cut the flap. Write
+`--h & --bc` or `--h & .p` to pick one piece on a flat sheet.
+
 **The language.** `sink` pushes a closed point in between its layers, along
 one line: `sink (through .m .n) (moving .o) as --s`. The sink is open
 without another item; `(over .p)` and `(under .p)` say on which side of a flap

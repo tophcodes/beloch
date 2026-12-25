@@ -1,0 +1,19 @@
+@author "Claude (Anthropic)"
+
+; The filter `& #[…]` names a flap: flat marks cut the half that stays into
+; faces, and no face holds .b, .c and .d, but the flap does
+; (spec folded-state, "A flap operand names a flap at every slot").
+
+paper square
+
+mark (map --ab onto --cd) as --h
+mark (map --bc onto --da) as --v
+fold (map .a onto .c) as --d
+.o = --h * --v
+mark (through .c .o) as --x
+
+; --v has a piece on each flap, joined at .o; the upper one is on this flap
+--up = --v & #[.b .c .d]
+.t = --up * --cd
+
+; assert .t = (1/2, 1)

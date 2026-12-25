@@ -126,15 +126,11 @@ let paper_line_of_crease (ctx : Ctx.ctx) ~(name : string) (span : Error.span) (c
 
 (* the unique FACE (the fine face partition, not a flap/coplanar
    cluster) whose paper polygon contains every point in [pts]. Unlike
-   `moving`/`up to`'s flap operand (spec folded-state,
-   "A flap operand names a flap at every slot": coarsened to a coplanar
-   cluster so a still-flat neighborhood is one flap), `at`'s `#[...]`
-   incidence check and `collapse`'s `over`/`under` sector clause both need
-   FACE precision even on a still-flat, multiply-precreased sheet: they
-   disambiguate BETWEEN a crease bundle's own segments / a vertex's own
-   sectors, which are still distinct faces while every one of them is the
-   SAME flap (nothing has folded yet). Coarsening these to "the whole flap"
-   would make every segment/sector match at once. *)
+   a flap operand (spec folded-state, "A flap operand names a flap at every
+   slot"), `collapse`'s `over`/`under` sector clause needs FACE precision
+   even on a still-flat, multiply-precreased sheet: it tells a vertex's own
+   sectors apart, which are distinct faces while every one of them is the
+   SAME flap (nothing has folded yet). *)
 let face_of_points (ctx : Ctx.ctx) (pts : Geom.point list) :
     [ `Face of int | `Zero | `Ambiguous ] =
   let st = !(ctx.state) in
@@ -335,20 +331,31 @@ and point_on_seg (pp : Geom.point) (s : Fold_state.crease_segment) =
   &&
   let t = Geom.seg_param (s.Fold_state.pa, s.Fold_state.pb) pp in
   Num.compare t Num.zero >= 0 && Num.compare t Num.one <= 0
-and seg_incident (ctx : Ctx.ctx) (sel : Ast.selector) (s : Fold_state.crease_segment) : bool =
+(* the test whether a piece meets the selector; apply it to [sel] once for all
+   the pieces of a line, since finding a flap reads every face *)
+and seg_incident (ctx : Ctx.ctx) (sel : Ast.selector) :
+    Fold_state.crease_segment -> bool =
   match sel with
-  | Ast.SelPoint po -> point_on_seg (resolve_point ctx po) s
+  | Ast.SelPoint po -> fun s -> point_on_seg (resolve_point ctx po) s
   | Ast.SelLine lo -> (
+      fun s ->
       match Geom.intersection (fst (resolve_paper_line ctx lo)) (seg_line s) with
       | Some ip -> point_on_seg ip s
       | None -> false)
   | Ast.SelFlap (Ast.FByPoints (pts, fspan)) ->
-      flap_lookup_result fspan
-        (match face_of_points ctx (List.map (resolve_point ctx) pts) with
-        | `Face fi ->
-            let l, r = s.Fold_state.faces in
-            `Found (l = fi || r = fi)
-        | (`Zero | `Ambiguous) as bad -> bad)
+      let flap =
+        lazy
+          (flap_lookup_result fspan
+             (match
+                Fold_state.flap_of_points !(ctx.state)
+                  (List.map (resolve_point ctx) pts)
+              with
+             | `Cluster flap -> `Found flap
+             | (`Zero | `Ambiguous) as bad -> bad))
+      in
+      fun s ->
+        let l, r = s.Fold_state.faces in
+        List.mem l (Lazy.force flap) || List.mem r (Lazy.force flap)
 (* every existing straight line a --[…] selector may name: the sheet's
    edges, one per line its outline runs along, plus each material crease
    segment (spec operands, "A crease is a bundle of pieces"). Each candidate
@@ -552,7 +559,8 @@ and bundle_segments (ctx : Ctx.ctx) (lo : Ast.line_operand) :
       let sel, keep =
         match elt with Ast.Keep s -> (s, true) | Ast.Drop s -> (s, false)
       in
-      (cid, List.filter (fun s -> seg_incident ctx sel s = keep) segs)
+      let incident = seg_incident ctx sel in
+      (cid, List.filter (fun s -> incident s = keep) segs)
   | Ast.LUnion (los, _) ->
       (None, List.concat_map (fun l -> snd (bundle_segments ctx l)) los)
   | Ast.LSelect _ ->

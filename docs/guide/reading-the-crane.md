@@ -177,11 +177,11 @@ Each narrowed leg is inside reverse-folded, so that it turns up between the
 layers of the body: one becomes the neck, the other the tail.
 
 ::: {.figure #fig-crane-neck caption="The neck and the tail, each reversed about a line square to its narrowed edge." views="cp folded" highlight="--neck --tail" after="fig-crane-legs"}
-.pn = free on --n1 & #[.sr .b] from .b at 1/4
-.pn3 = free on --n3 & #[.br .b] from .b at 1/4
+.pn = free on --n1 & .b & #[.sr .b] from .b at 1/4
+.pn3 = free on --n3 & .b & #[.br .b] from .b at 1/4
 reverse (perp --n1 through .sr) (moving .b) (--n1 & .pn mountain) (--n3 & .pn3 mountain) as --neck
-.pt = free on --n2 & #[.sl .d] from .d at 1/4
-.pt4 = free on --n4 & #[.bl .d] from .d at 1/4
+.pt = free on --n2 & .d & #[.sl .d] from .d at 1/4
+.pt4 = free on --n4 & .d & #[.bl .d] from .d at 1/4
 reverse (perp --n2 through .sr) (moving .d) (--n2 & .pt mountain) (--n4 & .pt4 mountain) as --tail
 :::
 
@@ -197,8 +197,8 @@ layers and the six beside them, once on each side of the leg. Without more
 items the statement stops with `the tip opens at 3 places`.
 
 Two more items choose. `--n1` has more than one piece by now;
-`--n1 & #[.sr .b]` is the piece
-on the flap that holds `.sr` and `.b`, and `.pn` is a point on that piece.
+`--n1 & .b & #[.sr .b]` is the piece
+that starts at `.b` on the flap that holds `.sr` and `.b`, and `.pn` is a point on that piece.
 `.pn3` is a point on the piece of `--n3`, the other narrowing crease of the
 same leg, on the flap that holds `.br` and `.b`. Each opening leaves the two
 pieces with its own pair of letters. `(--n1 & .pn mountain)` rules out one

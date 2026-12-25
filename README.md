@@ -80,14 +80,14 @@ fold (map --[.e3 .b] onto --mid)
 fold (map --[.e4 .d] onto --mid)
      (moving .e4) (up to #[.e4 .d .o]) (mountain) as --n4
 
-.pn = free on --n1 & #[.sr .b] from .b at 1/4
-.pn3 = free on --n3 & #[.br .b] from .b at 1/4
+.pn = free on --n1 & .b & #[.sr .b] from .b at 1/4
+.pn3 = free on --n3 & .b & #[.br .b] from .b at 1/4
 reverse (perp --n1 through .sr) (moving .b)
         (--n1 & .pn mountain)
         (--n3 & .pn3 mountain) as --neck
 
-.pt = free on --n2 & #[.sl .d] from .d at 1/4
-.pt4 = free on --n4 & #[.bl .d] from .d at 1/4
+.pt = free on --n2 & .d & #[.sl .d] from .d at 1/4
+.pt4 = free on --n4 & .d & #[.bl .d] from .d at 1/4
 reverse (perp --n2 through .sr) (moving .d)
         (--n2 & .pt mountain)
         (--n4 & .pt4 mountain) as --tail

@@ -292,8 +292,8 @@ let test_flatten_staying_accepted () =
          "paper square\n\
           mark (map .a onto .d) as --h\n\
           mark (map .a onto .b) as --v\n\
-          flatten (--h & #[.b] mountain) (--v & #[.c]) (--h & #[.d] \
-          mountain) (--v & #[.a] mountain) (staying .a)\n")
+          flatten (--h & --bc mountain) (--v & --cd) (--h & --da \
+          mountain) (--v & --ab mountain) (staying .a)\n")
   in
   Alcotest.(check int) "vertex flatten with staying leaves 4 sector faces" 4
     (Array.length (Fold_state.faces fd.Eval.state))
@@ -330,8 +330,8 @@ let test_flatten_all_layers_ok () =
          "paper square\n\
           mark (map .a onto .d) as --h\n\
           mark (map .a onto .b) as --v\n\
-          flatten (--h & #[.b] mountain) (--v & #[.c]) (--h & #[.d] \
-          mountain) (--v & #[.a] mountain) (staying .c)\n")
+          flatten (--h & --bc mountain) (--v & --cd) (--h & --da \
+          mountain) (--v & --ab mountain) (staying .c)\n")
   in
   Alcotest.(check int) "vertex flatten leaves 4 sector faces" 4
     (Array.length (Fold_state.faces fd.Eval.state))
@@ -1517,8 +1517,8 @@ let test_new_flatten_no_at () =
     eval_src
       "mark (map .a onto .d) as --h\n\
        mark (map .a onto .b) as --v\n\
-       flatten (--h & #[.b] mountain) (--v & #[.c]) (--h & #[.d] \
-       mountain) (--v & #[.a] mountain) (staying .c)\n"
+       flatten (--h & --bc mountain) (--v & --cd) (--h & --da \
+       mountain) (--v & --ab mountain) (staying .c)\n"
   in
   Alcotest.(check int) "vertex flatten leaves 4 sector faces" 4
     (Array.length (Fold_state.faces fd.Eval.state))
@@ -1881,8 +1881,8 @@ let test_output_into_flatten_even () =
            "paper square\n\
             mark (map .a onto .d) as --h\n\
             mark (map .a onto .b) as --v\n\
-            flatten (--h & #[.b] mountain) (--v & #[.c]) (--h & #[.d] \
-            mountain) (--v & #[.a] mountain) (staying .c) into --h\n"))
+            flatten (--h & --bc mountain) (--v & --cd) (--h & --da \
+            mountain) (--v & --ab mountain) (staying .c) into --h\n"))
 
 (* ---- sorts: a name with -- holds a crease (spec names, "A name with two
    dashes holds a crease or a paper edge") ---- *)
