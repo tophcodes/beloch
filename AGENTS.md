@@ -94,8 +94,9 @@ messages, PR and issue bodies, and drafts of any of these shown in chat.
 Inside the devshell (`nix develop`, or direnv):
 
 - `check` builds the kernel and runs its suites, the bun suites of
-  `packages/render-2d`, `packages/runtime` and `packages/www`, the type
-  check (`tsc`) of `packages/render-2d` and `packages/runtime`, the script
+  `packages/render-2d`, `packages/runtime`, `packages/www` and
+  `packages/vscode`, the type check (`tsc`) of `packages/render-2d`,
+  `packages/runtime` and `packages/vscode`, the script
   tests (`bun test scripts`, which render every figure of the documents),
   the prose lint at level error and the check that every program states its credits
   (`openspec/specs/architecture/spec.md`, "Requirement: The repository's
