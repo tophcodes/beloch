@@ -14,6 +14,11 @@ is pushed.
   sheets pass through each other at that crease. It fails with `the fans do
   not fold flat together` where no other state is left
   ([#468](https://github.com/tophcodes/beloch/issues/468)).
+- A `flatten` finds the states in which two parts of the paper that move alike
+  and do not hang together change their order. A program that left the order
+  of such parts open now fails with `flatten is ambiguous`; the hint names
+  `over` items that pick a state where named points tell the states apart
+  ([#317](https://github.com/tophcodes/beloch/issues/317)).
 
 ## [0.6.0] - 2026-12-26
 

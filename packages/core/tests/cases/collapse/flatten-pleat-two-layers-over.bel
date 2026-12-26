@@ -1,0 +1,16 @@
+@author "Claude (Anthropic)"
+
+; The pleat of flatten-pleat-two-layers-ambiguous.bel, with one of its three
+; states named by the order of two faces.
+
+paper square
+fold (map --ab onto --cd) (moving .a) as --m
+.l = --m * --da
+.v = free on --m from .l at 1/2
+.p1 = free on --cd from .d at 1/8
+.p2 = free on --cd from .d at 1/2
+mark (through .v .p1) as --r1
+mark (through .v .p2) as --r2
+flatten (fan at .v (--r1 valley) (--r2 mountain)) (staying .l) (.a over .b)
+
+; assert steps = 2

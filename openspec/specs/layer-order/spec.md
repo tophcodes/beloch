@@ -35,13 +35,24 @@ Where a write finds several results, two results that order every overlapping pa
 - **THEN** the reverse fold returns that one state and reports no ambiguity
 
 ### Requirement: A verb gives the units of its fan's layer search
-The layer search of a fan SHALL order the units the verb gives. Two overlapping faces of one unit SHALL keep their side, exchanged where the unit turns over, except across the reversible creases of a `flatten` or a `sink`; the side of two faces of different units SHALL be open or fixed by a condition of the verb. `flatten` and `squash` SHALL give the pieces of one motion as units, the faces the fan leaves in place forming one piece. `sink` SHALL give the sunk point and the faces that stay as its two units, and SHALL fix the sides of the sunk point against the layers it goes between. `fold` SHALL give the faces that stay and each moved block as units, and a block placed on top of the model or under it SHALL fix its side against every face it lands on.
+The layer search of a fan SHALL order the units the verb gives. Two overlapping faces of one unit SHALL keep their side, exchanged where the unit turns over, except across the reversible creases of a `flatten` or a `sink`; the side of two faces of different units SHALL be open or fixed by a condition of the verb. `flatten` and `squash` SHALL give as units the parts of the moving paper that hang together: two moving faces belong to one unit when a path on the paper joins them without crossing a crease that changes. The faces the fan leaves in place SHALL form one unit. Two parts that move alike and do not hang together SHALL be two units. `sink` SHALL give the sunk point and the faces that stay as its two units, and SHALL fix the sides of the sunk point against the layers it goes between. `fold` SHALL give the faces that stay and each moved block as units, and a block placed on top of the model or under it SHALL fix its side against every face it lands on.
 
-The reversible creases of a `flatten` or a `sink` are folded creases that keep their angle inside a piece that turns over, and that end, inside the sheet, at a vertex of the statement or at the end of another reversible crease. The vertices of a `sink` are the points where its line crosses a crease. The side of two faces of the piece SHALL be open where every path between them inside the piece crosses a reversible crease.
+The reversible creases of a `flatten` or a `sink` are folded creases that keep their angle inside a unit that turns over, and that end, inside the sheet, at a vertex of the statement or at the end of another reversible crease. The vertices of a `sink` are the points where its line crosses a crease. The side of two faces of the unit SHALL be open where every path between them inside the unit crosses a reversible crease.
 
 #### Scenario: A flatten keeps a piece together
-- **WHEN** a `flatten` moves two overlapping faces by the same motion, and a path between them inside their piece crosses no reversible crease
+- **WHEN** a `flatten` moves two overlapping faces of one unit, and a path between them inside the unit crosses no reversible crease
 - **THEN** the two faces keep their side in the result, exchanged where the motion turns them over
+
+#### Scenario: Two strips that move alike
+- **GIVEN** a square folded in half along `--m`, and two rays through both layers from a point `.v` of `--m`
+- **WHEN** a `flatten` pleats the paper along the two rays, `(--r1 valley) (--r2 mountain)`, and names no order of the layers
+- **THEN** it fails with `flatten is ambiguous: 3 realizations`, since the strips of the two layers meet at `.v` alone
+- **AND** with `(.a over .b)` added one state is left
+
+#### Scenario: A point pulled out between two sheets
+- **GIVEN** the bird base with its pages turned and two of its points folded up as wings, a third point standing between them
+- **WHEN** a `flatten` opens the hinge at the foot of that point and turns the point out along a new crease, given the letter mountain
+- **THEN** one state is left, in which the point lies between the two sheets at the foot of the wing
 
 #### Scenario: An open sink of the preliminary base
 - **GIVEN** the preliminary base and a ring of creases around its closed point, a fan at each of the six points where the ring crosses a folded crease

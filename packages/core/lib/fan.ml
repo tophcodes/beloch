@@ -22,14 +22,18 @@ type t = {
 
 let geometry (f : t) = Lazy.force f.geometry
 
-(* [parted i j]: the faces [i] and [j] lie in different blocks of one piece
-   that turns over (spec layer-order, "A verb gives the units of its fan's
-   layer search"). The creases that part a piece stay folded inside it and
-   reach a vertex, directly or through other such creases that meet at a
-   point inside the sheet. At a point on the raw edge no crease depends on
-   the letters of the others, so none is reached there. *)
+(* [parted i j]: the fan leaves the side of the faces [i] and [j], which move
+   alike, to the search (spec layer-order, "A verb gives the units of its
+   fan's layer search"). They lie in different units: no path joins them
+   without crossing a crease that changes. Or they lie in one unit that turns
+   over, in different blocks of it. The creases that part a unit into blocks
+   stay folded inside it and reach a vertex, directly or through other such
+   creases that meet at a point inside the sheet. At a point on the raw edge
+   no crease depends on the letters of the others, so none is reached there.
+   The faces the fan leaves in place are one unit. *)
 let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
-    ~(piece : int array) ~(flips : bool array) ~(change : bool array) :
+    ~(piece : int array) ~(flips : bool array) ~(moved : bool array)
+    ~(change : bool array) :
     int -> int -> bool =
   let hinges = Fold_state.hinges g in
   let inner i =
@@ -65,25 +69,23 @@ let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
   let start, rest =
     List.partition (fun (_, ps) -> List.exists on_vertex ps) ends
   in
-  if start = [] then fun _ _ -> false
-  else
-    let parting = List.map fst (reach start rest) in
-    (* the least face each face is joined to across the hinges of [across] *)
-    let components across =
-      let label = Array.init (Array.length piece) Fun.id in
-      let rec find i = if label.(i) = i then i else find label.(i) in
-      List.iter
-        (fun i ->
-          let h = hinges.(i) in
-          let a = find h.Fold_state.fa and b = find h.Fold_state.fb in
-          label.(max a b) <- min a b)
-        across;
-      Array.init (Array.length piece) find
-    in
-    let joined = List.filter inner ids in
-    let whole = components joined in
-    let block = components (List.filter (fun i -> not (List.mem i parting)) joined) in
-    fun i j -> whole.(i) = whole.(j) && block.(i) <> block.(j)
+  let parting = List.map fst (reach start rest) in
+  (* the least face each face is joined to across the hinges of [across] *)
+  let components across =
+    let label = Array.init (Array.length piece) Fun.id in
+    let rec find i = if label.(i) = i then i else find label.(i) in
+    List.iter
+      (fun i ->
+        let h = hinges.(i) in
+        let a = find h.Fold_state.fa and b = find h.Fold_state.fb in
+        label.(max a b) <- min a b)
+      across;
+    Array.init (Array.length piece) find
+  in
+  let block =
+    components (List.filter (fun i -> inner i && not (List.mem i parting)) ids)
+  in
+  fun i j -> moved.(i) && block.(i) <> block.(j)
 
 (* The choices are enumerated whole, so the work doubles with every [Try]
    hinge; a fan in the corpus has a handful at most. A search that
@@ -211,8 +213,9 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
         old_hinges
     in
     let flips = Array.map (fun m -> Isometry.det_sign m < 0) motion in
+    let moved = Array.map (fun m -> not (Isometry.is_identity m)) motion in
     { piece; flips; letters; before = g;
-      parted = lazy (parted_faces g ~vertices ~piece ~flips ~change);
+      parted = lazy (parted_faces g ~vertices ~piece ~flips ~moved ~change);
       geometry =
         lazy
           (Fold_state.geometry ~base:(Fold_state.face_iso g root) ~faces
