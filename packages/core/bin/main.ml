@@ -166,14 +166,14 @@ let run_render args =
       | _ -> Unix.execv resolved (Array.of_list (render_bin :: args)))
 
 let run_fold ~parts file =
-  print_endline (Yojson.Safe.pretty_to_string (eval_bel_file ~parts file))
+  print_endline (Yojson.Safe.to_string (eval_bel_file ~parts file))
 
 (* `beloch fold --trace FILE`: the FOLD with every construction's candidates
    (docs/reference/FOLD.md, "The trace"). A program that fails still prints the file up
    to the failing statement, then the diagnostic, and exits 1. *)
 let run_fold_trace ~parts file =
   let json, failed = eval_bel_file_traced ~parts file in
-  print_endline (Yojson.Safe.pretty_to_string json);
+  print_endline (Yojson.Safe.to_string json);
   if failed then exit 1
 
 (* `beloch fold --watch FILE`: keeps one incremental `Session.t` across
@@ -191,7 +191,7 @@ let run_fold_watch ~parts file =
         try
           let folded = Session.eval session ~filename:file src in
           List.iter (print_warning src) folded.Eval.warnings;
-          print_string (Yojson.Safe.pretty_to_string (Fold_emit.to_json_folded ~parts ~program:(file, src) folded));
+          print_string (Yojson.Safe.to_string (Fold_emit.to_json_folded ~parts ~program:(file, src) folded));
           print_newline ();
           let n = Session.last_ran session in
           Printf.eprintf "[watch] refolded %s (%d statement%s recomputed)\n%!" file n
