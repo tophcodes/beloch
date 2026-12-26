@@ -16,6 +16,7 @@ type ray = {
   dir : Ast.mv_constraint;
   derived : bool;
   item : string;  (* the ray item as the program wrote it *)
+  at_item : Error.span;  (* where the program wrote it *)
   segs : Fold_state.crease_segment list;
       (* the segments the item names; empty for a construction and the
          derived crease *)
@@ -222,7 +223,7 @@ let rays_at (st : Fold_state.t) ~(fan : int) (v : Geom.point)
     | Ast.MConstruction _ -> "the construction ray"
   in
   let segs = match op with Segments (_, segs, _) -> segs | Line _ -> [] in
-  let mk cid far = { cid; fan; far; dir = r.Ast.fdir; derived = false; item; segs } in
+  let mk cid far = { cid; fan; far; dir = r.Ast.fdir; derived = false; item; at_item = r.Ast.fspan; segs } in
   let dedup rays =
     List.fold_left
       (fun acc (ry : ray) ->
@@ -390,7 +391,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     | false, false ->
         let cid = Lazy.force derived_cid in
         let d j k =
-          { cid; fan = j; far = verts.(k); dir = Ast.MvFree; derived = true; item = ""; segs = [] }
+          { cid; fan = j; far = verts.(k); dir = Ast.MvFree; derived = true; item = ""; at_item = span; segs = [] }
         in
         given.(0) <- given.(0) @ [ d 0 1 ];
         given.(1) <- given.(1) @ [ d 1 0 ];
@@ -500,8 +501,15 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
           in
           match List.filter (fun s -> on_ray s && through_p s) segs with
           | [] ->
-              Error.fail fans.(j).Ast.fan_span
-                (Printf.sprintf "%s passes through no point of the vertex" r.item)
+              Error.fail r.at_item
+                ~hint:
+                  "narrow it to the layer of the vertex with &, or give the ray as \
+                   a construction, which runs through every layer there"
+                (Printf.sprintf
+                   "%s passes through no point of the vertex: the vertex is the \
+                    paper point %s, and the crease crosses that place on another \
+                    layer"
+                   r.item (Resolve.point_str p))
           | s0 :: _ when fst s0.Fold_state.faces < 0 ->
               (* a mark that cuts no face: the statement scores it as it
                  scores a construction *)

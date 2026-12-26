@@ -354,6 +354,8 @@ the outward one meets the folded base only at `.c`
 square needs `toward`, since both candidates cross the paper
 ([[reference/model#fig-candidates|fig-candidates]]).
 
+Without `through .q` the crease is not determined, and
+`(map .p onto --d)` is an error, "a point folds onto a line in many ways".
 Errors of its own: `.p` and `.q` the same point, "…: .p and .q are the
 same point, so no fold exists"; the circle missing `--d`, "cannot fold .p
 onto --d through .q: out of reach". When `.p` lies on `--d` already, the

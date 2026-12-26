@@ -1,0 +1,11 @@
+@author "Claude (Anthropic)"
+
+; A point reaches a line along infinitely many creases, so the construction
+; needs a second condition.
+
+paper square
+
+mark (map --ab onto --cd) as --h
+fold (map .a onto --h)
+
+; expect error "a point folds onto a line in many ways"

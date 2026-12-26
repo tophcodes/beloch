@@ -159,7 +159,7 @@ let rec line_material (ctx : Ctx.ctx) (lo : Ast.line_operand) (la : Geom.line) :
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
       | Material (cid, _) -> of_segments (Fold_state.crease_segments !(ctx.state) cid)
-      | Bundle expr -> line_material ctx expr la
+      | Bundle expr -> Resolve.at_use cr expr (fun e -> line_material ctx e la)
       | Mark (cid, _) -> Fold_state.mark_material_segments !(ctx.state) cid
       | Edge _ -> Fold_state.line_material_segments !(ctx.state) la)
   | Ast.LSelect _ -> Fold_state.line_material_segments !(ctx.state) la

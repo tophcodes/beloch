@@ -393,6 +393,10 @@ prose_axiom:
       { prose $loc [ (AlThrough $2, $loc($2)); (AlThrough $3, $loc($3)) ] }
   | MAP point_operand ONTO point_operand
       { prose $loc [ (AlOnto (AoPoint $2, AoPoint $4), ($startpos($2), $endpos($4))) ] }
+  | MAP point_operand ONTO line_operand
+      { Error.fail
+          ~hint:"add a second condition: through .p, perp --m, or and .q onto --m"
+          $loc "a point folds onto a line in many ways" }
   | MAP point_operand ONTO line_operand PERP line_operand
       { prose $loc
           [ (AlOnto (AoPoint $2, AoLine $4), ($startpos($2), $endpos($4)));

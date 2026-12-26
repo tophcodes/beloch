@@ -37,6 +37,11 @@ is pushed.
 - A `flatten` of fans no longer fails where a construction in it narrows a
   marked crease with `&`
   ([#471](https://github.com/tophcodes/beloch/issues/471)).
+- Clearer error messages. A point mapped onto a line without a second
+  condition is named as such, where the parser said `syntax error`. An error in
+  a name bound with `=` is reported where the program uses the name. A ray that
+  misses the vertex of its fan, a free point that starts inside a piece and a
+  letter on a crease that a fold did not reuse say what to write instead.
 
 ## [0.6.0] - 2026-12-26
 

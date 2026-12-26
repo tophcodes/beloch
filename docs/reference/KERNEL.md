@@ -372,7 +372,7 @@ faces `Fan_paper.line_faces` gives, and where such a line runs along a crease
 that is already there and flat, the ray folds that crease; for the crease between two vertices,
 the faces the paper segment between them runs through. A ray whose named
 crease has no piece through the vertex's paper point fails with `<ray>
-passes through no point of the vertex`. The statement scores each ray
+passes through no point of the vertex` and the paper point of the vertex. The statement scores each ray
 from its vertex to its far point on the faces of its bundle. A face that
 holds the paper points of two vertices or more inside it is cut along all
 its rays at once (`Fold_state.subdivide_segments`), into the cells its
@@ -718,7 +718,7 @@ where it lies when no named point does.
 |---|---|
 | `reverse needs a tip folded along one spine; the moving material does not split into two halves` | |
 | `the tip opens at <n> places` | `add one letter, which keeps one opening: (--e & .q mountain) or …` |
-| `the letter names no hinge of the tip` | |
+| `the letter names no hinge of the tip` | where a fold ran along the named crease and scored its own there: `the fold along --<name> scored a crease of its own; write into --<name> in that fold` |
 | `reversing the tip would pierce layer <n>` | |
 | `reversing the tip would pierce another layer` | |
 

@@ -229,6 +229,22 @@ let rec unname (ctx : Ctx.ctx) (lo : Ast.line_operand) : Ast.line_operand =
   | Ast.LFilter (b, c, sp) -> Ast.LFilter (unname ctx b, c, sp)
   | Ast.LUnion _ | Ast.LSelect _ -> lo
 
+let span_of_line (lo : Ast.line_operand) : Error.span =
+  match lo with
+  | Ast.LNamed cr -> cr.Ast.cspan
+  | Ast.LFilter (_, _, s) | Ast.LUnion (_, s) | Ast.LSelect (_, s) -> s
+
+(* An error of the expression a name was bound to, reported where the program
+   uses the name: the expression is read at each use, on the state there. *)
+let at_use (cr : Ast.crease_ref) (expr : Ast.line_operand)
+    (read : Ast.line_operand -> 'a) : 'a =
+  try read expr
+  with Error.Beloch_error (_, msg, hint) ->
+    let start, _ = span_of_line expr in
+    Error.fail ?hint cr.Ast.cspan
+      (Printf.sprintf "%s, read for --%s of line %d" msg cr.Ast.cname
+         start.Lexing.pos_lnum)
+
 (* resolve a point operand to its material PAPER coordinate, a line operand to
    its TABLE-space line (fold axes align current table positions). The meet
    is the exception: it is a material read, so its operands resolve to sets
@@ -242,7 +258,7 @@ and resolve_line (ctx : Ctx.ctx) (lo : Ast.line_operand) : Geom.line =
   match lo with
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
-      | Bundle expr -> resolve_line ctx expr
+      | Bundle expr -> at_use cr expr (resolve_line ctx)
       | cv -> materialize_crease ctx ~name:cr.Ast.cname cr.Ast.cspan cv)
   | (Ast.LFilter _ | Ast.LUnion _) as b ->
       let s = coerce_one_segment ctx b in
@@ -253,7 +269,7 @@ and resolve_paper_line (ctx : Ctx.ctx) (lo : Ast.line_operand) :
   match lo with
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
-      | Bundle expr -> resolve_paper_line ctx expr
+      | Bundle expr -> at_use cr expr (resolve_paper_line ctx)
       | cv -> paper_line_of_crease ctx ~name:cr.Ast.cname cr.Ast.cspan cv)
   | (Ast.LFilter _ | Ast.LUnion _) as b ->
       let s = coerce_one_segment ctx b in
@@ -422,7 +438,15 @@ and select_cand (ctx : Ctx.ctx) (sels : Ast.selector list) (span : Error.span) :
   with
   | [ c ] -> c
   | [] ->
-      Error.fail span
+      let hint =
+        match sels with
+        | [ Ast.SelPoint p; Ast.SelPoint q ] ->
+            Some
+              (Printf.sprintf "score the line with mark (through %s %s)"
+                 (fstr (Ast.FlapPoint p)) (fstr (Ast.FlapPoint q)))
+        | _ -> None
+      in
+      Error.fail ?hint span
         (Printf.sprintf "no crease or edge is incident to all of %s"
            (selstr sels))
   | many ->
@@ -520,7 +544,7 @@ and meet_pieces (ctx : Ctx.ctx) (lo : Ast.line_operand) : meet_piece list =
   match lo with
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
-      | Bundle expr -> meet_pieces ctx expr
+      | Bundle expr -> at_use cr expr (meet_pieces ctx)
       | Edge (_, line) -> [ Whole line ]
       | Mark (cid, _) ->
           List.map
@@ -543,10 +567,6 @@ and meet_pieces (ctx : Ctx.ctx) (lo : Ast.line_operand) : meet_piece list =
       match pm with
       | None -> [ Whole pl ]
       | Some chords -> List.map (fun (a, b) -> Seg (a, b)) chords)
-and span_of_line (lo : Ast.line_operand) : Error.span =
-  match lo with
-  | Ast.LNamed cr -> cr.Ast.cspan
-  | Ast.LFilter (_, _, s) | Ast.LUnion (_, s) | Ast.LSelect (_, s) -> s
 (* What a line operand names, with [split] saying what a filter keeps or
    drops: the pieces of a crease, its segments, or the halves of its pieces
    at a point. A filter's selector can cut a marked crease, which renumbers
@@ -562,7 +582,7 @@ and bundle_by :
   match lo with
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
-      | Bundle expr -> bundle_by ctx ~split ~piece expr
+      | Bundle expr -> at_use cr expr (bundle_by ctx ~split ~piece)
       | Edge (_, line) ->
           (None, split (Fold_state.edge_boundary_segments !(ctx.state) line))
       | _ ->

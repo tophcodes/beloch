@@ -89,7 +89,7 @@ let eval_free_point (ctx : Ctx.ctx) (n : string) (line : Ast.line_operand)
     match line with
     | Ast.LNamed cr -> (
         match lookup_crease ctx cr with
-        | Bundle expr -> Resolve.resolve_paper_line ctx expr
+        | Bundle expr -> Resolve.at_use cr expr (Resolve.resolve_paper_line ctx)
         | cv -> Resolve.paper_line_of_crease ctx ~name:cr.Ast.cname cr.Ast.cspan cv)
     | _ -> Resolve.resolve_paper_line ctx line
   in
@@ -109,7 +109,12 @@ let eval_free_point (ctx : Ctx.ctx) (n : string) (line : Ast.line_operand)
   let e0, e1 =
     if Geom.point_equal ax p0raw then (p0raw, p1raw)
     else if Geom.point_equal ax p1raw then (p1raw, p0raw)
-    else Error.fail span "the anchor is not an endpoint of the line's material"
+    else
+      Error.fail
+        ~hint:
+          (Printf.sprintf "start from an end of the material, %s or %s"
+             (Resolve.point_str p0raw) (Resolve.point_str p1raw))
+        span "the anchor is not an endpoint of the line's material"
   in
   let tv, dq =
     match pos with

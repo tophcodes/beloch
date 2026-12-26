@@ -43,6 +43,7 @@ in angle brackets stands for what the program wrote in that place.
 | `syntax error` | |
 | `unexpected character "<c>"` | |
 | `a bare [ opens no read` | `a meet is .[--l --m], a join --[.p .q], a flap #[.p .q]` |
+| `a point folds onto a line in many ways` | `add a second condition: through .p, perp --m, or and .q onto --m` |
 | `a text runs to its closing quote on the same line; \" and \\ are its only escapes` | |
 
 The parser reports the place where it stopped, and the grammar it holds
@@ -148,14 +149,29 @@ mark (perp --bc through .m) as --h    ; through both layers
 | `<bundle> is ambiguous: <n> segments match` | `add a selector` |
 | `--<name> is a bundle, not a single crease` | `restrict it with & or \` |
 | `--<name> is no longer straight after folding` | `narrow it to one piece with &, e.g. --<name> & .p` |
-| `no crease or edge is incident to all of (<points>)` | |
+| `no crease or edge is incident to all of (<points>)` | with two points: `score the line with mark (through <p> <q>)` |
+| `the anchor is not an endpoint of the line's material` | `start from an end of the material, <p> or <q>` |
 | `--[…] is ambiguous: <n> creases/edges match <points>` | `add a constraint` |
 
 Where a slot wants one line, as the axis of a write, a filter must leave
 one piece. The name a `flatten` binds to several creases needs a filter,
 and so does a crease a fold has bent ([[reference/beloch-operands#filters]]). The join
 `--[…]` is the one crease or edge through its points
-([[reference/beloch-operands#lines]]).
+([[reference/beloch-operands#lines]]). A free point starts at an end of the
+piece it lies on.
+
+A name bound with `=` stands for its expression, and each statement that uses
+the name reads the expression again. An error in it is reported at the use, and
+the message ends with `, read for --<name> of line <n>`, the line of the
+binding:
+
+```{.bel .frag prelude=diagonals}
+.n = free on --bc from .b at 1/4
+--e = --[.a .n]
+mark (perp --e through .c)
+
+; expect error "read for --e of line"
+```
 
 ```{.bel .frag prelude=diagonals}
 mark (map .a onto .b) as --m

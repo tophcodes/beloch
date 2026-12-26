@@ -702,18 +702,47 @@ let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
             hs;
           !found
         in
-        (List.concat_map idx segs, (if letter = Ast.MvValley then Fold_state.V else Fold_state.M), sp))
+        (lo, List.concat_map idx segs, (if letter = Ast.MvValley then Fold_state.V else Fold_state.M), sp))
       rs.Ast.rletters
   in
   let move_side, tip = Resolve.tip_faces ctx axis ~anchor ?side span in
   let st = !(ctx.state) and inside = not rs.Ast.outside in
   let hs = Fold_state.hinges st in
   let in_tip i = tip.(hs.(i).Fold_state.fa) && tip.(hs.(i).Fold_state.fb) in
+  (* a letter on a crease that a fold ran along without folding it: the hinges
+     there belong to the crease of that fold *)
+  let own_crease lo =
+    let along l i =
+      let ta, tb = Fold_state.hinge_table_segment st i in
+      in_tip i
+      && Num.sign hs.(i).Fold_state.angle <> 0
+      && Geom.side_of_line l ta = 0
+      && Geom.side_of_line l tb = 0
+    in
+    let rec crease = function
+      | Ast.LNamed cr -> (
+          match lookup_crease ctx cr with
+          | Bundle expr -> crease expr
+          | Material (_, l) | Mark (_, l) -> Some (cr.Ast.cname, l)
+          | Edge _ -> None)
+      | Ast.LFilter (b, _, _) -> crease b
+      | _ -> None
+    in
+    match crease lo with
+    | Some (n, l) when List.exists (along l) (List.init (Array.length hs) Fun.id) ->
+        Some
+          (Printf.sprintf
+             "the fold along --%s scored a crease of its own; write into --%s in \
+              that fold" n n)
+    | _ -> None
+  in
   let letters =
     List.map
-      (fun (ids, l, sp) ->
+      (fun (lo, ids, l, sp) ->
         match List.filter in_tip ids with
-        | [] -> Error.fail sp "the letter names no hinge of the tip"
+        | [] ->
+            Error.fail ?hint:(own_crease lo) sp
+              "the letter names no hinge of the tip"
         | ids -> (ids, l))
       letters
   in

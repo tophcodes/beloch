@@ -54,6 +54,11 @@ val paper_line_of_crease :
     the crease's marks, plus those marks' paper chords ([None] for a
     constructed line / boundary reference with no marks). *)
 
+val at_use :
+  Ast.crease_ref -> Ast.line_operand -> (Ast.line_operand -> 'a) -> 'a
+(** Read the expression a name was bound to with [=]. An error in it is
+    reported where the program uses the name, with the line of the binding. *)
+
 val point_str : Geom.point -> string
 (** A point as the evaluator prints it: "(x, y)", exact where rational. *)
 

@@ -312,6 +312,9 @@ let flatten (items : raw_item list) (out : output) (span : Error.span) : stmt =
             ~hint:"name the part that stays with (staying .p), or fold the layers \
                    under a fan's vertex with (up to <flap>) in the fan"
             sp "flatten takes no (on) item"
+      | RiPlace (_, _, sp) as it ->
+          Error.fail ~hint:"order two layers with (.p over .q)" sp
+            (Printf.sprintf "flatten takes no (%s) item" (head_of it))
       | RiSelection (_, sp) ->
           Error.fail
             ~hint:"name the side of the emergent ray with (emergent beside .p), or give letters"

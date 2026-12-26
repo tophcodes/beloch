@@ -1,0 +1,13 @@
+@author "Claude (Anthropic)"
+
+; --e is read where the last statement uses it, so the error stands there and names the
+; line of the binding. No crease runs through .a and .n.
+
+paper square
+
+mark (through .a .c) as --ac
+.n = free on --bc from .b at 1/4
+--e = --[.a .n]
+mark (perp --e through .c)
+
+; expect error "read for --e of line 10"
