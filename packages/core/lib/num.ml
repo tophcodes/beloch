@@ -319,16 +319,14 @@ let make (poly : Poly.t) (lo : Q.t) (hi : Q.t) : t =
    every operation. Folding produces degree 9 (an axiom-7 crease on points
    of a cubic field) and degree 12 (a cubic over the crane's quartic field).
 
-   Known ceiling: bench/bench_field.ml finds Field faster than qqbar at
-   every degree from 2 to 12 for every operation it times except a single
-   inverse and the sign, which qqbar reads off the minimal polynomial and
-   the enclosure it stores. A Field addition or multiplication costs under
-   20 µs at each of those degrees, where qqbar's costs 15 µs at degree 2
-   and 0.1 to 0.3 s at degree 12, and a chain of inverses runs 6 to 19
-   times faster although its coordinates grow to thousands of bits. Above
-   12 nothing is measured. No program in the corpus produces a value above
-   degree 9, so degrees 10 to 12 rest on the benchmark and on the tests of
-   composite degrees in tests/test_num.ml alone. *)
+   Known ceiling: bench/bench_field.ml times Field against qqbar at every
+   degree from 2 to 12 (spec architecture, "The degree cap follows a
+   measurement"). It finds Field faster for every operation it times
+   except a single inverse and the sign, which qqbar reads off the minimal
+   polynomial and the enclosure it stores. Above 12 nothing is measured. No
+   program in the corpus produces a value above degree 9, so degrees 10 to
+   12 rest on the benchmark and on the tests of composite degrees in
+   tests/test_num.ml alone. *)
 let field_degree_cap = 12
 
 (* Upgrade an irrational Qq of degree ≤ [field_degree_cap] to the Field fast
@@ -705,8 +703,9 @@ let real_roots (coeffs : t array) : t list =
       !acc
     in
     (* FLINT 3.6 fast path: _[qqbar_roots_poly_squarefree ]solves degree <= 3
-       coefficient-field cubics (axiom 6/7) in ~ms instead of the [Mpoly]
-       elimination's ~28s. The primitive requires P squarefree:
+       coefficient-field cubics (axiom 6/7) without the [Mpoly] elimination,
+       whose cost bench/bench_real_roots.ml measures. The primitive requires
+       P squarefree:
        for degree <= 3 that's exactly "discriminant nonzero", checked exactly
        in qqbar, and its own degree/bits limits reject fields it can't
        handle (returns None instantly). Every candidate is re-verified with
@@ -939,8 +938,7 @@ let real_roots (coeffs : t array) : t list =
       (* R is a ℚ-superset: every true root of P is among R's roots. Get the
          candidates exactly from FLINT and keep those where P evaluates to
          exactly zero in qqbar: no separation bound, no H(Y) construction,
-         no interval refinement (the former certify pipeline's [Mpoly] Laplace
-         resultants were the measured 48s/900s wall). [coeffs_qq] and
+         no interval refinement. [coeffs_qq] and
          [eval_p] are defined above, shared with [flint_first]. *)
       (* FLINT handles the non-squarefree superset R directly; the naive
          ℚ-gcd squarefree pass on a fat deg-81 R was a measured wall. Repeated

@@ -62,8 +62,9 @@ let merge_generators (coeffs : Qqbar.t array) : (Poly.t * Poly.t array) option =
    corrupt the interpolation. That leading coefficient has at most ([len] coords−1)
    roots, so enough good integer samples always exist.
 
-   ~10× faster than the equivalent general multivariate resultant, which pays a
-   symbolic multivariate Lagrange interpolation. The result may differ from that
+   The equivalent general multivariate resultant pays a symbolic multivariate
+   Lagrange interpolation; bench/bench_real_roots.ml times this one. The
+   result may differ from that
    path by a nonzero constant/sign (resultant argument order), which does not
    change the root set the caller extracts and exact-filters. *)
 let resultant_superset ~(coords : Poly.t array) ~(mu : Poly.t) : Poly.t =
