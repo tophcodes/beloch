@@ -98,9 +98,11 @@ function groups(tokens: Token[], output = false): { head: Token[]; parts: Token[
   return { head, parts };
 }
 
-/** A trailing comment keeps its column while the code leaves room for it. */
+/** A trailing comment keeps its column while the code leaves room for it and
+ *  the column is within the width. */
 function withComment(line: string, comment: Token): string {
-  return line.padEnd(Math.max(comment.column, line.length + 1)) + comment.text;
+  const column = comment.column <= WIDTH ? comment.column : 0;
+  return line.padEnd(Math.max(column, line.length + 1)) + comment.text;
 }
 
 /** One group from `column` on, a long fan or `align` with one part per line. */
@@ -145,12 +147,78 @@ function starts(tokens: Token[], i: number): boolean {
   return tokens[i + 1]?.text === "=";
 }
 
+/** What stands on lines of its own: a statement, a brace or a comment. */
+type Entry = {
+  lines: string[];
+  /** `lead` belongs to the statement after it: a comment or an annotation */
+  kind: "write" | "bind" | "lead" | "paper" | "open" | "close" | "other";
+  tokens: Token[];
+  /** a blank line stands before it */
+  blank: boolean;
+};
+
+const kindOf = (first: string, second?: string): Entry["kind"] => {
+  if (VERBS.has(first) || first === "apply" || first.startsWith("$")) return "write";
+  if (first.startsWith("@")) return "lead";
+  if (first === "paper") return "paper";
+  return second === "=" ? "bind" : "other";
+};
+
+/** Sets the blank lines that open a section: after `paper`, around a
+ *  definition and a write of several lines, between marks and folds, after two
+ *  or more writes of one verb, and before the bindings a write uses. `flip` opens none. A blank line the author set
+ *  in the same place serves instead. */
+function openSections(entries: Entry[]): void {
+  let last = -1; // the write, brace or `paper` before this one
+  let verb: string | undefined;
+  let run = 0; // how many writes of `verb` stand in a row
+  let apart = false; // whether the next write starts a section in any case
+  entries.forEach((e, j) => {
+    if (e.kind === "close") {
+      [last, verb, apart] = [j, undefined, true];
+      return;
+    }
+    if (e.kind === "paper") {
+      if (entries[j + 1] && entries[j + 1].kind !== "close") entries[j + 1].blank = true;
+      [last, verb, apart] = [j, undefined, false];
+      return;
+    }
+    if (e.kind !== "write" && e.kind !== "open") return;
+
+    const first = e.tokens[0].text;
+    const name = first.startsWith("$") ? "apply" : first;
+    // the bindings this write uses, directly or through one another
+    const used = new Set(e.tokens.map((t) => t.text));
+    let start = j;
+    for (let k = j - 1; k > last; k--) {
+      const { kind, tokens } = entries[k];
+      if (kind !== "bind" || !used.has(tokens[0].text)) continue;
+      tokens.forEach((t) => used.add(t.text));
+      start = k;
+    }
+    const several = e.lines.length > 1;
+    const changes =
+      verb !== undefined && verb !== name && (run > 1 || verb === "mark" || name === "mark");
+    if (last >= 0 && name !== "flip" && (apart || several || changes || start < j || e.kind === "open")) {
+      while (start - 1 > last && entries[start - 1].kind === "lead") start--;
+      const set = entries.slice(last + 1, j + 1).some((x) => x.blank);
+      if (!set && entries[last].kind !== "open") entries[start].blank = true;
+    }
+    last = j;
+    if (e.kind === "open") [verb, apart] = [undefined, false];
+    else if (name !== "flip") {
+      run = verb === name ? run + 1 : 1;
+      [verb, apart] = [name, several];
+    }
+  });
+}
+
 /** `source` formatted, or null where it cannot be: a character no token
  *  starts with, or brackets that do not close. */
 export function format(source: string): string | null {
   const tokens = tokenize(source);
   if (!tokens) return null;
-  const out: string[] = [];
+  const entries: Entry[] = [];
   let level = 0;
   let i = 0;
   while (i < tokens.length) {
@@ -160,14 +228,16 @@ export function format(source: string): string | null {
     if (level < 0) return null;
     const indent = "  ".repeat(level);
 
-    if (isComment(first) && first.breaks === 0 && out.length > 0) {
-      out.push(withComment(out.pop()!, first));
+    if (isComment(first) && first.breaks === 0 && entries.length > 0) {
+      const { lines } = entries[entries.length - 1];
+      lines.push(withComment(lines.pop()!, first));
       i++;
       continue;
     }
-    if (first.breaks > 1 && out.length > 0 && previous !== "{" && first.text !== "}") out.push("");
+    const blank = first.breaks > 1 && entries.length > 0 && previous !== "{" && first.text !== "}";
     if (isComment(first) || first.text === "}") {
-      out.push(indent + first.text);
+      const kind = isComment(first) ? "lead" : "close";
+      entries.push({ lines: [indent + first.text], kind, tokens: [first], blank });
       i++;
       continue;
     }
@@ -204,11 +274,15 @@ export function format(source: string): string | null {
     const statement = tokens.slice(i, end);
     const laid = layStatement(statement, indent);
     if (!laid) return null;
-    out.push(...laid);
-    if (block && tokens[end - 1].text === "{") level++;
+    const opens = block && tokens[end - 1].text === "{";
+    const kind = opens ? "open" : kindOf(first.text, statement[1]?.text);
+    entries.push({ lines: laid, kind, tokens: statement, blank });
+    if (opens) level++;
     i = end;
   }
   if (level !== 0) return null;
+  openSections(entries);
+  const out = entries.flatMap((e) => (e.blank ? ["", ...e.lines] : e.lines));
   const result = out.map((l) => l.trimEnd()).join("\n") + (out.length > 0 ? "\n" : "");
   const after = tokenize(result);
   return after && signature(after) === signature(tokens) ? result : null;

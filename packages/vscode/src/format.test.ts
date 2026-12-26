@@ -40,20 +40,48 @@ test("equals signs are not aligned", () => {
   expect(format(".p1  = --a * --b\n.p14 = --c * --d")).toBe(".p1 = --a * --b\n.p14 = --c * --d\n");
 });
 
-test("one blank line at most, and none added", () => {
+test("one blank line at most, and the author's stay", () => {
   expect(format("\n\npaper square\n\n\n\nflip\nflip")).toBe("paper square\n\nflip\nflip\n");
 });
 
 test("comments stay, a trailing one in its column where there is room", () => {
   const source = lines("; head", "flip      ; turn", "fold (map .a onto .b) ; first", "      ; between", "     (moving .a)");
   expect(format(source)).toBe(
-    lines("; head", "flip      ; turn", "fold (map .a onto .b) ; first", "     ; between", "     (moving .a)"),
+    lines("; head", "flip      ; turn", "", "fold (map .a onto .b) ; first", "     ; between", "     (moving .a)"),
   );
 });
 
 test("bodies are indented, calls and shadows are tight", () => {
   expect(format("def f (--s .o) { .x = --s*--[.o .b] flip }\n$t = apply f (--a .b)\nexport {.x !  .y as .z} $t")).toBe(
-    lines("def f(--s .o) {", "  .x = --s * --[.o .b]", "  flip", "}", "$t = apply f(--a .b)", "export { .x! .y as .z } $t"),
+    lines("def f(--s .o) {", "  .x = --s * --[.o .b]", "  flip", "}", "", "$t = apply f(--a .b)", "export { .x! .y as .z } $t"),
+  );
+});
+
+test("a fold after marks opens a section, a flip does not", () => {
+  expect(format("paper square\nmark (map .a onto .c)\nflip\nmark (map .b onto .d)\nflip\nfold (map .a onto .c)")).toBe(
+    lines("paper square", "", "mark (map .a onto .c)", "flip", "mark (map .b onto .d)", "flip", "", "fold (map .a onto .c)"),
+  );
+});
+
+test("a verb that changes opens a section only after two of the same", () => {
+  const [a, b] = ["fold (map .a onto .c)", "squash (--v onto --d)"];
+  expect(format([a, b, a, b].join("\n"))).toBe(lines(a, b, a, b));
+  expect(format([a, a, b].join("\n"))).toBe(lines(a, a, "", b));
+});
+
+test("bindings stand with the write that uses them, else with the write before", () => {
+  expect(
+    format("fold (map .a onto .c) as --l\n.p = --l * --ab\n; the head\n.q = --l * --cd\n.r = --l * --[.q .a]\nfold (through .r .b)"),
+  ).toBe(
+    lines(
+      "fold (map .a onto .c) as --l",
+      ".p = --l * --ab",
+      "",
+      "; the head",
+      ".q = --l * --cd",
+      ".r = --l * --[.q .a]",
+      "fold (through .r .b)",
+    ),
   );
 });
 

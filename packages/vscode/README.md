@@ -26,8 +26,12 @@ split into tokens and closed brackets.
   line per item, each under the verb's first parenthesis, and its `as` or
   `into` on a line of its own.
 - Bodies are indented by two spaces. Equals signs are not aligned.
-- Blank lines stay where the author put them, at most one in a row.
-- A trailing comment keeps its column while the code leaves room for it.
+- A blank line opens a section: after `paper`, around a definition and a write
+  of several lines, between marks and folds, after two or more writes of one
+  verb, and before the bindings the next write uses. A `flip` opens none.
+- Blank lines the author adds stay, at most one in a row.
+- A trailing comment keeps its column while the code leaves room for it and the
+  column is at most 100.
 - A comment inside an item's parentheses keeps the whole file as it is.
 
 ## Development
