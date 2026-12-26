@@ -39,6 +39,8 @@ else
 fi
 step "bun test packages/render-2d" bun_suite render-2d
 step "tsc packages/render-2d" bun_typecheck render-2d
+step "bun test packages/simulation" bun_suite simulation
+step "tsc packages/simulation" bun_typecheck simulation
 step "bun test packages/runtime" bun_suite runtime
 step "tsc packages/runtime" bun_typecheck runtime
 step "bun test packages/www" bun_suite www

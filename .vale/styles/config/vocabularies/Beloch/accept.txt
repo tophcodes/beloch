@@ -158,6 +158,7 @@ dogfoods
 Dogfoods
 draggable
 Draggable
+Delaunay
 drawable
 eGami
 eigenvector's
@@ -526,3 +527,6 @@ Zenodo
 Spalier
 Randlett
 unreviewed
+Seigaiha
+Asanoha
+Shippo
