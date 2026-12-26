@@ -330,9 +330,9 @@ four fans.
 ### Fans
 
 `Flatten_fans.run` folds a `flatten` of fan items (spec `multifold`, "flatten
-folds several fans in one motion"). It cuts every crease a ray item names into
-the paper first,
-then resolves each ray item to a line: a line operand to its material
+folds several fans in one motion"). It first cuts every crease a ray item names
+into the paper, and every crease that `&` narrows inside a construction, since
+each cut renumbers the faces. It then resolves each ray item to a line: a line operand to its material
 segments, a construction to the line `Axiom.select` keeps, under a fresh
 crease id. A fan with `at` has its table vertex at the table position of
 that point and its paper vertex at the point; a fan without it, at the one

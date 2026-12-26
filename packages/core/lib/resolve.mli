@@ -79,6 +79,10 @@ val halves_at :
     "A ray of a fan item is a line or a construction"). A segment with the
     point inside it occurs once per half. *)
 
+val cut_filtered : Ctx.ctx -> Ast.construction -> unit
+(** Cut every marked crease that a filter in the construction reads. A cut
+    renumbers the faces, so a statement that keeps face numbers cuts first. *)
+
 val resolve_flap_cluster : Ctx.ctx -> Ast.flap_arg -> Error.span -> int list
 (** Resolve a flap operand to its unique current flap: a coplanar cluster of
     faces (spec folded-state, "A flap is a set of faces joined flat": two

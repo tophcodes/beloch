@@ -280,7 +280,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         (fun (r : Ast.fan_ray) ->
           match r.Ast.fray with
           | Ast.MLine lo -> cut_named ctx (Resolve.unname ctx lo)
-          | _ -> ())
+          | Ast.MConstruction c -> Resolve.cut_filtered ctx c)
         f.Ast.fan_rays)
     items;
   let item_ops = Array.map (fun f -> List.map (operand_of ctx) f.Ast.fan_rays) items in

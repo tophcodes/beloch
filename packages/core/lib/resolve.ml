@@ -642,6 +642,39 @@ let halves_at (ctx : Ctx.ctx) (lo : Ast.line_operand) (v : Geom.point) :
   |> snd
   |> List.map (fun ((half : Fold_state.piece), s) -> (s, half.Fold_state.whole))
 
+let cut_filtered (ctx : Ctx.ctx) (c : Ast.construction) : unit =
+  let rec line ~filtered = function
+    | Ast.LNamed cr -> (
+        match lookup_crease ctx cr with
+        | Bundle expr -> line ~filtered expr
+        | Mark _ when filtered -> ignore (material_cid ctx cr)
+        | _ -> ())
+    | Ast.LFilter (b, (Ast.Keep s | Ast.Drop s), _) ->
+        line ~filtered:true b;
+        selector s
+    | Ast.LUnion (los, _) -> List.iter (line ~filtered:true) los
+    | Ast.LSelect (sels, _) -> List.iter selector sels
+  and point = function
+    | Ast.PNamed _ -> ()
+    | Ast.PSelect (los, _) -> List.iter (line ~filtered:false) los
+  and selector = function
+    | Ast.SelPoint p -> point p
+    | Ast.SelLine l -> line ~filtered:false l
+    | Ast.SelFlap (Ast.FByPoints (ps, _)) -> List.iter point ps
+  in
+  let obj = function
+    | Ast.AoPoint p -> point p
+    | Ast.AoLine l -> line ~filtered:false l
+  in
+  List.iter
+    (fun (a : Ast.alignment) ->
+      match a.Ast.al_kind with
+      | Ast.AlOnto (x, y) -> obj x; obj y
+      | Ast.AlThrough p -> point p
+      | Ast.AlPerp l -> line ~filtered:false l)
+    c.Ast.c_alignments;
+  Option.iter (line ~filtered:false) c.Ast.c_heading
+
 let table_of (ctx : Ctx.ctx) (po : Ast.point_operand) : Geom.point =
   Fold_state.table_position !(ctx.state) (resolve_point ctx po)
 

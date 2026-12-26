@@ -34,6 +34,9 @@ is pushed.
   along a flat crease. They failed with `no crease lands on the paper` or
   `the fans do not fold flat together`
   ([#470](https://github.com/tophcodes/beloch/issues/470)).
+- A `flatten` of fans no longer fails where a construction in it narrows a
+  marked crease with `&`
+  ([#471](https://github.com/tophcodes/beloch/issues/471)).
 
 ## [0.6.0] - 2026-12-26
 
