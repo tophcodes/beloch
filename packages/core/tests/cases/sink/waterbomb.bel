@@ -4,6 +4,7 @@
 ; on the left.
 
 paper square
+
 .mbc = free on --bc from .b
 .mda = free on --da from .d
 .mab = free on --ab from .a
@@ -12,8 +13,15 @@ mark (through .b .d) as --bd
 mark (map --ab onto --cd) as --h
 .o = --ac * --bd
 .m = free on --ac from .a at 3/8
-flatten (--ac & .a valley) (--ac & .c valley) (--bd & .b valley) (--bd & .d valley)
-  (--h & --bc mountain) (--h & --da mountain) (staying .a .b)   ; waterbomb base
+
+flatten (--ac & .a valley)
+        (--ac & .c valley)
+        (--bd & .b valley)
+        (--bd & .d valley)
+        (--h & --bc mountain)
+        (--h & --da mountain)
+        (staying .a .b)                                         ; waterbomb base
+
 mark (through .mab .o) as --mid
 
 sink (perp --mid through .m) (moving .o) (over .mbc) (under .mda) as --s

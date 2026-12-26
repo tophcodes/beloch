@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square 2
+
 .p = free on --ab from .a by 3/2
 .q = free on --ab from .a by 0.5
 .r = free on --bc from .b at 1/4

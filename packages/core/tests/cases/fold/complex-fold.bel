@@ -4,6 +4,7 @@ paper square
 
 mark (through .a .b) as --b
 mark (map .b onto .a) as --v
+
 .mid = --b * --v
 fold (map .mid onto .d) (moving .mid)
 

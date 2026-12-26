@@ -15,7 +15,9 @@
 paper square
 
 mark (map --ab onto --cd) as --h            ; step 1: crease the horizontal half
+
 fold (map .a onto .b) as --spine            ; step 2: left half over the right
+
 mark (map --spine onto --bc) as --v         ; step 3: crease the vertical half
 
 ; steps 4 and 5 crease the diagonals of the bottom square of the
@@ -44,9 +46,12 @@ mark (map .s0 onto .q) as --m               ; steps 6 to 8
 ; in both. `(staying .q .rf)` keeps the triangle under the step 1 crease,
 ; named by the front layer's corners on its two bounding rays.
 .o = (--d1 & .r) * --d2
-flatten (fan (--d1 & .s0 mountain) (--d1 & --h mountain)
-             (--d2 & --ab mountain) (--d2 & .q mountain)
-             (--m & --spine valley) (--m \ --spine valley)
+flatten (fan (--d1 & .s0 mountain)
+             (--d1 & --h mountain)
+             (--d2 & --ab mountain)
+             (--d2 & .q mountain)
+             (--m & --spine valley)
+             (--m \ --spine valley)
              (up to #[.b]))
         (staying .q .rf)                                                   ; step 9
 
@@ -97,6 +102,7 @@ fold (map .r onto .mm) (up to #[.r .mm .o]) (under #[.mr .o .pbr]) as --s13r  ; 
 .kl = free on --h from .rf at 5/8           ; on --h, at the foot of --s13l
 .kr = free on --h from .rf at 7/8           ; on --h, at the foot of --s13r
 mark (map .e onto .mm) as --c14             ; step 14
+
 .cl = --c14 * (--s13l & .kl)
 .cr = --c14 * (--s13r & .kr)
 mark (through .cl .mm) (between .cl .mm) as --t15l    ; step 15, left
@@ -136,22 +142,38 @@ mark (through .cr .e) (between .cr .e) as --u15r      ; step 15, right
 ; on the side that was tucked in at step 13, and --s13 opens between --c14
 ; and --s12. One letter tells the state from its mirror image, in which .e
 ; goes behind the body.
-flatten (fan at .cl (--c14 & .cl & .v1 valley) (--u15l & .cl & .sq)
-             (--t15l & .cl & .q) (--s13l & .cl & --s12))
-        (fan at .cl2 (--c14 & .cl2 & .v2) (--u15l & .cl2 & .sq)
-             (--t15l & .cl2 & .q) (--s13l & .cl2 & --s12))
-        (fan at .cl3 (--c14 & .cl3 & .v3) (--u15l & .cl3 & .sq)
-             (--t15l & .cl3 & .q3) (--s13l & .cl3 & --s12))
-        (fan at .cl4 (--c14 & .cl4 & .v4) (--u15l & .cl4 & .sq)
-             (--t15l & .cl4 & .q3) (--s13l & .cl4 & --s12))
-        (fan at .cr (--c14 & .cr & .v1) (--u15r & .cr & .e)
-             (--t15r & .cr & .r) (--s13r & .cr & --s12))
-        (fan at .cr2 (--c14 & .cr2 & .v2) (--u15r & .cr2 & .f)
-             (--t15r & .cr2 & .rf) (--s13r & .cr2 & --s12))
-        (fan at .cr3 (--c14 & .cr3 & .v3) (--u15r & .cr3 & .e)
-             (--t15r & .cr3 & .c) (--s13r & .cr3 & --s12))
-        (fan at .cr4 (--c14 & .cr4 & .v4) (--u15r & .cr4 & .f)
-             (--t15r & .cr4 & .d) (--s13r & .cr4 & --s12))
+flatten (fan at .cl (--c14 & .cl & .v1 valley)
+                    (--u15l & .cl & .sq)
+                    (--t15l & .cl & .q)
+                    (--s13l & .cl & --s12))
+        (fan at .cl2 (--c14 & .cl2 & .v2)
+                     (--u15l & .cl2 & .sq)
+                     (--t15l & .cl2 & .q)
+                     (--s13l & .cl2 & --s12))
+        (fan at .cl3 (--c14 & .cl3 & .v3)
+                     (--u15l & .cl3 & .sq)
+                     (--t15l & .cl3 & .q3)
+                     (--s13l & .cl3 & --s12))
+        (fan at .cl4 (--c14 & .cl4 & .v4)
+                     (--u15l & .cl4 & .sq)
+                     (--t15l & .cl4 & .q3)
+                     (--s13l & .cl4 & --s12))
+        (fan at .cr (--c14 & .cr & .v1)
+                    (--u15r & .cr & .e)
+                    (--t15r & .cr & .r)
+                    (--s13r & .cr & --s12))
+        (fan at .cr2 (--c14 & .cr2 & .v2)
+                     (--u15r & .cr2 & .f)
+                     (--t15r & .cr2 & .rf)
+                     (--s13r & .cr2 & --s12))
+        (fan at .cr3 (--c14 & .cr3 & .v3)
+                     (--u15r & .cr3 & .e)
+                     (--t15r & .cr3 & .c)
+                     (--s13r & .cr3 & --s12))
+        (fan at .cr4 (--c14 & .cr4 & .v4)
+                     (--u15r & .cr4 & .f)
+                     (--t15r & .cr4 & .d)
+                     (--s13r & .cr4 & --s12))
         (staying .o)                                                     ; step 17
 
 ; step 18: both flaps down along the creases of step 15. `up to` names the

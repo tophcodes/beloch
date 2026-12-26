@@ -1,8 +1,10 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (map .a onto .b) as --vmid           ; x = 1/2
 mark (map .a onto .d) as --hmid           ; y = 1/2
+
 .ctr = --vmid * --hmid               ; sheet center, (1/2, 1/2)
 ; fold the center onto the bottom edge, crease through corner .b
 fold (map .ctr onto --ab through .b) (toward .a)

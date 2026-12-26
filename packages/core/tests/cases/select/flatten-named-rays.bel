@@ -4,8 +4,10 @@
 ; bound to a filter that keeps one half of a median.
 
 paper square
+
 mark (map .a onto .d) as --h
 mark (map .a onto .b) as --v
+
 --hb = --h & --bc
 --hd = --h & --da
 --va = --v & --ab

@@ -7,7 +7,9 @@
 ; carries out every alignment").
 
 paper square
+
 mark (map .a onto .b) as --ef
+
 .q = free on --da from .a at 1/6
 fold (map .d onto --ef through .q) (toward .d)
 

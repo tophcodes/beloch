@@ -17,10 +17,13 @@ mark (through .c .o) as --mid           ; center line of the base
 
 .sr = --ab * --h                        ; the four side corners, reversed onto --mid
 reverse (map .sr onto --mid through .c) as --rsr
+
 .sl = --da * --v
 reverse (map .sl onto --mid through .c) as --rsl
+
 .br = --bc * --h
 reverse (map .br onto --mid through .c) as --rbr
+
 .bl = --cd * --v
 reverse (map .bl onto --mid through .c) as --rbl
 
@@ -37,10 +40,13 @@ fold (perp --mid through .sr) (moving .c) (up to #[.c .o]) (mountain) as --pb
 ; front fold takes the back layers too.
 .e1 = (--rsr & .b) * --pf
 fold (map --rsr & .b onto --mid) (moving .e1) (up to #[.e1 .b .o]) as --n1
+
 .e2 = (--rsl & .d) * --pf
 fold (map --rsl & .d onto --mid) (moving .e2) (up to #[.e2 .d .o]) as --n2
+
 .e3 = (--rbr & .b) * --pb
 fold (map --rbr & .b onto --mid) (moving .e3) (up to #[.e3 .b .o]) (mountain) as --n3
+
 .e4 = (--rbl & .d) * --pb
 fold (map --rbl & .d onto --mid) (moving .e4) (up to #[.e4 .d .o]) (mountain) as --n4
 

@@ -6,6 +6,7 @@
 ; the one that moves").
 
 paper square
+
 fold (map .a onto .b) (toward .a)
 
 ; assert steps = 1

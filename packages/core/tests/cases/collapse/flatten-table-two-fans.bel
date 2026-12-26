@@ -12,6 +12,7 @@ paper square
 
 mark (map --ab onto --cd) as --h
 mark (map --bc onto --da) as --v
+
 fold (map --da onto --v) as --left
 fold (map --bc onto --v) as --right
 
@@ -21,6 +22,7 @@ fold (map --bc onto --v) as --right
 .l = --h * --da
 .r = --h * --bc
 mark (map .e onto .mm) as --low
+
 .cl = --low * --left
 .cr = --low * --right
 mark (through .cl .mm) (between .cl .mm) as --tl
@@ -28,10 +30,14 @@ mark (through .cr .mm) (between .cr .mm) as --tr
 mark (through .cl .e) (between .cl .e) as --ul
 mark (through .cr .e) (between .cr .e) as --ur
 
-flatten (fan at .cl (--low & .cl & --v valley) (--ul & .cl & .a mountain)
-             (--tl & .cl & .l) (--left & .cl & --cd))
-        (fan at .cr (--low & .cr & --v) (--ur & .cr & .b mountain)
-             (--tr & .cr & .r) (--right & .cr & --cd))
+flatten (fan at .cl (--low & .cl & --v valley)
+                    (--ul & .cl & .a mountain)
+                    (--tl & .cl & .l)
+                    (--left & .cl & --cd))
+        (fan at .cr (--low & .cr & --v)
+                    (--ur & .cr & .b mountain)
+                    (--tr & .cr & .r)
+                    (--right & .cr & --cd))
         (staying .far)
 
 ; assert .e = .mm

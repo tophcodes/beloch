@@ -1,4 +1,5 @@
 @author "Claude (Anthropic)"
 
 paper square w
+
 ; expect error "`w` is no number"

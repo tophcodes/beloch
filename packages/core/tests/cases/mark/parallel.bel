@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (through .a .b) as --h1
 mark (through .d .c) as --h2
 .x = --h1 * --h2

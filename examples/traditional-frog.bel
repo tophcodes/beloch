@@ -44,8 +44,10 @@ def petal(--s --e .l .r .m .o) {
   .vr = (--kr & #[.qr]) * --s
   mark (through .vl .m) (on #[.m]) as --ml
   mark (through .vr .m) (on #[.m]) as --mr
+
   flatten (fan at .vl (--s & .wl) (--kl & .l) (--ml valley))
-          (fan at .vr (--s & .wr) (--kr & .r) (--mr)) (staying .o)
+          (fan at .vr (--s & .wr) (--kr & .r) (--mr))
+          (staying .o)
 }
 
 ; step 13 on one face of the frog base: its two bottom edges, from the
@@ -55,6 +57,7 @@ def petal(--s --e .l .r .m .o) {
 ; crosses. The outer edges --nl and --nr of the two legs are its creases.
 def narrow(.vl .vr .wl .wr .l .r .o) {
   mark (through .o .l) as --mid
+
   fold (map --[.vl .l] onto --mid) (moving .vl) (up to #[.vl .l .wl]) as --nl
   fold (map --[.vr .r] onto --mid) (moving .vr) (up to #[.vr .r .wr]) as --nr
 }
@@ -129,7 +132,13 @@ mark (through .b .d) as --bd                     ; step 3: the other diagonal
 ; step 5: collapse into the preliminary base. All four corners meet at the
 ; open end, the paper center .o is the closed point, and the letters on
 ; three of its creases pick the state with the quarter of --ab in front.
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)   ; step 5
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .c) ; step 5
 
 .o = --h * --v
 .ml = --v * --cd                                 ; the side corners

@@ -2,12 +2,14 @@
 
 shape band(w h) {
   paper square w
+
   .p = free on --da from .a by h
   fold (perp --da through .p) (moving .d) as --top
   trim to .a
 }
 
 paper band 2 1
+
 .m = free on --top from .p
 .n = free on --da from .a
 ; assert .a = (0, 0)

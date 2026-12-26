@@ -8,12 +8,16 @@
 ; gains no crease on the emergent ray's line.
 
 paper square
+
 fold (map --ab onto --cd) (moving .a) as --m
+
 .f = --m * --bc
 mark (map --da onto --cd) (toward .f) (on #[.a]) as --dg
+
 .o = free on --dg from .a at 1/4
 mark (perp --dg through .o) (on #[.a]) as --pp
 mark (perp --ab through .o) (on #[.a]) as --v
+
 .z = free on --bc from .b at 1/4
 flatten (--dg & .a valley) (--pp & --da valley) (--v & --ab) (staying .z) as --e
 

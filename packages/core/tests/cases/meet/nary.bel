@@ -2,6 +2,7 @@
 
 ; .[l+] is the point common to all operands.
 paper square
+
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 mark (map .a onto .b) as --m

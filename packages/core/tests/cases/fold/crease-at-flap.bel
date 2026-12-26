@@ -1,8 +1,11 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (through .a .c) as --b
+
 fold (map .c onto .b) as --v
+
 mark (perp --b & #[.c .d] through .a) as --q
 
 ; assert faces = 4

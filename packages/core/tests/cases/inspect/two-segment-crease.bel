@@ -1,7 +1,9 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (map .a onto .d) as --h
 mark (map .a onto .b) as --v
 .mid = --h * --v
+
 fold (--h) (moving .a) into --h

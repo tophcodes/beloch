@@ -4,6 +4,7 @@
 ; the four folded half-diagonals and the two folded halves of --h.
 
 paper square
+
 .mbc = free on --bc from .b
 .mda = free on --da from .d
 .mab = free on --ab from .a
@@ -13,8 +14,13 @@ mark (map --ab onto --cd) as --h
 .o = --ac * --bd
 .m = free on --ac from .a at 3/8
 
-flatten (--ac & .a valley) (--ac & .c valley) (--bd & .b valley) (--bd & .d valley)
-  (--h & --bc mountain) (--h & --da mountain) (staying .a .b)   ; waterbomb base
+flatten (--ac & .a valley)
+        (--ac & .c valley)
+        (--bd & .b valley)
+        (--bd & .d valley)
+        (--h & --bc mountain)
+        (--h & --da mountain)
+        (staying .a .b)                                         ; waterbomb base
 
 mark (through .mab .o) as --mid
 mark (perp --mid through .m) as --ring  ; the sink line, through every layer

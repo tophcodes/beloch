@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (map .a onto .b) as --v   ; vertical midline x = 1/2
 mark (map --v onto --ab) (toward .a)
 

@@ -6,8 +6,10 @@
 ; vertical one, which lands .a on .b and .d on .c (#58).
 
 paper square
+
 mark (through .a .c) as --diag
 mark (through .b .d) as --anti
+
 fold (map .a onto --anti and .d onto --diag) (.a toward .b)
 
 ; assert steps = 1

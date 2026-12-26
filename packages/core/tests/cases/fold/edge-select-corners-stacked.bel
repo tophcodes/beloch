@@ -4,12 +4,14 @@
 ; --[…] selector: the candidate's table line comes from the edge's pieces, as
 ; the named edge's does.
 paper square
+
 fold (map .a onto .c) as --bd
 reverse (map .b onto .c) as --h
 reverse (map .d onto .c) as --v
 
 .o = --h * --v
 mark (through .c .o) as --mid
+
 .s = --ab * --h
 fold (map --[.a .s] onto --mid) (moving .s) (up to #[.s .a]) as --k
 

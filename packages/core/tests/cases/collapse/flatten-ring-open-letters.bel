@@ -5,12 +5,19 @@
 ; the missing letters would run 2^16 times and not end.
 
 paper square
+
 mark (map --da onto --bc) as --v                 ; step 1: in half and unfold
 mark (map --ab onto --cd) as --h                 ; step 2: in half the other way
 mark (through .a .c) as --ac                     ; step 3: one diagonal
 mark (through .b .d) as --bd                     ; step 3: the other diagonal
 
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)   ; step 5
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .c) ; step 5
 
 .o = --h * --v
 .ml = --v * --cd                                 ; the side corners
@@ -37,8 +44,10 @@ squash (--v & --cd onto --bd) as --s4            ; step 8
 .f2 = free on --ab from .b at 1/4
 .g1 = free on --cd from .d at 1/4
 .g2 = free on --cd from .c at 1/4
+
 .m = free on --ac from .c at 3/8
 mark (perp --ac through .m) as --ring
+
 .p1 = (--h & --bc) * --ring
 .p2 = (--s2 & #[.k2]) * --ring
 .p3 = (--ac & .c) * --ring

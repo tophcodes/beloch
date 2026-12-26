@@ -10,6 +10,7 @@
 paper square
 
 fold (map .a onto .d)                   ; bottom half up onto the top half
+
 .m = free on --bc from .b at 1/2        ; (1, 1/2): on the crease, both layers
 .n = free on --ab from .b at 1/2        ; (1/2, 0) on the paper, table (1/2, 1)
 .p = free on --ab from .a at 1/4        ; (1/4, 0) on the paper, table (1/4, 1): the top layer's remainder

@@ -7,6 +7,7 @@
 ; the folded creases between the two.
 
 paper square
+
 .mab = free on --ab from .a
 .mbc = free on --bc from .b
 .mcd = free on --cd from .c
@@ -17,6 +18,7 @@ reverse (map .d onto .c) as --v
 .o = --h * --v                          ; the closed point
 
 mark (through .c .o) as --mid
+
 .m = free on (--h & .mbc) from .o at 1/8
 mark (perp --mid through .m) as --ring  ; the sink line, through every layer
 .pe = (--h & .mbc) * --ring             ; where it crosses the folded creases
@@ -36,6 +38,7 @@ flatten (fan at .pe (--ring & .qb & .pe valley) (--ring & .pe & .pn valley))
 
 .m2 = free on (--h & .mbc) from .mbc at 1/4
 mark (perp --mid through .m2) as --ring2
+
 .te = (--h & .mbc) * --ring2
 .tw = (--v & .mda) * --ring2
 .tn = (--v & .mcd) * --ring2

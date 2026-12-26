@@ -4,9 +4,12 @@
 ; other way: with down the layer below it turns along, and both hinges on
 ; --q open.
 paper square
+
 fold (map .b onto .a) as --d
+
 .m = --d * --ab
 fold (map .m onto .a) as --q
+
 unfold (--q) (moving .b down)
 
 ; assert .a = (1/2, 0)

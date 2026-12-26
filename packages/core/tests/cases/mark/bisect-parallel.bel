@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (through .a .d) as --l    ; left edge x = 0
 mark (through .b .c) as --r    ; right edge x = 1
 mark (map --l onto --r)

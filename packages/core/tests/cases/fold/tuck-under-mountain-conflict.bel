@@ -1,7 +1,9 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 fold (map .a onto .d)
+
 .m = free on --bc from .b at 1/2
 .n = free on --ab from .b at 1/2
 .p = free on --ab from .a at 1/4

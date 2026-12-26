@@ -5,13 +5,16 @@
 ; so the ray does not reach the boundary of its flap.
 
 paper square
+
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 .ctr = --ac * --bd
+
 .w = free on --bd from .d at 1/4
 mark (perp --bd through .w) as --k
 .e = --k * --da
 .z = free on (--k & .e) from .e at 1/4
+
 flatten (--ac & .a) (--ac & .c) (--bd & .b) (--bd & .w) (staying .a)
 
 ; expect error "crease ends inside the sheet"

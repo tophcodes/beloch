@@ -2,8 +2,10 @@
 
 shape triangle(s) {
   paper square s
+
   trim to .a
 }
 
 paper triangle 1
+
 ; expect error "shape triangle is already defined"

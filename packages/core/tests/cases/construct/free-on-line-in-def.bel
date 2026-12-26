@@ -1,10 +1,12 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 def diagonal(.p .q) {
   mark (through .p .q) as --d
   .m = free on --d from .p
 }
+
 $d1 = apply diagonal(.a .c)
 $d2 = apply diagonal(.b .d)
 export { .m as .m1 } $d1

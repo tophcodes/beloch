@@ -1,7 +1,9 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (map .b onto .a) as --d
+
 fold (--d) (moving .b) into --d
 
 ; assert faces = 2

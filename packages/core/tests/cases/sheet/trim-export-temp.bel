@@ -2,6 +2,7 @@
 
 shape band(w h) {
   paper square w
+
   .p = free on --da from .a by h
   fold (perp --da through .p) (moving .d) as --top
   .q = --top * --bc
@@ -10,4 +11,5 @@ shape band(w h) {
 }
 
 paper band 2 1
+
 ; expect error "`._r` is a temp; a trim exports no temp"

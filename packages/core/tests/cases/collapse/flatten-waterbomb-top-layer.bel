@@ -14,15 +14,23 @@
 ; median lay the flaps on top of the stack.
 
 paper rectangle 2 1
+
 fold (map .a onto .b) (moving .b) as --spine
+
 .s0 = --spine * --ab
 .s1 = free on --spine from .s0 at 1
 mark (through .a .s1) (on #[.b]) as --d1
 mark (through .s0 .d) (on #[.b]) as --d2
 mark (map .a onto .s0) (on #[.b]) as --v
 .m = --d1 * --d2
-flatten (--d1 & .b mountain) (--d1 & .s1 mountain) (--d2 & .s0 mountain)
-  (--d2 \ .s0 mountain) (--v & --ab valley) (--v \ --ab valley) (staying .s0 .s1)
+
+flatten (--d1 & .b mountain)
+        (--d1 & .s1 mountain)
+        (--d2 & .s0 mountain)
+        (--d2 \ .s0 mountain)
+        (--v & --ab valley)
+        (--v \ --ab valley)
+        (staying .s0 .s1)
 
 ; assert steps = 2
 ; assert faces = 7

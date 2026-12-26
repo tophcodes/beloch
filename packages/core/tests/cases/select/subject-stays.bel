@@ -4,6 +4,7 @@
 ; and no candidate remains.
 
 paper square
+
 fold (map .a onto .b) (.a toward .a)
 
 ; expect error "no fold of map .a onto .b keeps .a on the side that stays, folds .a over and carries out its alignments"

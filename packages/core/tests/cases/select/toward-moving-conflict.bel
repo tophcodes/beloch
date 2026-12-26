@@ -5,6 +5,7 @@
 ; moving name opposite sides").
 
 paper square
+
 fold (map .a onto .b) (toward .c) (moving .c)
 
 ; expect error "toward .c and moving .c name the same side of the fold line"

@@ -4,8 +4,11 @@
 ; reversed, as (moving .b) would name it.
 
 paper square
+
 fold (map .a onto .c) as --bd
+
 mark (map .b onto .c) as --h
+
 reverse (--h) (toward .d)
 
 ; assert .b = .c

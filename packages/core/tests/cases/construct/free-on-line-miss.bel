@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (through .a .b) as --edge
 mark (through .c .d) as --m
 .p = free on --m from .a

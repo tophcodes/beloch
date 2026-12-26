@@ -10,15 +10,23 @@
 ; and --da touch both, and `\ --m`, `\ --da` keep the other halves.
 
 paper square
+
 fold (map --ab onto --cd) (moving .a) as --m
+
 .f = --m * --bc
 mark (map --da onto --cd) (toward .f) (on #[.a]) as --x
+
 .p = free on --x from .a at 1/4
 mark (perp --x through .p) (on #[.a]) as --y
 mark (--x) (on #[.d]) into --x
 mark (--y) (on #[.d]) into --y
-flatten (fan at .p (--x & --m valley) (--y \ --da) (--x \ --m valley) (--y & --da mountain)
-             (up to #[.d])) (staying .b)
+
+flatten (fan at .p (--x & --m valley)
+                   (--y \ --da)
+                   (--x \ --m valley)
+                   (--y & --da mountain)
+                   (up to #[.d]))
+        (staying .b)
 
 ; assert faces = 8
 ; assert .a = (1/4, 3/4)

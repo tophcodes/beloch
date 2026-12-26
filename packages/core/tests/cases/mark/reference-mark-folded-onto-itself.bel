@@ -8,7 +8,9 @@ paper square
 ; .b on it, at the center of the paper.
 mark (map .b onto .d) as --v
 mark (map .c onto .a) as --l
+
 fold (--l) (moving .a) into --l
+
 mark (map .b onto --v perp --l) as --x
 .y = --x * --ab
 .z = --x * --bc

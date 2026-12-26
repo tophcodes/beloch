@@ -3,8 +3,11 @@
 paper square
 
 fold (map .c onto .a) (moving .c)
+
 mark (through .a .b) as --b
+
 fold (map .b onto .a) as --v
+
 .mid = --b * --v & #[.a]
 mark (map .d onto .mid)
 

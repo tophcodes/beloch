@@ -2,4 +2,5 @@
 
 unit furlong
 paper square
+
 ; expect error "`furlong` is no unit"

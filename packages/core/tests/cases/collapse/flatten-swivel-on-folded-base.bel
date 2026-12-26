@@ -8,6 +8,7 @@
 ; statement is ambiguous; an over item decides it (flatten-swivel-over.bel).
 
 paper square
+
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 mark (map --ab onto --cd) as --h
@@ -19,7 +20,15 @@ mark (align (--h onto --bd) (heading --h)) as --t
 .z = free on --cd from .c at 1/4
 .e = free on --da from .d at 1/4
 .f = free on --da from .a at 1/4
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .a)
+
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .a)
+
 flatten (--h & --da) (--s & --da mountain) (--t & --da valley) (--ac & .a valley) (staying .q)
 
 ; expect error "flatten is ambiguous: 2 realizations"

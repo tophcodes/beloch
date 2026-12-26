@@ -12,6 +12,7 @@ mark (map .a onto .c) as --diag
 mark (through .a .c) as --ray
 mark (map --ab onto --diag) as --l1
 mark (map --da onto --diag) as --l2
+
 flatten (--l1 valley) (--l2) (--ray mountain) (staying .c)
 
 ; expect error "flatten is ambiguous: 2 realizations"

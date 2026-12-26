@@ -2,8 +2,10 @@
 
 shape again(s) {
   paper again s
+
   trim to .a
 }
 
 paper again 1
+
 ; expect error "`again` is no shape"

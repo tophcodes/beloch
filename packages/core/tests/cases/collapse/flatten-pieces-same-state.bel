@@ -7,10 +7,12 @@
 ; on its states"), and the statement needs no `& .b`.
 
 paper square
+
 mark (through .a .c) as --diag
 mark (map --ab onto --diag) as --ea
 mark (map --ab onto --bc) as --eb
 mark (map --bc onto --diag) as --ec
+
 .s = free on --ab from .a at 1/3
 flatten (--ea & .a mountain) (--ec & .c valley) (--eb mountain) (staying .s)
 

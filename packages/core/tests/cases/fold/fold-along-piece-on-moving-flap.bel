@@ -5,7 +5,9 @@
 ; the other piece, which turns with it.
 
 paper square
+
 mark (through .a .c) as --b
+
 fold (map .c onto .b) as --v
 fold (--b & #[.c .d]) (moving .a)
 

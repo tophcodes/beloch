@@ -4,6 +4,7 @@
 ; material lies in one closed half-plane, so there is no second flap to reflect.
 ; Such a fold is degenerate and must be a language error (issue #39), not a no-op.
 paper square
+
 fold (through .a .b)
 
 ; expect error "does not separate"

@@ -10,8 +10,10 @@
 ; the base of preliminary-reverse.bel has.
 
 paper square
+
 fold (map .d onto .b) as --ac
 fold (map .a onto .c) as --bd
+
 squash (--ac & --ab onto --bd) as --s1
 flip
 squash (--ac & --bc onto --bd) as --s2

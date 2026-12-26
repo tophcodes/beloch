@@ -15,18 +15,24 @@
 ; keep their order.
 
 paper rectangle 2 1
+
 fold (map .a onto .b) (moving .b) as --spine
+
 .s0 = --spine * --ab
 .s1 = free on --spine from .s0 at 1
 mark (through .a .s1) as --d1
 mark (through .s0 .d) as --d2
 mark (map .a onto .s0) as --v
+
 .n = (--d1 & .b) * --d2
 .e = free on --ab from .a at 1/4
 .f = free on --ab from .a at 3/4
-flatten (fan at .n (--d1 & --ab valley) (--d1 & .s1 valley)
-                   (--d2 & .s0 valley) (--d2 & --cd valley)
-                   (--v & --ab mountain) (--v & --cd mountain)
+flatten (fan at .n (--d1 & --ab valley)
+                   (--d1 & .s1 valley)
+                   (--d2 & .s0 valley)
+                   (--d2 & --cd valley)
+                   (--v & --ab mountain)
+                   (--v & --cd mountain)
                    (up to #[.a]))
         (staying .b .c)
 

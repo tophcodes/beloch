@@ -22,6 +22,7 @@ fold (map .b onto .a) as --r                ; step 2: right corner down to the b
 ; of each flap, so the square under it stays.
 .o = --r * --l
 mark (through .o .c) as --mid
+
 .sl = --l * --da                            ; left side corner
 .sr = --r * --ab                            ; right side corner
 .el = --l * --cd                            ; the side corners again, on the front layer

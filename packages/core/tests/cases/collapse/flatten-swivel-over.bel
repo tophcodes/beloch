@@ -10,6 +10,7 @@
 ; below .p's face.
 
 paper square
+
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 mark (map --ab onto --cd) as --h
@@ -20,14 +21,28 @@ mark (align (--h onto --bd) (heading --h)) as --t
 .r = free on --ab from .b at 1/4
 .z = free on --cd from .c at 1/4
 .e = free on --da from .d at 1/4
+
 .f = free on --da from .a at 1/4
 .g = free on --bc from .b at 1/4
 mark (through .f .b) as --fb
 mark (through .a .g) as --ag
 .p = free on --fb from .f at 1/10
 .w = free on --ag from .a at 9/10
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)
-flatten (--h & --da) (--s & --da mountain) (--t & --da valley) (--ac & .a valley) (staying .q) (.p over .w)
+
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .c)
+
+flatten (--h & --da)
+        (--s & --da mountain)
+        (--t & --da valley)
+        (--ac & .a valley)
+        (staying .q)
+        (.p over .w)
 
 ; assert faces = 12
 ; assert .a = (1, 1)

@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 fold (map .a onto .b) as --v
 ; assert named-step .a = 0
 ; assert named-step --v = 1

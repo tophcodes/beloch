@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 fold (map .b onto .a) (mountain) as --f
 
 ; assert --f is mountain

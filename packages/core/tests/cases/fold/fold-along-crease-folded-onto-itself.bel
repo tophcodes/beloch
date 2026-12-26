@@ -4,7 +4,9 @@
 ; table line that carries the two pieces of --m.
 
 paper square
+
 mark (map .a onto .b) as --m
+
 fold (map .a onto .d) (moving .a)
 fold (--m) (moving .b)
 

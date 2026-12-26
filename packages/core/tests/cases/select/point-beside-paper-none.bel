@@ -7,8 +7,10 @@
 ; target line first.
 
 paper square
+
 mark (map .a onto .b) as --v
 mark (map .a onto .d) as --h
+
 fold (map .a onto --v and .c onto --h)
 
 ; expect error "no fold of map .a onto --v and .c onto --h carries out all its alignments at once"

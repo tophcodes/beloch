@@ -5,8 +5,11 @@
 ; line only while it is straight") although its two ends share a table point.
 
 paper square
+
 mark (map .a onto .b) as --m
+
 fold (map .a onto .d) (moving .a)
+
 mark (--m) as --n
 .x = --n * --ab
 

@@ -4,6 +4,7 @@
 ; lands on --cd.
 
 paper square
+
 fold (align (.a onto --cd) (perp --da))
 
 ; assert .a = (0, 1)

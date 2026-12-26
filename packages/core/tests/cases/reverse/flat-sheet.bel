@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 reverse (through .a .c) (moving .b)
 
 ; expect error "reverse needs a tip folded along one spine"

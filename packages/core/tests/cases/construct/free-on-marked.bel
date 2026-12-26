@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (through .a .c) as --m
 .mid = free on --m from .a
 ; assert .mid = (1/2, 1/2)

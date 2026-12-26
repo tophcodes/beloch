@@ -45,10 +45,13 @@ mark (through .c .o) as --mid           ; center line of the base
 @orient .a .o up
 flatten (fan (--s1 & .sr) (map .sr onto --mid through .a valley) as .e1)
         (fan (--s1 & .sl) (map .sl onto --mid through .a valley) as .e2)
-        (staying .o) as --pf
+        (staying .o)
+        as --pf
+
 flatten (fan (--s2 & .br) (map .br onto --mid through .c valley) as .e3)
         (fan (--s2 & .bl) (map .bl onto --mid through .c valley) as .e4)
-        (staying .o) as --pb
+        (staying .o)
+        as --pb
 
 ; the head will bend toward a point on the edge of the front petal, read
 ; here while that edge is still one piece
@@ -73,6 +76,7 @@ fold (map --[.e4 .d] onto --mid) (moving .e4) (up to #[.e4 .d .o]) (mountain) as
 .pn = free on --n1 & .b & #[.sr .b] from .b at 1/4
 .pn3 = free on --n3 & .b & #[.br .b] from .b at 1/4
 reverse (perp --n1 through .sr) (moving .b) (--n1 & .pn mountain) (--n3 & .pn3 mountain) as --neck
+
 .pt = free on --n2 & .d & #[.sl .d] from .d at 1/4
 .pt4 = free on --n4 & .d & #[.bl .d] from .d at 1/4
 reverse (perp --n2 through .sr) (moving .d) (--n2 & .pt mountain) (--n4 & .pt4 mountain) as --tail

@@ -4,6 +4,7 @@
 ; stays, so the side of .a folds over and .a lands on .b.
 
 paper square
+
 fold (map .a onto .b) (toward .c)
 
 ; assert steps = 1

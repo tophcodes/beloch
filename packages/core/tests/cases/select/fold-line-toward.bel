@@ -4,7 +4,9 @@
 ; other side folds over.
 
 paper square
+
 mark (map .a onto .b) as --v
+
 fold (--v) (toward .b)
 
 ; assert steps = 1

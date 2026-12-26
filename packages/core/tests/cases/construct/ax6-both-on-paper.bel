@@ -6,7 +6,9 @@
 ; settles nothing and the ambiguity stands.
 
 paper square
+
 mark (through .a .c) as --ac
+
 .o = free on --ac from .a at 1/2        ; the sheet center, (1/2, 1/2)
 mark (map .a onto --bc through .o) as --x
 

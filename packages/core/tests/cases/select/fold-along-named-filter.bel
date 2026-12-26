@@ -4,7 +4,9 @@
 ; would be.
 
 paper square
+
 mark (map .a onto .b) as --m
+
 .p = --m * --ab
 --lo = --m & .p
 fold (--lo) (moving .a)

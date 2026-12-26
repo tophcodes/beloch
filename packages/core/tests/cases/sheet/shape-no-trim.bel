@@ -5,4 +5,5 @@ shape unfinished(s) {
 }
 
 paper unfinished 1
+
 ; expect error "a shape ends with `trim to`"

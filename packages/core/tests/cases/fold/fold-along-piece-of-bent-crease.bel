@@ -5,8 +5,11 @@
 ; piece moves with the paper and stays off the axis.
 
 paper square
+
 mark (map .a onto .b) as --m
+
 fold (map .a onto .c) (moving .a) as --d
+
 .p = --m * --ab
 fold (--m & .p) (moving .a)
 

@@ -7,6 +7,7 @@
 ; folds.
 
 paper square
+
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 mark (map --ab onto --cd) as --h
@@ -16,7 +17,15 @@ mark (map --da onto --bc) as --v
 .z = free on --cd from .c at 1/4
 .e = free on --da from .d at 1/4
 .f = free on --da from .a at 1/4
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)
+
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .c)
+
 squash (--h & --da onto --ac) as --s
 ; the axis is one crease on both layers: a flap filter keeps one piece,
 ; and each piece meets the edge da in one point

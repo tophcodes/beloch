@@ -6,6 +6,7 @@
 ; side that carries out the construction").
 
 paper square
+
 fold (align (--cd onto .a) (perp --da))
 
 ; assert .d = (0, 0)

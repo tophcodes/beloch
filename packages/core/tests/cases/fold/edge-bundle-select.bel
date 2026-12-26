@@ -9,6 +9,7 @@
 ; "ambiguous: 2 segments match", checking table space where the folded halves
 ; coincide.)
 paper square
+
 fold (map .a onto .b) as --v
 fold (map --cd & .c onto --v)
 

@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper triangle 2
+
 .n = --bt * --ta
 .m = free on --ab from .a
 ; assert .n = .t

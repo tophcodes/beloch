@@ -4,12 +4,19 @@
 ; over the lower one.
 
 paper square
+
 mark (map --da onto --bc) as --v                 ; step 1: in half and unfold
 mark (map --ab onto --cd) as --h                 ; step 2: in half the other way
 mark (through .a .c) as --ac                     ; step 3: one diagonal
 mark (through .b .d) as --bd                     ; step 3: the other diagonal
 
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)   ; step 5
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .c) ; step 5
 
 .o = --h * --v
 .ml = --v * --cd                                 ; the side corners

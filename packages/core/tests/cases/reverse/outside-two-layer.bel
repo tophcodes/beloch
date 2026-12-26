@@ -9,6 +9,7 @@
 paper square
 
 fold (map .b onto .a) as --d                ; crease x = 1/2; the right half lands on the left, face-down, on top
+
 .m = free on --da from .a at 1/2            ; (0, 1/2)
 .t = free on --d from .[--d --ab] at 1/2    ; (1/2, 1/2): the crest's midpoint, where the line meets the spine
 reverse (through .m .t) (moving .d) (outside) as --r

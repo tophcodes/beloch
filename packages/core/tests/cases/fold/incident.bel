@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (map .b onto .a) as --v
 mark (through .a .b) as --l
 mark (through .b .c) as --r

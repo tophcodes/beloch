@@ -20,6 +20,7 @@
 ; (flatten-swivel-on-folded-base.bel).
 
 paper square
+
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 mark (map --ab onto --cd) as --h
@@ -31,7 +32,15 @@ mark (align (--h onto --bd) (heading --h)) as --t
 .z = free on --cd from .c at 1/4
 .e = free on --da from .d at 1/4
 .f = free on --da from .a at 1/4
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)
+
+flatten (--h & --bc)
+        (--v & --cd valley)
+        (--h & --da valley)
+        (--v & --ab)
+        (--bd & .b mountain)
+        (--bd & .d)
+        (staying .c)
+
 flatten (--h & --da) (--s & --da valley) (--t & --da valley) (--ac & .a) (staying .q)
 
 ; assert faces = 12

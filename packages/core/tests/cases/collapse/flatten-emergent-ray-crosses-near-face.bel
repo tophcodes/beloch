@@ -19,7 +19,12 @@ mark (through .d .b) as --l2
 
 mark (through .o .mab) as --l3
 
-flatten (--l1 & .a valley) (--l2 & .b valley) (--l3 \ .mab) (staying .c) (emergent beside .c) as --ear
+flatten (--l1 & .a valley)
+        (--l2 & .b valley)
+        (--l3 \ .mab)
+        (staying .c)
+        (emergent beside .c)
+        as --ear
 
 ; assert .o = (1/3, 2/3)
 ; assert --ear is mountain

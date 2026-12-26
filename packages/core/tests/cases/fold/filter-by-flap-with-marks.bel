@@ -8,7 +8,9 @@ paper square
 
 mark (map --ab onto --cd) as --h
 mark (map --bc onto --da) as --v
+
 fold (map .a onto .c) as --d
+
 .o = --h * --v
 mark (through .c .o) as --x
 

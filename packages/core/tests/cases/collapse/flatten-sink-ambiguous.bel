@@ -6,6 +6,7 @@
 ; or behind it.
 
 paper square
+
 .mab = free on --ab from .a
 .mbc = free on --bc from .b
 .mcd = free on --cd from .c
@@ -16,6 +17,7 @@ reverse (map .d onto .c) as --v
 .o = --h * --v                          ; the closed point
 
 mark (through .c .o) as --mid
+
 .m = free on (--h & .mbc) from .o at 1/4
 mark (perp --mid through .m) as --ring  ; the sink line, through every layer
 .pe = (--h & .mbc) * --ring             ; where it crosses the folded creases

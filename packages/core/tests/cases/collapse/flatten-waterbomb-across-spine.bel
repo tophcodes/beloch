@@ -12,17 +12,23 @@
 ; the triangle along --ab turns over onto it.
 
 paper rectangle 2 1
+
 fold (map .a onto .b) as --spine
+
 .s0 = --spine * --ab
 .s1 = free on --spine from .s0 at 1
 .sm = free on --spine from .s0 at 1/2
 mark (through .b .s1) as --d1
 mark (through .s0 .c) as --d2
 mark (map .s0 onto .s1) as --m
+
 .n = (--d1 & .a) * --d2
-flatten (fan at .n (--d1 & --ab valley) (--d1 & .s1 valley)
-                   (--d2 & .s0 valley) (--d2 & --cd valley)
-                   (--m & --spine mountain) (--m \ --spine mountain)
+flatten (fan at .n (--d1 & --ab valley)
+                   (--d1 & .s1 valley)
+                   (--d2 & .s0 valley)
+                   (--d2 & --cd valley)
+                   (--m & --spine mountain)
+                   (--m \ --spine mountain)
                    (up to #[.b]))
         (staying .s1 .c)
 

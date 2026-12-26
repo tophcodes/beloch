@@ -4,6 +4,7 @@
 ; and straddles the flap of .b, which no item names.
 
 paper square
+
 .mab = free on --ab from .a
 .mbc = free on --bc from .b
 .mcd = free on --cd from .c
@@ -11,6 +12,7 @@ paper square
 fold (map .a onto .c) as --bd           ; triangle
 reverse (map .b onto .c) as --h         ; preliminary base
 reverse (map .d onto .c) as --v
+
 .o = --h * --v                          ; the closed point
 mark (through .c .o) as --mid
 .m = free on (--h & .mbc) from .o at 1/4

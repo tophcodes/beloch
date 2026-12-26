@@ -10,10 +10,14 @@
 ; center. Read as all the paper on its table line, --x would name no side.
 
 paper square
+
 mark (through .a .c) as --ac
+
 .o = free on --ac from .a at 1/2
 fold (map .c onto .o) (moving .c)
+
 mark (through .a .c) (on #[.c]) as --x
+
 fold (map .a onto .o) (toward --x)
 
 ; assert .a = (1/2, 1/2)

@@ -11,6 +11,11 @@ mark (map .a onto .c) as --diag
 mark (through .a .c) as --ray
 mark (map --ab onto --diag) as --l1
 mark (map --da onto --diag) as --l2
-flatten (--l1 & .b valley) (--l2 & .d valley) (--ray & .a valley) (staying .b .c) (emergent beside .c)
+
+flatten (--l1 & .b valley)
+        (--l2 & .d valley)
+        (--ray & .a valley)
+        (staying .b .c)
+        (emergent beside .c)
 
 ; assert faces = 6

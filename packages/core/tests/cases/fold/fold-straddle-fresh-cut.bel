@@ -1,10 +1,13 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 mark (through .b .d) as --bd
 mark (map .a onto .b) as --v
+
 .ctr = --bd * --v
 mark (through .a .c) (between .a .ctr) as --ac
+
 fold (--ac) (moving .b) into --ac
 
 ; assert faces = 2

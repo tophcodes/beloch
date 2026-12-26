@@ -1,5 +1,6 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 fold (map .b onto .a) (moving .b)
 fold (map .d onto .a) (moving .d)

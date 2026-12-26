@@ -4,7 +4,9 @@
 ; the point meets the alignment without moving it.
 
 paper square
+
 mark (through .a .c) as --ac
+
 .o = free on --ac from .a at 1/2
 mark (map .o onto --ac perp --ab) as --k
 

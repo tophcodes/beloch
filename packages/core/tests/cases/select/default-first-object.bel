@@ -4,6 +4,7 @@
 ; of the first object folds over, so --ab lands on --da and .b on .d.
 
 paper square
+
 fold (map --ab onto --da)
 
 ; assert .b = (0, 1)

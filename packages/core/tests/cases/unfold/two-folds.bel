@@ -7,9 +7,12 @@
 ; at x = 1/4 of the paper opens, and the one at x = 3/4 stays folded among
 ; the moving layers.
 paper square
+
 fold (map .b onto .a) as --d
+
 .m = --d * --ab
 fold (map .m onto .a) as --q
+
 unfold (--q) (moving .b)
 
 ; assert .a = (0, 0)

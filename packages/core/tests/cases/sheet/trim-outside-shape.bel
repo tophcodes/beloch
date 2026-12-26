@@ -1,6 +1,7 @@
 @author "Claude (Anthropic)"
 
 paper square
+
 fold (map .a onto .c)
 trim to .b
 ; expect error "`trim to` is the last statement of a shape"

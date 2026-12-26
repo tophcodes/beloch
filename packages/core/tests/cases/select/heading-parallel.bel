@@ -4,6 +4,7 @@
 ; select.
 
 paper square
+
 fold (align (--ab onto --cd) (heading --da))
 
 ; expect error "this construction determines one line"

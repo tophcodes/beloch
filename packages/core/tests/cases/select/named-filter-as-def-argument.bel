@@ -3,10 +3,13 @@
 ; A filter passed to a line parameter is the axis of the fold in the body.
 
 paper square
+
 def book(--l .x) {
   fold (--l) (moving .x)
 }
+
 mark (map .a onto .b) as --m
+
 .p = --m * --ab
 apply book(--m & .p .a)
 

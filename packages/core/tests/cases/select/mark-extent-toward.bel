@@ -7,9 +7,12 @@
 ; keeps that side, and the corner .c folds onto the center.
 
 paper square
+
 mark (through .a .c) as --ac
+
 .o = free on --ac from .a at 1/2
 mark (through .a .c) (between .a .o) as --half
+
 fold (map .c onto .o) (toward --half)
 
 ; assert .c = (1/2, 1/2)

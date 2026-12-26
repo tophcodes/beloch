@@ -6,6 +6,7 @@
 ; paper-incidence filter leaves no survivor and there is no fold to make.
 
 paper square
+
 mark (through .a .c) as --ac
 mark (map .c onto --ac through .a) as --x
 

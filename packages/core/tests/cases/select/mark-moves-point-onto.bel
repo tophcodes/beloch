@@ -7,10 +7,13 @@
 ; the side of .b and .c stays.
 
 paper square
+
 mark (through .a .c) as --ac
+
 .o = free on --ac from .a at 1/2
 .m = free on --ab from .a at 1/2
 mark (through .m .o) (between .m .o) as --pinch
+
 fold (map .d onto --pinch through .a) (moving .d) as --f
 
 ; assert steps = 1

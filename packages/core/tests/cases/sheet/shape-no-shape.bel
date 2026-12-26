@@ -1,4 +1,5 @@
 @author "Claude (Anthropic)"
 
 paper hexagon 1
+
 ; expect error "`hexagon` is no shape"

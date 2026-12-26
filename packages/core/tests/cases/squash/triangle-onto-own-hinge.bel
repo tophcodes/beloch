@@ -9,8 +9,10 @@
 ; lies beyond the triangle.
 
 paper square
+
 fold (map .a onto .c) as --bd
 fold (map .b onto .d) as --ac
+
 squash (--bd & --bc onto --ac) as --s1
 .m = --bc * --s1
 .n = --ab * --s1

@@ -3,6 +3,7 @@
 ; The square folded in half lies beside its crease --d. unfold turns the
 ; layer of .b back over --d, and the folded hinge on --d opens.
 paper square
+
 fold (map .b onto .a) as --d
 unfold (--d) (moving .b)
 
