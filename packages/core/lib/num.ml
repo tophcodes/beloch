@@ -656,12 +656,6 @@ let div_by (y : t) : t -> t =
   let i = inv y in
   fun x -> mul x i
 
-(* A division costs more than a few multiplications here, so a caller that
-   needs only the sign of a quotient compares products
-   ([Geom.segment_crosses_interior]). The float kernel's [Num] says false,
-   and keeps its quotients, which round differently from the products. *)
-let costly_division = true
-
 let compare (x : t) (y : t) : int = sign (sub x y)
 (* A value has one form ([mk_int]), so two rationals, or two elements over
    one generator, are equal iff their forms are, and a rational never equals
@@ -676,6 +670,31 @@ let equal (x : t) (y : t) : bool =
       && Array.for_all2 Z.equal a.num b.num
   | Rat _, Field _ | Field _, Rat _ -> false
   | _ -> sign (sub x y) = 0
+
+(* ---- Quotients that are only compared ----
+
+   A caller that needs the order of two quotients, or the sign of a value at
+   one, gets them here without an inverse, which in an extension field costs
+   several multiplications: a quotient is its numerator and its positive
+   denominator, and two are compared by cross-multiplying. The float
+   kernel's [Num] divides instead; products of three lengths would fall
+   below its tolerance where the quotients do not. *)
+
+type quot = t * t
+
+(** [n / d] for a nonzero [d]. *)
+let quot (n : t) (d : t) : quot = if sign d > 0 then (n, d) else (neg n, neg d)
+
+let quot_compare ((a, b) : quot) ((c, d) : quot) : int =
+  sign (sub (mul a d) (mul c b))
+
+(** The mean of two quotients. *)
+let quot_mid ((a, b) : quot) ((c, d) : quot) : quot =
+  (add (mul a d) (mul c b), mul (of_int 2) (mul b d))
+
+(** The sign of [x + y·q]. *)
+let sign_at_quot (x : t) (y : t) ((n, d) : quot) : int =
+  sign (add (mul x d) (mul y n))
 
 (* real roots, ascending, of Σ coeffs.(i)·zⁱ. Rational-coefficient fast path
    keeps axioms 1–6 cheap. For algebraic (Qq) coefficients: manufacture a

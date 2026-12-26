@@ -37,9 +37,6 @@ let div (x : t) (y : t) : t = if y = 0. then invalid_arg "Num.div: zero" else x 
 let div_by (y : t) : t -> t =
   if y = 0. then invalid_arg "Num.div: zero" else fun x -> x /. y
 
-(* A division is one instruction here; see the exact kernel's [Num]. *)
-let costly_division = false
-
 let sign (x : t) : int =
   if x >= distinct then 1
   else if x <= -.distinct then -1
@@ -48,6 +45,26 @@ let sign (x : t) : int =
 
 let compare (x : t) (y : t) : int = sign (x -. y)
 let equal (x : t) (y : t) : bool = sign (x -. y) = 0
+
+(* ---- Quotients that are only compared ----
+
+   The exact kernel's [Num] keeps such a quotient as two numbers and never
+   divides. Here it is the quotient itself: a division is one instruction,
+   and a quotient of two lengths stays at the scale the tolerance is set
+   for, where a product of them would not. *)
+
+type quot = t
+
+(** [n / d] for a nonzero [d]. *)
+let quot (n : t) (d : t) : quot = div n d
+
+let quot_compare (a : quot) (b : quot) : int = compare a b
+
+(** The mean of two quotients. *)
+let quot_mid (a : quot) (b : quot) : quot = (a +. b) /. 2.
+
+(** The sign of [x + y·q]. *)
+let sign_at_quot (x : t) (y : t) (q : quot) : int = sign (x +. (y *. q))
 let to_float (x : t) : float = x
 
 let sqrt (x : t) : t =
