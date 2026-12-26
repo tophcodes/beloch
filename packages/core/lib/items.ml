@@ -64,7 +64,7 @@ let refuse (verb : string) (it : raw_item) : 'a =
 let no_letter (mv : mv_constraint) (sp : Error.span) : unit =
   match mv with
   | MvFree -> ()
-  | MvMountain | MvValley ->
+  | MvMountain | MvValley | MvParam _ ->
       Error.fail ~hint:"write (mountain) as its own item" sp
         "an axis item takes no mountain or valley"
 
@@ -90,7 +90,7 @@ let need_axis (verb : string) (cell : markable option ref) (span : Error.span) :
         (Printf.sprintf "%s needs an axis item: a construction or a crease" verb)
 
 let direction_of (mv : mv_constraint) : direction =
-  match mv with MvMountain -> Mountain | MvValley | MvFree -> Valley
+  match mv with MvMountain -> Mountain | MvValley | MvFree | MvParam _ -> Valley
 
 (* ---- the side items, shared by every statement over a construction ---- *)
 
@@ -198,8 +198,8 @@ let reverse (items : raw_item list) (out : output) (span : Error.span) : stmt =
   List.iter
     (fun it ->
       match it with
-      | RiLine (lo, (MvMountain | MvValley as mv), sp) ->
-          letters := (lo, mv = MvValley, sp) :: !letters
+      | RiLine (lo, (MvMountain | MvValley | MvParam _ as mv), sp) ->
+          letters := (lo, mv, sp) :: !letters
       | _ ->
           if not (axis_item verb axis it || side_item verb ~toward ~moving it) then
             match it with

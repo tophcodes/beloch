@@ -343,7 +343,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   let other = function
     | Ast.MvValley -> Ast.MvMountain
     | Ast.MvMountain -> Ast.MvValley
-    | Ast.MvFree -> Ast.MvFree
+    | (Ast.MvFree | Ast.MvParam _) as open_ -> open_
   in
   let given =
     Array.to_list

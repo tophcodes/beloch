@@ -97,7 +97,9 @@ mark (map .a onto ._x) as --_fold
 ## Definitions
 
 A definition records a sequence of statements under a name, with the
-points and lines the statements need as parameters:
+points, lines and letters the statements need as parameters. The syntax of
+parameters and arguments is subject to change: which other types a parameter
+takes is not decided, and they may need another form.
 
 ```{.bel .prelude name=center}
 paper square
@@ -125,8 +127,12 @@ apply corner(.d .o)
   identifier, so it is never an operand and needs no sigil. The
   grammar admits no `def` inside a body, and a shape body holds none
   (`` a shape body holds no def ``).
-- Each parameter carries its sigil and is a point (`.p`) or a line
-  (`--l`); a parameter of another type is not in the language. Two
+- A parameter is a point (`.p`), a line (`--l`) or a letter (`k`), a bare
+  name without a sigil. A letter parameter stands in the body where
+  `mountain` or `valley` stands beside a ray of `flatten` or a hinge of
+  `reverse`, `(--l k)`, or as an argument of another application (spec
+  `names`, "A definition takes a letter as a bare name"). A parameter of
+  another type is not in the language. Two
   parameters of one name are an error (`` duplicate parameter <name> ``), and
   a definition without parameters is written with empty parentheses,
   `def name() { … }`.
@@ -145,6 +151,32 @@ apply corner(.d .o)
 - **A definition runs nothing.** The body is parsed when the file is read
   and evaluated at each application. A body no program applies is never
   evaluated, so its errors of evaluation are never reported.
+
+One definition folds a zigzag across a pleat as a mountain and as a valley,
+the two kinds of row of a Miura-ori:
+
+```{.bel .frag}
+def zigzag(--h --v --l --r .s k) {
+  .q = --h * --v
+  flatten (fan at .q (--h & --l k) (--h & --r k) (--v)) (staying .s)
+}
+
+.x = free on --ab from .a by 1/3
+.y1 = free on --da from .a by 1/4
+.y2 = free on --da from .a by 7/12
+mark (perp --ab through .x) as --v
+.z1 = free on --v from .x by 1/3
+.z2 = free on --v from .x by 2/3
+fold (--v) (moving .b) into --v
+mark (through .y1 .z1) as --h1
+mark (through .y2 .z2) as --h2
+apply zigzag(--h1 --v --da --bc .a mountain)
+apply zigzag(--h2 --v --da --bc .a valley)
+
+; assert faces = 6
+; assert --h1 is mountain
+; assert --h2 is valley
+```
 
 ## Applications
 
@@ -174,12 +206,15 @@ export { --c as --cb } $b
   once like every other name
   (`` instance $i is already bound; only _-prefixed temps rebind ``). A
   temp instance, `$_i`, rebinds.
-- The arguments are operands, written as in any statement, and resolved
-  in the scope of the application before the body runs. They match the
+- The arguments are operands or letters, written as in any statement, and
+  resolved in the scope of the application before the body runs. They match the
   parameters by position, and the sigil of each argument has to agree with
   its parameter (`` def <name> takes 2 argument(s), got 1 ``,
   `` parameter .p of <name> needs a point argument ``,
-  `` parameter --l of <name> needs a line argument ``).
+  `` parameter --l of <name> needs a line argument ``,
+  `` parameter k of <name> needs mountain or valley ``). A bare name that is no
+  letter parameter of the body it stands in is an error (`` `k` is no
+  letter ``).
 - A crease named as an argument passes the crease itself, its material
   ([[reference/model#def-bundle|def-bundle]]): the body can meet it and fold
   along it as later folds bend it. A selection or a filter

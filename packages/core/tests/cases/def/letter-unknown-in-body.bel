@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A body sees its own parameters alone.
+
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+
+def crimp(--l .s) {
+  flatten (--l k) (staying .s)
+}
+
+apply crimp(--ac .b)
+
+; expect error "`k` is no letter"

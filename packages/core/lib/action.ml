@@ -690,7 +690,7 @@ let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
   (* the letter items: each names hinges by their crease segments *)
   let letters =
     List.map
-      (fun (lo, valley, sp) ->
+      (fun (lo, letter, sp) ->
         let _, segs = Resolve.bundle_segments ctx lo in
         let hs = Fold_state.hinges !(ctx.state) in
         let idx (s : Fold_state.crease_segment) =
@@ -702,7 +702,7 @@ let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
             hs;
           !found
         in
-        (List.concat_map idx segs, (if valley then Fold_state.V else Fold_state.M), sp))
+        (List.concat_map idx segs, (if letter = Ast.MvValley then Fold_state.V else Fold_state.M), sp))
       rs.Ast.rletters
   in
   let move_side, tip = Resolve.tip_faces ctx axis ~anchor ?side span in

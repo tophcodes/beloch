@@ -308,6 +308,7 @@ params:
 param:
   | POINT  { { pkind = `Point; pname = $1; pspan = $loc } }
   | CREASE { { pkind = `Line;  pname = $1; pspan = $loc } }
+  | IDENT  { { pkind = `Letter; pname = $1; pspan = $loc } }
 
 args:
   | { [] }
@@ -316,6 +317,9 @@ args:
 arg:
   | point_operand { APoint $1 }
   | line_operand  { ALine $1 }
+  | MOUNTAIN      { ALetter (MvMountain, $loc) }
+  | VALLEY        { ALetter (MvValley, $loc) }
+  | IDENT         { ALetter (MvParam ($1, $loc), $loc) }
 
 flap_arg:
   | point_operand { FlapPoint $1 }
@@ -465,6 +469,7 @@ mv_opt:
   |          { MvFree }
   | MOUNTAIN { MvMountain }
   | VALLEY   { MvValley }
+  | IDENT    { MvParam ($1, $loc) }
 
 (* points and #(...) only — bare crease names would collide with elements *)
 over_flap:
