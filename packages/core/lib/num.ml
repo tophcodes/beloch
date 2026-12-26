@@ -501,11 +501,11 @@ let mul (x : t) (y : t) : t =
   match (x, y) with
   | Rat a, Rat b -> Rat (Q.mul a b)
   | Field a, Field b when same_gen a.gen b.gen ->
-      mk_field a.gen (Poly.rem (Poly.mul a.coords b.coords) a.gen.mu)
+      mk_field a.gen (Poly.mul_mod a.coords b.coords a.gen.mu)
   | Field a, Rat q | Rat q, Field a -> mk_field a.gen (Poly.scale q a.coords)
   | _ when sign x = 0 || sign y = 0 -> zero
   | _ -> (
-      match via_field (fun g a b -> Poly.rem (Poly.mul a b) g.mu) x y with
+      match via_field (fun g a b -> Poly.mul_mod a b g.mu) x y with
       | Some r -> r
       | None -> of_qq (Qqbar.mul (to_qq x) (to_qq y)))
 
@@ -517,6 +517,19 @@ let inv (x : t) : t =
   | Qq q -> Qq (Qqbar.inv q) (* Qq is irrational hence nonzero; [inv] stays irrational *)
 
 let div (x : t) (y : t) : t = mul x (inv y)
+
+(* [div_by y x] is [div x y]. Applied to [y] alone it inverts [y] once, for
+   a caller that divides several values by it: an inverse in an extension
+   field costs several multiplications. *)
+let div_by (y : t) : t -> t =
+  let i = inv y in
+  fun x -> mul x i
+
+(* A division costs more than a few multiplications here, so a caller that
+   needs only the sign of a quotient compares products
+   ([Geom.segment_crosses_interior]). The float kernel's [Num] says false,
+   and keeps its quotients, which round differently from the products. *)
+let costly_division = true
 
 let compare (x : t) (y : t) : int = sign (sub x y)
 let equal (x : t) (y : t) : bool = sign (sub x y) = 0

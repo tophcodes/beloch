@@ -65,10 +65,11 @@ let inverse (i : t) : t =
 let half_turn_about_line ~(on : point) ~(dir : point) : t =
   let ( * ) = Num.mul and ( + ) = Num.add and ( - ) = Num.sub in
   let dd = (dir.x * dir.x) + (dir.y * dir.y) + (dir.z * dir.z) in
-  (* R = 2 (d dᵀ)/(d·d) − I ; entry (i,j) = 2 [d_i] [d_j] / dd − [i=j] *)
-  let two = Num.of_int 2 in
+  (* R = 2 (d dᵀ)/(d·d) − I ; entry (i,j) = 2 [d_i] [d_j] / dd − [i=j].
+     [Num.div_by] inverts [dd] once for the nine entries. *)
+  let two = Num.of_int 2 and by_dd = Num.div_by dd in
   let e di dj diag =
-    Num.sub (Num.div (Num.mul two (Num.mul di dj)) dd)
+    Num.sub (by_dd (Num.mul two (Num.mul di dj)))
       (if diag then Num.one else Num.zero)
   in
   let m00 = e dir.x dir.x true  and m01 = e dir.x dir.y false and m02 = e dir.x dir.z false

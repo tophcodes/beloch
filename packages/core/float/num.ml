@@ -33,6 +33,13 @@ let mul (x : t) (y : t) : t = x *. y
 let inv (x : t) : t = if x = 0. then invalid_arg "Num.inv: zero" else 1. /. x
 let div (x : t) (y : t) : t = if y = 0. then invalid_arg "Num.div: zero" else x /. y
 
+(* [div_by y x] is [div x y], as the exact kernel's [Num] offers it. *)
+let div_by (y : t) : t -> t =
+  if y = 0. then invalid_arg "Num.div: zero" else fun x -> x /. y
+
+(* A division is one instruction here; see the exact kernel's [Num]. *)
+let costly_division = false
+
 let sign (x : t) : int =
   if x >= distinct then 1
   else if x <= -.distinct then -1

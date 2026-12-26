@@ -80,6 +80,32 @@ let divmod (p : t) (d : t) : t * t =
   (normalize quo, !r)
 
 let rem (p : t) (d : t) : t = snd (divmod p d)
+
+(* p·q modulo the monic [m], for [p] and [q] of degree below that of [m]:
+   [rem (mul p q) m]. The product is reduced in the array it is formed in,
+   from its leading coefficient down, where [divmod] copies the remainder
+   once per step. A field multiplication of [Num] is this function. *)
+let mul_mod (p : t) (q : t) (m : t) : t =
+  if is_zero p || is_zero q then zero
+  else begin
+    let lp = Array.length p and lq = Array.length q and d = degree m in
+    let r = Array.make (lp + lq - 1) Q.zero in
+    for i = 0 to lp - 1 do
+      let a = p.(i) in
+      for j = 0 to lq - 1 do
+        r.(i + j) <- Q.add r.(i + j) (Q.mul a q.(j))
+      done
+    done;
+    for k = lp + lq - 2 downto d do
+      let c = r.(k) in
+      if Q.sign c <> 0 then
+        for i = 0 to d - 1 do
+          if Q.sign m.(i) <> 0 then
+            r.(k - d + i) <- Q.sub r.(k - d + i) (Q.mul c m.(i))
+        done
+    done;
+    normalize (if lp + lq - 1 > d then Array.sub r 0 d else r)
+  end
 let monic (p : t) : t = if is_zero p then p else scale (Q.inv (leading p)) p
 
 (* Determinant of a square ℚ-matrix by Gaussian elimination. *)
@@ -162,6 +188,15 @@ let squarefree_part (p : t) : t =
    maintain (r, s) with s·a ≡ r (mod m); [gcd] is a nonzero constant since m is
    irreducible and a ≢ 0. *)
 let inv_mod (a : t) (m : t) : t =
+  if degree m = 2 && degree a = 1 && Q.equal m.(2) Q.one then begin
+    (* a = a0 + a1·x with x² = -m1·x - m0. Its conjugate, x replaced by the
+       other root -m1 - x, is (a0 - a1·m1) - a1·x, and their product is the
+       rational a0·(a0 - a1·m1) + a1²·m0, nonzero as [m] is irreducible. *)
+    let c = Q.sub a.(0) (Q.mul a.(1) m.(1)) in
+    let n = Q.add (Q.mul a.(0) c) (Q.mul (Q.mul a.(1) a.(1)) m.(0)) in
+    [| Q.div c n; Q.div (Q.neg a.(1)) n |]
+  end
+  else
   let rec ext r0 s0 r1 s1 =
     if is_zero r1 then (r0, s0)
     else
