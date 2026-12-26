@@ -1,9 +1,9 @@
 # Beloch VSCode extension
 
-Scaffolding plus syntax highlighting. Nothing else: the extension contributes
-the `beloch` language id, its TextMate grammar and its bracket/comment
-configuration, and `activate()` registers nothing. Editor integration beyond
-highlighting (live preview, language server) is to be built on the
+Syntax highlighting and a formatter. The extension contributes the `beloch`
+language id, its TextMate grammar and its bracket/comment configuration, and
+`activate()` registers the formatter, which runs on every save. Editor integration beyond
+these two (live preview, language server) is to be built on the
 `packages/www` playground (the same CodeMirror editor, worker-hosted
 evaluator and SVG rendering the docs site already runs) rather than on a
 spawned `beloch` binary.
@@ -11,16 +11,30 @@ spawned `beloch` binary.
 ## Layout
 
 - `package.json`: the manifest (language id, grammar, activation).
-- `src/extension.ts`: activation seam; currently empty.
+- `src/extension.ts`: registers the formatter.
+- `src/format.ts`: the formatter.
 - `language-configuration.json`: `;` comments, brackets. (`--` is a crease sigil, not a comment.)
 - `syntaxes/beloch.tmLanguage.json`: the TextMate grammar.
 - `test/grammar/*.bel`: grammar assertions, run by `vscode-tmgrammar-test`.
+
+## Formatting
+
+The formatter changes only whitespace and leaves a file alone that it cannot
+split into tokens and closed brackets.
+
+- A write of at most 100 characters stands on one line. A longer one gets one
+  line per item, each under the verb's first parenthesis, and its `as` or
+  `into` on a line of its own.
+- Bodies are indented by two spaces. Equals signs are not aligned.
+- Blank lines stay where the author put them, at most one in a row.
+- A trailing comment keeps its column while the code leaves room for it.
+- A comment inside an item's parentheses keeps the whole file as it is.
 
 ## Development
 
 - `bun install`
 - `bun run compile` (or `bun run watch`)
-- `bun run test` (grammar assertions; `bun test` is bun's own runner and finds nothing here)
+- `bun run test` (grammar assertions, then the formatter's tests)
 
 ## Running the extension
 
