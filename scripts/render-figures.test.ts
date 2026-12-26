@@ -110,6 +110,28 @@ test("scanFigures reads the at attribute", () => {
 	expect(block?.views).toEqual(["candidates"]);
 });
 
+test("a figure with step draws the state of that number", () => {
+	const program = "paper square\nfold (map .a onto .c) as --bd\nfold (map .b onto .d) as --ac";
+	const draw = (id: string, step?: string) => {
+		const [block] = scanFigures(`::: {.figure #${id} views="folded"${step ? ` step="${step}"` : ""}}\n${program}\n:::\n`);
+		const entry = renderFigure(block!, outDir, "docs/reference/TEST.md");
+		return { entry, svg: entry.files.folded && readFileSync(join(outDir, entry.files.folded), "utf8") };
+	};
+	expect(draw("fig-step-2", "2").svg).toBe(draw("fig-step-last").svg!);
+	expect(draw("fig-step-1", "1").svg).not.toBe(draw("fig-step-last").svg!);
+	expect(draw("fig-step-9", "9").entry.error).toContain("9");
+});
+
+test("a yr figure draws one panel per step", () => {
+	const entry = renderFigure(
+		{ id: "fig-yr", views: ["yr"], highlight: [], program: "paper square\nfold (map .a onto .c) as --bd" },
+		outDir,
+		"docs/reference/TEST.md",
+	);
+	expect(entry.error).toBeNull();
+	expect(readFileSync(join(outDir, "fig-yr-yr.svg"), "utf8")).toContain('data-panel="1"');
+});
+
 test("scanFigures reads the after attribute", () => {
 	const [block] = scanFigures('::: {.figure #fig-y caption="y" after="fig-x"}\nfold (map .a onto .c)\n:::\n');
 	expect(block?.after).toBe("fig-x");

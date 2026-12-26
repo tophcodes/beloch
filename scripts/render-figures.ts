@@ -9,7 +9,7 @@
 // packages/render-2d, the same functions the docs site's <Beloch> card uses.
 //
 // Output goes to _build/reference/figures: one `<id>-<view>.svg` per view (`cp`,
-// `folded`, `candidates`, `op`, `stages`, `side`, `faces`), and
+// `folded`, `candidates`, `op`, `stages`, `side`, `faces`, `yr`), and
 // index.json (one entry per figure, with the files it produced and the reason
 // if it produced none). Both renderers of the documents read the SVG files and
 // fall back to a placeholder, so a figure that fails here never fails a build:
@@ -28,9 +28,10 @@ import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync } from "nod
 import { join } from "node:path";
 import { parseFold } from "../packages/render-2d/scene/src/index.ts";
 import { renderCandidates, renderCP, renderFaces, renderFolded, renderOperation, renderSide, renderStages } from "../packages/render-2d/render-svg/src/index.ts";
+import { renderYr } from "../packages/render-2d/yr/src/index.ts";
 import { evalBelToFold } from "../packages/www/src/lib/eval-bel.ts";
 
-const VIEWS = ["cp", "folded", "candidates", "op", "stages", "side", "faces"] as const;
+const VIEWS = ["cp", "folded", "candidates", "op", "stages", "side", "faces", "yr"] as const;
 type View = (typeof VIEWS)[number];
 // What a figure that names no views gets.
 const DEFAULT_VIEWS: View[] = ["cp", "folded"];
@@ -61,6 +62,8 @@ export interface FigureBlock {
 	at?: string | undefined;
 	/** The named line the `side` view cuts along, without `--`. */
 	along?: string | undefined;
+	/** The folded state the `folded`, `side` and `faces` views show, as in `--step`: 0 is the flat sheet, a mark adds none; the last by default. */
+	step?: string | undefined;
 	/** An earlier figure of the same document whose program runs before this one's. */
 	after?: string | undefined;
 	program: string;
@@ -92,6 +95,7 @@ export function scanFigures(source: string): FigureBlock[] {
 				highlight: highlightNames(attrs.highlight),
 				at: attrs.at,
 				along: attrs.along?.replace(/^--/, ""),
+				step: attrs.step,
 				after: attrs.after,
 				program: lines.slice(i + 1, j).join("\n").trim(),
 			});
@@ -197,9 +201,10 @@ export function renderFigure(block: FigureBlock, outDir: string, source: string)
 				: view === "candidates" ? renderCandidates(scene, { ...opts, statement })
 				: view === "op" ? renderOperation(scene, { ...opts, statement })
 				: view === "stages" ? renderStages(scene, { ...opts, statement, source: block.program, checks: true })
-				: view === "side" ? renderSide(scene, { ...opts, along: block.along ?? "" })
-				: view === "faces" ? renderFaces(scene, opts)
-				: renderFolded(scene, opts);
+				: view === "side" ? renderSide(scene, { ...opts, along: block.along ?? "", step: block.step })
+				: view === "faces" ? renderFaces(scene, { ...opts, step: block.step })
+				: view === "yr" ? renderYr(scene).doc
+				: renderFolded(scene, { ...opts, step: block.step });
 			writeFileSync(join(outDir, file), doc.toString());
 			entry.files[view] = file;
 		} catch (err) {
