@@ -290,11 +290,11 @@ The kernel SHALL hold an irrational value whose degree lies at or below `field_d
 - **THEN** the kernel keeps it as a qqbar value
 
 ### Requirement: The degree cap follows a measurement
-`field_degree_cap` SHALL be a constant in the kernel's code, and its comment SHALL state what the last run of the benchmark in `packages/core/bench` found. The cap SHALL move when a run of that benchmark shows a different crossover between field and qqbar arithmetic, or when programs reach degrees the last run did not cover. Introduced by the change adopt-openspec; its design gives the reason under ADR-0081.
+`field_degree_cap` SHALL be a constant in the kernel's code, and its comment SHALL name the benchmark in `packages/core/bench` that decides it and the degrees the last run of that benchmark covered. The cap SHALL move when a run of that benchmark shows a different crossover between field and qqbar arithmetic, or when programs reach degrees the last run did not cover. Introduced by the change adopt-openspec; its design gives the reason under ADR-0081.
 
 #### Scenario: Reading the cap
 - **WHEN** a contributor reads `field_degree_cap` in `packages/core/lib/num.ml`
-- **THEN** the comment beside it names the benchmark and the degrees and timings it measured
+- **THEN** the comment beside it names the benchmark and the degrees it covered, and states no timing
 
 #### Scenario: A program past the measured degrees
 - **WHEN** a program reaches a degree above the highest degree the last benchmark run covered
@@ -712,3 +712,14 @@ The editor extension SHALL point at a `fan at` a named vertex with three rays, t
 #### Scenario: A fan over a marked line
 - **WHEN** a program marks `(map --cd onto --c4)` as `--c10` and a `fan at .p5` holds two rays on `--c10` and one other ray
 - **THEN** the extension points at `fan at .p5` with a hint that names a `map` ray and `as .p5`
+
+### Requirement: A code comment states no measured value
+A comment in the code SHALL state no measured value: no running time, no speed ratio, no size of a run. Where a measurement decides a choice in the code, the comment SHALL name the benchmark or script that takes the measurement. Introduced by the change comments-without-measurements.
+
+#### Scenario: A choice that a benchmark decides
+- **WHEN** a contributor reads the comment at a constant that a benchmark decides
+- **THEN** the comment names the benchmark and gives no time and no ratio from a run of it
+
+#### Scenario: A change that makes the code faster
+- **WHEN** a change makes an operation of the kernel faster
+- **THEN** no comment in the code states a time that the change made wrong

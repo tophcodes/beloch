@@ -14,7 +14,7 @@ A comment in the code SHALL state no measured value: no running time, no speed r
 ## MODIFIED Requirements
 
 ### Requirement: The degree cap follows a measurement
-`field_degree_cap` SHALL be a constant in the kernel's code, and its comment SHALL name the benchmark in `packages/core/bench` that decides it and the degrees the last run of that benchmark covered. The cap SHALL move when a run of that benchmark shows a different crossover between field and qqbar arithmetic, or when programs reach degrees the last run did not cover. Introduced by the change adopt-openspec; its design gives the reason under ADR-0081. The change comments-without-measurements took the timings out of the comment.
+`field_degree_cap` SHALL be a constant in the kernel's code, and its comment SHALL name the benchmark in `packages/core/bench` that decides it and the degrees the last run of that benchmark covered. The cap SHALL move when a run of that benchmark shows a different crossover between field and qqbar arithmetic, or when programs reach degrees the last run did not cover. Introduced by the change adopt-openspec; its design gives the reason under ADR-0081.
 
 #### Scenario: Reading the cap
 - **WHEN** a contributor reads `field_degree_cap` in `packages/core/lib/num.ml`
