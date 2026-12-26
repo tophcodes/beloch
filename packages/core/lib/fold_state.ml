@@ -2992,6 +2992,29 @@ let polygon_edge_at (poly : Geom.point array) (p : Geom.point) :
   in
   go 0
 
+(* The hinges of face [fi] that pass through [p], per polygon edge of the face
+   that does. An edge has several hinges where a crease on the other side ends
+   on it, and none where it is a raw edge of the sheet. *)
+let hinges_at (g : t) (fi : int) (p : Geom.point) : hinge list list =
+  let poly = g.faces.(fi) in
+  let n = Array.length poly in
+  List.init n (fun i -> (poly.(i), poly.((i + 1) mod n)))
+  |> List.filter (fun side -> Geom.on_segment side p)
+  |> List.map (fun side ->
+         match hinge_between g fi (fst side) (snd side) with
+         | Some k -> [ g.hinges.(k) ]
+         | None ->
+             List.init (Array.length g.hinges) Fun.id
+             |> List.filter_map (fun k ->
+                    let h = g.hinges.(k) in
+                    let a, b = g.segs.(k) in
+                    if
+                      (h.fa = fi || h.fb = fi)
+                      && Geom.on_segment (a, b) p
+                      && Geom.on_segment side a && Geom.on_segment side b
+                    then Some h
+                    else None))
+
 (* Is some polygon edge of face [fi] passing through boundary point [p] a
    genuine flap boundary: a bare paper edge (no hinge recorded at all) or a
    folded (M/V) hinge? A flat (angle 0) hinge never counts: within one flap
@@ -3000,31 +3023,16 @@ let polygon_edge_at (poly : Geom.point array) (p : Geom.point) :
    flap. At a vertex of the face both incident edges are asked, since one of
    them may be a flat hinge while the other is the flap's boundary. *)
 let is_flap_boundary_at (g : t) (fi : int) (p : Geom.point) : bool =
-  let poly = g.faces.(fi) in
-  let n = Array.length poly in
   List.exists
-    (fun i ->
-      let v1 = poly.(i) and v2 = poly.((i + 1) mod n) in
-      Geom.on_segment (v1, v2) p
-      &&
-      match hinge_between g fi v1 v2 with
-      | None -> true
-      | Some hi -> Num.sign g.hinges.(hi).angle <> 0)
-    (List.init n Fun.id)
+    (fun hs -> hs = [] || List.exists (fun h -> Num.sign h.angle <> 0) hs)
+    (hinges_at g fi p)
 
 (* [p] lies on an edge of some face that no hinge joins to another face: the
    raw edge of the sheet, whatever its shape. *)
 let on_raw_edge (g : t) (p : Geom.point) : bool =
-  let on_face_raw_edge fi =
-    let poly = g.faces.(fi) in
-    let n = Array.length poly in
-    List.exists
-      (fun i ->
-        let v1 = poly.(i) and v2 = poly.((i + 1) mod n) in
-        Geom.on_segment (v1, v2) p && hinge_between g fi v1 v2 = None)
-      (List.init n Fun.id)
-  in
-  List.exists on_face_raw_edge (List.init (Array.length g.faces) Fun.id)
+  List.exists
+    (fun fi -> List.exists (fun hs -> hs = []) (hinges_at g fi p))
+    (List.init (Array.length g.faces) Fun.id)
 
 (* The flap face [p] is strictly interior to, if any. *)
 let strictly_interior_to_flap_face (g : t) (flap : int list) (p : Geom.point)
