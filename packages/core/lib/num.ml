@@ -501,11 +501,11 @@ let mul (x : t) (y : t) : t =
   match (x, y) with
   | Rat a, Rat b -> Rat (Q.mul a b)
   | Field a, Field b when same_gen a.gen b.gen ->
-      mk_field a.gen (Poly.rem (Poly.mul a.coords b.coords) a.gen.mu)
+      mk_field a.gen (Poly.mul_mod a.coords b.coords a.gen.mu)
   | Field a, Rat q | Rat q, Field a -> mk_field a.gen (Poly.scale q a.coords)
   | _ when sign x = 0 || sign y = 0 -> zero
   | _ -> (
-      match via_field (fun g a b -> Poly.rem (Poly.mul a b) g.mu) x y with
+      match via_field (fun g a b -> Poly.mul_mod a b g.mu) x y with
       | Some r -> r
       | None -> of_qq (Qqbar.mul (to_qq x) (to_qq y)))
 

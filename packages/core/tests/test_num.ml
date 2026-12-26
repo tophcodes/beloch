@@ -213,6 +213,29 @@ let test_poly_divmod () =
     (Poly.eval q (Q.of_int 4) |> Q.equal (Q.of_int 5));
   Alcotest.(check bool) "remainder 0" true (Poly.is_zero r)
 
+(* [mul_mod] is [rem] of [mul], and [inv_mod] inverts at degree 2 and above *)
+let test_poly_mul_mod () =
+  let same a b = Array.length a = Array.length b && Array.for_all2 Q.equal a b in
+  let cases =
+    [ (qp [1;1], qp [3;-2], qp [-2;0;1]);
+      (qp [1;2;3;4], qp [-1;0;5;2], qp [2;0;-4;0;1]);
+      (qp [5], qp [1;1;1], qp [2;0;-4;0;1]);
+      (qp [0;1], qp [0;1], qp [-2;0;1]);
+      (Poly.zero, qp [1;1], qp [-2;0;1]) ]
+  in
+  List.iteri
+    (fun i (a, b, m) ->
+      Alcotest.(check bool) (Printf.sprintf "mul_mod %d" i) true
+        (same (Poly.mul_mod a b m) (Poly.rem (Poly.mul a b) m)))
+    cases;
+  let half = Poly.of_list [ Q.of_ints 1 2; Q.of_ints (-3) 7 ] in
+  List.iteri
+    (fun i (a, m) ->
+      Alcotest.(check bool) (Printf.sprintf "inv_mod %d" i) true
+        (same (Poly.mul_mod a (Poly.inv_mod a m) m) (qp [1])))
+    [ (qp [1;1], qp [-2;0;1]); (half, qp [-1;-1;1]); (qp [3], qp [-2;0;1]);
+      (qp [1;2;3;4], qp [2;0;-4;0;1]) ]
+
 let test_poly_resultant () =
   Alcotest.(check bool) "Res(x²-2,x²-3)=1" true
     (Q.equal (Poly.resultant (qp [-2;0;1]) (qp [-3;0;1])) Q.one);
@@ -830,6 +853,7 @@ let () =
           Alcotest.test_case "compose" `Quick test_poly_compose;
           Alcotest.test_case "normalize zero" `Quick test_poly_normalize_zero;
           Alcotest.test_case "divmod" `Quick test_poly_divmod;
+          Alcotest.test_case "mul_mod and inv_mod" `Quick test_poly_mul_mod;
           Alcotest.test_case "resultant" `Quick test_poly_resultant;
           Alcotest.test_case "squarefree" `Quick test_poly_squarefree;
           Alcotest.test_case "sturm count" `Quick test_poly_sturm_count;
