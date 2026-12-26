@@ -63,6 +63,22 @@ val bundle_segments :
     shared by all of them if there is one ([None] for a cross-crease union
     or a paper edge). *)
 
+val hinge_segments :
+  Ctx.ctx -> Ast.line_operand -> int option * Fold_state.crease_segment list
+(** As [bundle_segments], with each filter applied to a segment between two
+    crossings alone and not to the piece it is part of. *)
+
+val halves_at :
+  Ctx.ctx ->
+  Ast.line_operand ->
+  Geom.point ->
+  (Fold_state.crease_segment * Fold_state.crease_segment) list
+(** The segments of the operand's crease that hold the table point, each with
+    the half of its piece that runs along it: from that point, [ta] and [pa],
+    to the end of the piece, [tb] and [pb]. A half stands when it passes every filter of the operand (spec multifold,
+    "A ray of a fan item is a line or a construction"). A segment with the
+    point inside it occurs once per half. *)
+
 val resolve_flap_cluster : Ctx.ctx -> Ast.flap_arg -> Error.span -> int list
 (** Resolve a flap operand to its unique current flap: a coplanar cluster of
     faces (spec folded-state, "A flap is a set of faces joined flat": two

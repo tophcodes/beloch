@@ -2405,6 +2405,33 @@ let all_crease_ids (g : t) : int list =
     g.hinges;
   Hashtbl.fold (fun k () acc -> k :: acc) seen []
 
+(* Component id per face: F-adjacency (hinges with angle 0) union-find. Two
+   faces separated only by a flat (angle 0) hinge are the same flap; the
+   instant that hinge folds (angle -> ±1) the flap splits there, exactly and
+   only there (spec folded-state, "A flap is a set of faces joined flat").
+   Recomputed from the current hinge-angle set on
+   every call: no incremental cache, so a future `unfold` (which merges
+   clusters) needs no extra bookkeeping. O(faces + hinges) per call. *)
+let coplanar_clusters (g : t) : int array =
+  let n = Array.length g.faces in
+  let parent = Array.init n Fun.id in
+  let rec find i =
+    if parent.(i) = i then i
+    else begin
+      let r = find parent.(i) in
+      parent.(i) <- r;
+      r
+    end
+  in
+  let union a b =
+    let ra = find a and rb = find b in
+    if ra <> rb then parent.(ra) <- rb
+  in
+  Array.iter
+    (fun (h : hinge) -> if Num.sign h.angle = 0 then union h.fa h.fb)
+    g.hinges;
+  Array.init n (fun i -> find i)
+
 type crease_segment = {
   faces : int * int;
   ta : Geom.point;
@@ -2427,6 +2454,64 @@ let crease_segments (g : t) (cid : int) : crease_segment list =
       end)
     g.hinges;
   !acc
+
+type piece = { whole : crease_segment; parts : crease_segment list }
+
+(* the flaps on the two sides of a segment, in one order; -1 beside a paper
+   edge *)
+let segment_flaps (clusters : int array) (s : crease_segment) : int * int =
+  let flap i = if i < 0 then -1 else clusters.(i) in
+  let a = flap (fst s.faces) and b = flap (snd s.faces) in
+  (min a b, max a b)
+
+(* The pieces of [segs], the segments of one crease or one paper edge: the
+   segments that meet end to end on one paper line between the same flaps
+   are one piece (docs/reference/MODEL.md, def-bundle). *)
+let pieces_of (g : t) (segs : crease_segment list) : piece list =
+  match segs with
+  | [] | [ _ ] -> List.map (fun s -> { whole = s; parts = [ s ] }) segs
+  | _ ->
+      let clusters = coplanar_clusters g in
+      (* [p] prolonged by [s], or [None] when [s] does not go on where [p]
+         ends. Two segments that share an end point lie on one line when the
+         other end of [s] does. *)
+      let join p s =
+        let w = p.whole in
+        let wa = (w.pa, w.ta) and wb = (w.pb, w.tb) in
+        let sa = (s.pa, s.ta) and sb = (s.pb, s.tb) in
+        let on_line (q, _) = Geom.side_of_line (Geom.line_through w.pa w.pb) q = 0 in
+        let ends keep add =
+          if on_line add then
+            let (pa, ta), (pb, tb) = (keep, add) in
+            Some { whole = { w with pa; ta; pb; tb }; parts = s :: p.parts }
+          else None
+        in
+        if segment_flaps clusters w <> segment_flaps clusters s then None
+        else if Geom.point_equal w.pb s.pa then ends wa sb
+        else if Geom.point_equal w.pb s.pb then ends wa sa
+        else if Geom.point_equal w.pa s.pa then ends wb sb
+        else if Geom.point_equal w.pa s.pb then ends wb sa
+        else None
+      in
+      let rec grow p rest =
+        let rec next seen = function
+          | [] -> None
+          | s :: tl -> (
+              match join p s with
+              | Some p' -> Some (p', List.rev_append seen tl)
+              | None -> next (s :: seen) tl)
+        in
+        match next [] rest with
+        | Some (p', rest') -> grow p' rest'
+        | None -> (p, rest)
+      in
+      let rec all = function
+        | [] -> []
+        | s :: rest ->
+            let p, rest' = grow { whole = s; parts = [ s ] } rest in
+            { p with parts = List.rev p.parts } :: all rest'
+      in
+      all segs
 
 (* table-space endpoints of every piece of crease [cid] *)
 let crease_table_endpoints (g : t) (cid : int) : Geom.point list =
@@ -2510,33 +2595,6 @@ let crease_paper_axis (g : t) (cid : int) :
       let l = Geom.line_through a b in
       if List.for_all (fun p -> Geom.side_of_line l p = 0) !pts then `Line l
       else `Bent
-
-(* Component id per face: F-adjacency (hinges with angle 0) union-find. Two
-   faces separated only by a flat (angle 0) hinge are the same flap; the
-   instant that hinge folds (angle -> ±1) the flap splits there, exactly and
-   only there (spec folded-state, "A flap is a set of faces joined flat").
-   Recomputed from the current hinge-angle set on
-   every call: no incremental cache, so a future `unfold` (which merges
-   clusters) needs no extra bookkeeping. O(faces + hinges) per call. *)
-let coplanar_clusters (g : t) : int array =
-  let n = Array.length g.faces in
-  let parent = Array.init n Fun.id in
-  let rec find i =
-    if parent.(i) = i then i
-    else begin
-      let r = find parent.(i) in
-      parent.(i) <- r;
-      r
-    end
-  in
-  let union a b =
-    let ra = find a and rb = find b in
-    if ra <> rb then parent.(ra) <- rb
-  in
-  Array.iter
-    (fun (h : hinge) -> if Num.sign h.angle = 0 then union h.fa h.fb)
-    g.hinges;
-  Array.init n (fun i -> find i)
 
 (* The unique flap (coplanar cluster, as its face-index list) whose union of
    paper polygons contains every point in [pts]. A point on a shared flat

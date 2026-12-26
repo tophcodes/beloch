@@ -1,0 +1,20 @@
+@author "Claude (Anthropic)"
+
+; The flat crease --k crosses the ray toward .d at .w. The ray runs on to .d:
+; a flat crease does not end a piece (spec operands, "A crease is a bundle of
+; pieces").
+
+paper square
+
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --bd) as --eb
+mark (map --da onto --bd) as --ed
+.w = free on --bd from .d at 1/8
+mark (perp --bd through .w) as --k
+.e = --k * --da
+.z = free on (--k & .e) from .e at 1/4
+
+flatten (--eb & .b valley) (--ed & .d valley) (--ac & .a valley) (staying .c) (emergent beside .z)
+
+; assert steps = 1

@@ -5,10 +5,20 @@ open Ctx
 
 type elem_cand = int * Geom.point * Geom.point * Ast.mv_constraint
 
-(* The candidate segments of every ray item of a `flatten`, resolved from
-   its operands. *)
+(* A ray item of a `flatten` as its operand resolves: its crease, the letter
+   the program gives it, the table points its segments end at, and the
+   halves of its pieces from such a point that every filter keeps, each from
+   the point ([ta], [pa]) to the end of the piece (spec multifold, "A ray of a fan item is a line or a
+   construction"). *)
+type elem = {
+  cid : int;
+  dir : Ast.mv_constraint;
+  ends : Geom.point list;
+  at : Geom.point -> Fold_state.crease_segment list;
+}
+
 let resolve_elems (ctx : Ctx.ctx) ~(elems : Ast.collapse_elem list)
-    (span : Error.span) : elem_cand list list =
+    (span : Error.span) : elem list =
   (* materialize every collapse crease FIRST (a mark subdivides on
      segment-selection), so all of them cross and the shared collapse
      vertex is fully formed before any ray is selected. Selecting rays
@@ -34,70 +44,60 @@ let resolve_elems (ctx : Ctx.ctx) ~(elems : Ast.collapse_elem list)
          "collapse folds along existing creases; %s is not a material \
           crease" (Resolve.lstr el.Ast.cline))
   in
-  (* each element resolves to 1..k material SEGMENTS at the vertex, and
-     several segments are no error: the stayer filter and the vertex check
-     prune the wrong segment combinations. Only non-material operands error,
-     with the zero-segment texts. *)
-  let resolve_elem_candidates (el : Ast.collapse_elem) :
-      (int * Geom.point * Geom.point * Ast.mv_constraint) list =
-    let seg_tuple cid (s : Fold_state.crease_segment) =
-      (cid, s.Fold_state.ta, s.Fold_state.tb, el.Ast.cdir)
+  let ends_at p (s : Fold_state.crease_segment) =
+    Geom.point_equal s.Fold_state.ta p || Geom.point_equal s.Fold_state.tb p
+  in
+  (* several segments at a point are no error: the stayer filter and the
+     vertex check prune the wrong segment combinations. Only non-material
+     operands error, with the zero-segment texts. *)
+  let resolve_elem (el : Ast.collapse_elem) : elem =
+    let make cid segs at =
+      { cid; dir = el.Ast.cdir; at;
+        ends =
+          List.concat_map
+            (fun (s : Fold_state.crease_segment) -> [ s.Fold_state.ta; s.Fold_state.tb ])
+            segs }
+    in
+    let halves lo p =
+      Resolve.halves_at ctx lo p
+      |> List.filter_map (fun (s, half) -> if ends_at p s then Some half else None)
     in
     match el.Ast.cline with
-    | Ast.LNamed cr -> (
+    | Ast.LNamed cr as lo -> (
         let cid = Resolve.material_cid ctx cr in
         match Fold_state.crease_segments !(ctx.state) cid with
         | [] ->
             Error.fail span
               (Printf.sprintf "--%s has no material segment" cr.Ast.cname)
-        | segs -> List.map (seg_tuple cid) segs)
+        | segs -> make cid segs (halves lo))
     | (Ast.LFilter _ | Ast.LUnion _) as lo -> (
-        match Resolve.bundle_segments ctx lo with
+        let cid, pieces = Resolve.bundle_segments ctx lo in
+        let segs = pieces @ snd (Resolve.hinge_segments ctx lo) in
+        match (cid, segs) with
         | _, [] ->
             Error.fail span
               (Printf.sprintf "no segment of %s matches" (Resolve.lstr lo))
-        | Some cid, segs -> List.map (seg_tuple cid) segs
+        | Some cid, _ ->
+            make cid segs (halves lo)
         | None, _ ->
             (* segments from a cross-crease union: no single [cid] to fold
                along *)
             fail_not_material el ())
     | _ -> fail_not_material el ()
   in
-  List.map resolve_elem_candidates elems
+  List.map resolve_elem elems
 
-(* vertex O: the point shared by >= 1 candidate segment of EVERY element,
-   off the sheet's raw edge on the paper (generalizes
-   [Collapse.common_vertex] to the per-element candidate lists). *)
-let vertex_of (ctx : Ctx.ctx) ~(elem_cands : elem_cand list list)
-    (span : Error.span) : Geom.point =
-  let interior_pt (p : Geom.point) =
-    let cids =
-      List.concat_map
-        (List.filter_map (fun (cid, a, b, _) ->
-             if Geom.point_equal a p || Geom.point_equal b p then Some cid
-             else None))
-        elem_cands
-      |> List.sort_uniq compare
-    in
-    Collapse.interior_vertex !(ctx.state) cids p
+(* vertex O: the point at which EVERY element has a segment, off the sheet's
+   raw edge on the paper (generalizes [Collapse.common_vertex] to the
+   segments of each element). *)
+let vertex_of (ctx : Ctx.ctx) (elems : elem list) (span : Error.span) : Geom.point =
+  let cids = List.sort_uniq compare (List.map (fun e -> e.cid) elems) in
+  let interior_pt p = Collapse.interior_vertex !(ctx.state) cids p in
+  let shared p =
+    List.for_all (fun e -> List.exists (Geom.point_equal p) e.ends) elems
+    && List.for_all (fun e -> e.at p <> []) elems
   in
-  let shared_by_all p =
-    List.for_all
-      (fun cands ->
-        List.exists
-          (fun (_, a, b, _) ->
-            Geom.point_equal a p || Geom.point_equal b p)
-          cands)
-      elem_cands
-  in
-  let endpoints =
-    List.concat_map (fun (_, a, b, _) -> [ a; b ]) (List.hd elem_cands)
-  in
-  match
-    List.find_opt
-      (fun p -> shared_by_all p && interior_pt p)
-      endpoints
-  with
+  match List.find_opt (fun p -> shared p && interior_pt p) (List.hd elems).ends with
   | Some o -> o
   | None -> Error.fail span Collapse.e_no_vertex
 
@@ -208,20 +208,38 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   in
   (* The tip on the scored state [g] for the rays [all_rays] (an emergent ray
      first, then the given ones in element order), given the sector [sec] of
-     every face. A hinge of the fan is a piece of a ray's crease on its
-     half-line that ends at the vertex's paper point, and for a given ray one
-     of the pieces its item names. The parts of the paper those hinges
+     every face. A hinge of the fan is a segment of a ray's crease on its
+     half-line whose piece holds the vertex's paper point, and for a given ray
+     one on a half its item names. A flat crease that crosses the ray cuts the
+     piece into several such hinges. The parts of the paper those hinges
      separate stay where they hold a face of the staying sector with a
      staying point, or with the vertex when the statement names none; the
-     rest is the tip. A hinge on a ray that does not end at the vertex's
-     paper point keeps its angle. *)
+     rest is the tip. A hinge on a ray whose piece does not hold the
+     vertex's paper point keeps its angle. *)
   let tip_rule_for (all_rays : elem_cand list) (g : Fold_state.t) (sec : int array) =
     let hs = Fold_state.hinges g in
     let n_all = List.length all_rays in
     let indexed = List.mapi (fun k r -> (k - (n_all - n_given), r)) all_rays in
+    let through_vertex =
+      List.map (fun (cid, _, _, _) -> cid) all_rays
+      |> List.sort_uniq compare
+      |> List.concat_map (fun cid ->
+             Fold_state.pieces_of g (Fold_state.crease_segments g cid)
+             |> List.filter_map (fun (p : Fold_state.piece) ->
+                    let w = p.Fold_state.whole in
+                    if Geom.on_segment (w.Fold_state.pa, w.Fold_state.pb) pv then
+                      Some (cid, w)
+                    else None))
+    in
     let at_vertex i =
       let pa, pb = Fold_state.hinge_segment g i in
       Geom.point_equal pa pv || Geom.point_equal pb pv
+      || List.exists
+           (fun (cid, (w : Fold_state.crease_segment)) ->
+             cid = hs.(i).Fold_state.crease_id
+             && Geom.on_segment (w.Fold_state.pa, w.Fold_state.pb) pa
+             && Geom.on_segment (w.Fold_state.pa, w.Fold_state.pb) pb)
+           through_vertex
     in
     let cut =
       Array.init (Array.length hs) (fun i ->
@@ -229,7 +247,6 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
           let pa, pb = Fold_state.hinge_segment g i in
           let ta, tb = Fold_state.hinge_table_segment g i in
           at_vertex i
-          && (Geom.point_equal ta o || Geom.point_equal tb o)
           && List.exists
                (fun (k, (cid, a, b, _)) ->
                  let far = if Geom.point_equal a o then b else a in
@@ -706,18 +723,20 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         { el with Ast.cline = Resolve.unname ctx el.Ast.cline })
       elems
   in
-  let elem_cands = resolve_elems ctx ~elems span in
-  (* the pieces each item names, on the state the statement folds *)
-  let pieces =
-    List.map
-      (fun (el : Ast.collapse_elem) ->
-        match el.Ast.cline with
-        | Ast.LNamed cr ->
-            Fold_state.crease_segments !(ctx.state) (Resolve.material_cid ctx cr)
-        | lo -> snd (Resolve.bundle_segments ctx lo))
-      elems
+  let resolved = resolve_elems ctx ~elems span in
+  let o = vertex_of ctx resolved span in
+  (* the segments each item names at the vertex, on the state the statement
+     folds *)
+  let pieces = List.map (fun e -> e.at o) resolved in
+  let elem_cands =
+    List.map2
+      (fun e segs ->
+        List.map
+          (fun (s : Fold_state.crease_segment) ->
+            (e.cid, s.Fold_state.ta, s.Fold_state.tb, e.dir))
+          segs)
+      resolved pieces
   in
-  let o = vertex_of ctx ~elem_cands span in
   let over =
     List.map
       (fun (u, l) -> (Resolve.resolve_sector_face ctx u span, Resolve.resolve_sector_face ctx l span))

@@ -253,8 +253,10 @@ on those faces. The pieces carry the flatten as the statement that scored
 them.
 
 The tip is read off the paper (`tip_rule_for` in `Flatten_solve`). A hinge
-of the fan is a piece of a ray's crease on its half-line that ends at the
-vertex's paper point, one of the pieces its element names for a given ray.
+of the fan lies on a ray's half-line, in a piece of the ray's crease that
+passes through the vertex's paper point, one of the pieces its element names
+for a given ray. A flat crease that crosses the ray splits its piece into
+several hinges, and all of them fold.
 `Fan_paper.parts` splits the paper along those hinges; a path between two
 faces crosses hinges and never runs through a single point. The parts that
 hold a face of the staying sector with a staying point stay, or with the
@@ -395,7 +397,7 @@ in both fans.
 
 `Squash.eval` folds a `squash` through the same solver
 ([[reference/model#def-squash|def-squash]]). It reads the folded hinges on the
-spine's crease with `Resolve.bundle_segments`, keeps the one whose one paper
+spine's crease with `Resolve.hinge_segments`, keeps the one whose one paper
 end lies on no raw edge (`Fold_state.on_raw_edge`) and whose target lies on
 the flap's side of the spine's line, and takes the flap of the upper face at
 that hinge as the anchor. The axis is the one of the two angle bisectors of

@@ -1,0 +1,14 @@
+@author "Claude (Anthropic)"
+
+; A flat crease that crosses --v leaves it one piece (spec operands,
+; "A crease is a bundle of pieces"): the sheet is one flap.
+
+paper square
+
+mark (map --ab onto --cd) as --h
+mark (map --da onto --bc) as --v
+.q = (--h & #[.a]) * --bc
+fold (--v & #[.c]) (moving .c)
+
+; assert steps = 1
+; assert .c = (0, 1)

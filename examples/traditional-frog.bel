@@ -86,7 +86,7 @@ def lift(--n --s --sp .t .w) {
 ; leg cannot turn about it. A point .r nearer the tip turns the leg lower.
 def spread(--n --s --sp .t .w .o) {
   .p = (--n & #[.t .w]) * --s
-  .r = free on --n & .t & .p from .t at 24/25
+  .r = free on --n & .t & .p from .t at 11/15
   .q = free on --sp & .o & .t from .o at 1/2
   reverse (through .r .q) (moving .t) (--sp & .t valley)
 }

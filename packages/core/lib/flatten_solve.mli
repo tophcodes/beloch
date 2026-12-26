@@ -5,10 +5,6 @@ type elem_cand = int * Geom.point * Geom.point * Ast.mv_constraint
 (** A candidate segment of one element of a fan: its crease id, its table
     endpoints and the letter the program fixed for it. *)
 
-val vertex_of : Ctx.ctx -> elem_cands:elem_cand list list -> Error.span -> Geom.point
-(** The table point every element has a candidate segment ending at, off the
-    sheet's raw edge on the paper; fails with [Collapse.e_no_vertex]. *)
-
 val solve :
   Ctx.ctx ->
   into:(int * (Geom.line -> unit)) option ->

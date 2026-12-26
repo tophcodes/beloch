@@ -25,6 +25,11 @@ is pushed.
 - The folding diagram refuses a petal pulled out between other layers with a
   message that names the statement, where the renderer crashed before
   ([#317](https://github.com/tophcodes/beloch/issues/317)).
+- A flat crease that crosses another crease no longer splits it: `--l & .p`
+  keeps the whole piece up to the next folded edge or paper edge. This can
+  affect programs. `free on --l & .p from .p at 1/4` measures along the whole
+  piece, where it measured up to the next crossing before
+  ([#466](https://github.com/tophcodes/beloch/issues/466)).
 
 ## [0.6.0] - 2026-12-26
 
