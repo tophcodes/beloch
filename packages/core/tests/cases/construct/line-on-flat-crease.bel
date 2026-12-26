@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; The line of --k crosses the paper also where --k is a crease between two
+; faces of one flap (spec selection, "A construction yields candidates and a
+; selection keeps one").
+
+paper square
+
+mark (through .b .d) as --bd
+mark (map .a onto --bd through .b) as --k
+.x = (--k & .b) * --da
+fold (map .a onto --bd through .b) (moving .a)
+
+; assert steps = 1
+; assert faces = 2

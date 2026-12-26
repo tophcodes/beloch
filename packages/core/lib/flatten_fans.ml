@@ -652,11 +652,16 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     && (List.mem par.(h.Fold_state.fa) bfaces.(k)
        || List.mem par.(h.Fold_state.fb) bfaces.(k))
   in
-  let ray_hinge i =
-    List.exists
-      (fun k -> hinges0.(i).Fold_state.crease_id = rays.(k).cid && in_bundle i k)
-      (List.init nr Fun.id)
+  (* A hinge of ray [k]: one of its crease, or for a construction any flat
+     hinge along it, since a line that runs along a flat crease cuts nothing
+     there and leaves that crease its id. *)
+  let of_ray i k =
+    let h = hinges0.(i) in
+    (h.Fold_state.crease_id = rays.(k).cid
+    || (rays.(k).segs = [] && Num.sign h.Fold_state.angle = 0))
+    && in_bundle i k
   in
+  let ray_hinge i = List.exists (of_ray i) (List.init nr Fun.id) in
   let faces = Fold_state.faces st in
   let nf = Array.length faces in
   (* the parts of the paper the hinges of the fans separate; the staying
@@ -745,14 +750,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   let nh = Array.length hinges in
   let touches_tip (h : Fold_state.hinge) = tip.(h.Fold_state.fa) || tip.(h.Fold_state.fb) in
   let names =
-    Array.init nh (fun i ->
-        let found = ref None in
-        Array.iteri
-          (fun k (r : ray) ->
-            if !found = None && r.cid = hinges.(i).Fold_state.crease_id && in_bundle i k
-            then found := Some k)
-          rays;
-        !found)
+    Array.init nh (fun i -> List.find_opt (of_ray i) (List.init nr Fun.id))
   in
   let role =
     Array.init nh (fun i ->

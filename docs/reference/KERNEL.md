@@ -368,7 +368,8 @@ the line beyond that point runs through lies in the wedge that holds a
 point inside the face. Each ray folds the faces of its bundle: for a named
 crease, the pieces on the ray that pass through the vertex's paper point
 and the pieces on their paper lines beyond it; for a construction, the
-faces `Fan_paper.line_faces` gives; for the crease between two vertices,
+faces `Fan_paper.line_faces` gives, and where such a line runs along a crease
+that is already there and flat, the ray folds that crease; for the crease between two vertices,
 the faces the paper segment between them runs through. A ray whose named
 crease has no piece through the vertex's paper point fails with `<ray>
 passes through no point of the vertex`. The statement scores each ray

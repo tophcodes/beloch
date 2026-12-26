@@ -30,6 +30,10 @@ is pushed.
   affect programs. `free on --l & .p from .p at 1/4` measures along the whole
   piece, where it measured up to the next crossing before
   ([#466](https://github.com/tophcodes/beloch/issues/466)).
+- `fold`, `mark`, `reverse` and the fans of `flatten` accept a line that runs
+  along a flat crease. They failed with `no crease lands on the paper` or
+  `the fans do not fold flat together`
+  ([#470](https://github.com/tophcodes/beloch/issues/470)).
 
 ## [0.6.0] - 2026-12-26
 

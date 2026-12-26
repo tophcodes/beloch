@@ -1176,4 +1176,20 @@ let tip_faces (ctx : Ctx.ctx) (axis : Geom.line) ~(anchor : Ast.flap_arg option)
         end)
       hinges
   done;
+  (* where a flat crease on the axis already parts a face of the tip from the
+     paper on the other side, that paper belongs to the tip as it does where
+     one face crosses the axis *)
+  Array.iteri
+    (fun hi (h : Fold_state.hinge) ->
+      let ta, tb = Fold_state.hinge_table_segment st hi in
+      if
+        Num.sign h.Fold_state.angle = 0
+        && Geom.side_of_line axis ta = 0
+        && Geom.side_of_line axis tb = 0
+      then begin
+        let a = h.Fold_state.fa and b = h.Fold_state.fb in
+        if tip.(a) && beyond a then tip.(b) <- true
+        else if tip.(b) && beyond b then tip.(a) <- true
+      end)
+    hinges;
   (move_side, tip)

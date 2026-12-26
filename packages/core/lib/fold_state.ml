@@ -2638,11 +2638,20 @@ let line_material_segments (g : t) (l : Geom.line) :
     (fun i -> Geom.clip_line_to_convex l (table_polygon_ccw g i))
     (List.init (Array.length g.faces) Fun.id)
 
-(* the line creases some face (strict interior cut) *)
+(* the line crosses paper: it runs through the inside of a face, or along a
+   flat hinge, where the paper goes on past it on both sides. A line along a
+   folded hinge or the sheet's edge alone grazes the paper. *)
 let line_cuts_paper (g : t) (l : Geom.line) : bool =
   List.exists
     (fun i -> Geom.line_cuts_polygon l (table_polygon_ccw g i))
     (List.init (Array.length g.faces) Fun.id)
+  || List.exists
+       (fun i ->
+         Num.sign g.hinges.(i).angle = 0
+         &&
+         let ta, tb = hinge_table_segment g i in
+         Geom.side_of_line l ta = 0 && Geom.side_of_line l tb = 0)
+       (List.init (Array.length g.hinges) Fun.id)
 
 (* material strictly on each side of the line: the faces need not be cut by
    it, since a face split along it lies on one side *)
