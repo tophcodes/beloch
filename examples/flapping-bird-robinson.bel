@@ -1,0 +1,128 @@
+@author "Claude (Anthropic)"
+@design traditional
+@source "[robinson2025bird]"
+
+; The traditional flapping bird, after the 17 steps of Nick Robinson's
+; diagram [robinson2025bird]. flapping-bird.bel folds the same bird by another
+; sequence: it reverses the legs of the bird base into the neck and the tail.
+; Here the legs become the wings, and the two petals between them are pulled
+; out as the neck and the tail.
+;
+; The diagram turns the model over at step 9 to fold the back; the program
+; folds the back from the front with mountain folds. Steps 5 to 7 and step 10
+; crease lines and unfold them again. A flat state needs no precrease, so
+; steps 8 and 11 fold along those lines directly.
+
+paper square
+
+; steps 1 to 3: the diagonals and the midlines
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --cd onto --ab) as --h
+mark (map --bc onto --da) as --v
+
+.o = --ac * --bd                        ; the paper center
+.sr = --ab * --v                        ; the four side corners
+.sl = --da * --h
+.br = --bc * --h
+.bl = --cd * --v
+
+; step 4: the square base, the corner of .b in front and the one of .d behind
+flatten (--ac & .a mountain)
+        (--ac & .c)
+        (--h & --bc valley)
+        (--h & --da)
+        (--v & --ab)
+        (--v & --cd valley)
+        (staying .d)
+
+mark (through .o .b) as --mid           ; the center line of the base
+
+; step 8: the front petal fold. The side corners fold onto the center line,
+; and the corner of .b goes up past the paper center.
+flatten (fan (--h & .br) (map .br onto --mid through .b valley) as .e1)
+        (fan (--v & .sr) (map .sr onto --mid through .b valley) as .e2)
+        (staying .o)
+        as --pf
+
+; step 11: the same behind, with the corner of .d
+flatten (fan (--h & .sl) (map .sl onto --mid through .d valley) as .e3)
+        (fan (--v & .bl) (map .bl onto --mid through .d valley) as .e4)
+        (staying .o)
+        as --pb
+
+; step 12: the front left flap turns over to the right like the page of a
+; book, and the back one the other way. Each page takes half of a petal
+; with it, so both petals fold in half between the legs.
+fold (--mid) (moving .e2) (up to #[.a .e2 .o]) as --page1
+fold (--mid) (moving .e4) (up to #[.c .e4 .o]) (mountain) as --page2
+
+; step 13: the legs of .a and .c fold up in front and behind. They are the
+; wings.
+fold (perp --mid through .sr) (moving .a) (up to #[.a .e2 .o]) as --wing1
+fold (perp --mid through .sr) (moving .c) (up to #[.c .e4 .o]) (mountain) as --wing2
+
+; step 14: the petal of .b, folded in half between the wings, is pulled out as
+; the tail until its outer edge passes through the end of the wing's foot. It
+; turns about .m, the bottom center of the body. Its hinge --pf opens, and
+; the petal folds along --t instead, the perpendicular to its outer edge
+; through .m. --t runs through the four layers of the petal: its two halves,
+; and the hem behind the outer edge of each.
+.m = --pf * --page1
+mark (perp --[.e1 .b] through .m) (on #[.b .e1 .m]) as --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e2 .m]) into --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e1 .br]) into --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e2 .sr]) into --t
+.f1 = --t * --[.e1 .b]                  ; where --t crosses the outer edges
+.f2 = --t * --[.e2 .b]
+
+; the letter puts the tail between the two layers at the foot of the wing
+flatten (fan at .m (--pf & .e1) (--pf & .e2) (--t mountain))
+        (fan at .e1 (--pf & .m) (--h & .br))
+        (fan at .e2 (--pf & .m) (--v & .sr))
+        (fan at .f1 (--t))
+        (fan at .f2 (--t))
+        (staying .o)
+        as --tail
+
+; step 15: the same on the right with the petal of .d, the neck
+.n = --pb * --page2
+mark (perp --[.e3 .d] through .n) (on #[.d .e3 .n]) as --u
+mark (perp --[.e3 .d] through .n) (on #[.d .e4 .n]) into --u
+mark (perp --[.e3 .d] through .n) (on #[.d .e3 .sl]) into --u
+mark (perp --[.e3 .d] through .n) (on #[.d .e4 .bl]) into --u
+.g3 = --u * --[.e3 .d]
+.g4 = --u * --[.e4 .d]
+
+flatten (fan at .n (--pb & .e3) (--pb & .e4) (--u mountain))
+        (fan at .e3 (--pb & .n) (--h & .sl))
+        (fan at .e4 (--pb & .n) (--v & .bl))
+        (fan at .g3 (--u))
+        (fan at .g4 (--u))
+        (staying .o)
+        as --neck
+
+; steps 16 and 17: the head, reversed along a line the diagram leaves to the
+; folder's eye, so two free points carry it
+.hp = free on --[.d .g3] from .d at 1/5
+.hq = free on --[.d .n] from .d at 1/4
+reverse (through .hp .hq) (moving .d) as --head
+
+; the bird stands on the line of its feet with the wings up
+@orient .m .o up
+
+; assert steps = 10
+; assert faces = 36
+
+; the wing tips meet at the top, and the paper center stays put between them
+; assert .a = .c
+; assert .o = (1/2, 1/2)
+
+; the outline below the wings: the side vertices lie in pairs at the two ends
+; of the foot line, its middle is the bottom center, and the lowest points of
+; the tail and the neck lie in pairs below it
+; assert .e1 = .e2
+; assert .e3 = .e4
+; assert .m = .n
+; assert .f1 = .f2
+; assert .g3 = .g4

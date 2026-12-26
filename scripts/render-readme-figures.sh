@@ -20,6 +20,7 @@ programs=(
   examples/penguin.bel
   examples/samurai-helmet.bel
   examples/flapping-bird.bel
+  examples/flapping-bird-robinson.bel
   examples/traditional-frog.bel
   examples/jumping-frog.bel
 )

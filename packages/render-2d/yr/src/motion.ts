@@ -466,6 +466,8 @@ function reverseOf(
     const staying = A.edgesFaces![e]!.find((f) => !moved.includes(f));
     return staying === undefined ? [] : [{ seg: [A.vertices[u]!, A.vertices[v]!] as [Vec2, Vec2], r: rank.get(staying)! }];
   });
+  // paper on both sides of every crease moves, as when a petal is pulled out
+  if (creases.length === 0) return null;
   // positions along the line of the crease
   const [o, p1] = creases[0]!.seg;
   const L = Math.hypot(p1[0] - o[0], p1[1] - o[1]);
