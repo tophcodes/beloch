@@ -119,8 +119,9 @@ The checks on the pairs are four conditions of the model:
   cycle.
 - The tortilla-tortilla condition
   ([[reference/model#cond-tortilla-tortilla|cond-tortilla-tortilla]]), at a
-  hinge of angle 0. `Fold_state.orders` keeps it when it relates the sides it
-  has to decide (below); `with_rank` does not check it.
+  hinge of angle 0. `Fold_state.orders` keeps it when it relates the sides of
+  the pairs (below), and finds no state where two sides the caller knows
+  break it; `with_rank` does not check it.
 - The taco-tortilla condition
   ([[reference/model#cond-taco-tortilla|cond-taco-tortilla]]), in its form
   for a face that crosses a folded hinge and in its form for a flat hinge

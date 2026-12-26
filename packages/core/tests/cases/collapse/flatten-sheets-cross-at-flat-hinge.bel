@@ -1,0 +1,46 @@
+@author "Claude (Anthropic)"
+
+; Step 14 of Robinson's flapping bird: the point between the wings turns out
+; as the tail. The statement opens the petal hinge --pf at the foot of the
+; wing, so two sheets run on flat across that line, and the letters put the
+; tail outside both. The sheets keep their order above the line. Below it
+; they turn over and take the other order, so they would pass through each
+; other at the line (MODEL cond-tortilla-tortilla): no state is left.
+
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --cd onto --ab) as --h
+mark (map --bc onto --da) as --v
+.o = --ac * --bd
+.sr = --ab * --v
+.sl = --da * --h
+.br = --bc * --h
+.bl = --cd * --v
+flatten (--ac & .a mountain) (--ac & .c) (--h & --bc valley) (--h & --da) (--v & --ab) (--v & --cd valley) (staying .d)
+mark (through .o .b) as --mid
+flatten (fan (--h & .br) (map .br onto --mid through .b valley) as .e1)
+        (fan (--v & .sr) (map .sr onto --mid through .b valley) as .e2)
+        (staying .o) as --pf
+flatten (fan (--h & .sl) (map .sl onto --mid through .d valley) as .e3)
+        (fan (--v & .bl) (map .bl onto --mid through .d valley) as .e4)
+        (staying .o) as --pb
+fold (--mid) (moving .e2) (up to #[.a .e2 .o]) as --f12
+fold (--mid) (moving .e4) (up to #[.c .e4 .o]) (mountain) as --b12
+fold (perp --mid through .sr) (moving .a) (up to #[.a .e2 .o]) as --wf
+fold (perp --mid through .sr) (moving .c) (up to #[.c .e4 .o]) (mountain) as --wb
+.m = --pf * --f12
+mark (perp --[.e1 .b] through .m) (on #[.b .e1 .m]) as --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e2 .m]) into --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e1 .br]) into --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e2 .sr]) into --t
+.f1 = --t * --[.e1 .b]
+.f2 = --t * --[.e2 .b]
+flatten (fan at .m (--pf & .e1) (--pf & .e2) (--t & .f1 mountain) (--t & .f2 valley))
+        (fan at .e1 (--pf & .m) (--h & .br))
+        (fan at .e2 (--pf & .m) (--v & .sr))
+        (fan at .f1 (--t))
+        (fan at .f2 (--t))
+        (staying .o) as --tail
+
+; expect error "the fans do not fold flat together"

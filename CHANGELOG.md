@@ -10,6 +10,10 @@ is pushed.
   such as `k` in `def zigzag(--h --v .s k)`, used as `(--h k)` in the body.
   The syntax of parameters and arguments is subject to change
   ([#143](https://github.com/tophcodes/beloch/issues/143)).
+- A `flatten` that opens a crease no longer returns a state in which two flat
+  sheets pass through each other at that crease. It fails with `the fans do
+  not fold flat together` where no other state is left
+  ([#468](https://github.com/tophcodes/beloch/issues/468)).
 
 ## [0.6.0] - 2026-12-26
 

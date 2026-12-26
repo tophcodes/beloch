@@ -1914,6 +1914,18 @@ let check_count name geo above n =
   | Ok l -> Alcotest.(check int) name n (List.length l)
   | Error v -> Alcotest.failf "%s: %s" name (Fold_state.violation_to_string v)
 
+(* the same with every overlapping pair kept: the first face of each pair of
+   [above] lies over the second *)
+let check_kept_count name geo above n =
+  let kept i j =
+    if List.mem (i, j) above then Some true
+    else if List.mem (j, i) above then Some false
+    else None
+  in
+  match Fold_state.orders geo ~kept ~fixed:[] with
+  | Ok l -> Alcotest.(check int) name n (List.length l)
+  | Error v -> Alcotest.failf "%s: %s" name (Fold_state.violation_to_string v)
+
 (* The strip [0,4]x[0,1], folded at x = 2 and flat at x = 1: face 2 covers
    the flat hinge between faces 0 and 1. It lies over both or under both
    (MODEL cond-tortilla-tortilla). *)
@@ -1927,6 +1939,8 @@ let test_order_face_over_flat_hinge () =
   check_count "over both" geo [ (2, 0); (2, 1) ] 1;
   check_count "under both" geo [ (0, 2); (1, 2) ] 1;
   check_count "over one, under the other" geo [ (2, 1); (0, 2) ] 0;
+  check_kept_count "over both, kept" geo [ (2, 0); (2, 1) ] 1;
+  check_kept_count "over one, under the other, kept" geo [ (2, 1); (0, 2) ] 0;
   check_count "one side fixed" geo [ (2, 1) ] 1
 
 (* The same strip with a second flat hinge at x = 3, which lands on the one
@@ -1944,6 +1958,8 @@ let test_order_two_flat_hinges () =
   in
   check_count "one sheet over the other" geo [ (2, 1); (3, 0) ] 1;
   check_count "the order changes at the line" geo [ (2, 1); (0, 3) ] 0;
+  check_kept_count "one sheet over the other, kept" geo [ (2, 1); (3, 0) ] 1;
+  check_kept_count "the order changes at the line, kept" geo [ (2, 1); (0, 3) ] 0;
   check_count "one side fixed" geo [ (2, 1) ] 1
 
 (* a point given in halves: [tw 13 0] is (13/2, 0) *)

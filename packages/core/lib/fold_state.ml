@@ -607,6 +607,13 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
       in
       let uf = Layer_sides.create () in
       let ( let* ) = Result.bind in
+      (* The sides of [(a, c)] and [(b, d)] can break a condition that puts
+         them alike: one of them is open, or both are known and differ. Two
+         known sides that agree need no exact test of their crease. *)
+      let unsettled (a, c) (b, d) =
+        is_open.(a).(c) || is_open.(b).(d)
+        || side_in order n a c <> side_in order n b d
+      in
       let crosses h c =
         memo p.p_crosses h c (fun () ->
             Geom.segment_crosses_interior p.p_tsegs.(h) p.p_ccw_tps.(c))
@@ -627,7 +634,7 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
             for c = 0 to n - 1 do
               if
                 !acc = Ok () && c <> h.fa && c <> h.fb
-                && (is_open.(c).(h.fa) || is_open.(c).(h.fb))
+                && unsettled (c, h.fa) (c, h.fb)
                 && overlap_in p c h.fa && overlap_in p c h.fb && crosses hi c
               then acc := Layer_sides.relate uf (lit c h.fa) (lit c h.fb) ~why:()
             done)
@@ -639,7 +646,7 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
         let alike hi hj (a, b) (c, d) =
           if
             !acc = Ok ()
-            && (is_open.(a).(c) || is_open.(b).(d))
+            && unsettled (a, c) (b, d)
             && overlap_in p a c && overlap_in p b d
             && memo p.p_overlaps hi hj (fun () ->
                    Geom.segments_overlap_collinear p.p_tsegs.(hi) p.p_tsegs.(hj))
