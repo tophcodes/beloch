@@ -6,10 +6,29 @@
  (name bench_generic)
  (modules bench_generic)
  (libraries beloch zarith unix))
+(library
+ (name sampler)
+ (modules sampler)
+ (libraries unix))
+
 (executable
  (name bench_fold)
  (modules bench_fold)
- (libraries beloch unix))
+ (libraries beloch sampler unix))
+
+; the same benchmark over the experimental float kernel
+(executable
+ (name bench_fold_float)
+ (modules bench_fold_float)
+ (libraries beloch_float sampler unix))
+
+(rule
+ (with-stdout-to
+  bench_fold_float.ml
+  (progn
+   (echo "module Beloch = Beloch_float\n")
+   (cat bench_fold.ml))))
+
 (executable
  (name bench_field)
  (modules bench_field)

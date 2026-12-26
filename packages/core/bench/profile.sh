@@ -9,11 +9,21 @@
 #   self-time.txt    self time grouped by kernel module and by library
 #
 #   bench/profile.sh [OUTDIR] [bench_fold case ...]
+#   KERNEL=float bench/profile.sh [OUTDIR] [bench_fold case ...]
+#
+# A case is a name of the bench_fold corpus or the path of a .bel file.
+# KERNEL=float samples the float kernel in place of the exact one.
 #
 # The compiler is built without frame pointers, so `perf` cannot unwind past a
 # call from OCaml into C (Zarith, GMP, FLINT): those stacks end at
 # caml_c_call. Self time is exact; inclusive time in the flame graph is a
 # lower bound.
+#
+# Where `perf` may not open an event (a container, a sandbox, a kernel with
+# perf_event_paranoid above 2), the script samples with bench_fold's own
+# sampler (sampler.ml). Its stacks hold OCaml frames only: the time a C call
+# takes counts for the OCaml function that made it, so inclusive time is
+# complete and GMP and FLINT get no line of their own in self-time.txt.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 OUT="$(realpath -m "${1:-$ROOT/_build/profile}")"
@@ -21,16 +31,25 @@ shift || true
 cd "$ROOT"
 mkdir -p "$OUT"
 
-dune build packages/core/bench/bench_fold.exe packages/core/lib
-EXE="$ROOT/_build/default/packages/core/bench/bench_fold.exe"
+case "${KERNEL:-exact}" in
+  exact) BENCH=bench_fold ;;
+  float) BENCH=bench_fold_float ;;
+  *) echo "KERNEL is exact or float" >&2; exit 2 ;;
+esac
+dune build "packages/core/bench/$BENCH.exe" packages/core/lib
+EXE="$ROOT/_build/default/packages/core/bench/$BENCH.exe"
 LIB="$ROOT/_build/default/packages/core/lib"
 
 # 65528 bytes is the largest stack copy `perf` takes per sample; the default
 # 8 KiB truncates most kernel stacks.
-DUNE_SOURCEROOT="$ROOT" perf record -q -F 999 --call-graph dwarf,65528 \
-  -o "$OUT/perf.data" "$EXE" "$@" >/dev/null
-perf script -i "$OUT/perf.data" 2>/dev/null | inferno-collapse-perf > "$OUT/stacks.folded"
-inferno-flamegraph --title "beloch kernel: bench_fold" < "$OUT/stacks.folded" > "$OUT/flamegraph.svg"
+if DUNE_SOURCEROOT="$ROOT" perf record -q -F 999 --call-graph dwarf,65528 \
+  -o "$OUT/perf.data" "$EXE" "$@" >/dev/null 2>"$OUT/perf.err"; then
+  perf script -i "$OUT/perf.data" 2>/dev/null | inferno-collapse-perf > "$OUT/stacks.folded"
+else
+  echo "perf cannot record here ($OUT/perf.err); sampling inside the process" >&2
+  DUNE_SOURCEROOT="$ROOT" "$EXE" --sample "$OUT/stacks.folded" "$@" >/dev/null
+fi
+inferno-flamegraph --title "beloch kernel: $BENCH" < "$OUT/stacks.folded" > "$OUT/flamegraph.svg"
 
 # Self time: the leaf frame of each folded stack, grouped. OCaml symbols carry
 # a numeric suffix (Beloch.Poly.divmod_494).

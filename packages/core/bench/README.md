@@ -106,8 +106,10 @@ and writes three files into `_build/profile/` (or the directory given as the
 first argument):
 
 ```sh
-bench/profile.sh                      # whole bench_fold corpus
-bench/profile.sh /tmp/p fish-base     # one case, other output directory
+bench/profile.sh                                  # whole bench_fold corpus
+bench/profile.sh /tmp/p fish-base                 # one case, other output directory
+bench/profile.sh /tmp/p examples/crane.bel        # any program
+KERNEL=float bench/profile.sh /tmp/p examples/crane.bel   # the float kernel
 ```
 
 - **`flamegraph.svg`**: every sampled call stack, merged. A frame's width is
@@ -130,6 +132,16 @@ across a call from OCaml into C. Every sample taken inside Zarith, GMP or
 FLINT ends at `caml_c_call` and forms the separate block at the left of the
 flame graph. Self time stays exact. The width of a kernel frame in the flame
 graph is a lower bound, since it misses the C time of the functions below it.
+
+Where `perf` may not open an event, as in a container or a sandbox, the
+script says so and samples with `sampler.ml`, which `bench_fold` links: a
+timer interrupts the process every millisecond of processor time, and the
+handler stores the OCaml call stack. These stacks hold OCaml frames only. The
+time a C call takes counts for the OCaml function that made it, so a kernel
+frame in the flame graph has its full width, and `self-time.txt` shows no
+line for GMP or FLINT. The handler runs at the next allocation, so a small
+function that allocates, such as Zarith's `Q.mk`, also carries the code that
+ran before it.
 
 The results are a snapshot of one machine and one commit. Put the numbers that
 justify a change into its pull request, and keep them out of the tree.

@@ -12,7 +12,11 @@
      dune exec packages/core/bench/bench_fold.exe > after.csv
      diff before.csv after.csv
 
-   Usage: dune exec packages/core/bench/bench_fold.exe -- [case ...]   (default: all) *)
+   Usage: dune exec packages/core/bench/bench_fold.exe -- [--sample FILE] [case ...]
+
+   A case is a name of the corpus or the path of a .bel file; without one,
+   the whole corpus runs. [--sample FILE] writes the call stacks of the run
+   to FILE ([Sampler]), which profile.sh uses where `perf` is not allowed. *)
 
 let root =
   match Sys.getenv_opt "DUNE_SOURCEROOT" with
@@ -35,18 +39,25 @@ let time f =
 
 let run (name, rel) =
   let src =
-    In_channel.with_open_text (Filename.concat root rel) In_channel.input_all
+    In_channel.with_open_text
+      (if Filename.check_suffix name ".bel" then rel else Filename.concat root rel)
+      In_channel.input_all
   in
   let _, secs = time (fun () -> Beloch.fold_string ~filename:rel src) in
   Printf.eprintf "%-16s | %8.3fs\n%!" name secs;
   Printf.printf "CSV,%s,%.4f\n%!" name secs
 
 let () =
-  let cases =
-    if Array.length Sys.argv > 1 then
-      let want = Array.to_list (Array.sub Sys.argv 1 (Array.length Sys.argv - 1)) in
-      List.filter (fun (n, _) -> List.mem n want) corpus
-    else corpus
+  let args = List.tl (Array.to_list Sys.argv) in
+  let sample, want =
+    match args with "--sample" :: file :: rest -> (Some file, rest) | _ -> (None, args)
   in
+  let case name =
+    if Filename.check_suffix name ".bel" then Some (name, name)
+    else List.find_opt (fun (n, _) -> n = name) corpus
+  in
+  let cases = if want = [] then corpus else List.filter_map case want in
   print_string "# CSV,case,total_s\n";
-  List.iter run cases
+  Option.iter (fun _ -> Sampler.start ()) sample;
+  List.iter run cases;
+  Option.iter Sampler.write sample
