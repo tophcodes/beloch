@@ -93,10 +93,8 @@ let us s = s *. 1e6
 
 let coeff_bits (x : Num.t) =
   match x with
-  | Num.Field { coords; _ } ->
-      Array.fold_left
-        (fun m c -> max m (max (Z.numbits (Q.num c)) (Z.numbits (Q.den c))))
-        0 coords
+  | Num.Field { num; den; _ } ->
+      Array.fold_left (fun m c -> max m (Z.numbits c)) (Z.numbits den) num
   | _ -> 0
 
 let run d =
@@ -105,7 +103,7 @@ let run d =
   if Qqbar.degree a <> d then
     failwith (Printf.sprintf "degree %d: %s has degree %d" d name (Qqbar.degree a));
   let gen = as_field a in
-  let field l = Num.Field { gen; coords = Poly.of_list (List.map Q.of_string l) } in
+  let field l = Num.mk_field gen (Poly.of_list (List.map Q.of_string l)) in
   let dense k = List.init d (fun i -> Printf.sprintf "%d/%d" (((i * 7) + k) mod 11 - 5) (i + 2)) in
   let xf = field (dense 1) and yf = field (dense 4) in
   let xq = Num.to_qq xf and yq = Num.to_qq yf in

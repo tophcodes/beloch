@@ -1,7 +1,8 @@
 (** Exact real algebraic numbers. A value is an exact rational [Rat q]
     (fast path: axioms 1–4 never leave ℚ), an element of a single extension
-    of degree ≤ [field_degree_cap] [Field {gen; coords}] = coords(α) with α
+    of degree ≤ [field_degree_cap] [Field {gen; num; den}] = c(α) with α
     the root of the monic irreducible [gen.mu] isolated in [(gen.lo, gen.hi)]
+    and c the rational polynomial of coefficients [num.(i) / den]
     (fast path for axiom-5/6/7 roots, [bpr2006 §12.4]), or a general real
     algebraic number
     [Qq] backed by FLINT's qqbar (canonical minimal polynomial + certified
@@ -13,10 +14,21 @@
 type t =
   | Rat of Q.t
   | Qq of Qqbar.t
-  | Field of { gen : gen; coords : Poly.t }
+  | Field of { gen : gen; num : Z.t array; den : Z.t }
+      (* integer numerators over one denominator, low coefficient first:
+         a sum or a product then works on integers and reduces the fraction
+         once, where a polynomial of [Q.t] reduces every coefficient after
+         every step. Invariant: [num] holds at least two entries and its
+         last is nonzero, [den] is positive, and no prime divides [den] and
+         every entry of [num]. [field_coords] reads the rational
+         polynomial. *)
 
 and gen = {
   mu : Poly.t;
+  mu_int : (Z.t array * Z.t) Lazy.t;
+      (* the coefficients of [mu] below its leading one as numerators over
+         one positive denominator, by which a product is reduced modulo
+         [mu] in integers ([mul_mod_int]) *)
   lo : Q.t;
   hi : Q.t;
   alpha : Qqbar.t Lazy.t;
@@ -48,16 +60,42 @@ let same_gen (a : gen) (b : gen) : bool =
   && Array.length a.mu = Array.length b.mu
   && Array.for_all2 Q.equal a.mu b.mu
 
-(* smart constructor: a Field value is canonical only when irrational, so a value
-   that reduces to a constant collapses to Rat (and 0 to Rat 0). coords is
-   normalized (trailing zeros dropped); callers guarantee it is already reduced
-   mod μ (degree < deg μ). *)
+(* The field element of numerators [num] over [den], [den] positive, in
+   its canonical form: irrational as a [Field] in lowest terms, and a value
+   that reduces to a constant as [Rat]. [num] is reduced modulo μ already
+   (fewer entries than μ has roots); it may end in zeros and share a factor
+   with [den]. *)
+let mk_int (gen : gen) (num : Z.t array) (den : Z.t) : t =
+  let n = ref (Array.length num) in
+  while !n > 0 && Z.sign num.(!n - 1) = 0 do decr n done;
+  if !n = 0 then Rat Q.zero
+  else if !n = 1 then Rat (Q.make num.(0) den)
+  else begin
+    let num = if !n = Array.length num then num else Array.sub num 0 !n in
+    if Z.equal den Z.one then Field { gen; num; den }
+    else begin
+      let g = ref den and i = ref 0 in
+      while !i < !n && not (Z.equal !g Z.one) do
+        g := Z.gcd !g num.(!i);
+        incr i
+      done;
+      if Z.equal !g Z.one then Field { gen; num; den }
+      else
+        Field { gen; num = Array.map (fun c -> Z.divexact c !g) num;
+                den = Z.divexact den !g }
+    end
+  end
+
+(* [mk_int] of a rational polynomial reduced modulo μ. *)
 let mk_field (gen : gen) (coords : Poly.t) : t =
-  let c = Poly.normalize coords in
-  match Poly.degree c with
-  | d when d < 0 -> Rat Q.zero
-  | 0 -> Rat c.(0)
-  | _ -> Field { gen; coords = c }
+  let den = Array.fold_left (fun l c -> Z.lcm l (Q.den c)) Z.one coords in
+  mk_int gen
+    (Array.map (fun c -> Z.mul (Q.num c) (Z.divexact den (Q.den c))) coords)
+    den
+
+(* The rational polynomial c of a field element c(α). *)
+let field_coords (num : Z.t array) (den : Z.t) : Poly.t =
+  Array.map (fun c -> Q.make c den) num
 
 (* collapse a qqbar value into canonical representation (Qq iff irrational) *)
 let of_qq (q : Qqbar.t) : t =
@@ -146,9 +184,15 @@ let gen_box (mu : Poly.t) (lo : Q.t) (hi : Q.t) : float * float =
   in
   go lo hi 200
 
+let mu_int_of (mu : Poly.t) : Z.t array * Z.t =
+  let den = Array.fold_left (fun l c -> Z.lcm l (Q.den c)) Z.one mu in
+  ( Array.init (Poly.degree mu) (fun i ->
+        Z.mul (Q.num mu.(i)) (Z.divexact den (Q.den mu.(i)))),
+    den )
+
 let mk_gen ~(mu : Poly.t) ~(lo : Q.t) ~(hi : Q.t) : gen =
-  { mu; lo; hi; alpha = lazy (isolate_gen mu lo hi);
-    box = lazy (gen_box mu lo hi) }
+  { mu; mu_int = lazy (mu_int_of mu); lo; hi;
+    alpha = lazy (isolate_gen mu lo hi); box = lazy (gen_box mu lo hi) }
 
 let qq_of_gen (g : gen) : Qqbar.t = Lazy.force g.alpha
 
@@ -156,7 +200,8 @@ let to_qq (x : t) : Qqbar.t =
   match x with
   | Rat q -> Qqbar.of_q q
   | Qq q -> q
-  | Field { gen; coords } -> Qqbar.evaluate coords (qq_of_gen gen)
+  | Field { gen; num; den } ->
+      Qqbar.evaluate (field_coords num den) (qq_of_gen gen)
 
 (* refine a generator's isolating interval once: keep the half where the sign changes. *)
 let refine_alg (poly : Poly.t) (lo : Q.t) (hi : Q.t) : Q.t * Q.t =
@@ -257,7 +302,7 @@ let make (poly : Poly.t) (lo : Q.t) (hi : Q.t) : t =
       let lo, hi = tighten lo hi in
       (match minimal_poly_in s lo hi with
       | Some mu ->
-          Field { gen = mk_gen ~mu ~lo ~hi; coords = Poly.of_list [ Q.zero; Q.one ] }
+          Field { gen = mk_gen ~mu ~lo ~hi; num = [| Z.zero; Z.one |]; den = Z.one }
       | None ->
           let inside r =
             Qqbar.cmp_re r (Qqbar.of_q lo) > 0
@@ -306,9 +351,9 @@ let field_upgrade (x : t) : t =
           && Poly.sign_at mu hi <> 0
         then
           Field
-            { gen = { mu; lo; hi; alpha = Lazy.from_val q;
-                      box = lazy (gen_box mu lo hi) };
-              coords = Poly.of_list [ Q.zero; Q.one ] }
+            { gen = { mu; mu_int = lazy (mu_int_of mu); lo; hi;
+                      alpha = Lazy.from_val q; box = lazy (gen_box mu lo hi) };
+              num = [| Z.zero; Z.one |]; den = Z.one }
         else go (2 * prec)
       in
       go 64
@@ -334,14 +379,17 @@ let poly_interval (p : Poly.t) (lo : Q.t) (hi : Q.t) : Q.t * Q.t =
 let box (x : t) : float * float =
   match x with
   | Rat q -> box_of_q q
-  | Field { gen; coords } ->
+  | Field { gen; num; den } ->
       let a = Lazy.force gen.box in
-      let d = Poly.degree coords in
-      let acc = ref (box_of_q coords.(d)) in
+      let d = Array.length num - 1 in
+      (* an integer and 1/[den] are in lowest terms as they stand *)
+      let z c = box_of_q { Q.num = c; den = Z.one } in
+      let acc = ref (z num.(d)) in
       for i = d - 1 downto 0 do
-        acc := box_add (box_mul !acc a) (box_of_q coords.(i))
+        acc := box_add (box_mul !acc a) (z num.(i))
       done;
-      !acc
+      if Z.equal den Z.one then !acc
+      else box_mul !acc (box_of_q { Q.num = Z.one; den })
   | Qq q ->
       let lo, hi = Qqbar.enclosure q ~prec:64 in
       (fst (box_of_q lo), snd (box_of_q hi))
@@ -350,13 +398,14 @@ let sign (x : t) : int =
   match x with
   | Rat q -> Q.sign q
   | Qq q -> Qqbar.sign_re q
-  | Field { gen; coords } ->
+  | Field { gen; num; den } ->
       (* the float box decides where it lies clear of zero; a NaN end
          fails both comparisons and falls through to the exact search *)
       let blo, bhi = box x in
       if blo > 0. then 1
       else if bhi < 0. then -1
       else
+      let coords = field_coords num den in
       let rec go lo hi =
         let vlo, vhi = poly_interval coords lo hi in
         if Q.sign vlo > 0 then 1
@@ -369,7 +418,7 @@ let neg (x : t) : t =
   match x with
   | Rat q -> Rat (Q.neg q)
   | Qq q -> Qq (Qqbar.neg q) (* neg of an irrational is irrational *)
-  | Field { gen; coords } -> mk_field gen (Poly.neg coords)
+  | Field { gen; num; den } -> Field { gen; num = Array.map Z.neg num; den }
 
 (* enclosure refined to width < w *)
 let enclosure_tight (x : t) (w : Q.t) : Q.t * Q.t =
@@ -381,7 +430,8 @@ let enclosure_tight (x : t) (w : Q.t) : Q.t * Q.t =
         if Q.compare (Q.sub hi lo) w < 0 then (lo, hi) else go (2 * prec)
       in
       go 64
-  | Field { gen; coords } ->
+  | Field { gen; num; den } ->
+      let coords = field_coords num den in
       let rec go lo hi =
         let vlo, vhi = poly_interval coords lo hi in
         if Q.compare (Q.sub vhi vlo) w < 0 then (vlo, vhi)
@@ -407,6 +457,13 @@ let to_rational_string (x : t) : string =
   | Rat q -> Q.to_string q
   | Qq _ | Field _ -> invalid_arg "Num.to_rational_string: not a rational value"
 
+(* A rational polynomial as numerators over one positive denominator. *)
+type ints = Z.t array * Z.t
+
+let ints_of (c : Poly.t) : ints =
+  let den = Array.fold_left (fun l q -> Z.lcm l (Q.den q)) Z.one c in
+  (Array.map (fun q -> Z.mul (Q.num q) (Z.divexact den (Q.den q))) c, den)
+
 (* The embedding of ℚ(β) into ℚ(α): β as a polynomial in α, or None when
    β ∉ ℚ(α). One LLL search per ordered generator pair, where expressing
    each value of ℚ(β) over α on its own would spend one per value: a Field
@@ -420,18 +477,69 @@ let to_rational_string (x : t) : string =
    same generators (√2, the crane's √(4 − 2√2)) recur between them; it is
    bounded instead of scoped, dropped whole past [embed_cache_max] entries,
    which is far above the handful of generators one program produces. *)
-let embed_cache : ((gen * gen) * Poly.t option) list ref = ref []
+let embed_cache : ((gen * gen) * ints option) list ref = ref []
 let embed_cache_max = 64
 
-let embedding ~(into : gen) (beta : gen) : Poly.t option =
+let embedding ~(into : gen) (beta : gen) : ints option =
   let hit ((a, b), _) = same_gen a into && same_gen b beta in
   match List.find_opt hit !embed_cache with
   | Some (_, e) -> e
   | None ->
-      let e = Qqbar.express_over ~gen:(qq_of_gen into) (qq_of_gen beta) in
+      let e =
+        Option.map ints_of
+          (Qqbar.express_over ~gen:(qq_of_gen into) (qq_of_gen beta))
+      in
       if List.length !embed_cache >= embed_cache_max then embed_cache := [];
       embed_cache := ((into, beta), e) :: !embed_cache;
       e
+
+(* p·q modulo the monic μ, for numerators [p] and [q] and the coefficients
+   of μ below its leading one given as the numerators [mu] over [l]
+   ([gen.mu_int]): the numerators of the remainder and the factor their
+   denominator gains. A step replaces the leading term c·xᵏ by
+   −c·Σ (mu.(i)/l)·xᵏ⁻ᵈ⁺ⁱ; it multiplies the terms below by [l] first, so
+   that every entry stays an integer. *)
+let mul_mod_int (p : Z.t array) (q : Z.t array) ((mu, l) : Z.t array * Z.t) :
+    Z.t array * Z.t =
+  let lp = Array.length p and lq = Array.length q and d = Array.length mu in
+  let r = Array.make (lp + lq - 1) Z.zero in
+  for i = 0 to lp - 1 do
+    let a = p.(i) in
+    for j = 0 to lq - 1 do
+      r.(i + j) <- Z.add r.(i + j) (Z.mul a q.(j))
+    done
+  done;
+  let integral = Z.equal l Z.one and scale = ref Z.one in
+  for k = lp + lq - 2 downto d do
+    let c = r.(k) in
+    if Z.sign c <> 0 then begin
+      if not integral then begin
+        for j = 0 to k - 1 do r.(j) <- Z.mul r.(j) l done;
+        scale := Z.mul !scale l
+      end;
+      for i = 0 to d - 1 do
+        r.(k - d + i) <- Z.sub r.(k - d + i) (Z.mul c mu.(i))
+      done
+    end
+  done;
+  ((if lp + lq - 1 > d then Array.sub r 0 d else r), !scale)
+
+(* The sum of two such polynomials; the fraction is not reduced. *)
+let add_ints ((a, da) : ints) ((b, db) : ints) : ints =
+  let la = Array.length a and lb = Array.length b in
+  let same = Z.equal da db in
+  let term (n : Z.t array) l other i =
+    if i >= l then Z.zero else if same then n.(i) else Z.mul n.(i) other
+  in
+  ( Array.init (max la lb) (fun i -> Z.add (term a la db i) (term b lb da i)),
+    if same then da else Z.mul da db )
+
+(* Their product modulo the μ of [g]; the fraction is not reduced. *)
+let mul_ints (g : gen) ((a, da) : ints) ((b, db) : ints) : ints =
+  if Array.length a = 0 || Array.length b = 0 then ([||], Z.one)
+  else
+    let num, scale = mul_mod_int a b (Lazy.force g.mu_int) in
+    (num, Z.mul (Z.mul da db) scale)
 
 (* x as a coordinate polynomial over α (the root of [g.mu] in [g.lo,g.hi]),
    i.e. x ∈ ℚ(α), or None if x lies outside that field. A Field value over
@@ -445,29 +553,37 @@ let embedding ~(into : gen) (beta : gen) : Poly.t option =
    prime degree above 3 and a Qq above [field_degree_cap].
    [express_over] is exact (FLINT re-verifies), so a Some result is always
    the true coordinates. *)
-let coords_over (g : gen) (x : t) : Poly.t option =
+let coords_over (g : gen) (x : t) : ints option =
   match x with
-  | Rat q -> Some (Poly.const q)
-  | Field f when same_gen f.gen g -> Some f.coords
+  | Rat q -> Some ((if Q.sign q = 0 then [||] else [| Q.num q |]), Q.den q)
+  | Field f when same_gen f.gen g -> Some (f.num, f.den)
   | Field f -> (
       match embedding ~into:g f.gen with
-      | Some e -> Some (Poly.rem (Poly.compose f.coords e) g.mu)
+      | Some e ->
+          (* c(e(α)) by Horner's rule, in integers *)
+          let acc = ref ([||], Z.one) in
+          for i = Array.length f.num - 1 downto 0 do
+            acc := add_ints (mul_ints g !acc e) ([| f.num.(i) |], Z.one)
+          done;
+          let num, den = !acc in
+          Some (num, Z.mul den f.den)
       | None when Poly.degree f.gen.mu <= 3 -> None
-      | None -> Qqbar.express_over ~gen:(qq_of_gen g) (to_qq x))
-  | Qq q -> Qqbar.express_over ~gen:(qq_of_gen g) q
+      | None ->
+          Option.map ints_of (Qqbar.express_over ~gen:(qq_of_gen g) (to_qq x)))
+  | Qq q -> Option.map ints_of (Qqbar.express_over ~gen:(qq_of_gen g) q)
 
 (* Combine x and y inside a common single-generator field, or None if no such
    field is found (independent irrationals / degree above [field_degree_cap]):
    upgrade a Qq operand within [field_degree_cap] to its own field
    ([field_upgrade]; rationals carry no generator), try the operands'
    generators, the higher degree first, express both over it, and reduce
-   with [combine] (Poly.add for addition, rem∘mul for product). Higher
+   with [combine] ([add_ints] for a sum, [mul_ints] for a product). Higher
    degree first because a degree-2 value expresses inside a degree-4 field
    while the reverse never succeeds and only spends an LLL search per
    precision rung. Never wrong: a None defers to the qqbar fallback
    in the caller. Routes cross-representation +/* through the
    factorization-free Field path instead of generic qqbar (#57). *)
-let via_field (combine : gen -> Poly.t -> Poly.t -> Poly.t) (x : t) (y : t) : t option =
+let via_field (combine : gen -> ints -> ints -> ints) (x : t) (y : t) : t option =
   let x = field_upgrade x and y = field_upgrade y in
   let gen_of = function Field f -> Some f.gen | Rat _ | Qq _ -> None in
   let gens =
@@ -478,7 +594,9 @@ let via_field (combine : gen -> Poly.t -> Poly.t -> Poly.t) (x : t) (y : t) : t 
     | [] -> None
     | g :: rest -> (
         match (coords_over g x, coords_over g y) with
-        | Some cx, Some cy -> Some (mk_field g (combine g cx cy))
+        | Some cx, Some cy ->
+            let num, den = combine g cx cy in
+            Some (mk_int g num den)
         | _ -> go rest)
   in
   go gens
@@ -487,11 +605,19 @@ let add (x : t) (y : t) : t =
   match (x, y) with
   | Rat a, Rat b -> Rat (Q.add a b)
   | Field a, Field b when same_gen a.gen b.gen ->
-      mk_field a.gen (Poly.add a.coords b.coords)
+      let num, den = add_ints (a.num, a.den) (b.num, b.den) in
+      mk_int a.gen num den
   | Field a, Rat q | Rat q, Field a ->
-      mk_field a.gen (Poly.add a.coords (Poly.const q))
+      (* the constant term alone changes, so the value stays irrational *)
+      let qd = Q.den q in
+      let num =
+        if Z.equal qd Z.one then Array.copy a.num
+        else Array.map (fun c -> Z.mul c qd) a.num
+      in
+      num.(0) <- Z.add num.(0) (Z.mul (Q.num q) a.den);
+      mk_int a.gen num (Z.mul a.den qd)
   | _ -> (
-      match via_field (fun _ a b -> Poly.add a b) x y with
+      match via_field (fun _ a b -> add_ints a b) x y with
       | Some r -> r
       | None -> of_qq (Qqbar.add (to_qq x) (to_qq y)))
 
@@ -501,11 +627,17 @@ let mul (x : t) (y : t) : t =
   match (x, y) with
   | Rat a, Rat b -> Rat (Q.mul a b)
   | Field a, Field b when same_gen a.gen b.gen ->
-      mk_field a.gen (Poly.mul_mod a.coords b.coords a.gen.mu)
-  | Field a, Rat q | Rat q, Field a -> mk_field a.gen (Poly.scale q a.coords)
+      let num, den = mul_ints a.gen (a.num, a.den) (b.num, b.den) in
+      mk_int a.gen num den
+  | Field a, Rat q | Rat q, Field a ->
+      if Q.sign q = 0 then zero
+      else
+        mk_int a.gen
+          (Array.map (fun c -> Z.mul c (Q.num q)) a.num)
+          (Z.mul a.den (Q.den q))
   | _ when sign x = 0 || sign y = 0 -> zero
   | _ -> (
-      match via_field (fun g a b -> Poly.mul_mod a b g.mu) x y with
+      match via_field mul_ints x y with
       | Some r -> r
       | None -> of_qq (Qqbar.mul (to_qq x) (to_qq y)))
 
@@ -513,7 +645,8 @@ let inv (x : t) : t =
   match x with
   | Rat q ->
       if Q.equal q Q.zero then invalid_arg "Num.inv: zero" else Rat (Q.inv q)
-  | Field { gen; coords } -> mk_field gen (Poly.inv_mod coords gen.mu)
+  | Field { gen; num; den } ->
+      mk_field gen (Poly.inv_mod (field_coords num den) gen.mu)
   | Qq q -> Qq (Qqbar.inv q) (* Qq is irrational hence nonzero; [inv] stays irrational *)
 
 let div (x : t) (y : t) : t = mul x (inv y)
