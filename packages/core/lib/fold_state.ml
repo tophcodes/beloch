@@ -1576,21 +1576,22 @@ type placement = Top | Bottom | Over of int list | Under of int list
    each named by its parent and whether it moved, and it is reused only where
    each of them has, in the state at hand, exactly the table polygon or table
    segment it had when the answer was computed: [sh_poly] and [sh_seg] hold
-   those, and a face or crease that differs is answered afresh. *)
+   those, and a face or crease that differs is answered afresh. The answers
+   in the tables of the geometry itself need no copy here: the openings of
+   one reverse fold read one geometry, [permute_geometry] hands its tables to
+   each opening and [keep_answers] takes the new answers back. *)
 type shared = {
   sh_poly : (int * bool, Geom.point array) Hashtbl.t;
   sh_seg : ((int * bool) * (int * bool), Geom.point * Geom.point) Hashtbl.t;
   sh_overlap : ((int * bool) * (int * bool), bool) Hashtbl.t;
   sh_crosses : ((int * bool) * (int * bool) * (int * bool), bool) Hashtbl.t;
-  sh_collinear :
-    (((int * bool) * (int * bool)) * ((int * bool) * (int * bool)), bool) Hashtbl.t;
   sh_in_region : ((int * bool) * (int * bool) * (int * bool), bool) Hashtbl.t;
 }
 
 let new_shared () =
   { sh_poly = Hashtbl.create 128; sh_seg = Hashtbl.create 256;
     sh_overlap = Hashtbl.create 512; sh_crosses = Hashtbl.create 512;
-    sh_collinear = Hashtbl.create 1024; sh_in_region = Hashtbl.create 256 }
+    sh_in_region = Hashtbl.create 256 }
 
 (* [p] and [q] are the same polygon, vertex by vertex *)
 let same_polygon (p : Geom.point array) (q : Geom.point array) : bool =
@@ -1686,36 +1687,6 @@ let placed_stackings ~(shared : shared) ~(g : t) ~(geo : geometry)
             cached shared.sh_crosses (kept_seg.(h) && kept.(c)) (a, b, name c) (fun () ->
                 Geom.segment_crosses_interior p.p_tsegs.(h) p.p_ccw_tps.(c)))
       in
-      (* The crossings and collinear overlaps another opening answered
-         serve the checks of [build]; its answers serve the next. *)
-      let exchange () =
-        Array.iteri
-          (fun h row ->
-            if kept_seg.(h) then
-              let a, b = hinge_names.(h) in
-              Array.iteri
-                (fun c v ->
-                  if kept.(c) then
-                    let key = (a, b, name c) in
-                    match v with
-                    | Some r -> Hashtbl.replace shared.sh_crosses key r
-                    | None -> row.(c) <- Hashtbl.find_opt shared.sh_crosses key)
-                row)
-          p.p_crosses;
-        Array.iteri
-          (fun i row ->
-            if kept_seg.(i) then
-              Array.iteri
-                (fun j v ->
-                  if kept_seg.(j) then
-                    let key = (hinge_names.(i), hinge_names.(j)) in
-                    match v with
-                    | Some r -> Hashtbl.replace shared.sh_collinear key r
-                    | None -> row.(j) <- Hashtbl.find_opt shared.sh_collinear key)
-                row)
-          p.p_overlaps
-      in
-      exchange ();
       (* [i] above [j], for an overlapping pair the fold does not decide *)
       let kept_above i j =
         if moved.(i) && block_of.(i) <> block_of.(j) then block_of.(i) > block_of.(j)
@@ -1851,7 +1822,6 @@ let placed_stackings ~(shared : shared) ~(g : t) ~(geo : geometry)
               ~before:(fun i j -> side g parent.(i) parent.(j))
               ~turned ~across ~fixed
           in
-          exchange ();
           found)
 
 (* The side of two faces of a fold whose blocks all lie outside the stack:
