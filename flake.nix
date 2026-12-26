@@ -64,6 +64,53 @@
           doCheck = false;
         };
 
+        # What the renderer imports from npm, from its bun.lock. The files for
+        # every platform, so that one hash holds on all of them. The lockfile's
+        # hash is in the name: Nix finds a fixed output by name and hash alone
+        # and would otherwise serve the old one after the lockfile changed.
+        renderModules = pkgs.stdenvNoCC.mkDerivation {
+          name = "beloch-render-modules-${builtins.hashFile "md5" ./packages/render-2d/bun.lock}";
+          src = pkgs.lib.fileset.toSource {
+            root = ./packages/render-2d;
+            fileset = pkgs.lib.fileset.unions [
+              ./packages/render-2d/bun.lock
+              ./packages/render-2d/bunfig.toml
+              (pkgs.lib.fileset.fileFilter (f: f.name == "package.json") ./packages/render-2d)
+            ];
+          };
+          nativeBuildInputs = [pkgs.bun pkgs.cacert];
+          buildPhase = ''
+            export HOME=$TMPDIR
+            bun install --frozen-lockfile --production --ignore-scripts --os='*' --cpu='*'
+          '';
+          installPhase = "mv node_modules $out";
+          dontFixup = true;
+          outputHashMode = "recursive";
+          outputHash = "sha256-8uVsphjwanSgdBSq98YlqrFGxhspEZ3wIjdVge/ccww=";
+        };
+
+        # `beloch-render`, which `beloch render` calls.
+        render = pkgs.runCommand "beloch-render" {
+          nativeBuildInputs = [pkgs.makeWrapper];
+          meta.mainProgram = "beloch-render";
+        } ''
+          mkdir -p $out/lib
+          cp -r ${pkgs.lib.fileset.toSource {
+            root = ./packages/render-2d;
+            fileset = pkgs.lib.fileset.unions [
+              ./packages/render-2d/package.json
+              ./packages/render-2d/cli
+              ./packages/render-2d/render-svg
+              ./packages/render-2d/scene
+              ./packages/render-2d/yr
+            ];
+          }} $out/lib/render-2d
+          chmod u+w $out/lib/render-2d
+          cp -r ${renderModules} $out/lib/render-2d/node_modules
+          makeWrapper ${pkgs.lib.getExe pkgs.bun} $out/bin/beloch-render \
+            --add-flags $out/lib/render-2d/cli/bin/fold2svg.ts
+        '';
+
         # Vale packages the prose lint (.vale.ini) reads, pinned here in place
         # of `vale sync`, which fetches them unpinned.
         valeStyles = {
@@ -100,6 +147,7 @@
       in {
         packages.default = beloch;
         packages.beloch = beloch;
+        packages.render = render;
 
         # `nix flake check` builds this — same derivation, tests enabled.
         checks.default = beloch.overrideAttrs (_: {doCheck = true;});
