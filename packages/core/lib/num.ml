@@ -518,6 +518,13 @@ let inv (x : t) : t =
 
 let div (x : t) (y : t) : t = mul x (inv y)
 
+(* [div_by y x] is [div x y]. Applied to [y] alone it inverts [y] once, for
+   a caller that divides several values by it: an inverse in an extension
+   field costs several multiplications. *)
+let div_by (y : t) : t -> t =
+  let i = inv y in
+  fun x -> mul x i
+
 (* A division costs more than a few multiplications here, so a caller that
    needs only the sign of a quotient compares products
    ([Geom.segment_crosses_interior]). The float kernel's [Num] says false,

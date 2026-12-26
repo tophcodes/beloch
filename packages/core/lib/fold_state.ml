@@ -133,9 +133,13 @@ let hinge_motion (h : hinge) : I3.t =
    fb→fa uses the inverse. Flat-first the two coincide (half-turns are
    involutions), but the direction-awareness is what keeps this (and the
    uniform closure check in [make]) valid for Stage B's non-involutive rπ
-   rotations. [seen] doubles as the connectivity witness. *)
-let derive_isos ~(faces : face array) ~(hinges : hinge array) ~(root : int)
-    ~(base : I3.t) : I3.t array * bool array =
+   rotations. [seen] doubles as the connectivity witness. [motions.(i)] is
+   [hinge_motion hinges.(i)]: [place] builds each once and reads it here and
+   in its closure check, since a half-turn costs an inverse in the field of
+   the line. *)
+let derive_isos ~(faces : face array) ~(hinges : hinge array)
+    ~(motions : I3.t array) ~(root : int) ~(base : I3.t) :
+    I3.t array * bool array =
   let n = Array.length faces in
   let iso = Array.make n I3.identity in
   let seen = Array.make n false in
@@ -145,17 +149,17 @@ let derive_isos ~(faces : face array) ~(hinges : hinge array) ~(root : int)
   Queue.push root queue;
   while not (Queue.is_empty queue) do
     let fi = Queue.pop queue in
-    Array.iter
-      (fun h ->
+    Array.iteri
+      (fun i h ->
         let step other motion =
           if not seen.(other) then begin
             seen.(other) <- true;
-            iso.(other) <- I3.compose iso.(fi) motion;
+            iso.(other) <- I3.compose iso.(fi) (motion ());
             Queue.push other queue
           end
         in
-        if h.fa = fi then step h.fb (hinge_motion h)
-        else if h.fb = fi then step h.fa (I3.inverse (hinge_motion h)))
+        if h.fa = fi then step h.fb (fun () -> motions.(i))
+        else if h.fb = fi then step h.fa (fun () -> I3.inverse motions.(i)))
       hinges
   done;
   (iso, seen)
@@ -319,7 +323,8 @@ type geometry = {
    adjacency and cycle closure that fails. *)
 let place ~(faces : face array) ~(hinges : hinge array) ~(root : int)
     ~(base : I3.t) : placed =
-  let isos, seen = derive_isos ~faces ~hinges ~root ~base in
+  let motions = Array.map hinge_motion hinges in
+  let isos, seen = derive_isos ~faces ~hinges ~motions ~root ~base in
   Array.iteri (fun i s -> if not s then raise (V (Disconnected i))) seen;
   (* hinge adjacency: each hinge's line must carry a positive-length shared
      boundary segment between its faces (paper space); the segments feed the
@@ -342,7 +347,7 @@ let place ~(faces : face array) ~(hinges : hinge array) ~(root : int)
     (fun i h ->
       if
         not
-          (I3.equal isos.(h.fb) (I3.compose isos.(h.fa) (hinge_motion h)))
+          (I3.equal isos.(h.fb) (I3.compose isos.(h.fa) motions.(i)))
       then raise (V (Hinge_not_closed i)))
     hinges;
   let n = Array.length faces and m = Array.length hinges in
