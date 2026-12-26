@@ -19,6 +19,9 @@ is pushed.
   of such parts open now fails with `flatten is ambiguous`; the hint names
   `over` items that pick a state where named points tell the states apart
   ([#317](https://github.com/tophcodes/beloch/issues/317)).
+- The new example `examples/flapping-bird-robinson.bel` folds the flapping bird
+  after Nick Robinson's diagram
+  ([#317](https://github.com/tophcodes/beloch/issues/317)).
 - The folding diagram refuses a petal pulled out between other layers with a
   message that names the statement, where the renderer crashed before
   ([#317](https://github.com/tophcodes/beloch/issues/317)).
