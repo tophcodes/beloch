@@ -421,8 +421,11 @@ let convex_overlap (p : point array) (q : point array) : bool =
    midpoint is strictly interior: a segment lying along a boundary edge (a crease
    bordering the face, i.e. a taco-taco situation) is excluded. Exact throughout:
    clip the parameter t∈[0,1] to every interior half-plane, then sign-test the
-   midpoint. *)
-let segment_crosses_interior ((pa, pb) : point * point) (poly : point array) :
+   midpoint. The two functions below compute it; [segment_crosses_interior]
+   picks one by [Num.costly_division]. *)
+
+(* With every parameter computed as a quotient. *)
+let crosses_interior_dividing ((pa, pb) : point * point) (poly : point array) :
     bool =
   if point_equal pa pb then false
   else begin
@@ -464,6 +467,58 @@ let segment_crosses_interior ((pa, pb) : point * point) (poly : point array) :
       !strict
     end
   end
+
+(* With a parameter held as a fraction of two numbers, its denominator
+   positive, and compared by cross-multiplying, so that the test divides
+   nowhere. *)
+let crosses_interior_by_products ((pa, pb) : point * point) (poly : point array) :
+    bool =
+  if point_equal pa pb then false
+  else begin
+    let dx = Num.sub pb.x pa.x and dy = Num.sub pb.y pa.y in
+    let n = Array.length poly in
+    (* interior of a CCW polygon is left of each edge: cross(e1→e2, p−e1) ≥ 0.
+       Along the segment this is affine in t: f(t) = f0.(i) + t·fd.(i). *)
+    let f0 = Array.make n Num.zero and fd = Array.make n Num.zero in
+    (* sign of a/b − c/d for b, d > 0 *)
+    let cmp (a, b) (c, d) = Num.sign (Num.sub (Num.mul a d) (Num.mul c b)) in
+    let lo = ref (Num.zero, Num.one) and hi = ref (Num.one, Num.one) in
+    let empty = ref false in
+    for i = 0 to n - 1 do
+      let e1 = poly.(i) and e2 = poly.((i + 1) mod n) in
+      let ex = Num.sub e2.x e1.x and ey = Num.sub e2.y e1.y in
+      f0.(i) <-
+        Num.sub (Num.mul ex (Num.sub pa.y e1.y)) (Num.mul ey (Num.sub pa.x e1.x));
+      fd.(i) <- Num.sub (Num.mul ex dy) (Num.mul ey dx);
+      match Num.sign fd.(i) with
+      | 0 -> if Num.sign f0.(i) < 0 then empty := true
+      | s ->
+          (* the root t = −f0/fd of f, its denominator made positive *)
+          let t =
+            if s > 0 then (Num.neg f0.(i), fd.(i)) else (f0.(i), Num.neg fd.(i))
+          in
+          if s > 0 then (if cmp t !lo > 0 then lo := t)
+          else if cmp t !hi < 0 then hi := t
+    done;
+    if !empty || cmp !lo !hi >= 0 then false
+    else begin
+      (* the midpoint (lo + hi)/2 as the fraction [tn]/[td], [td] positive;
+         f there has the sign of [f0]·[td] + [fd]·[tn] *)
+      let ln, ld = !lo and hn, hd = !hi in
+      let tn = Num.add (Num.mul ln hd) (Num.mul hn ld) in
+      let td = Num.mul (Num.of_int 2) (Num.mul ld hd) in
+      let strict = ref true in
+      for i = 0 to n - 1 do
+        if Num.sign (Num.add (Num.mul f0.(i) td) (Num.mul fd.(i) tn)) <= 0 then
+          strict := false
+      done;
+      !strict
+    end
+  end
+
+let segment_crosses_interior (seg : point * point) (poly : point array) : bool =
+  if Num.costly_division then crosses_interior_by_products seg poly
+  else crosses_interior_dividing seg poly
 
 (* Do two segments coincide over a sub-segment of positive length (i.e. the
    two creases strictly overlap under the folding map)? Collinear + overlapping

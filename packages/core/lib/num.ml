@@ -518,6 +518,12 @@ let inv (x : t) : t =
 
 let div (x : t) (y : t) : t = mul x (inv y)
 
+(* A division costs more than a few multiplications here, so a caller that
+   needs only the sign of a quotient compares products
+   ([Geom.segment_crosses_interior]). The float kernel's [Num] says false,
+   and keeps its quotients, which round differently from the products. *)
+let costly_division = true
+
 let compare (x : t) (y : t) : int = sign (sub x y)
 let equal (x : t) (y : t) : bool = sign (sub x y) = 0
 
