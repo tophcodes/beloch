@@ -1,0 +1,26 @@
+@author "Claude (Anthropic)"
+
+; --ka and --kc are flat creases of the front flap before the petal fold, and
+; the constructions of the fans name their lines again. The rays fold these
+; creases.
+
+paper square
+
+fold (map .b onto .d) as --ac
+reverse (map .a onto .d) as --h
+reverse (map .c onto .d) as --v
+.o = --h * --v
+mark (through .d .o) as --mid
+.pa = --ab * --h
+.pc = --bc * --v
+mark (map .pa onto --mid through .b) as --ka
+mark (map .pc onto --mid through .b) as --kc
+.k = (--h & .pa) * --ka
+.kk = (--v & .pc) * --kc
+.n = free on --ka & .b & .k from .b at 1/8
+.t = free on --kc & .b & .kk from .b at 1/8
+flatten (fan (--h & .pa) (map .pa onto (--mid & .b) through .b valley) as .r)
+        (fan (--v & .pc) (map .pc onto (--mid & .b) through .b valley) as .l)
+        (staying .o)
+
+; assert steps = 4

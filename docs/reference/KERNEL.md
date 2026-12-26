@@ -253,8 +253,10 @@ on those faces. The pieces carry the flatten as the statement that scored
 them.
 
 The tip is read off the paper (`tip_rule_for` in `Flatten_solve`). A hinge
-of the fan is a piece of a ray's crease on its half-line that ends at the
-vertex's paper point, one of the pieces its element names for a given ray.
+of the fan lies on a ray's half-line, in a piece of the ray's crease that
+passes through the vertex's paper point, one of the pieces its element names
+for a given ray. A flat crease that crosses the ray splits its piece into
+several hinges, and all of them fold.
 `Fan_paper.parts` splits the paper along those hinges; a path between two
 faces crosses hinges and never runs through a single point. The parts that
 hold a face of the staying sector with a staying point stay, or with the
@@ -328,9 +330,9 @@ four fans.
 ### Fans
 
 `Flatten_fans.run` folds a `flatten` of fan items (spec `multifold`, "flatten
-folds several fans in one motion"). It cuts every crease a ray item names into
-the paper first,
-then resolves each ray item to a line: a line operand to its material
+folds several fans in one motion"). It first cuts every crease a ray item names
+into the paper, and every crease that `&` narrows inside a construction, since
+each cut renumbers the faces. It then resolves each ray item to a line: a line operand to its material
 segments, a construction to the line `Axiom.select` keeps, under a fresh
 crease id. A fan with `at` has its table vertex at the table position of
 that point and its paper vertex at the point; a fan without it, at the one
@@ -366,7 +368,8 @@ the line beyond that point runs through lies in the wedge that holds a
 point inside the face. Each ray folds the faces of its bundle: for a named
 crease, the pieces on the ray that pass through the vertex's paper point
 and the pieces on their paper lines beyond it; for a construction, the
-faces `Fan_paper.line_faces` gives; for the crease between two vertices,
+faces `Fan_paper.line_faces` gives, and where such a line runs along a crease
+that is already there and flat, the ray folds that crease; for the crease between two vertices,
 the faces the paper segment between them runs through. A ray whose named
 crease has no piece through the vertex's paper point fails with `<ray>
 passes through no point of the vertex`. The statement scores each ray
@@ -395,7 +398,7 @@ in both fans.
 
 `Squash.eval` folds a `squash` through the same solver
 ([[reference/model#def-squash|def-squash]]). It reads the folded hinges on the
-spine's crease with `Resolve.bundle_segments`, keeps the one whose one paper
+spine's crease with `Resolve.hinge_segments`, keeps the one whose one paper
 end lies on no raw edge (`Fold_state.on_raw_edge`) and whose target lies on
 the flap's side of the spine's line, and takes the flap of the upper face at
 that hinge as the anchor. The axis is the one of the two angle bisectors of

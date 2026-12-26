@@ -1,0 +1,18 @@
+@author "Claude (Anthropic)"
+
+; A fraction runs along the whole piece of --d2, past the flat crease --d1:
+; .pr lies 3/16 of the way from .r to .m.
+
+paper square
+
+fold (map .a onto .b) as --half
+.m = --half * --ab
+mark (map --ab onto --cd) as --h
+.q = --half * --h
+.r = --h * --bc
+mark (through .b .q) (between .b .q) as --d1
+.pl = free on --d1 & .b from .b at 13/16
+mark (through .m .r) (between .m .r) as --d2
+.pr = free on --d2 & .r from .r at 3/16
+
+; assert .pr paper = (29/32, 13/32)

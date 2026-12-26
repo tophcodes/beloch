@@ -2405,6 +2405,33 @@ let all_crease_ids (g : t) : int list =
     g.hinges;
   Hashtbl.fold (fun k () acc -> k :: acc) seen []
 
+(* Component id per face: F-adjacency (hinges with angle 0) union-find. Two
+   faces separated only by a flat (angle 0) hinge are the same flap; the
+   instant that hinge folds (angle -> ±1) the flap splits there, exactly and
+   only there (spec folded-state, "A flap is a set of faces joined flat").
+   Recomputed from the current hinge-angle set on
+   every call: no incremental cache, so a future `unfold` (which merges
+   clusters) needs no extra bookkeeping. O(faces + hinges) per call. *)
+let coplanar_clusters (g : t) : int array =
+  let n = Array.length g.faces in
+  let parent = Array.init n Fun.id in
+  let rec find i =
+    if parent.(i) = i then i
+    else begin
+      let r = find parent.(i) in
+      parent.(i) <- r;
+      r
+    end
+  in
+  let union a b =
+    let ra = find a and rb = find b in
+    if ra <> rb then parent.(ra) <- rb
+  in
+  Array.iter
+    (fun (h : hinge) -> if Num.sign h.angle = 0 then union h.fa h.fb)
+    g.hinges;
+  Array.init n (fun i -> find i)
+
 type crease_segment = {
   faces : int * int;
   ta : Geom.point;
@@ -2427,6 +2454,64 @@ let crease_segments (g : t) (cid : int) : crease_segment list =
       end)
     g.hinges;
   !acc
+
+type piece = { whole : crease_segment; parts : crease_segment list }
+
+(* the flaps on the two sides of a segment, in one order; -1 beside a paper
+   edge *)
+let segment_flaps (clusters : int array) (s : crease_segment) : int * int =
+  let flap i = if i < 0 then -1 else clusters.(i) in
+  let a = flap (fst s.faces) and b = flap (snd s.faces) in
+  (min a b, max a b)
+
+(* The pieces of [segs], the segments of one crease or one paper edge: the
+   segments that meet end to end on one paper line between the same flaps
+   are one piece (docs/reference/MODEL.md, def-bundle). *)
+let pieces_of (g : t) (segs : crease_segment list) : piece list =
+  match segs with
+  | [] | [ _ ] -> List.map (fun s -> { whole = s; parts = [ s ] }) segs
+  | _ ->
+      let clusters = coplanar_clusters g in
+      (* [p] prolonged by [s], or [None] when [s] does not go on where [p]
+         ends. Two segments that share an end point lie on one line when the
+         other end of [s] does. *)
+      let join p s =
+        let w = p.whole in
+        let wa = (w.pa, w.ta) and wb = (w.pb, w.tb) in
+        let sa = (s.pa, s.ta) and sb = (s.pb, s.tb) in
+        let on_line (q, _) = Geom.side_of_line (Geom.line_through w.pa w.pb) q = 0 in
+        let ends keep add =
+          if on_line add then
+            let (pa, ta), (pb, tb) = (keep, add) in
+            Some { whole = { w with pa; ta; pb; tb }; parts = s :: p.parts }
+          else None
+        in
+        if segment_flaps clusters w <> segment_flaps clusters s then None
+        else if Geom.point_equal w.pb s.pa then ends wa sb
+        else if Geom.point_equal w.pb s.pb then ends wa sa
+        else if Geom.point_equal w.pa s.pa then ends wb sb
+        else if Geom.point_equal w.pa s.pb then ends wb sa
+        else None
+      in
+      let rec grow p rest =
+        let rec next seen = function
+          | [] -> None
+          | s :: tl -> (
+              match join p s with
+              | Some p' -> Some (p', List.rev_append seen tl)
+              | None -> next (s :: seen) tl)
+        in
+        match next [] rest with
+        | Some (p', rest') -> grow p' rest'
+        | None -> (p, rest)
+      in
+      let rec all = function
+        | [] -> []
+        | s :: rest ->
+            let p, rest' = grow { whole = s; parts = [ s ] } rest in
+            { p with parts = List.rev p.parts } :: all rest'
+      in
+      all segs
 
 (* table-space endpoints of every piece of crease [cid] *)
 let crease_table_endpoints (g : t) (cid : int) : Geom.point list =
@@ -2511,33 +2596,6 @@ let crease_paper_axis (g : t) (cid : int) :
       if List.for_all (fun p -> Geom.side_of_line l p = 0) !pts then `Line l
       else `Bent
 
-(* Component id per face: F-adjacency (hinges with angle 0) union-find. Two
-   faces separated only by a flat (angle 0) hinge are the same flap; the
-   instant that hinge folds (angle -> ±1) the flap splits there, exactly and
-   only there (spec folded-state, "A flap is a set of faces joined flat").
-   Recomputed from the current hinge-angle set on
-   every call: no incremental cache, so a future `unfold` (which merges
-   clusters) needs no extra bookkeeping. O(faces + hinges) per call. *)
-let coplanar_clusters (g : t) : int array =
-  let n = Array.length g.faces in
-  let parent = Array.init n Fun.id in
-  let rec find i =
-    if parent.(i) = i then i
-    else begin
-      let r = find parent.(i) in
-      parent.(i) <- r;
-      r
-    end
-  in
-  let union a b =
-    let ra = find a and rb = find b in
-    if ra <> rb then parent.(ra) <- rb
-  in
-  Array.iter
-    (fun (h : hinge) -> if Num.sign h.angle = 0 then union h.fa h.fb)
-    g.hinges;
-  Array.init n (fun i -> find i)
-
 (* The unique flap (coplanar cluster, as its face-index list) whose union of
    paper polygons contains every point in [pts]. A point on a shared flat
    hinge belongs to both incident faces, but they're the same cluster, so
@@ -2580,11 +2638,20 @@ let line_material_segments (g : t) (l : Geom.line) :
     (fun i -> Geom.clip_line_to_convex l (table_polygon_ccw g i))
     (List.init (Array.length g.faces) Fun.id)
 
-(* the line creases some face (strict interior cut) *)
+(* the line crosses paper: it runs through the inside of a face, or along a
+   flat hinge, where the paper goes on past it on both sides. A line along a
+   folded hinge or the sheet's edge alone grazes the paper. *)
 let line_cuts_paper (g : t) (l : Geom.line) : bool =
   List.exists
     (fun i -> Geom.line_cuts_polygon l (table_polygon_ccw g i))
     (List.init (Array.length g.faces) Fun.id)
+  || List.exists
+       (fun i ->
+         Num.sign g.hinges.(i).angle = 0
+         &&
+         let ta, tb = hinge_table_segment g i in
+         Geom.side_of_line l ta = 0 && Geom.side_of_line l tb = 0)
+       (List.init (Array.length g.hinges) Fun.id)
 
 (* material strictly on each side of the line: the faces need not be cut by
    it, since a face split along it lies on one side *)
@@ -2925,6 +2992,29 @@ let polygon_edge_at (poly : Geom.point array) (p : Geom.point) :
   in
   go 0
 
+(* The hinges of face [fi] that pass through [p], per polygon edge of the face
+   that does. An edge has several hinges where a crease on the other side ends
+   on it, and none where it is a raw edge of the sheet. *)
+let hinges_at (g : t) (fi : int) (p : Geom.point) : hinge list list =
+  let poly = g.faces.(fi) in
+  let n = Array.length poly in
+  List.init n (fun i -> (poly.(i), poly.((i + 1) mod n)))
+  |> List.filter (fun side -> Geom.on_segment side p)
+  |> List.map (fun side ->
+         match hinge_between g fi (fst side) (snd side) with
+         | Some k -> [ g.hinges.(k) ]
+         | None ->
+             List.init (Array.length g.hinges) Fun.id
+             |> List.filter_map (fun k ->
+                    let h = g.hinges.(k) in
+                    let a, b = g.segs.(k) in
+                    if
+                      (h.fa = fi || h.fb = fi)
+                      && Geom.on_segment (a, b) p
+                      && Geom.on_segment side a && Geom.on_segment side b
+                    then Some h
+                    else None))
+
 (* Is some polygon edge of face [fi] passing through boundary point [p] a
    genuine flap boundary: a bare paper edge (no hinge recorded at all) or a
    folded (M/V) hinge? A flat (angle 0) hinge never counts: within one flap
@@ -2933,31 +3023,16 @@ let polygon_edge_at (poly : Geom.point array) (p : Geom.point) :
    flap. At a vertex of the face both incident edges are asked, since one of
    them may be a flat hinge while the other is the flap's boundary. *)
 let is_flap_boundary_at (g : t) (fi : int) (p : Geom.point) : bool =
-  let poly = g.faces.(fi) in
-  let n = Array.length poly in
   List.exists
-    (fun i ->
-      let v1 = poly.(i) and v2 = poly.((i + 1) mod n) in
-      Geom.on_segment (v1, v2) p
-      &&
-      match hinge_between g fi v1 v2 with
-      | None -> true
-      | Some hi -> Num.sign g.hinges.(hi).angle <> 0)
-    (List.init n Fun.id)
+    (fun hs -> hs = [] || List.exists (fun h -> Num.sign h.angle <> 0) hs)
+    (hinges_at g fi p)
 
 (* [p] lies on an edge of some face that no hinge joins to another face: the
    raw edge of the sheet, whatever its shape. *)
 let on_raw_edge (g : t) (p : Geom.point) : bool =
-  let on_face_raw_edge fi =
-    let poly = g.faces.(fi) in
-    let n = Array.length poly in
-    List.exists
-      (fun i ->
-        let v1 = poly.(i) and v2 = poly.((i + 1) mod n) in
-        Geom.on_segment (v1, v2) p && hinge_between g fi v1 v2 = None)
-      (List.init n Fun.id)
-  in
-  List.exists on_face_raw_edge (List.init (Array.length g.faces) Fun.id)
+  List.exists
+    (fun fi -> List.exists (fun hs -> hs = []) (hinges_at g fi p))
+    (List.init (Array.length g.faces) Fun.id)
 
 (* The flap face [p] is strictly interior to, if any. *)
 let strictly_interior_to_flap_face (g : t) (flap : int list) (p : Geom.point)

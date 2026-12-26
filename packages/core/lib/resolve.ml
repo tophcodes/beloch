@@ -333,12 +333,13 @@ and point_on_seg (pp : Geom.point) (s : Fold_state.crease_segment) =
   Num.compare t Num.zero >= 0 && Num.compare t Num.one <= 0
 (* the test whether a piece meets the selector; apply it to [sel] once for all
    the pieces of a line, since finding a flap reads every face *)
-and seg_incident (ctx : Ctx.ctx) (sel : Ast.selector) :
-    Fold_state.crease_segment -> bool =
+and piece_incident (ctx : Ctx.ctx) (sel : Ast.selector) :
+    Fold_state.piece -> bool =
   match sel with
-  | Ast.SelPoint po -> fun s -> point_on_seg (resolve_point ctx po) s
+  | Ast.SelPoint po -> fun p -> point_on_seg (resolve_point ctx po) p.Fold_state.whole
   | Ast.SelLine lo -> (
-      fun s ->
+      fun p ->
+      let s = p.Fold_state.whole in
       match Geom.intersection (fst (resolve_paper_line ctx lo)) (seg_line s) with
       | Some ip -> point_on_seg ip s
       | None -> false)
@@ -353,16 +354,19 @@ and seg_incident (ctx : Ctx.ctx) (sel : Ast.selector) :
              | `Cluster flap -> `Found flap
              | (`Zero | `Ambiguous) as bad -> bad))
       in
-      fun s ->
-        let l, r = s.Fold_state.faces in
-        List.mem l (Lazy.force flap) || List.mem r (Lazy.force flap)
+      fun p ->
+        List.exists
+          (fun (s : Fold_state.crease_segment) ->
+            let l, r = s.Fold_state.faces in
+            List.mem l (Lazy.force flap) || List.mem r (Lazy.force flap))
+          p.Fold_state.parts
 (* every existing straight line a --[…] selector may name: the sheet's
    edges, one per line its outline runs along, plus each material crease
    segment (spec operands, "A crease is a bundle of pieces"). Each candidate
    carries
    a table-space line (for use as a fold axis, the returned value) plus
    PAPER-space endpoints + line + optional marks: incidence is a material
-   question, checked in paper space like `seg_incident`, so folded-stacked
+   question, checked in paper space like `piece_incident`, so folded-stacked
    candidates stay distinct. Edges are markless (None). An edge whose pieces
    lie on one table line is one candidate; a fold that bent it makes each
    piece a candidate of its own, as a crease's segments are. *)
@@ -529,11 +533,11 @@ and meet_pieces (ctx : Ctx.ctx) (lo : Ast.line_operand) : meet_piece list =
           | [] -> [ Whole l_orig ]
           | segs -> of_segments segs))
   | Ast.LFilter _ | Ast.LUnion _ -> (
-      match snd (bundle_segments ctx lo) with
+      match snd (bundle_pieces ctx lo) with
       | [] ->
           Error.fail (span_of_line lo)
             (Printf.sprintf "no segment of %s matches" (lstr lo))
-      | segs -> of_segments segs)
+      | ps -> of_segments (List.map (fun (p : Fold_state.piece) -> p.Fold_state.whole) ps))
   | Ast.LSelect (sels, span) -> (
       let _, _, pl, pm = select_cand ctx sels span in
       match pm with
@@ -543,33 +547,55 @@ and span_of_line (lo : Ast.line_operand) : Error.span =
   match lo with
   | Ast.LNamed cr -> cr.Ast.cspan
   | Ast.LFilter (_, _, s) | Ast.LUnion (_, s) | Ast.LSelect (_, s) -> s
-and bundle_segments (ctx : Ctx.ctx) (lo : Ast.line_operand) :
-    int option * Fold_state.crease_segment list =
+(* What a line operand names, with [split] saying what a filter keeps or
+   drops: the pieces of a crease, its segments, or the halves of its pieces
+   at a point. A filter's selector can cut a marked crease, which renumbers
+   the faces, so the segments are read again after a cut. *)
+and bundle_by :
+      'a.
+      Ctx.ctx ->
+      split:(Fold_state.crease_segment list -> 'a list) ->
+      piece:('a -> Fold_state.piece) ->
+      Ast.line_operand ->
+      int option * 'a list =
+ fun ctx ~split ~piece lo ->
   match lo with
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
-      | Bundle expr -> bundle_segments ctx expr
+      | Bundle expr -> bundle_by ctx ~split ~piece expr
       | Edge (_, line) ->
-          (None, Fold_state.edge_boundary_segments !(ctx.state) line)
+          (None, split (Fold_state.edge_boundary_segments !(ctx.state) line))
       | _ ->
           let cid = material_cid ctx cr in
-          (Some cid, Fold_state.crease_segments !(ctx.state) cid))
+          (Some cid, split (Fold_state.crease_segments !(ctx.state) cid)))
   | Ast.LFilter (b, elt, _) ->
-      let cid, segs = bundle_segments ctx b in
       let sel, keep =
         match elt with Ast.Keep s -> (s, true) | Ast.Drop s -> (s, false)
       in
-      let incident = seg_incident ctx sel in
-      (cid, List.filter (fun s -> incident s = keep) segs)
+      let rec filtered () =
+        let cid, items = bundle_by ctx ~split ~piece b in
+        let read = !(ctx.state) in
+        let incident = piece_incident ctx sel in
+        let kept = List.filter (fun x -> incident (piece x) = keep) items in
+        if !(ctx.state) == read then (cid, kept) else filtered ()
+      in
+      filtered ()
   | Ast.LUnion (los, _) ->
-      (None, List.concat_map (fun l -> snd (bundle_segments ctx l)) los)
+      (None, List.concat_map (fun l -> snd (bundle_by ctx ~split ~piece l)) los)
   | Ast.LSelect _ ->
       Error.fail ~hint:"filter a named crease with & instead"
         (span_of_line lo)
         "a --[…] result is a single line, not a segment bundle"
+and bundle_pieces (ctx : Ctx.ctx) (lo : Ast.line_operand) :
+    int option * Fold_state.piece list =
+  bundle_by ctx ~split:(fun segs -> Fold_state.pieces_of !(ctx.state) segs) ~piece:Fun.id lo
+and bundle_segments (ctx : Ctx.ctx) (lo : Ast.line_operand) :
+    int option * Fold_state.crease_segment list =
+  let cid, ps = bundle_pieces ctx lo in
+  (cid, List.concat_map (fun (p : Fold_state.piece) -> p.Fold_state.parts) ps)
 and coerce_one_segment (ctx : Ctx.ctx) (lo : Ast.line_operand) : Fold_state.crease_segment =
-  match snd (bundle_segments ctx lo) with
-  | [ s ] -> s
+  match snd (bundle_pieces ctx lo) with
+  | [ p ] -> p.Fold_state.whole
   | [] ->
       Error.fail (span_of_line lo)
         (Printf.sprintf "no segment of %s matches" (lstr lo))
@@ -577,6 +603,77 @@ and coerce_one_segment (ctx : Ctx.ctx) (lo : Ast.line_operand) : Fold_state.crea
       Error.fail ~hint:"add a selector" (span_of_line lo)
         (Printf.sprintf "%s is ambiguous: %d segments match"
            (lstr lo) (List.length many))
+
+let hinge_segments (ctx : Ctx.ctx) (lo : Ast.line_operand) :
+    int option * Fold_state.crease_segment list =
+  bundle_by ctx ~split:Fun.id
+    ~piece:(fun s -> { Fold_state.whole = s; parts = [ s ] }) lo
+
+let halves_at (ctx : Ctx.ctx) (lo : Ast.line_operand) (v : Geom.point) :
+    (Fold_state.crease_segment * Fold_state.crease_segment) list =
+  let halves (p : Fold_state.piece) =
+    let w = p.Fold_state.whole in
+    let open Fold_state in
+    if not (Geom.on_segment (w.ta, w.tb) v) then []
+    else
+      let t = Geom.seg_param (w.ta, w.tb) v in
+      let along (a : Geom.point) (b : Geom.point) =
+        { Geom.x = Num.add a.Geom.x (Num.mul t (Num.sub b.Geom.x a.Geom.x));
+          y = Num.add a.Geom.y (Num.mul t (Num.sub b.Geom.y a.Geom.y)) }
+      in
+      let pv = along w.pa w.pb in
+      List.concat_map
+        (fun (tend, pend) ->
+          if Geom.point_equal tend v then []
+          else
+            let beyond q = Geom.on_segment (v, tend) q && not (Geom.point_equal q v) in
+            let parts = List.filter (fun s -> beyond s.ta || beyond s.tb) p.parts in
+            let half = { whole = { w with ta = v; pa = pv; tb = tend; pb = pend }; parts } in
+            List.filter_map
+              (fun s ->
+                if not (Geom.on_segment (s.ta, s.tb) v) then None
+                else Some (half, s))
+              parts)
+        [ (w.ta, w.pa); (w.tb, w.pb) ]
+  in
+  bundle_by ctx
+    ~split:(fun segs -> List.concat_map halves (Fold_state.pieces_of !(ctx.state) segs))
+    ~piece:fst lo
+  |> snd
+  |> List.map (fun ((half : Fold_state.piece), s) -> (s, half.Fold_state.whole))
+
+let cut_filtered (ctx : Ctx.ctx) (c : Ast.construction) : unit =
+  let rec line ~filtered = function
+    | Ast.LNamed cr -> (
+        match lookup_crease ctx cr with
+        | Bundle expr -> line ~filtered expr
+        | Mark _ when filtered -> ignore (material_cid ctx cr)
+        | _ -> ())
+    | Ast.LFilter (b, (Ast.Keep s | Ast.Drop s), _) ->
+        line ~filtered:true b;
+        selector s
+    | Ast.LUnion (los, _) -> List.iter (line ~filtered:true) los
+    | Ast.LSelect (sels, _) -> List.iter selector sels
+  and point = function
+    | Ast.PNamed _ -> ()
+    | Ast.PSelect (los, _) -> List.iter (line ~filtered:false) los
+  and selector = function
+    | Ast.SelPoint p -> point p
+    | Ast.SelLine l -> line ~filtered:false l
+    | Ast.SelFlap (Ast.FByPoints (ps, _)) -> List.iter point ps
+  in
+  let obj = function
+    | Ast.AoPoint p -> point p
+    | Ast.AoLine l -> line ~filtered:false l
+  in
+  List.iter
+    (fun (a : Ast.alignment) ->
+      match a.Ast.al_kind with
+      | Ast.AlOnto (x, y) -> obj x; obj y
+      | Ast.AlThrough p -> point p
+      | Ast.AlPerp l -> line ~filtered:false l)
+    c.Ast.c_alignments;
+  Option.iter (line ~filtered:false) c.Ast.c_heading
 
 let table_of (ctx : Ctx.ctx) (po : Ast.point_operand) : Geom.point =
   Fold_state.table_position !(ctx.state) (resolve_point ctx po)
@@ -788,9 +885,15 @@ let target_of (ctx : Ctx.ctx) (fa : Ast.flap_arg) (span : Error.span) :
                   && (h.Fold_state.fa = f || h.Fold_state.fb = f))
                 (Fold_state.hinges st))
       | (Ast.LFilter _ | Ast.LUnion _) as b ->
-          let s = coerce_one_segment ctx b in
-          let l, r = s.Fold_state.faces in
-          Fold_state.TargetHinged (fun f -> f = l || f = r)
+          ignore (coerce_one_segment ctx b);
+          let segs = snd (bundle_segments ctx b) in
+          Fold_state.TargetHinged
+            (fun f ->
+              List.exists
+                (fun (s : Fold_state.crease_segment) ->
+                  let l, r = s.Fold_state.faces in
+                  f = l || f = r)
+                segs)
       | _ ->
           Error.fail span
             (Printf.sprintf "%s is a line; a flap operand needs a crease"
@@ -1106,4 +1209,20 @@ let tip_faces (ctx : Ctx.ctx) (axis : Geom.line) ~(anchor : Ast.flap_arg option)
         end)
       hinges
   done;
+  (* where a flat crease on the axis already parts a face of the tip from the
+     paper on the other side, that paper belongs to the tip as it does where
+     one face crosses the axis *)
+  Array.iteri
+    (fun hi (h : Fold_state.hinge) ->
+      let ta, tb = Fold_state.hinge_table_segment st hi in
+      if
+        Num.sign h.Fold_state.angle = 0
+        && Geom.side_of_line axis ta = 0
+        && Geom.side_of_line axis tb = 0
+      then begin
+        let a = h.Fold_state.fa and b = h.Fold_state.fb in
+        if tip.(a) && beyond a then tip.(b) <- true
+        else if tip.(b) && beyond b then tip.(a) <- true
+      end)
+    hinges;
   (move_side, tip)

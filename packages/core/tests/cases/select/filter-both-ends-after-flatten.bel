@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; --bd runs from .b to .d in the flap that stays, and the part of --ac that
+; the flatten leaves flat crosses it.
+
+paper square
+
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --bd) as --eb
+mark (map --da onto --bd) as --ed
+.f = free on --da from .a
+flatten (--eb & .b valley) (--ed & .d valley) (--ac & .a valley) (staying .c) (emergent beside .f)
+fold (--bd & .b & .d) (moving .c)
+
+; assert steps = 2
+; assert .c = (0, 0)

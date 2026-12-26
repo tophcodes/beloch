@@ -1,0 +1,18 @@
+@author "Claude (Anthropic)"
+
+; The corner .qf of a square folded in half twice goes in along --x, which is
+; a flat crease through every layer before the reverse.
+
+paper square
+
+fold (map .a onto .b) as --f
+.fb = --f * --ab
+fold (map .a onto .d) as --q
+.qf = --q * --f
+.w = free on --f & .fb from .fb at 1/4
+.m = free on --q & .qf & #[.b] from .qf at 1/2
+mark (through .w .m) as --x
+.z = (--x & .m) * --q
+reverse (through .w .m) (moving .qf)
+
+; assert steps = 3

@@ -214,7 +214,9 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (spine_lo : Ast.line_operand)
   (match target with
   | Ast.AoLine lo -> ignore (Resolve.bundle_segments ctx lo)
   | Ast.AoPoint _ -> ());
-  let spine_cid, segs = Resolve.bundle_segments ctx spine_lo in
+  (* a spine segment runs from the sheet's edge to its vertex, where the
+     filters read it *)
+  let spine_cid, segs = Resolve.hinge_segments ctx spine_lo in
   if segs = [] then
     Error.fail span (Printf.sprintf "%s has no material segment" spine_str);
   (match spine_cid with
@@ -277,11 +279,8 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (spine_lo : Ast.line_operand)
                  crease has no table line of its own where a fold bent it
                  or laid it on itself *)
               let fars =
-                snd (Resolve.bundle_segments ctx lo)
-                |> List.filter_map (fun (t : Fold_state.crease_segment) ->
-                       if Geom.point_equal t.Fold_state.ta o then Some t.Fold_state.tb
-                       else if Geom.point_equal t.Fold_state.tb o then Some t.Fold_state.ta
-                       else None)
+                Resolve.halves_at ctx lo o
+                |> List.map (fun (_, (h : Fold_state.crease_segment)) -> h.Fold_state.tb)
               in
               match List.filter (fun q -> Geom.side_of_line spine_line q = flap_side) fars with
               | q :: _ -> Ok q

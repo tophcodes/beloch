@@ -24,8 +24,12 @@ type ray = {
 (* What a ray item names before its vertex is known: material segments of
    one crease, or the line of a construction the statement scores. *)
 type operand =
-  | Segments of int * Fold_state.crease_segment list * Geom.point list
-      (* crease id, its segments, and the paper points a `&` keeps *)
+  | Segments of
+      int
+      * Fold_state.crease_segment list
+      * (Geom.point -> Geom.point list)
+      (* crease id, its segments, and for a table point the ends of the halves
+         from there that the item keeps *)
   | Line of int * Geom.line
 
 let centroid (f : Geom.point array) : Geom.point =
@@ -46,14 +50,6 @@ let same_dir (o : Geom.point) (p : Geom.point) (q : Geom.point) : bool =
 let no_sides : Ast.sides =
   { Ast.s_toward = None; s_moving = None;
     s_spans = { Ast.toward_span = None; moving_span = None } }
-
-(* the paper points a chain of `&` filters keeps a segment by *)
-let rec kept_points (ctx : Ctx.ctx) (lo : Ast.line_operand) : Geom.point list =
-  match lo with
-  | Ast.LFilter (b, Ast.Keep (Ast.SelPoint po), _) ->
-      Resolve.resolve_point ctx po :: kept_points ctx b
-  | Ast.LFilter (b, _, _) -> kept_points ctx b
-  | _ -> []
 
 (* Cut every crease the ray item names into the paper: a marked crease is cut
    as it resolves, which renumbers the faces. *)
@@ -92,12 +88,51 @@ let operand_of (ctx : Ctx.ctx) (r : Ast.fan_ray) : operand =
               (Fold_state.mark_chords st cid)
         | _ -> []
       in
-      match Resolve.bundle_segments ctx lo with
-      | Some cid, [] when marked cid <> [] -> Segments (cid, marked cid, [])
+      let both (segs : Fold_state.crease_segment list) v =
+        List.concat_map
+          (fun (s : Fold_state.crease_segment) ->
+            if Geom.on_segment (s.Fold_state.ta, s.Fold_state.tb) v then
+              List.filter_map
+                (fun far -> if Geom.point_equal far v then None else Some far)
+                [ s.Fold_state.ta; s.Fold_state.tb ]
+            else [])
+          segs
+      in
+      let cid, pieces = Resolve.bundle_segments ctx lo in
+      let same (s : Fold_state.crease_segment) (s' : Fold_state.crease_segment) =
+        s.Fold_state.faces = s'.Fold_state.faces
+        && Geom.point_equal s.Fold_state.pa s'.Fold_state.pa
+        && Geom.point_equal s.Fold_state.pb s'.Fold_state.pb
+      in
+      (* a dropped point takes its piece away and leaves the half beyond the
+         vertex, whose segments the pieces lack *)
+      let segs =
+        pieces
+        @ (snd (Resolve.hinge_segments ctx lo)
+          |> List.filter (fun s -> not (List.exists (same s) pieces)))
+      in
+      match (cid, segs) with
+      | Some cid, [] when marked cid <> [] ->
+          let segs = marked cid in
+          Segments (cid, segs, both segs)
       | _, [] ->
           Error.fail r.Ast.fspan
             (Printf.sprintf "no segment of %s matches" (Resolve.lstr lo))
-      | Some cid, segs -> Segments (cid, segs, kept_points ctx lo)
+      | Some cid, segs ->
+          (* the search for the vertex asks for one point again and again *)
+          let known = ref [] in
+          let at v =
+            match List.find_opt (fun (p, _) -> Geom.point_equal p v) !known with
+            | Some (_, fars) -> fars
+            | None ->
+                let fars =
+                  Resolve.halves_at ctx lo v
+                  |> List.map (fun (_, (h : Fold_state.crease_segment)) -> h.Fold_state.tb)
+                in
+                known := (v, fars) :: !known;
+                fars
+          in
+          Segments (cid, segs, at)
       | None, _ ->
           Error.fail r.Ast.fspan
             (Printf.sprintf
@@ -108,11 +143,12 @@ let operand_of (ctx : Ctx.ctx) (r : Ast.fan_ray) : operand =
 let passes (op : operand) (p : Geom.point) : bool =
   match op with
   | Line (_, l) -> Geom.side_of_line l p = 0
-  | Segments (_, segs, _) ->
+  | Segments (_, segs, at) ->
       List.exists
         (fun (s : Fold_state.crease_segment) ->
           Geom.on_segment (s.Fold_state.ta, s.Fold_state.tb) p)
         segs
+      && at p <> []
 
 (* The vertex of a fan: the table point of `at`, or the one point every ray
    item passes through. *)
@@ -174,8 +210,8 @@ let vertex_of (ctx : Ctx.ctx) (f : Ast.fan) (ops : operand list) : Geom.point =
           Error.fail ~hint:"name the vertex: (fan at .p …)" f.Ast.fan_span
             "the rays of the fan meet in more than one point")
 
-(* The rays an item gives at the vertex [v]: the halves of its segments that
-   start at [v] and hold every point a `&` keeps, one per direction; the
+(* The rays an item gives at the vertex [v]: the halves from [v] that the item
+   keeps, one per direction; the
    halves of a construction's line along which material under the vertex
    lies. *)
 let rays_at (st : Fold_state.t) ~(fan : int) (v : Geom.point)
@@ -202,29 +238,7 @@ let rays_at (st : Fold_state.t) ~(fan : int) (v : Geom.point)
     |> List.rev
   in
   match op with
-  | Segments (cid, segs, keeps) ->
-      List.concat_map
-        (fun (s : Fold_state.crease_segment) ->
-          let ta = s.Fold_state.ta and tb = s.Fold_state.tb in
-          if not (Geom.on_segment (ta, tb) v) then []
-          else
-            (* the paper point of [v] on this piece *)
-            let t = Geom.seg_param (ta, tb) v in
-            let pa = s.Fold_state.pa and pb = s.Fold_state.pb in
-            let pv =
-              { Geom.x = Num.add pa.Geom.x (Num.mul t (Num.sub pb.Geom.x pa.Geom.x));
-                y = Num.add pa.Geom.y (Num.mul t (Num.sub pb.Geom.y pa.Geom.y)) }
-            in
-            List.filter_map
-              (fun (tfar, pfar) ->
-                if Geom.point_equal tfar v then None
-                else if
-                  List.for_all (fun k -> Geom.on_segment (pv, pfar) k) keeps
-                then Some (mk cid tfar)
-                else None)
-              [ (ta, pa); (tb, pb) ])
-        segs
-      |> dedup
+  | Segments (cid, _, at) -> List.map (mk cid) (at v) |> dedup
   | Line (cid, l) ->
       let chords =
         List.filter_map
@@ -266,7 +280,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         (fun (r : Ast.fan_ray) ->
           match r.Ast.fray with
           | Ast.MLine lo -> cut_named ctx (Resolve.unname ctx lo)
-          | _ -> ())
+          | Ast.MConstruction c -> Resolve.cut_filtered ctx c)
         f.Ast.fan_rays)
     items;
   let item_ops = Array.map (fun f -> List.map (operand_of ctx) f.Ast.fan_rays) items in
@@ -638,11 +652,16 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     && (List.mem par.(h.Fold_state.fa) bfaces.(k)
        || List.mem par.(h.Fold_state.fb) bfaces.(k))
   in
-  let ray_hinge i =
-    List.exists
-      (fun k -> hinges0.(i).Fold_state.crease_id = rays.(k).cid && in_bundle i k)
-      (List.init nr Fun.id)
+  (* A hinge of ray [k]: one of its crease, or for a construction any flat
+     hinge along it, since a line that runs along a flat crease cuts nothing
+     there and leaves that crease its id. *)
+  let of_ray i k =
+    let h = hinges0.(i) in
+    (h.Fold_state.crease_id = rays.(k).cid
+    || (rays.(k).segs = [] && Num.sign h.Fold_state.angle = 0))
+    && in_bundle i k
   in
+  let ray_hinge i = List.exists (of_ray i) (List.init nr Fun.id) in
   let faces = Fold_state.faces st in
   let nf = Array.length faces in
   (* the parts of the paper the hinges of the fans separate; the staying
@@ -731,14 +750,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   let nh = Array.length hinges in
   let touches_tip (h : Fold_state.hinge) = tip.(h.Fold_state.fa) || tip.(h.Fold_state.fb) in
   let names =
-    Array.init nh (fun i ->
-        let found = ref None in
-        Array.iteri
-          (fun k (r : ray) ->
-            if !found = None && r.cid = hinges.(i).Fold_state.crease_id && in_bundle i k
-            then found := Some k)
-          rays;
-        !found)
+    Array.init nh (fun i -> List.find_opt (of_ray i) (List.init nr Fun.id))
   in
   let role =
     Array.init nh (fun i ->

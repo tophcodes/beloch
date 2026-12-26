@@ -564,6 +564,18 @@ val edge_boundary_segments : t -> Geom.line -> crease_segment list
     polygon sides of every face lying on [line] that are not paired with a
     neighbor across a hinge. List order is unspecified. *)
 
+type piece = {
+  whole : crease_segment;  (** the piece from end to end; [faces] of one part *)
+  parts : crease_segment list;  (** the segments it consists of *)
+}
+(** A piece of a crease or a paper edge (docs/reference/MODEL.md,
+    def-bundle): a maximal straight stretch between the same flaps. A flat
+    crease that crosses it cuts it into several segments and leaves it one
+    piece. *)
+
+val pieces_of : t -> crease_segment list -> piece list
+(** The pieces that the segments of one crease or one paper edge form. *)
+
 val crease_axis :
   t -> int -> Geom.line -> [ `Line of Geom.line | `Bent | `Empty ]
 (** Classification of crease [cid] against its ORIGINAL table-space line
@@ -605,7 +617,8 @@ val line_material_segments : t -> Geom.line -> (Geom.point * Geom.point) list
     existence/sign tests; a future measure-based use must dedupe. *)
 
 val line_cuts_paper : t -> Geom.line -> bool
-(** Whether table-space [l] strictly cuts the interior of some face. *)
+(** Whether table-space [l] crosses paper: it cuts the interior of some face
+    or runs along a flat hinge. *)
 
 val paper_on_both_sides : t -> Geom.line -> bool
 (** Whether material lies strictly on each side of table-space [l]. Every

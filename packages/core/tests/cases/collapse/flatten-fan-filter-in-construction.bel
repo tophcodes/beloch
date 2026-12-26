@@ -1,0 +1,20 @@
+@author "Claude (Anthropic)"
+
+; The & inside a construction cuts --mid into the paper, which renumbers the
+; faces. The flatten cuts it before it reads the crease rays beside it.
+
+paper square
+
+fold (map .a onto .c) as --bd
+reverse (map .b onto .c) as --h
+reverse (map .d onto .c) as --v
+.o = --h * --v
+mark (through .c .o) as --mid
+.tr = --h * --bc
+.tl = --v * --cd
+flatten (fan (--h & .tr) (map .tr onto --mid & .c through .c valley) as .s)
+        (fan (--v & .tl) (map .tl onto --mid & .c through .c valley) as .t)
+        (staying .o)
+
+; assert steps = 4
+; assert .tr = .tl
