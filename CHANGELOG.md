@@ -6,31 +6,76 @@ is pushed.
 
 ## [Unreleased]
 
-**Breaking.** The filter `--l & #[…]` keeps every piece on the flap the points
-name. It kept the pieces on one face before, so it told the pieces of a mark
-apart on a flat sheet, and failed where flat marks cut the flap. Write
-`--h & --bc` or `--h & .p` to pick one piece on a flat sheet.
+## [0.6.0] - 2026-12-26
 
-**The language.** `sink` pushes a closed point in between its layers, along
-one line: `sink (through .m .n) (moving .o) as --s`. The sink is open
-without another item; `(over .p)` and `(under .p)` say on which side of a flap
-the point lies and write the closed and the mixed sinks. `sink` is a reserved
-word now. A `flatten` takes a single fan item, `flatten (fan at .p …)`, which
-folds a vertex whose layers carry marks that stay flat.
+This release adds sinks to the language and shows a fold as motion of the paper
+in the playground. The FOLD file now holds the program it was folded from.
 
-**The output.** A FOLD file from Beloch names itself: `file_description` says
-"bfold 1", and `beloch:bfold` holds the version of Beloch's fields and the
-parts of them the file has. The file holds the program, whole in
-`beloch:source` and statement by statement in `text`. `beloch fold --emit
-diagram` writes what the diagrams read, and `--emit plain` writes FOLD without
-Beloch's fields. A span names its file without the folders. An SVG or
-PNG carries the credits its program declares, as metadata the drawing does
-not show.
+**Breaking.** Three changes can affect programs and tools written for 0.5.0:
 
-**Warnings.** A program that runs can be told about an item it could do
-without: a `moving` beside a `toward` that already names the side. The
-warning looks like an error, leaves the exit code at 0 and stands in
-`beloch:warnings`. The playground underlines the item.
+- The filter `--l & #[…]` keeps every piece on the flap the points name, where
+  it kept only the pieces on one face before. On a flat sheet it no longer
+  tells the pieces of a mark apart: write `--h & --bc` or `--h & .p` to pick
+  one ([#443](https://github.com/tophcodes/beloch/issues/443)).
+- `sink` is a reserved word, so a label such as `@label sink` is a syntax error
+  ([#263](https://github.com/tophcodes/beloch/issues/263)).
+- A span in the FOLD file names its program without the folders,
+  `crane.bel:19:1-30` where it was `examples/crane.bel:19:1-30`
+  ([#436](https://github.com/tophcodes/beloch/pull/436)).
+
+**Folding.**
+
+- `sink (through .m .n) (moving .o) as --s` pushes a closed point in between its
+  layers along one line. Written like this, the sink is open. To close it on one
+  side or both, `(over .p)` and `(under .p)` say on which side of a flap the
+  point lies ([#263](https://github.com/tophcodes/beloch/issues/263)).
+- A `flatten` of several fans can fold a sink too ([#264](https://github.com/tophcodes/beloch/issues/264)).
+- A `flatten` takes a single fan, `flatten (fan at .p …)`, for a vertex whose
+  layers carry marks that stay flat ([#444](https://github.com/tophcodes/beloch/issues/444)).
+- A crease that a fold has laid onto itself can be used as a line again ([#252](https://github.com/tophcodes/beloch/issues/252)).
+- A fold can run along one piece of a bent crease ([#250](https://github.com/tophcodes/beloch/issues/250)).
+- The new example `examples/jumping-frog.bel` folds the jumping frog ([#187](https://github.com/tophcodes/beloch/issues/187)).
+
+**Writing programs.**
+
+- Beloch warns about a `moving` beside a `toward` that already names the side.
+  The program still runs and the exit code stays 0. The playground underlines
+  the item, and the file lists the warning in `beloch:warnings` ([#68](https://github.com/tophcodes/beloch/issues/68)).
+- The VS Code extension, installed from the repository, colors every keyword,
+  formats a program when it is saved and points at two forms that have a shorter
+  spelling ([#453](https://github.com/tophcodes/beloch/pull/453)).
+
+**The playground.**
+
+- Stepping over a fold moves the paper, and stepping back plays the motion in
+  reverse. Reverse folds, `flatten`, `squash` and folds that tuck paper between
+  other layers still fade from one state to the next ([#410](https://github.com/tophcodes/beloch/pull/410)).
+- As an experiment, the playground computes with floating-point numbers instead
+  of exact ones. The crane, which the page now opens with, evaluates in 0.2 s
+  where it took 5.1 s before. A program whose points lie almost, but not quite,
+  on each other can stop with an error ([#416](https://github.com/tophcodes/beloch/pull/416)).
+- The same kernel is on the command line as `beloch-float`. `beloch` itself
+  stays exact ([#415](https://github.com/tophcodes/beloch/pull/415)).
+
+**Files and drawings.**
+
+- A FOLD file from Beloch says in `file_description` that it is a "bfold 1"
+  file, and carries the program whole in `beloch:source` and statement by
+  statement in `text` ([#436](https://github.com/tophcodes/beloch/pull/436)).
+- `beloch fold --emit diagram` leaves out what the diagrams do not read, and
+  `--emit plain` writes FOLD without Beloch's fields ([#436](https://github.com/tophcodes/beloch/pull/436)).
+- SVG and PNG drawings carry, as metadata, the credits a program declares
+  ([#449](https://github.com/tophcodes/beloch/pull/449)).
+- A YR diagram draws the layers of a stack shifted in one fixed direction, so
+  that a flap behind another one shows ([#221](https://github.com/tophcodes/beloch/issues/221)). `@yr:view "bottom"` changes the
+  side for one step ([#412](https://github.com/tophcodes/beloch/pull/412)).
+
+**Known limits.**
+
+- Beloch folds flat states only, without 3D and without paper thickness.
+- The commands `check` and `lsp` are not implemented yet.
+- On the command line, the crane takes 0.7 s and the traditional frog 7 s, about
+  5 % more than in 0.5.0.
 
 ## [0.5.0] - 2026-11-27
 
@@ -167,6 +212,7 @@ The architecture decisions behind all of this are in `decisions/`, the language
 specification in `spec/SPECIFICATION.md`.
 
 
+[0.6.0]: https://github.com/tophcodes/beloch/releases/tag/v0.6.0
 [0.5.0]: https://github.com/tophcodes/beloch/releases/tag/v0.5.0
 [0.4.0]: https://github.com/tophcodes/beloch/releases/tag/v0.4.0
 [0.3.0]: https://github.com/tophcodes/beloch/releases/tag/v0.3.0

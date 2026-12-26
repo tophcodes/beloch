@@ -28,7 +28,7 @@ The first fields say what the file is:
 ```json
 {
   "file_spec": 1.1,
-  "file_creator": "beloch 0.5.0",
+  "file_creator": "beloch 0.6.0",
   "file_description": "bfold 1 (beloch-fold): a FOLD file annotated by Beloch …",
   "beloch:bfold": { "version": 1, "parts": ["steps", "names", "notes", "editor", "text", "source"] },
 ```
