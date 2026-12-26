@@ -1,9 +1,10 @@
 # Beloch VSCode extension
 
-Syntax highlighting and a formatter. The extension contributes the `beloch`
+Syntax highlighting, a formatter and a linter. The extension contributes the `beloch`
 language id, its TextMate grammar and its bracket/comment configuration, and
-`activate()` registers the formatter, which runs on every save. Editor integration beyond
-these two (live preview, language server) is to be built on the
+`activate()` registers the formatter, which runs on every save, and the
+linter, which runs on every edit. Editor integration beyond
+these (live preview, language server) is to be built on the
 `packages/www` playground (the same CodeMirror editor, worker-hosted
 evaluator and SVG rendering the docs site already runs) rather than on a
 spawned `beloch` binary.
@@ -11,8 +12,9 @@ spawned `beloch` binary.
 ## Layout
 
 - `package.json`: the manifest (language id, grammar, activation).
-- `src/extension.ts`: registers the formatter.
+- `src/extension.ts`: registers the formatter and the linter.
 - `src/format.ts`: the formatter.
+- `src/lint.ts`: the linter.
 - `language-configuration.json`: `;` comments, brackets. (`--` is a crease sigil, not a comment.)
 - `syntaxes/beloch.tmLanguage.json`: the TextMate grammar.
 - `test/grammar/*.bel`: grammar assertions, run by `vscode-tmgrammar-test`.
@@ -34,11 +36,21 @@ split into tokens and closed brackets.
   column is at most 100.
 - A comment inside an item's parentheses keeps the whole file as it is.
 
+## Linting
+
+The linter reads the tokens of a program and evaluates nothing. It points at a
+form that has a shorter spelling:
+
+- A `(moving .p)` in a `fold` that maps `.p`, or a line through `.p`: the fold
+  moves that side by default. A quick fix removes the item.
+- A `fan at .p` with three rays, two of them on one line that a `mark` scored
+  before: a fan can construct that line as a ray and bind its own vertex.
+
 ## Development
 
 - `bun install`
 - `bun run compile` (or `bun run watch`)
-- `bun run test` (grammar assertions, then the formatter's tests)
+- `bun run test` (grammar assertions, then the tests of the formatter and the linter)
 
 ## Running the extension
 

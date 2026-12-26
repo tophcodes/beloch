@@ -7,15 +7,17 @@ export const WIDTH = 100;
 const VERBS = new Set(["mark", "fold", "unfold", "reverse", "flatten", "squash", "sink", "flip"]);
 const STARTERS = new Set([...VERBS, "paper", "unit", "def", "shape", "export", "trim"]);
 
-type Token = {
+export type Token = {
   text: string;
+  /** offset of its first character in the source */
+  at: number;
   /** line breaks between the previous token and this one */
   breaks: number;
   /** column in the source, from 0 */
   column: number;
 };
 
-const isComment = (t: Token) => t.text.startsWith(";");
+export const isComment = (t: Token) => t.text.startsWith(";");
 const isOpener = (s: string) => /[(\[]$/.test(s) && !s.startsWith(";") && !s.startsWith('"');
 const isCloser = (s: string) => s === ")" || s === "]";
 
@@ -23,7 +25,7 @@ const TOKEN =
   /;[^\n]*|"(?:[^"\\\n]|\\["\\])*"|@\w+(?::\w+)?|--\[|\.\[|#\[|--\w+|\.\w+|\$\w+|\d+(?:\.\d+|\/\d+)|\w+|[=!{}()\]&\\*]/y;
 
 /** The tokens of `source`, or null at a character that starts none. */
-function tokenize(source: string): Token[] | null {
+export function tokenize(source: string): Token[] | null {
   const tokens: Token[] = [];
   let at = 0;
   let breaks = 0;
@@ -40,7 +42,7 @@ function tokenize(source: string): Token[] | null {
       const m = TOKEN.exec(source);
       if (!m) return null;
       const text = m[0].trimEnd();
-      tokens.push({ text, breaks, column: at - lineStart });
+      tokens.push({ text, at, breaks, column: at - lineStart });
       at += m[0].length;
       breaks = 0;
     }
@@ -77,7 +79,7 @@ function join(tokens: Token[]): string {
  *  before the first group, then each group with the tokens that follow it up
  *  to the next one. A comment stands alone, and so does the output clause
  *  (`as`, `into`) with `output`. Null for a comment inside a group. */
-function groups(tokens: Token[], output = false): { head: Token[]; parts: Token[][] } | null {
+export function groups(tokens: Token[], output = false): { head: Token[]; parts: Token[][] } | null {
   const head: Token[] = [];
   const parts: Token[][] = [];
   let depth = 0;
@@ -140,7 +142,7 @@ function layStatement(tokens: Token[], indent: string): string[] | null {
 }
 
 /** Whether the token at `i` opens a statement, outside every bracket. */
-function starts(tokens: Token[], i: number): boolean {
+export function starts(tokens: Token[], i: number): boolean {
   const { text } = tokens[i];
   if (text.startsWith("@") || STARTERS.has(text)) return true;
   if (text === "apply") return tokens[i - 1]?.text !== "=";
