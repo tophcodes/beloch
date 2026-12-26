@@ -211,7 +211,7 @@ changing hinges on its paper path"), and returns one folded state per
 choice of the tried hinges whose paths close. `Fan.stackings` searches the
 layer order of one folded state over the units and conditions the verb
 gives (`Fold_state.unit_orders`; Layer order, above): `Fan.Letters` for
-`flatten` and `squash`, whose units are the pieces of one motion and whose
+`flatten` and `squash`, whose units are the connected parts of the moving paper and whose
 letters fix the side at the hinges of each ray that states one, `Fan.Sides` for `sink`,
 whose units are the same and which fixes the sides of single pairs of faces
 (Sink, below), and `Fan.Opening` for `fold`, `unfold` and `reverse`, whose
@@ -294,25 +294,26 @@ elsewhere `Fold_state.make` checks that the paths close.
 The layer order of the folded fan is a search over the sides of pairs of
 faces (`Fold_state.orders`; Layer order, above), whose units the verb
 gives (spec `layer-order`, "A verb gives the units of its fan's layer
-search"). For `flatten` and `squash` the faces that share one
-motion form a unit, a piece, and the faces the fan leaves in place are one
-piece; `reverse` gives the units of its opening (Reverse, below). Two
+search"). For `flatten` and `squash` two moving faces
+belong to one unit when a path on the paper joins them without crossing a
+crease that changes, and the faces the fan leaves in place are one unit. Two
+parts that move alike and do not hang together are two units; `reverse` gives the units of its opening (Reverse, below). Two
 faces of one unit that overlap keep their side, exchanged where the motion
 turns the unit over. The side of two overlapping faces of different units
 is open.
 
-In a piece of a `flatten` that turns over, some sides are open too. The
-*reversible creases* of the piece are its folded creases that keep their
+In a unit of a `flatten` that turns over, some sides are open too. The
+*reversible creases* of the unit are its folded creases that keep their
 angle and end, inside the sheet, at a vertex of the statement or at the end
 of another reversible crease. The side of two faces is open where every path
-between them inside the piece crosses a reversible crease, so such a crease
+between them inside the unit crosses a reversible crease, so such a crease
 can take the other letter. An open sink needs this: its ring of creases gives
 every layer of the sunk point the same motion, and each layer goes into its
-own pocket. Any other folded crease of the piece, such as the crease of a
+own pocket. Any other folded crease of the unit, such as the crease of a
 corner folded in before, keeps its letter, and the layers it joins turn over
 together. `sink` hands `Fan.make` the points where its line crosses a crease
 as vertices, so the folded creases of its point are reversible too. `squash`
-gives `Fan.make` no vertex, so its pieces have no reversible creases.
+gives `Fan.make` no vertex, so its units have no reversible creases.
 
 The letter of an element fixes the side of the two faces at
 a hinge of its crease (Sectors, below), and the search decides the rest by

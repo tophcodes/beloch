@@ -56,8 +56,8 @@ val geometry : t -> (Fold_state.geometry, Fold_state.violation) result
 (** The faces and the changed hinges of the fan placed on the table. *)
 
 (** What the verb fixes of the layer order. [Letters valley]: the units are
-    the pieces, the faces of one motion, the faces that stay forming one
-    piece, and [valley.(k)] is the letter of element [k], [None] where the
+    the parts of the paper that hang together without crossing a crease that
+    changes, the faces that stay forming one unit, and [valley.(k)] is the letter of element [k], [None] where the
     search leaves it open (spec layer-order, "A verb gives the units of its
     fan's layer search"). [Sides s]: the same
     units, and [s i j] says whether face [i] lies above face [j] of another
@@ -75,8 +75,8 @@ val stackings : t -> conditions -> (Fold_state.t list, Fold_state.violation) res
     faces of one unit, exchanged where the fan turns them over, and that
     satisfies [conditions] and the non-crossing conditions
     ({!Fold_state.unit_orders}). Under [Letters] and [Sides] the side of two faces of a
-    piece that turns over is open where every path between them inside the
-    piece crosses a folded crease that reaches a vertex, directly or through
+    unit that turns over is open where every path between them inside the
+    unit crosses a folded crease that reaches a vertex, directly or through
     other such creases that meet inside the sheet. *)
 
 val letters : t -> nelem:int -> Fold_state.t -> bool option array option

@@ -1,0 +1,19 @@
+@author "Claude (Anthropic)"
+
+; A square folded in half and pleated through both layers from a point of the
+; folded edge. The strip between the two rays turns over in both layers by
+; one reflection. The two strips meet at the vertex alone, so they are two
+; units (spec layer-order, "A verb gives the units of its fan's layer
+; search"): the layers can pleat together or each by itself.
+
+paper square
+fold (map --ab onto --cd) (moving .a) as --m
+.l = --m * --da
+.v = free on --m from .l at 1/2
+.p1 = free on --cd from .d at 1/8
+.p2 = free on --cd from .d at 1/2
+mark (through .v .p1) as --r1
+mark (through .v .p2) as --r2
+flatten (fan at .v (--r1 valley) (--r2 mountain)) (staying .l)
+
+; expect error "flatten is ambiguous: 3 realizations"
