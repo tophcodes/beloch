@@ -1,17 +1,20 @@
 ; SYNTAX TEST "source.beloch"
 
 @author "Claude (Anthropic)"
+; <- storage.type.annotation.beloch
+;       ^^^^^^^^^^^^^^^^^^^^ string.quoted.double.beloch
 
-def diagonals
+def petal(--s .o) {
 ; <- storage.type.beloch
-;   ^^^^^^^^^ entity.name.function.beloch
+;   ^^^^^ entity.name.function.beloch
+;         ^^^ variable.other.crease.beloch
+;             ^^ variable.other.point.beloch
+}
 
-step thirds
-; <- storage.type.beloch
-;    ^^^^^^ entity.name.section.beloch
-
-@map .a onto .b
-; <- keyword.control.fold.commit.beloch
+$t = apply petal(--s .o)
+; <- variable.other.instance.beloch
+;    ^^^^^ keyword.control.import.beloch
+;          ^^^^^ entity.name.function.beloch
 
 export { .s! } $t
 ;          ^ keyword.operator.shadow.beloch

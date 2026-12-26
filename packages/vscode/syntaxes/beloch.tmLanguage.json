@@ -7,50 +7,41 @@
     { "include": "#annotations" },
     { "include": "#definitions" },
     { "include": "#openers" },
-    { "include": "#keywords" },
     { "include": "#entities" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
     { "include": "#operators" },
     { "include": "#punctuation" }
   ],
   "repository": {
     "comments": {
       "patterns": [
-        {
-          "match": ";.*$",
-          "name": "comment.line.semicolon.beloch"
-        }
+        { "match": ";.*$", "name": "comment.line.semicolon.beloch" }
       ]
     },
     "annotations": {
       "patterns": [
-        {
-          "match": "@[A-Za-z0-9_]+(?::[A-Za-z0-9_]+)?",
-          "name": "storage.type.annotation.beloch"
-        },
-        {
-          "match": "\"(?:[^\"\\\\\\n]|\\\\[\"\\\\])*\"",
-          "name": "string.quoted.double.beloch"
-        }
+        { "match": "@[A-Za-z0-9_]+(?::[A-Za-z0-9_]+)?", "name": "storage.type.annotation.beloch" },
+        { "match": "\"(?:[^\"\\\\\\n]|\\\\[\"\\\\])*\"", "name": "string.quoted.double.beloch" }
       ]
     },
     "keywords": {
       "patterns": [
-        { "match": "\\b(map|perp|cross|through)\\b", "name": "keyword.control.fold.beloch" },
-        { "match": "\\b(flip)\\b", "name": "keyword.control.flip.beloch" },
-        { "match": "\\b(onto|and|toward|moving)\\b", "name": "keyword.operator.word.beloch" },
-        { "match": "\\b(mountain)\\b", "name": "keyword.other.direction.beloch" },
-        { "match": "\\b(paper)\\b", "name": "keyword.control.paper.beloch" },
-        { "match": "\\b(square)\\b", "name": "constant.language.shape.beloch" },
-        { "match": "\\b(apply|export|as)\\b", "name": "keyword.control.import.beloch" },
-        { "match": "\\b(def)\\b", "name": "storage.type.beloch" }
+        { "match": "(?<![A-Za-z0-9_])(mark|fold|unfold|reverse|flatten|squash|sink|flip)(?![A-Za-z0-9_])", "name": "keyword.control.write.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(map|perp|through|align|onto|and|heading|free|from|by)(?![A-Za-z0-9_])", "name": "keyword.operator.construction.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(mountain|valley)(?![A-Za-z0-9_])", "name": "constant.language.assignment.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(moving|staying|toward|up|down|to|over|under|outside|on|between|at|fan|emergent|beside)(?![A-Za-z0-9_])", "name": "keyword.other.item.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(paper|unit)(?![A-Za-z0-9_])", "name": "keyword.control.paper.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(square)(?![A-Za-z0-9_])", "name": "constant.language.shape.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(apply|export|as|into|trim)(?![A-Za-z0-9_])", "name": "keyword.control.import.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(def|shape)(?![A-Za-z0-9_])", "name": "storage.type.beloch" }
       ]
     },
     "openers": {
       "patterns": [
-        { "match": "--\\(", "name": "punctuation.section.line.begin.beloch" },
-        { "match": "--\\[", "name": "punctuation.section.member.begin.beloch" },
-        { "match": "\\.\\(", "name": "punctuation.section.point.begin.beloch" },
-        { "match": "\\.\\[", "name": "punctuation.section.member.begin.beloch" }
+        { "match": "--\\[", "name": "punctuation.section.line.begin.beloch" },
+        { "match": "\\.\\[", "name": "punctuation.section.point.begin.beloch" },
+        { "match": "#\\[", "name": "punctuation.section.flap.begin.beloch" }
       ]
     },
     "entities": {
@@ -64,24 +55,44 @@
     "definitions": {
       "patterns": [
         {
-          "match": "\\b(def)\\s+([A-Za-z0-9_]+)",
+          "match": "\\b(def|shape)\\s+([A-Za-z0-9_]+)",
           "captures": {
-            "1": { "name": "storage.type.beloch" },
-            "2": { "name": "entity.name.function.beloch" }
+            "1": {
+              "name": "storage.type.beloch"
+            },
+            "2": {
+              "name": "entity.name.function.beloch"
+            }
+          }
+        },
+        {
+          "match": "\\b(apply)\\s+([A-Za-z0-9_]+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.beloch"
+            },
+            "2": {
+              "name": "entity.name.function.beloch"
+            }
           }
         }
       ]
     },
     "operators": {
       "patterns": [
-        { "match": "@", "name": "keyword.control.fold.commit.beloch" },
         { "match": "!", "name": "keyword.operator.shadow.beloch" },
-        { "match": "=", "name": "keyword.operator.assignment.beloch" }
+        { "match": "=", "name": "keyword.operator.assignment.beloch" },
+        { "match": "[*&\\\\]", "name": "keyword.operator.select.beloch" }
       ]
     },
     "punctuation": {
       "patterns": [
         { "match": "[(){}\\]]", "name": "punctuation.section.group.beloch" }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "match": "(?<![A-Za-z0-9_])([0-9]+(?:\\.[0-9]+|/[0-9]+)?)(?![A-Za-z0-9_])", "name": "constant.numeric.beloch" }
       ]
     }
   }

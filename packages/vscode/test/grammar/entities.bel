@@ -2,15 +2,19 @@
 
 @author "Claude (Anthropic)"
 
---pq through ._mb .s
-; <- variable.other.crease.beloch
-;            ^^^^ variable.other.point.temp.beloch
-;                 ^^ variable.other.point.beloch
-
-.x .(--vm --(.a .b))
+.x = --l * --[.a ._b]
 ; <- variable.other.point.beloch
-;  ^^ punctuation.section.point.begin.beloch
-;         ^^^ punctuation.section.line.begin.beloch
+;  ^ keyword.operator.assignment.beloch
+;    ^^^ variable.other.crease.beloch
+;        ^ keyword.operator.select.beloch
+;          ^^^ punctuation.section.line.begin.beloch
+;                ^^^ variable.other.point.temp.beloch
+;                   ^ punctuation.section.group.beloch
 
-apply $t
-;     ^^ variable.other.instance.beloch
+.y = .[--l --m]
+;    ^^ punctuation.section.point.begin.beloch
+
+fold (up to #[.a .fold --fold])
+;           ^^ punctuation.section.flap.begin.beloch
+;                ^^^^^ variable.other.point.beloch
+;                      ^^^^^^ variable.other.crease.beloch
