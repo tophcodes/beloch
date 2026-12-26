@@ -1,8 +1,3 @@
-(executable
- (name regen)
- (modules regen)
- (libraries beloch))
-
 ; Bel_assert lives in ../tests/ (packages/core/tests/bel_assert.ml{,i}), the
 ; shared assertion module test_bel_assert.ml and test_reference_corpus.ml
 ; both use. A dune module belongs to the directory it is compiled in, so
