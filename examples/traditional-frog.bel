@@ -77,16 +77,18 @@ def lift(--n --s --sp .t .w) {
   reverse (perp --n through .p) (moving .t) (--sp & .t valley)
 }
 
-; A back leg turns about the line from its hip to .q, the middle of its
-; spine, and points out 45 degrees above the level. Tan's figures for
-; steps 17 to 19 draw it between 20 and 30 degrees above the level. A line
-; that meets the spine nearer .o would turn it lower; the kernel refuses
-; the lines through the points at 2/5 and 49/100 of the spine with
-; "reversing the tip would pierce layer".
+; A back leg turns about the line from .r, a point of its outer edge just
+; below the hip, to .q, the middle of its spine. Its upper edge points out
+; 26 degrees above the level; Tan's figures for steps 17 to 19 draw it
+; between 20 and 30 degrees. The paper that joins the leg to its two
+; neighbours lies hidden between the layers of the leg and ends level with
+; .q. A line that meets the spine nearer .o cuts across that paper, and the
+; leg cannot turn about it. A point .r nearer the tip turns the leg lower.
 def spread(--n --s --sp .t .w .o) {
   .p = (--n & #[.t .w]) * --s
+  .r = free on --n & .t & .p from .t at 24/25
   .q = free on --sp & .o & .t from .o at 1/2
-  reverse (through .p .q) (moving .t) (--sp & .t valley)
+  reverse (through .r .q) (moving .t) (--sp & .t valley)
 }
 
 ; steps 17 and 18 on one leg, each an inside reverse fold along the line
@@ -116,7 +118,7 @@ def frontfoot(--n --sp .t .k) {
 
 def backfoot(--n --sp .t .k) {
   .k1 = free on --sp & .t from .t at 2/5
-  .k2 = free on --n & .t & .k from .t at 9/25
+  .k2 = free on --n & .t & .k from .t at 3/8
   reverse (through .k1 .k2) (moving .t)
 }
 
@@ -262,8 +264,8 @@ fold (map .o onto .ml) (mountain)                 ; step 19
 ; every write but a mark makes one step
 ; assert steps = 58
 
-; the folds after the frog base cut its 48 faces into 208
-; assert faces = 208
+; the folds after the frog base cut its 48 faces into 212
+; assert faces = 212
 
 ; the outline is the frog of step 19: the tip of the head lies behind on
 ; the tips of the four petals, which share one point of the center line.
