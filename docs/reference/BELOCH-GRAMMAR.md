@@ -77,10 +77,10 @@ bind_stmt    := line_binding
               | POINT_NAME "=" ".[" line_operand+ "]"
               | POINT_NAME "=" free_point
 def_stmt     := "def" WORD "(" param* ")" "{" body_stmt* "}"
-param        := POINT_NAME | CREASE_NAME
+param        := POINT_NAME | CREASE_NAME | WORD
 body_stmt    := annotation* ( write_stmt | bind_stmt | apply_stmt | export_stmt )
 apply_stmt   := [ INSTANCE_NAME "=" ] "apply" WORD "(" apply_arg* ")"
-apply_arg    := point_operand | line_operand
+apply_arg    := point_operand | line_operand | letter
 export_stmt  := "export" [ "{" export_entry+ "}" ] INSTANCE_NAME
 export_entry := ( POINT_NAME | CREASE_NAME ) [ "!" ] [ "as" ( POINT_NAME | CREASE_NAME ) ]
 ```
@@ -110,20 +110,21 @@ unfold_item  := line_operand
 reverse_item := axis
               | side_item
               | "outside"
-              | line_operand ( "mountain" | "valley" )
+              | line_operand letter
 mark_item    := axis
               | side_item
               | "on" flap_operand
               | "between" point_operand point_operand
               | "at" point_operand
               | "mountain" | "valley"
-flatten_item := line_operand [ "mountain" | "valley" ]
+flatten_item := line_operand [ letter ]
               | flap_operand "over" flap_operand
               | "staying" point_operand+
               | "emergent" "beside" point_operand
               | "fan" [ "at" point_operand ] fan_ray+ [ "(" "up" "to" flap_operand ")" ]
                 [ "as" POINT_NAME ]
-fan_ray      := "(" ( construction_body | line_operand ) [ "mountain" | "valley" ] ")"
+fan_ray      := "(" ( construction_body | line_operand ) [ letter ] ")"
+letter       := "mountain" | "valley" | WORD                 ; WORD: a letter parameter
 squash_item  := line_operand "onto" ( point_operand | line_operand )
 sink_item    := axis
               | "moving" point_operand

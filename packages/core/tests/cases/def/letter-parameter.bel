@@ -1,0 +1,28 @@
+@author "Claude (Anthropic)"
+
+; A letter as a parameter: one def folds a zigzag across a pleat, once as a
+; mountain and once as a valley. The two rows make a Miura-ori of 2 by 3 faces.
+
+paper square 3
+
+def zigzag(--h --v --l --r .s k) {
+  .q = --h * --v
+  flatten (fan at .q (--h & --l k) (--h & --r k) (--v)) (staying .s)
+}
+
+.x = free on --ab from .a by 1
+.y1 = free on --da from .a by 3/4
+.y2 = free on --da from .a by 7/4
+mark (perp --ab through .x) as --v
+.z1 = free on --v from .x by 1
+.z2 = free on --v from .x by 2
+fold (--v) (moving .b) into --v
+mark (through .y1 .z1) as --h1
+mark (through .y2 .z2) as --h2
+
+apply zigzag(--h1 --v --da --bc .a mountain)
+apply zigzag(--h2 --v --da --bc .a valley)
+
+; assert faces = 6
+; assert --h1 is mountain
+; assert --h2 is valley

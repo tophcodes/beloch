@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A letter where the definition wants a point.
+
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+
+def crimp(--l .s k) {
+  flatten (--l k) (staying .s)
+}
+
+apply crimp(--ac mountain valley)
+
+; expect error "parameter .s of crimp needs a point argument"

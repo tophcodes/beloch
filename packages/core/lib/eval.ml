@@ -286,7 +286,9 @@ let capture_line (ctx : Ctx.ctx) (body : Ctx.scope) (lo : Ast.line_operand) :
   line lo
 
 let rec eval_stmt (ctx : Ctx.ctx) (stmt : Ast.stmt) : unit =
-  match stmt with
+  (* an application has replaced the letter parameters of its body already, so
+     a name still standing here names none *)
+  match Letters.bind [] stmt with
   | Ast.Annotation a ->
       ctx.annots_pending <- Annotation.resolve ctx a :: ctx.annots_pending
   | Ast.BindBundle (name, expr, span) ->
@@ -352,6 +354,7 @@ and eval_apply (ctx : Ctx.ctx) (bind_opt : string option) (defname : string)
          (List.length params) (List.length args));
   (* resolve [args] in the CALLER scope, then swap in the closed scope *)
   let body_scope = make_scope () in
+  let letters = ref [] in
   List.iter2
     (fun (p : Ast.param) (a : Ast.arg) ->
       match (p.Ast.pkind, a) with
@@ -368,11 +371,16 @@ and eval_apply (ctx : Ctx.ctx) (bind_opt : string option) (defname : string)
                 Bundle (capture_line ctx body_scope lo)
           in
           Hashtbl.replace body_scope.lines p.Ast.pname cv
-      | `Point, Ast.ALine _ ->
+      | `Letter, Ast.ALetter (mv, _) -> letters := (p.Ast.pname, mv) :: !letters
+      | `Letter, (Ast.APoint _ | Ast.ALine _) ->
+          Error.fail span
+            (Printf.sprintf "parameter %s of %s needs mountain or valley"
+               p.Ast.pname defname)
+      | `Point, (Ast.ALine _ | Ast.ALetter _) ->
           Error.fail span
             (Printf.sprintf "parameter .%s of %s needs a point argument"
                p.Ast.pname defname)
-      | `Line, Ast.APoint _ ->
+      | `Line, (Ast.APoint _ | Ast.ALetter _) ->
           Error.fail span
             (Printf.sprintf "parameter --%s of %s needs a line argument"
                p.Ast.pname defname))
@@ -391,7 +399,7 @@ and eval_apply (ctx : Ctx.ctx) (bind_opt : string option) (defname : string)
      | Some i, InInstance outer -> InInstance (outer ^ "." ^ i)));
   let saved_parent = ctx.parent in
   ctx.parent <- Some (push_apply ctx defname span);
-  List.iter (eval_logged ctx) body;
+  List.iter (fun stmt -> eval_logged ctx (Letters.bind !letters stmt)) body;
   (* the annotations after the body's last statement belong to the state it
      left; they keep the target -1 *)
   ctx.annots_rev <- ctx.annots_pending @ ctx.annots_rev;

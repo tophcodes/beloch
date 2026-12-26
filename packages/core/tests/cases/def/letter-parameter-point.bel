@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A point where the definition wants a letter.
+
+paper square
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+
+def crimp(--l .s k) {
+  flatten (--l k) (staying .s)
+}
+
+apply crimp(--ac .a .b)
+
+; expect error "parameter k of crimp needs mountain or valley"

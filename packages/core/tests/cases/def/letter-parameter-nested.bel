@@ -1,0 +1,21 @@
+@author "Claude (Anthropic)"
+
+; A body passes its letter on to the definition it applies, and a hinge
+; letter of `reverse` takes a parameter as a ray of `flatten` does.
+
+paper square
+
+def tuck(.p .q --e .m k) {
+  reverse (map .p onto .q) (--e & .m k)
+}
+def tuck_open(.p .q --e .m k) {
+  apply tuck(.p .q --e .m k)
+}
+
+fold (map .b onto .a) as --d
+fold (map --d onto --da) as --e
+.q = free on --cd from .c at 1/4
+apply tuck_open(.a .d --e .q valley)
+
+; assert .a = .d
+; assert faces = 8

@@ -127,6 +127,7 @@ let mvstr (d : Ast.mv_constraint) : string =
   | Ast.MvFree -> "free"
   | Ast.MvMountain -> "mountain"
   | Ast.MvValley -> "valley"
+  | Ast.MvParam (k, _) -> k
 
 (* every part of a statement a permutation test compares, spans dropped *)
 let stmt_shape (s : Ast.stmt) : string =

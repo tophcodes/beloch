@@ -3,7 +3,9 @@
 type point_ref = { name : string; span : Error.span }
 type crease_ref = { cname : string; cspan : Error.span }
 
-type param = { pkind : [ `Point | `Line ]; pname : string; pspan : Error.span }
+(* A parameter of a definition: a point, a line, or a letter, whose name has no
+   sigil (spec names, "A definition takes a letter as a bare name"). *)
+type param = { pkind : [ `Point | `Line | `Letter ]; pname : string; pspan : Error.span }
 
 type export_entry = {
   ekind : [ `Point | `Line ];
@@ -44,7 +46,22 @@ and selector =
 and flap_operand = FByPoints of point_operand list * Error.span
   (* #(.a .b .c): the unique current flat flap containing all listed points *)
 
-type arg = APoint of point_operand | ALine of line_operand
+(* A collapse element's M/V constraint: a bare element is
+   unconstrained: the solver assigns its M/V. `mountain`/`valley`
+   pin it explicitly. Distinct from [direction] (Mark/Fold's own two-state
+   fold direction), which stays two-state. *)
+type mv_constraint =
+  | MvFree
+  | MvMountain
+  | MvValley
+  | MvParam of string * Error.span
+      (* a letter parameter of the definition whose body it stands in; [Letters]
+         replaces it before the statement is evaluated *)
+
+type arg =
+  | APoint of point_operand
+  | ALine of line_operand
+  | ALetter of mv_constraint * Error.span
 
 (* A construction, the read of sort line a write's axis comes from: the set
    of alignments that together determine the fold line, with its `heading`
@@ -142,7 +159,7 @@ type reverse_spec = {
   rmoving : flap_arg option;
   rtoward : toward_item option;
   outside : bool;
-  rletters : (line_operand * bool * Error.span) list;  (* true: valley *)
+  rletters : (line_operand * mv_constraint * Error.span) list;
   rspans : side_spans;
 }
 
@@ -155,12 +172,6 @@ type sink_spec = {
   places : (place_dir * flap_arg * Error.span) list;
   sspans : side_spans;
 }
-
-(* A collapse element's M/V constraint: a bare element is
-   unconstrained: the solver assigns its M/V. `mountain`/`valley`
-   pin it explicitly. Distinct from [direction] (Mark/Fold's own two-state
-   fold direction), which stays two-state. *)
-type mv_constraint = MvFree | MvMountain | MvValley
 
 (* A single crease in a `collapse` statement, with its own M/V constraint
    (a collapse is a simultaneous multi-crease fold). *)

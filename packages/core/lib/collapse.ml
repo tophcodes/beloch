@@ -379,7 +379,7 @@ let prepipeline_geom ?anchor (g : Fold_state.t) (es : elem list) :
 let stated_letter : Ast.mv_constraint -> bool option = function
   | Ast.MvValley -> Some true
   | Ast.MvMountain -> Some false
-  | Ast.MvFree -> None
+  | Ast.MvFree | Ast.MvParam _ -> None
 
 (* The letters of the rays at a vertex, true for a valley, with those left
    open filled in so that mountains and valleys differ by two (Maekawa), or

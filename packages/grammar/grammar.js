@@ -32,13 +32,14 @@ module.exports = grammar({
     _group: $ => seq('(', $._operand, ')'),
 
     // `def name(.p --l)`: the head of a definition, whose parameters are
-    // points and creases; its body in braces stays a flat run of tokens.
+    // points, creases and letters, a letter as a bare name; its body in
+    // braces stays a flat run of tokens.
     // `apply name(args)`: an application and its arguments, with or without
     // the `$name =` that keeps the instance. Both take precedence over the
     // bare keyword so that `(` after the name opens an argument list and no
     // item (docs/reference/BELOCH-NAMES.md).
-    definition_head: $ => prec(1, seq('def', $.identifier, '(', repeat(choice($.point, $.crease)), ')')),
-    application: $ => prec(1, seq('apply', $.identifier, '(', optional($._operand), ')')),
+    definition_head: $ => prec(1, seq('def', $.identifier, '(', repeat(choice($.point, $.crease, $.identifier)), ')')),
+    application: $ => prec(1, seq('apply', $.identifier, '(', optional($._operand), repeat(seq($._mv, optional($._operand))), ')')),
 
     // the writes: a verb, its items in any order, its output clause.
     // Each alternative is right-associative on its own repeat so that a

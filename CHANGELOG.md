@@ -6,6 +6,11 @@ is pushed.
 
 ## [Unreleased]
 
+- A `def` takes a letter, `mountain` or `valley`, as a parameter: a bare name
+  such as `k` in `def zigzag(--h --v .s k)`, used as `(--h k)` in the body.
+  The syntax of parameters and arguments is subject to change
+  ([#143](https://github.com/tophcodes/beloch/issues/143)).
+
 ## [0.6.0] - 2026-12-26
 
 This release adds sinks to the language and shows a fold as motion of the paper
