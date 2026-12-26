@@ -71,7 +71,11 @@ to.
   as an image linked at the pull request's head commit
   (`https://raw.githubusercontent.com/tophcodes/beloch/<sha>/<path>`), the
   figure before the change beside it where one existed. A reviewer judges a
-  drawing by looking at it.
+  drawing by looking at it. `bun scripts/pr-figures.ts --push <n>` draws them
+  from the `.figure` blocks and the examples, `main`'s drawing beside the
+  branch's, puts them on `issue-assets` under the issue number `<n>` and prints
+  the Markdown for the body. Without `--push` it leaves everything local.
+  `--sheet` joins the figures into one image and `--only` picks some by id.
 - An image that belongs to no file in the change, such as a screenshot of a
   page, a mockup or a figure from an analysis, goes on the bookmark
   `issue-assets` in a folder named after the issue number, and the body
