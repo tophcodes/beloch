@@ -18,6 +18,11 @@ bun_suite() {
   (cd "packages/$1" && bun install --silent --frozen-lockfile && bun test)
 }
 
+# The grammar assertions run beside the bun suite, through the `test` script.
+vscode_suite() {
+  (cd packages/vscode && bun install --silent --frozen-lockfile && bun run test)
+}
+
 # bun runs TypeScript without checking its types, so a type error passes the
 # suites; this step runs the package's own `typecheck` script.
 bun_typecheck() {
@@ -37,6 +42,8 @@ step "tsc packages/render-2d" bun_typecheck render-2d
 step "bun test packages/runtime" bun_suite runtime
 step "tsc packages/runtime" bun_typecheck runtime
 step "bun test packages/www" bun_suite www
+step "bun test packages/vscode" vscode_suite
+step "tsc packages/vscode" bun_typecheck vscode
 step "prose lint at level error" bash scripts/prose.sh --minAlertLevel=error
 step "id links" bun scripts/id-links.ts --check
 step "program credits" bash scripts/check-program-credits.sh

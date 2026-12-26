@@ -1,4 +1,7 @@
 .vscode/**
+.direnv/**
+test/**
+bun.lock
 src/**
 esbuild.mjs
 tsconfig.json

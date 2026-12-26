@@ -6,15 +6,33 @@ paper square
 ; <- keyword.control.paper.beloch
 ;     ^^^^^^ constant.language.shape.beloch
 
-map perp cross through flip
-; <- keyword.control.fold.beloch
-;   ^^^^ keyword.control.fold.beloch
-;                       ^^^^ keyword.control.flip.beloch
+mark fold unfold reverse flatten squash sink flip
+; <- keyword.control.write.beloch
+;    ^^^^ keyword.control.write.beloch
+;         ^^^^^^ keyword.control.write.beloch
+;                ^^^^^^^ keyword.control.write.beloch
+;                        ^^^^^^^ keyword.control.write.beloch
+;                                ^^^^^^ keyword.control.write.beloch
+;                                       ^^^^ keyword.control.write.beloch
+;                                            ^^^^ keyword.control.write.beloch
 
-onto and toward moving mountain
-; <- keyword.operator.word.beloch
-;               ^^^^^^ keyword.operator.word.beloch
-;                      ^^^^^^^^ keyword.other.direction.beloch
+fold (map .a onto .c) (moving .a) (up to .d) (mountain) as --l
+;     ^^^ keyword.operator.construction.beloch
+;            ^^^^ keyword.operator.construction.beloch
+;                      ^^^^^^ keyword.other.item.beloch
+;                                  ^^ keyword.other.item.beloch
+;                                     ^^ keyword.other.item.beloch
+;                                             ^^^^^^^^ constant.language.assignment.beloch
+;                                                       ^^ keyword.control.import.beloch
+;                                                          ^^^ variable.other.crease.beloch
 
-apply export as
-; <- keyword.control.import.beloch
+flatten (fan at .p (--l & .q valley)) (staying .a)
+;        ^^^ keyword.other.item.beloch
+;            ^^ keyword.other.item.beloch
+;                       ^ keyword.operator.select.beloch
+;                            ^^^^^^ constant.language.assignment.beloch
+;                                      ^^^^^^^ keyword.other.item.beloch
+
+.t = free on --l from .c at 0.066514
+;    ^^^^ keyword.operator.construction.beloch
+;                           ^^^^^^^^ constant.numeric.beloch

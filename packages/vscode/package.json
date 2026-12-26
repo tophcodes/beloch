@@ -24,6 +24,13 @@
         "configuration": "./language-configuration.json"
       }
     ],
+    "configurationDefaults": {
+      "[beloch]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "toph.beloch",
+        "editor.rulers": [100]
+      }
+    },
     "grammars": [
       {
         "language": "beloch",
@@ -35,8 +42,9 @@
   "scripts": {
     "compile": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
-    "test": "bun run test:grammar",
+    "test": "bun run test:grammar && bun test src",
     "test:grammar": "vscode-tmgrammar-test -g syntaxes/beloch.tmLanguage.json \"test/grammar/**/*.bel\"",
+    "typecheck": "tsc --noEmit",
     "vscode:prepublish": "bun run compile",
     "package": "vsce package --no-dependencies -o beloch.vsix",
     "dogfood": "bun run package && code --install-extension beloch.vsix --force"
