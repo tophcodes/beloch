@@ -1,0 +1,60 @@
+@author "Claude (Anthropic)"
+; The flapping bird after Robinson up to its tail: the petal between the wings
+; is pulled out, so the paper on both sides of every new crease moves. The
+; diagram refuses it.
+
+paper square
+
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --cd onto --ab) as --h
+mark (map --bc onto --da) as --v
+
+.o = --ac * --bd
+.sr = --ab * --v
+.sl = --da * --h
+.br = --bc * --h
+.bl = --cd * --v
+
+flatten (--ac & .a mountain)
+        (--ac & .c)
+        (--h & --bc valley)
+        (--h & --da)
+        (--v & --ab)
+        (--v & --cd valley)
+        (staying .d)
+
+mark (through .o .b) as --mid
+
+flatten (fan (--h & .br) (map .br onto --mid through .b valley) as .e1)
+        (fan (--v & .sr) (map .sr onto --mid through .b valley) as .e2)
+        (staying .o)
+        as --pf
+
+flatten (fan (--h & .sl) (map .sl onto --mid through .d valley) as .e3)
+        (fan (--v & .bl) (map .bl onto --mid through .d valley) as .e4)
+        (staying .o)
+        as --pb
+
+fold (--mid) (moving .e2) (up to #[.a .e2 .o]) as --page1
+fold (--mid) (moving .e4) (up to #[.c .e4 .o]) (mountain) as --page2
+
+fold (perp --mid through .sr) (moving .a) (up to #[.a .e2 .o]) as --wing1
+fold (perp --mid through .sr) (moving .c) (up to #[.c .e4 .o]) (mountain) as --wing2
+
+.m = --pf * --page1
+mark (perp --[.e1 .b] through .m) (on #[.b .e1 .m]) as --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e2 .m]) into --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e1 .br]) into --t
+mark (perp --[.e1 .b] through .m) (on #[.b .e2 .sr]) into --t
+.f1 = --t * --[.e1 .b]
+.f2 = --t * --[.e2 .b]
+
+flatten (fan at .m (--pf & .e1) (--pf & .e2) (--t mountain))
+        (fan at .e1 (--pf & .m) (--h & .br))
+        (fan at .e2 (--pf & .m) (--v & .sr))
+        (fan at .f1 (--t))
+        (fan at .f2 (--t))
+        (staying .o)
+        as --tail
+

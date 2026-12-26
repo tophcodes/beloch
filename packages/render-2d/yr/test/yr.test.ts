@@ -583,6 +583,12 @@ test("a fold that lays its paper between layers that stay is refused", async () 
   expect(() => renderYr(s)).toThrow(/between layers/);
 });
 
+test("a petal pulled out between the layers is refused: paper on both sides of its creases moves", async () => {
+  const s = await scene("petal-pulled-out");
+  expect(() => foldMotion(s, s.writes.at(-1)!)).toThrow(/between layers/);
+  expect(() => renderYr(s)).toThrow(/between layers/);
+});
+
 test("a turn-over inside a step is a panel of its own, without a hint", async () => {
   const { panels: ps, hints } = panels(await scene("turn-over-split"));
   expect(ps.map((p) => p.number)).toEqual(["1a", "1b", "1c", "2"]);
