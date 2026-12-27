@@ -218,14 +218,6 @@ A fan with an odd number of rays inside the sheet SHALL add the emergent ray tha
 - **WHEN** the rabbit ear flatten ends in `as --ear`
 - **THEN** `--ear` names the emergent ray, and `--ear * --ab` finds where it reaches the edge
 
-### Requirement: flatten takes no toward item
-A `flatten` SHALL refuse a `toward` item; the side of an emergent ray is named with `emergent beside`, and other choices with letters.
-
-#### Scenario: A flatten written with toward
-- **WHEN** `flatten (--ea) (--ec) (--eb) (toward .a)` runs
-- **THEN** it fails with `flatten takes no (toward) item: an item is a condition`
-- **AND** the hint names `(emergent beside .p)` and letters
-
 ### Requirement: An over item orders the faces of its two points
 `(.p over .q)` SHALL keep the states in which the face that holds `.p` lies above the face that holds `.q`, and the two faces SHALL overlap; no other face is compared. A point on a crease shared by two faces SHALL be an error. An item that no state satisfies, including a pair that overlaps in no state, SHALL fail with `` contradictory `over` ``.
 
