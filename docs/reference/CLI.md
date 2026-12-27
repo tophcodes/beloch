@@ -77,8 +77,9 @@ beloch render FILE.bel|FILE.fold [OUT] [flags]
 
 Draws a program or a FOLD file as SVG or PNG. A `.bel` file is folded first,
 as by `beloch fold`. The drawing is done by a second program,
-`beloch-render`, from `packages/render-2d`; the devshell puts it on the
-`PATH`, and without it the command stops with a message saying so.
+`beloch-render`, from `packages/render-2d`. The devshell puts it on the
+`PATH`, and the package `render` of the flake installs it; without it the
+command stops with a message saying so.
 
 Without `OUT` the drawing goes to standard output; otherwise the extension of
 `OUT` picks the format.
