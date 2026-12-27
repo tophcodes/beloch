@@ -82,7 +82,7 @@ the rung of the number ladder its construction needs (spec `architecture`,
 Two other schemes are in use and line up with neither Justin's nor each
 other; the table maps them.
 
-| Beloch, Justin | the fold | degree | solutions | Huzita-Hatori | Hull [@hull2020, §1.5] |
+| beloch, Justin | the fold | degree | solutions | Huzita-Hatori | Hull [@hull2020, §1.5] |
 |:---:|---|:---:|:---:|:---:|:---:|
 | 1 | the line through two points | 1 | 1 | 1 | O1 |
 | 2 | one point onto another | 1 | 1 | 2 | O3 |
@@ -94,7 +94,7 @@ other; the table maps them.
 | | the meet of two lines, no fold | | | | O2 |
 
 - Huzita-Hatori, the numbering Wikipedia uses, numbers the cubic fold 6.
-  Beloch numbers it 7, and "axiom 7" on these pages is the Beloch fold.
+  It has the number 7 in beloch, and "axiom 7" on these pages is the Beloch fold.
 - Ida's Eos and Orikoto use the Huzita-Hatori order [@ida2020, Table B.1]:
   his O6 is axiom 7 here and his O7 is axiom 4. Translate before comparing
   an Eos construction with a program.
@@ -229,7 +229,7 @@ mark (through .a .c) as --ac
 [@justin1986, §8.1, operation ③], [@hull2020, §1.5], the first axiom
 that takes a line as an operand. Justin's operation ③ admits two folds
 when `.p` lies on `--l`, the perpendicular and `--l` itself, which scores
-the line again and makes nothing; Beloch takes the perpendicular in
+the line again and makes nothing; beloch takes the perpendicular in
 every case, so the construction has no error of its own.
 
 ```{.bel .frag}

@@ -6,11 +6,11 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-A Beloch program describes how a sheet of paper is folded. Each line is one
-step, and the program's result is the paper after the last one. Beloch
-reads the program step by step and computes where every layer of paper
+A beloch program describes how a sheet of paper is folded. Each line is one
+step, and the program's result is the paper after the last one. Step by step, beloch
+reads the program and computes where every layer of paper
 goes, which creases come out mountain or valley, and draws the result. You
-describe each fold by what it brings together, and Beloch works out the
+describe each fold by what it brings together, and beloch works out the
 lines.
 
 This page builds one program up to the preliminary base. A *base* is a
@@ -40,7 +40,7 @@ paper square
 $(1, 1)$ and $(0, 1)$. It also names them: `.a` is the bottom left, and the
 names continue counter-clockwise to `.d` at the top left.
 
-Names in Beloch carry their kind in front. A name starting with a dot is a
+Names in beloch carry their kind in front. A name starting with a dot is a
 *point*. A name starting with two dashes is a *line* or a *crease*. The
 four edges of the square are named after the corners they join: `--ab` is
 the bottom edge, `--bc` the right one, `--cd` the top, `--da` the left.
@@ -58,12 +58,12 @@ A statement starts with a verb, here `fold`, followed by *items* in round
 brackets. The item `(map .a onto .c)` says where the fold line goes: it is
 the line that carries `.a` onto `.c` when the paper is folded along it. You
 never write coordinates for a fold line. You say what it has to bring
-together, and Beloch works out the line.
+together, and beloch works out the line.
 
 Origami geometry knows seven such ways to pin down a single fold line from
 points and lines already on the paper: through two points, one point onto
 another, one line onto another, and four more. They are the Huzita-Justin
-axioms. Beloch writes each as a *construction* in round brackets, and the
+axioms. A beloch program writes each as a *construction* in round brackets, and the
 language reference lists all seven under
 [[reference/beloch-constructions]].
 
@@ -123,7 +123,7 @@ no fold at all, so one candidate is left, and that is the fold.
 
 Not every construction says which side of the fold line travels. A fold
 line through two points is symmetric; nothing in `(through .a .c)` says
-whether the half with `.b` or the half with `.d` goes over. Beloch does not
+whether the half with `.b` or the half with `.d` goes over. Here beloch does not
 guess. This program fails:
 
 ```{.bel}
@@ -266,10 +266,10 @@ the *rays*, the pieces of crease that run out from the vertex. Each marked
 line through the center is two rays, and `&` picks one of them:
 `--h & --bc` is the piece of `--h` that reaches the right edge `--bc`.
 
-The rays say where the paper folds; Beloch works out which of them become
+The rays say where the paper folds; beloch works out which of them become
 mountains and which valleys, and how the layers stack, so that everything
 lies flat. A ray can be pinned by writing its letter, as in
-`(--h & --bc mountain)`. With an odd number of rays, Beloch adds the one
+`(--h & --bc mountain)`. With an odd number of rays, beloch adds the one
 that is missing, since a flat vertex needs an even number.
 
 The six rays fold flat in 18 ways, which differ in their letters and in

@@ -835,7 +835,7 @@ let test_e2e_cohesion_moves_coplanar_sibling () =
     (Geom.point_equal d_pos { Geom.x = half; y = Num.of_int 1 })
 
 (* A bare precrease (still flat, unfolded) emits FOLD assignment "F",
-   never "U": Beloch never emits U. The CP color ([eintent], defaults V) is
+   never "U": beloch never emits U. The CP color ([eintent], defaults V) is
    separate from the folded-form dihedral ([eassign]): the "flat, never U"
    invariant lives in the folded frame, since the top-level [creasePattern]
    frame shows the mark's (default) M/V intent instead. *)
@@ -1898,7 +1898,7 @@ let test_bfold_plain () =
   let open Yojson.Safe.Util in
   let plain src = Beloch.fold_string ~parts:[] ~filename:"t.bel" src in
   let json = plain credited in
-  Alcotest.(check (list string)) "no field of Beloch's" [] (beloch_keys json);
+  Alcotest.(check (list string)) "no field of beloch's" [] (beloch_keys json);
   Alcotest.(check string) "the credits" "Design: Someone. Source: [a, p. 1]."
     (json |> member "file_description" |> to_string);
   Alcotest.(check bool) "no description without credits" true
@@ -2096,7 +2096,7 @@ let () =
           Alcotest.test_case "the file holds the program" `Quick test_bfold_program;
           Alcotest.test_case "a statement in a def body" `Quick test_bfold_def_text;
           Alcotest.test_case "a file holds the parts asked for" `Quick test_bfold_parts;
-          Alcotest.test_case "a plain file has no field of Beloch's" `Quick test_bfold_plain;
+          Alcotest.test_case "a plain file has no field of beloch's" `Quick test_bfold_plain;
           Alcotest.test_case "the credits stay without the notes" `Quick test_bfold_credits;
           Alcotest.test_case "a file goes by its name alone" `Quick test_bfold_file_name;
         ] );

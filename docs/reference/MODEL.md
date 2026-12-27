@@ -1,12 +1,12 @@
 ---
 title: Model
-description: What a Beloch program talks about. States, values, and the operations on both.
+description: What a beloch program talks about. States, values, and the operations on both.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
 ---
 
-This document defines what a Beloch program talks about: the set of states,
+This document defines what a beloch program talks about: the set of states,
 the values a program can name, and the operations on both. `BELOCH.md`
 says how the language is written; this document says what it means. How the
 kernel realizes it is the subject of `KERNEL.md`, which refers to the
@@ -42,7 +42,7 @@ $(f, \lambda)$ and takes lines rather than bundles as arguments.
 ## 1. Paper
 
 Intuition: a sheet of paper is a flat shape whose points keep their identity
-no matter how the sheet is folded. Everything Beloch names is a point of the
+no matter how the sheet is folded. Everything beloch names is a point of the
 sheet, a line drawn on the sheet, or a set of such things.
 
 Coordinates are numbers of an ordered field $K$: numbers that can be added,
@@ -299,7 +299,7 @@ Let $P$ be the unit square with corners `.a` $= (0, 0)$, `.b` $= (1, 0)$,
 `.c` $= (1, 1)$, `.d` $= (0, 1)$; let $A$ be its left half, $B$ its right
 half, and $h$ the segment they share on the line $x = \tfrac12$. Unfolded,
 $\phi_A = \phi_B = \mathrm{id}$ and the hinge is flat. Fold the right half
-onto the left, in Beloch `fold (map .b onto .a)`: $A$ stays, so
+onto the left, in beloch `fold (map .b onto .a)`: $A$ stays, so
 $\phi_A = \mathrm{id}$, and $B$ is mirrored across the hinge, so
 $\phi_B(x, y) = (1 - x, y)$, which is $\rho_h$; the corner `.b` lands on
 `.a`. Now turn the folded square on the table by a rotation $R$: $\phi_A = R$

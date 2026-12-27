@@ -1,7 +1,7 @@
 {
   "name": "beloch",
   "displayName": "Beloch",
-  "description": "Language support for the Beloch origami language",
+  "description": "Language support for the beloch origami language",
   "version": "0.0.1",
   "publisher": "toph",
   "private": true,

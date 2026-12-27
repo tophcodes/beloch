@@ -100,7 +100,7 @@ counted once however many layers lie on it. An output turns its
 drawing; the frames of the FOLD stay where the evaluator put them.
 
 **`author`, `design`, `source`.** The kernel checks their arguments and
-their place, and asks for none of them. The Beloch repository has a rule of
+their place, and asks for none of them. The beloch repository has a rule of
 its own: every `.bel` file in it states `author`, every program in
 `examples/` states `design` and a `source`, and a source cites in the
 bracket form of the repository, `@source "[ida2020, Fig. 7.19]"`, with each

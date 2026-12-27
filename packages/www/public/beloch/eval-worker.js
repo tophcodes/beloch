@@ -1,5 +1,5 @@
 // Playground eval worker. Loads the committed jsoo bundle (a plain top-level
-// script, not ESM/CJS — see packages/www/scripts/build-eval.sh) and evaluates one Beloch source string per message, replying
+// script, not ESM/CJS — see packages/www/scripts/build-eval.sh) and evaluates one beloch source string per message, replying
 // with the raw JSON result string from belochFoldString. Three message shapes go
 // out: `{ loaded, total }` while the runtime is still transferring, `{ ready: true }`
 // once it is loaded, then `{ raw }` per evaluated message. Caller

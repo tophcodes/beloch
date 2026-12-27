@@ -1,6 +1,6 @@
 ---
 title: Language
-description: Beloch as the signature of the model. Which sorts a program names, which operations it applies, and how the surface syntax marks the difference.
+description: The language beloch as the signature of the model. Which sorts a program names, which operations it applies, and how the surface syntax marks the difference.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -160,8 +160,8 @@ The unit is one of the physical units the FOLD format names: `in`, `pt`,
 it as `frame_unit` ([[reference/fold]]), and as `"unit"` when the file names
 none. A file without a declaration takes the unit of the file that loads
 it, and a loaded file with another unit has its numbers converted exactly,
-each of these units being a rational multiple of the millimeter. Beloch
-does not load files yet, so these two rules wait for the import
+each of these units being a rational multiple of the millimeter. For now, beloch
+does not load files, so these two rules wait for the import
 (spec `operands`, "A file declares the unit of its numbers").
 
 ## Reads and writes

@@ -103,7 +103,7 @@ const readFold = async (): Promise<object> => {
     fold = JSON.parse(raw);
   } catch {
     if (!stdin && inPath.endsWith(".bel")) {
-      throw new SceneError(`'${inPath}' is a Beloch program, not a FOLD file; fold it first: beloch fold '${inPath}' | beloch-render -`);
+      throw new SceneError(`'${inPath}' is a beloch program, not a FOLD file; fold it first: beloch fold '${inPath}' | beloch-render -`);
     }
   }
   if (typeof fold !== "object" || fold === null || Array.isArray(fold)) {

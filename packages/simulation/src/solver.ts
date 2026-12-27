@@ -1,7 +1,7 @@
 // Position-based simulation of a folded sheet that opens: extended position-based dynamics (XPBD) with one pass
 // over the bending conditions per time step. Edges of the mesh keep their length, hinges resist bending.
 //
-// Contact is sided. Beloch's file says for every two overlapping faces which one lies above, so a vertex of face f
+// Contact is sided. The file beloch writes says for every two overlapping faces which one lies above, so a vertex of face f
 // near a triangle of face g is pushed to the known side of g. A start state may therefore hold small crossings;
 // the contact pushes them out.
 //

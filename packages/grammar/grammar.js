@@ -1,5 +1,5 @@
 /**
- * Ad-hoc tree-sitter grammar for Beloch (.bel).
+ * Ad-hoc tree-sitter grammar for beloch (.bel).
  *
  * Deliberately error-tolerant: alongside the lexical tokens the real
  * evaluator recognizes (see lib/lexer.ml, lib/parser.mly), it structures

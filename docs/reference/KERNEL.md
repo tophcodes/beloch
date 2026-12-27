@@ -6,7 +6,7 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-`MODEL.md` says what a Beloch program talks about. This document says how the
+`MODEL.md` says what a beloch program talks about. This document says how the
 kernel in `packages/core` holds that in memory and which of the model's
 statements each part realizes. It refers to the model by the ids of its
 statements; the model does not refer back. When the two disagree, the model

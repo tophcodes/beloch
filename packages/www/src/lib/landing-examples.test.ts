@@ -57,7 +57,7 @@ function stripProvenance(value: unknown): unknown {
 }
 
 // The display copy is its corpus file with the source-attribution header and
-// the `; assert` fixture lines cut, so the hero shows Beloch code from its first
+// the `; assert` fixture lines cut, so the hero shows beloch code from its first
 // line instead of a comment block. Comparing evaluated FOLD output (not source
 // text) is what lets the two files differ in comments while still guaranteeing
 // the display copy's statements stay identical in effect to the corpus's.

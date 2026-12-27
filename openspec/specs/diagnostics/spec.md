@@ -1,7 +1,7 @@
 # diagnostics Specification
 
 ## Purpose
-How Beloch reports a program to its author: an error as a span, a message and a hint, and the field that carries a traced failure in the FOLD file.
+How beloch reports a program to its author: an error as a span, a message and a hint, and the field that carries a traced failure in the FOLD file.
 
 ## Requirements
 
@@ -69,7 +69,7 @@ A fold in the body of a `def` SHALL warn once, at its first application, and onl
 - **THEN** one warning is reported, whose `statement` index is that of the fold's first execution
 
 ### Requirement: The FOLD carries the warnings
-A bfold file SHALL carry `beloch:warnings`, a list in statement order, each entry with the `message`, the `hint`, the `span` and the `statement` index, as in `beloch:error`. The field SHALL appear with and without `--trace` and whatever parts the file holds, and SHALL be absent when the list is empty. A file written as `plain` holds no field of Beloch's and so none of the warnings; the command line prints them all the same.
+A bfold file SHALL carry `beloch:warnings`, a list in statement order, each entry with the `message`, the `hint`, the `span` and the `statement` index, as in `beloch:error`. The field SHALL appear with and without `--trace` and whatever parts the file holds, and SHALL be absent when the list is empty. A file written as `plain` holds no field of beloch's and so none of the warnings; the command line prints them all the same.
 
 #### Scenario: A program without warnings
 - **WHEN** a program runs and reports no warning

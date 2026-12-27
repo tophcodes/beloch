@@ -63,12 +63,12 @@ let staying_flap (span : Error.span) : 'a =
    "toward and heading are refused") *)
 let no_toward (span : Error.span) : 'a =
   Error.fail ~hint:"name what stays with (staying .p), what folds over with (moving .q)"
-    span "Beloch has no toward item"
+    span "beloch has no toward item"
 
 let no_heading (span : Error.span) : 'a =
   Error.fail
     ~hint:"select the crease on the write, with (staying .p) or (moving .q)" span
-    "Beloch has no heading"
+    "beloch has no heading"
 %}
 
 %token PAPER SQUARE THROUGH MAP ONTO EQ EOF PERP TOWARD MOVING MOUNTAIN VALLEY FLIP RPAREN AND UP TO FOLD_KW

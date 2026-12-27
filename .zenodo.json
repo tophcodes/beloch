@@ -1,6 +1,6 @@
 {
   "title": "Beloch: origami folding sequences as programs",
-  "description": "<p>Beloch evaluates a program, a sequence of Huzita-Justin constructions and folds, into a FOLD file with the folded state after every step. The evaluator works over an exact real-algebraic number kernel, so constructed coincidences hold exactly rather than within a tolerance, and emits the FOLD interchange format.</p>",
+  "description": "<p>The command beloch evaluates a program, a sequence of Huzita-Justin constructions and folds, into a FOLD file with the folded state after every step. The evaluator works over an exact real-algebraic number kernel, so constructed coincidences hold exactly rather than within a tolerance, and emits the FOLD interchange format.</p>",
   "upload_type": "software",
   "license": "MIT",
   "creators": [

@@ -4,7 +4,7 @@
  *
  *   --bel-paper-*   what lies in the artifact: the sheet, the ink, the creases
  *   --bel-ui-*      the interface around it: surfaces, borders, text, state
- *   --bel-syntax-*  the token colors of Beloch code
+ *   --bel-syntax-*  the token colors of beloch code
  *
  * A role that would fit two layers is two roles: the text of a paragraph is
  * --bel-ui-text, the ink of a drawing is --bel-paper-ink, and a crease color
@@ -277,7 +277,7 @@
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Code on the page. A program that lies in prose (a fenced block, a grammar
- * fragment, inline Beloch, the outcome under a block) sits on the page rather
+ * fragment, inline beloch, the outcome under a block) sits on the page rather
  * than on the code panel, so in light mode it takes a second value for every
  * code role. The dark column keeps the panel's values, so a block in the dark
  * docs is the panel it was. Code outside the prose that lies on the page, the

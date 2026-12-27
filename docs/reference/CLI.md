@@ -45,14 +45,14 @@ be read.
 beloch fold --emit LIST FILE.bel
 ```
 
-Chooses which of Beloch's fields the document holds (`FOLD.md`, "The parts
+Chooses which of beloch's fields the document holds (`FOLD.md`, "The parts
 of a bfold file"). `LIST` is one of these, or several joined by commas:
 
 | `LIST` | The document holds |
 |---|---|
 | `full` | every part; the default |
 | `diagram` | what the drawings read: `steps`, `names`, `notes` and `text` |
-| `plain` | FOLD alone, without a field of Beloch's |
+| `plain` | FOLD alone, without a field of beloch's |
 | `steps`, `names`, `notes`, `editor`, `text`, `source` | that part, and `steps` with every one but `source` |
 
 `--emit diagram,editor` writes the parts of both. The option goes with

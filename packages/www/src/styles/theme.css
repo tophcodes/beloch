@@ -159,7 +159,7 @@
 .figure-hl-2 { color: light-dark(#a65000, #ce6603); }
 .figure-hl-3 { color: light-dark(#0b6dac, #1788d7); }
 
-/* Beloch fenced code blocks (```beloch) highlighted by the remark plugin, and
+/* Fenced beloch code blocks (```beloch) highlighted by the remark plugin, and
    the grammar fragments of the language pages (```grammar), so a rule and a program
    read as one system. Both lie on the page and take the on-page code values
    from tokens.css; the divider marks their edge against the page surface. */
@@ -184,7 +184,7 @@
 	white-space: pre;
 }
 
-/* Inline Beloch in prose (remark-bel), on the on-page code values from
+/* Inline beloch in prose (remark-bel), on the on-page code values from
    tokens.css, which set it on the quiet ground in light mode. */
 .sl-markdown-content code.bel-inline {
 	background: var(--bel-ui-code-surface);

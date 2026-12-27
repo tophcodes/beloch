@@ -9,4 +9,4 @@ mark (map .a onto .b) as --v
 mark (map .a onto .d) as --h
 fold (align (--v onto --h) (heading --ab))
 
-; expect error "Beloch has no heading"
+; expect error "beloch has no heading"

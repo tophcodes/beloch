@@ -5,10 +5,10 @@ schema: spec-driven
 # OpenSpec documentation for both.
 context: |
   Write all artifacts in English, even when the conversation is in German.
-  Beloch writes origami folding sequences as programs over the Huzita-Justin
+  The project beloch writes origami folding sequences as programs over the Huzita-Justin
   axioms. It evaluates `.bel` source into one FOLD file with the folded state
   after every step; crease patterns and folding diagrams are renderings of it.
-  The capability `architecture` holds how Beloch is built and how the project
+  The capability `architecture` holds how beloch is built and how the project
   works. Every other capability holds part of what a program means, by topic.
   The pages under docs/reference/ explain the language, the model and the
   output in full; a requirement states the rule they explain.

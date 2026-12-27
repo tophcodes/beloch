@@ -1,5 +1,5 @@
 ---
-// How to cite Beloch. Every value on this page comes out of CITATION.cff, so
+// How to cite beloch. Every value on this page comes out of CITATION.cff, so
 // the page cannot disagree with the file a release updates, and the DOI is the
 // concept DOI: it resolves to the newest version rather than to the one that
 // happened to be current when a reader copied it.
@@ -7,7 +7,7 @@ import Shell from "../layouts/Shell.astro";
 import { readCitation, apa, bibtex, citedName, doiUrl } from "../lib/citation";
 
 const c = readCitation();
-const DESCRIPTION = `How to cite ${c.title.split(":")[0]}, with its DOI, a BibTeX entry and an APA reference.`;
+const DESCRIPTION = "How to cite beloch, with its DOI, a BibTeX entry and an APA reference.";
 ---
 
 <Shell title="Cite Beloch" description={DESCRIPTION} url="https://belochlang.org/cite/">

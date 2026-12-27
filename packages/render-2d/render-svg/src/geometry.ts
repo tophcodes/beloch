@@ -169,7 +169,7 @@ export function pointInPolygon(pt: Vec2, poly: Vec2[]): boolean {
 
 // Same test, but a point ON an edge (within `eps`) also counts as inside.
 // pointInPolygon's ray-cast is undefined right on a boundary — fine for its
-// existing callers, but a Beloch mark's endpoints are usually constructed to
+// existing callers, but a beloch mark's endpoints are usually constructed to
 // land exactly on a face's boundary (an existing crease or the paper edge),
 // so the strict test rejects the common case. Used only by the mark-overlay
 // projection (render-scene.ts) — pointInPolygon's other callers (occlusion

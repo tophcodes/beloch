@@ -121,7 +121,7 @@ export default defineConfig({
 			rehypeCitePost,
 		],
 		// SmartyPants (on by default) rewrites "--" to an en/em dash in prose.
-		// Beloch source uses "--" as the crease-name sigil (e.g. `--d1`), and
+		// In beloch source, "--" is the crease-name sigil (e.g. `--d1`), and
 		// <Beloch> slot children are markdown body text, not raw JS/JSX text —
 		// so without this, evalBelToFold() sees mangled source for any inline
 		// example that uses a crease name. Disabled site-wide rather than only

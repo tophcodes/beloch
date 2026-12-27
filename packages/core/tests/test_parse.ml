@@ -963,7 +963,7 @@ let test_toward_and_heading_refused () =
           (String.sub src p.Lexing.pos_cnum (q.Lexing.pos_cnum - p.Lexing.pos_cnum))
   in
   List.iter
-    (fun (at, src) -> refused "Beloch has no toward item" at src)
+    (fun (at, src) -> refused "beloch has no toward item" at src)
     [ ("toward .p", "mark (map --l onto --m) (toward .p)");
       ("toward --p", "fold (map --l onto --m) (toward --p)");
       (".q toward .p", "fold (map .q onto .r) (.q toward .p)");
@@ -971,7 +971,7 @@ let test_toward_and_heading_refused () =
       ("toward .p", "flatten (--a) (--b) (--c) (toward .p)");
       ("toward .p", "mark (map --l onto --m toward .p)");
       ("toward .p", "mark (align (--l onto --m) toward .p)") ];
-  refused "Beloch has no heading" "(heading --n)" "mark (align (--l onto --m) (heading --n))"
+  refused "beloch has no heading" "(heading --n)" "mark (align (--l onto --m) (heading --n))"
 
 (* `staying` names the side of a write by a point or a line, and the sector
    of a flatten by its points *)

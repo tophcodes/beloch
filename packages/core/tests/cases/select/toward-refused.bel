@@ -7,4 +7,4 @@ paper square
 
 fold (map .a onto .b) (.a toward .b)
 
-; expect error "Beloch has no toward item"
+; expect error "beloch has no toward item"

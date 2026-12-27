@@ -1,6 +1,6 @@
 ---
 name: beloch
-description: Write an origami folding sequence as a Beloch program (.bel). Use when folds given in words or as diagrams have to become a program that `beloch fold` evaluates.
+description: Write an origami folding sequence as a beloch program (.bel). Use when folds given in words or as diagrams have to become a program that `beloch fold` evaluates.
 ---
 
 # Writing a Beloch program

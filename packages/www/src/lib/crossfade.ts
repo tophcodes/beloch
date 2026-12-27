@@ -1,6 +1,6 @@
 // Swapping the drawing for the next one.
 //
-// Beloch computes flat states only, so a fold cannot be shown as motion of the
+// The beloch kernel computes flat states only, so a fold cannot be shown as motion of the
 // paper: every in-between frame would be geometry the language does not have.
 // What it can show is the two flat states laid over each other, the state the
 // reader left fading off the state they arrived at. Only the outgoing layer

@@ -1,6 +1,6 @@
 # Specification
 
-Beloch is specified by three documents, divided by role and reader
+Three documents specify beloch, divided by role and reader
 (`openspec/specs/architecture/spec.md`, "Requirement: The reference pages
 divide by role"). Every implementation is bound by them. Each document has one job and
 refers to the others by statement id or section:

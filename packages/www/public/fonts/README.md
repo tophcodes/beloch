@@ -6,7 +6,7 @@
 SemiBold weights of **JetBrains Mono NL** 2.304, subset to Latin-1 plus the
 punctuation, arrows and mathematical symbols the site and the specification
 use. `NL` is the no-ligatures cut: `!=`, `->` and `--` stay as separate glyphs,
-which matters because `--` opens a crease name in Beloch.
+which matters because `--` opens a crease name in beloch.
 
 Licensed under the SIL Open Font License 1.1, see `OFL.txt`.
 

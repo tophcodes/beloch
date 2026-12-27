@@ -1,4 +1,4 @@
-(** Beloch CLI. v0.0 implements `fold`; other subcommands are still stubs. *)
+(** The beloch CLI. v0.0 implements `fold`; other subcommands are still stubs. *)
 
 open Beloch
 
@@ -18,7 +18,7 @@ let usage () =
 usage:
   beloch fold   FILE.bel              evaluate and emit FOLD (stdout)
   beloch fold --trace FILE.bel      the same, with every candidate a selection chose from
-  beloch fold --emit LIST FILE.bel  which of Beloch's fields the FOLD holds: full (the default),
+  beloch fold --emit LIST FILE.bel  which of beloch's fields the FOLD holds: full (the default),
                                       diagram or plain, or a list of parts such as steps,names
   beloch check  FILE.bel              parse and type-check only        (not yet implemented)
   beloch lsp                          run as an LSP server             (not yet implemented)
