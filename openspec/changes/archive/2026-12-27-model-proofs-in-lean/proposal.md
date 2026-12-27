@@ -12,8 +12,9 @@ a reader.
 
 - The statements of the model that are proved by machine are Lean 4 sources
   under `packages/model`.
-- `check` builds them, and fails on an error, on a `sorry` and on a declared
-  axiom.
+- CI builds them on a pull request that changes the package or the flake,
+  and fails on an error, on a `sorry` and on a declared axiom. No other job
+  runs Lean.
 
 ## Capabilities
 
@@ -24,10 +25,11 @@ None.
 ### Modified Capabilities
 
 - `architecture`: the machine-checked proofs of the model are kept under
-  `packages/model`, and the repository's check builds them.
+  `packages/model`, and a pull request that changes them builds them.
 
 ## Impact
 
-A new package `packages/model`, a Lake project without dependencies; Lean 4
-in the development shell of `flake.nix`; one more step in
-`scripts/check.sh`. The kernel and `MODEL.md` do not change.
+A new package `packages/model`, a Lake project without dependencies; a
+development shell `model` in `flake.nix` that carries Lean 4;
+`scripts/check-model.sh` and the job `model-proofs` that runs it. `check`,
+the kernel and `MODEL.md` do not change.
