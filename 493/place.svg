@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"  standalone="no"?>
+<svg 
+ width="760" height="560"
+ viewBox="0 0 760 560"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>Gnuplot</title>
+<desc>Produced by GNUPLOT 6.0 patchlevel 6 </desc>
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="760" height="560" fill="#ffffff"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.178' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.178' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.178' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.178' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.178' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.178' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.178' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.178' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='#FFFFFF' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="#FFFFFF" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="#FFFFFF" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(233, 238, 245)' points = '174.82,417.47 579.92,417.47 579.92,113.66 174.82,113.66 174.82,417.47 '/>
+	</g>
+	<path stroke='rgb( 74,  90, 112)'  d='M174.82,417.47 L579.92,417.47 L579.92,113.66 L174.82,113.66 L174.82,417.47 Z  '/></g>
+<g fill="none" color="black" stroke="rgb( 74,  90, 112)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb( 46, 139,  87)' points = '296.35,255.44 379.67,207.33 358.19,181.74 296.35,255.44 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb( 46, 139,  87)' points = '326.73,417.47 422.94,417.47 417.14,384.57 326.73,417.47 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(192,  57,  43)' points = '326.73,417.47 422.94,417.47 417.14,450.38 326.73,417.47 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb( 46, 139,  87)' points = '579.92,113.66 483.71,113.66 489.51,146.56 579.92,113.66 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb( 46, 139,  87)' points = '579.92,295.95 483.71,295.95 489.51,263.04 579.92,295.95 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb( 46, 139,  87)' points = '579.92,295.95 483.71,295.95 489.51,328.85 579.92,295.95 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(192,  57,  43)' points = '579.92,204.80 676.12,204.80 670.32,171.90 579.92,204.80 '/>
+	<g transform="translate(377.37,143.85)" stroke="none" fill="rgb(74,90,112)" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Fläche A</tspan></text>
+	</g>
+	<g transform="translate(271.03,275.51)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >1</tspan></text>
+	</g>
+	<g transform="translate(372.31,379.82)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >2</tspan></text>
+	</g>
+	<g transform="translate(372.31,467.93)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >3</tspan></text>
+	</g>
+	<g transform="translate(529.28,164.11)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >4</tspan></text>
+	</g>
+	<g transform="translate(509.02,262.34)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >5</tspan></text>
+	</g>
+	<g transform="translate(509.02,339.31)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >6</tspan></text>
+	</g>
+	<g transform="translate(655.87,169.17)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >7</tspan></text>
+	</g>
+	<g transform="translate(377.37,513.50)" stroke="none" fill="black" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text xml:space="preserve"><tspan font-family="Helvetica"  xml:space="preserve">grün: A hat die Stelle      rot: A hat sie nicht</tspan></text>
+	</g>
+	</g>
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '369.80,213.02 367.72,209.43 379.68,207.32 371.88,216.62 369.80,213.02 '/>
+	</g>
+	<path stroke='rgb(  0,   0,   0)'  d='M369.80,213.02 L367.72,209.43 L379.68,207.32 L371.88,216.62 L369.80,213.02 Z  '/>	<path stroke='rgb(  0,   0,   0)'  d='M296.36,255.43 L369.80,213.02  '/></g>
+<g fill="none" color="black" stroke="rgb(  0,   0,   0)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1" ><title>NaN</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	</g>
+<g fill="none" color="#FFFFFF" stroke="rgb(148,   0, 211)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '301.41,255.44 301.40,255.18 301.38,254.92 301.35,254.65 301.30,254.39 301.24,254.13 301.16,253.88 301.07,253.63 300.97,253.39 300.86,253.15 300.73,252.91 300.59,252.69 300.44,252.47 300.28,252.26 300.11,252.06 299.93,251.86
+299.73,251.68 299.53,251.51 299.32,251.35 299.10,251.20 298.88,251.06 298.64,250.93 298.40,250.82 298.16,250.72 297.91,250.63 297.66,250.55 297.40,250.49 297.14,250.44 296.87,250.41 296.61,250.39 296.35,250.38 296.08,250.39
+295.82,250.41 295.55,250.44 295.29,250.49 295.03,250.55 294.78,250.63 294.53,250.72 294.29,250.82 294.05,250.93 293.81,251.06 293.59,251.20 293.37,251.35 293.16,251.51 292.96,251.68 292.76,251.86 292.58,252.06 292.41,252.26
+292.25,252.47 292.10,252.69 291.96,252.91 291.83,253.15 291.72,253.39 291.62,253.63 291.53,253.88 291.45,254.13 291.39,254.39 291.34,254.65 291.31,254.92 291.29,255.18 291.28,255.44 291.29,255.71 291.31,255.97 291.34,256.24
+291.39,256.50 291.45,256.76 291.53,257.01 291.62,257.26 291.72,257.50 291.83,257.74 291.96,257.98 292.10,258.20 292.25,258.42 292.41,258.63 292.58,258.83 292.76,259.03 292.96,259.21 293.16,259.38 293.37,259.54 293.59,259.69
+293.81,259.83 294.05,259.96 294.29,260.07 294.53,260.17 294.78,260.26 295.03,260.34 295.29,260.40 295.55,260.45 295.82,260.48 296.08,260.50 296.35,260.51 296.61,260.50 296.87,260.48 297.14,260.45 297.40,260.40 297.66,260.34
+297.91,260.26 298.16,260.17 298.40,260.07 298.64,259.96 298.88,259.83 299.10,259.69 299.32,259.54 299.53,259.38 299.73,259.21 299.93,259.03 300.11,258.83 300.28,258.63 300.44,258.42 300.59,258.20 300.73,257.98 300.86,257.74
+300.97,257.50 301.07,257.26 301.16,257.01 301.24,256.76 301.30,256.50 301.35,256.24 301.38,255.97 301.40,255.71 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '331.79,417.47 331.78,417.21 331.76,416.95 331.73,416.68 331.68,416.42 331.62,416.16 331.54,415.91 331.45,415.66 331.35,415.42 331.24,415.18 331.11,414.94 330.97,414.72 330.82,414.50 330.66,414.29 330.49,414.09 330.31,413.89
+330.11,413.71 329.91,413.54 329.70,413.38 329.48,413.23 329.26,413.09 329.02,412.96 328.78,412.85 328.54,412.75 328.29,412.66 328.04,412.58 327.78,412.52 327.52,412.47 327.25,412.44 326.99,412.42 326.73,412.41 326.46,412.42
+326.20,412.44 325.93,412.47 325.67,412.52 325.41,412.58 325.16,412.66 324.91,412.75 324.67,412.85 324.43,412.96 324.19,413.09 323.97,413.23 323.75,413.38 323.54,413.54 323.34,413.71 323.14,413.89 322.96,414.09 322.79,414.29
+322.63,414.50 322.48,414.72 322.34,414.94 322.21,415.18 322.10,415.42 322.00,415.66 321.91,415.91 321.83,416.16 321.77,416.42 321.72,416.68 321.69,416.95 321.67,417.21 321.66,417.47 321.67,417.74 321.69,418.00 321.72,418.27
+321.77,418.53 321.83,418.79 321.91,419.04 322.00,419.29 322.10,419.53 322.21,419.77 322.34,420.01 322.48,420.23 322.63,420.45 322.79,420.66 322.96,420.86 323.14,421.06 323.34,421.24 323.54,421.41 323.75,421.57 323.97,421.72
+324.19,421.86 324.43,421.99 324.67,422.10 324.91,422.20 325.16,422.29 325.41,422.37 325.67,422.43 325.93,422.48 326.20,422.51 326.46,422.53 326.73,422.54 326.99,422.53 327.25,422.51 327.52,422.48 327.78,422.43 328.04,422.37
+328.29,422.29 328.54,422.20 328.78,422.10 329.02,421.99 329.26,421.86 329.48,421.72 329.70,421.57 329.91,421.41 330.11,421.24 330.31,421.06 330.49,420.86 330.66,420.66 330.82,420.45 330.97,420.23 331.11,420.01 331.24,419.77
+331.35,419.53 331.45,419.29 331.54,419.04 331.62,418.79 331.68,418.53 331.73,418.27 331.76,418.00 331.78,417.74 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '584.98,113.66 584.97,113.40 584.95,113.14 584.92,112.87 584.87,112.61 584.81,112.35 584.73,112.10 584.64,111.85 584.54,111.61 584.43,111.37 584.30,111.13 584.16,110.91 584.01,110.69 583.85,110.48 583.68,110.28 583.50,110.08
+583.30,109.90 583.10,109.73 582.89,109.57 582.67,109.42 582.45,109.28 582.21,109.15 581.97,109.04 581.73,108.94 581.48,108.85 581.23,108.77 580.97,108.71 580.71,108.66 580.44,108.63 580.18,108.61 579.92,108.60 579.65,108.61
+579.39,108.63 579.12,108.66 578.86,108.71 578.60,108.77 578.35,108.85 578.10,108.94 577.86,109.04 577.62,109.15 577.38,109.28 577.16,109.42 576.94,109.57 576.73,109.73 576.53,109.90 576.33,110.08 576.15,110.28 575.98,110.48
+575.82,110.69 575.67,110.91 575.53,111.13 575.40,111.37 575.29,111.61 575.19,111.85 575.10,112.10 575.02,112.35 574.96,112.61 574.91,112.87 574.88,113.14 574.86,113.40 574.85,113.66 574.86,113.93 574.88,114.19 574.91,114.46
+574.96,114.72 575.02,114.98 575.10,115.23 575.19,115.48 575.29,115.72 575.40,115.96 575.53,116.20 575.67,116.42 575.82,116.64 575.98,116.85 576.15,117.05 576.33,117.25 576.53,117.43 576.73,117.60 576.94,117.76 577.16,117.91
+577.38,118.05 577.62,118.18 577.86,118.29 578.10,118.39 578.35,118.48 578.60,118.56 578.86,118.62 579.12,118.67 579.39,118.70 579.65,118.72 579.92,118.73 580.18,118.72 580.44,118.70 580.71,118.67 580.97,118.62 581.23,118.56
+581.48,118.48 581.73,118.39 581.97,118.29 582.21,118.18 582.45,118.05 582.67,117.91 582.89,117.76 583.10,117.60 583.30,117.43 583.50,117.25 583.68,117.05 583.85,116.85 584.01,116.64 584.16,116.42 584.30,116.20 584.43,115.96
+584.54,115.72 584.64,115.48 584.73,115.23 584.81,114.98 584.87,114.72 584.92,114.46 584.95,114.19 584.97,113.93 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '584.98,295.95 584.97,295.69 584.95,295.43 584.92,295.16 584.87,294.90 584.81,294.64 584.73,294.39 584.64,294.14 584.54,293.90 584.43,293.66 584.30,293.42 584.16,293.20 584.01,292.98 583.85,292.77 583.68,292.57 583.50,292.37
+583.30,292.19 583.10,292.02 582.89,291.86 582.67,291.71 582.45,291.57 582.21,291.44 581.97,291.33 581.73,291.23 581.48,291.14 581.23,291.06 580.97,291.00 580.71,290.95 580.44,290.92 580.18,290.90 579.92,290.89 579.65,290.90
+579.39,290.92 579.12,290.95 578.86,291.00 578.60,291.06 578.35,291.14 578.10,291.23 577.86,291.33 577.62,291.44 577.38,291.57 577.16,291.71 576.94,291.86 576.73,292.02 576.53,292.19 576.33,292.37 576.15,292.57 575.98,292.77
+575.82,292.98 575.67,293.20 575.53,293.42 575.40,293.66 575.29,293.90 575.19,294.14 575.10,294.39 575.02,294.64 574.96,294.90 574.91,295.16 574.88,295.43 574.86,295.69 574.85,295.95 574.86,296.22 574.88,296.48 574.91,296.75
+574.96,297.01 575.02,297.27 575.10,297.52 575.19,297.77 575.29,298.01 575.40,298.25 575.53,298.49 575.67,298.71 575.82,298.93 575.98,299.14 576.15,299.34 576.33,299.54 576.53,299.72 576.73,299.89 576.94,300.05 577.16,300.20
+577.38,300.34 577.62,300.47 577.86,300.58 578.10,300.68 578.35,300.77 578.60,300.85 578.86,300.91 579.12,300.96 579.39,300.99 579.65,301.01 579.92,301.02 580.18,301.01 580.44,300.99 580.71,300.96 580.97,300.91 581.23,300.85
+581.48,300.77 581.73,300.68 581.97,300.58 582.21,300.47 582.45,300.34 582.67,300.20 582.89,300.05 583.10,299.89 583.30,299.72 583.50,299.54 583.68,299.34 583.85,299.14 584.01,298.93 584.16,298.71 584.30,298.49 584.43,298.25
+584.54,298.01 584.64,297.77 584.73,297.52 584.81,297.27 584.87,297.01 584.92,296.75 584.95,296.48 584.97,296.22 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '584.98,204.80 584.97,204.54 584.95,204.28 584.92,204.01 584.87,203.75 584.81,203.49 584.73,203.24 584.64,202.99 584.54,202.75 584.43,202.51 584.30,202.27 584.16,202.05 584.01,201.83 583.85,201.62 583.68,201.42 583.50,201.22
+583.30,201.04 583.10,200.87 582.89,200.71 582.67,200.56 582.45,200.42 582.21,200.29 581.97,200.18 581.73,200.08 581.48,199.99 581.23,199.91 580.97,199.85 580.71,199.80 580.44,199.77 580.18,199.75 579.92,199.74 579.65,199.75
+579.39,199.77 579.12,199.80 578.86,199.85 578.60,199.91 578.35,199.99 578.10,200.08 577.86,200.18 577.62,200.29 577.38,200.42 577.16,200.56 576.94,200.71 576.73,200.87 576.53,201.04 576.33,201.22 576.15,201.42 575.98,201.62
+575.82,201.83 575.67,202.05 575.53,202.27 575.40,202.51 575.29,202.75 575.19,202.99 575.10,203.24 575.02,203.49 574.96,203.75 574.91,204.01 574.88,204.28 574.86,204.54 574.85,204.80 574.86,205.07 574.88,205.33 574.91,205.60
+574.96,205.86 575.02,206.12 575.10,206.37 575.19,206.62 575.29,206.86 575.40,207.10 575.53,207.34 575.67,207.56 575.82,207.78 575.98,207.99 576.15,208.19 576.33,208.39 576.53,208.57 576.73,208.74 576.94,208.90 577.16,209.05
+577.38,209.19 577.62,209.32 577.86,209.43 578.10,209.53 578.35,209.62 578.60,209.70 578.86,209.76 579.12,209.81 579.39,209.84 579.65,209.86 579.92,209.87 580.18,209.86 580.44,209.84 580.71,209.81 580.97,209.76 581.23,209.70
+581.48,209.62 581.73,209.53 581.97,209.43 582.21,209.32 582.45,209.19 582.67,209.05 582.89,208.90 583.10,208.74 583.30,208.57 583.50,208.39 583.68,208.19 583.85,207.99 584.01,207.78 584.16,207.56 584.30,207.34 584.43,207.10
+584.54,206.86 584.64,206.62 584.73,206.37 584.81,206.12 584.87,205.86 584.92,205.60 584.95,205.33 584.97,205.07 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="rgb(  0,   0,   0)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '411.54,417.46 411.54,413.31 422.95,417.46 411.54,421.61 411.54,417.46 '/>
+	</g>
+	<path stroke='rgb(  0,   0,   0)'  d='M411.54,417.46 L411.54,413.31 L422.95,417.46 L411.54,421.61 L411.54,417.46 Z  '/>	<path stroke='rgb(  0,   0,   0)'  d='M326.74,417.46 L411.54,417.46  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '495.13,113.65 495.13,117.80 483.72,113.65 495.13,109.50 495.13,113.65 '/>
+	</g>
+	<path stroke='rgb(  0,   0,   0)'  d='M495.13,113.65 L495.13,117.80 L483.72,113.65 L495.13,109.50 L495.13,113.65 Z  '/>	<path stroke='rgb(  0,   0,   0)'  d='M579.93,113.65 L495.13,113.65  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '495.13,295.94 495.13,300.09 483.72,295.94 495.13,291.79 495.13,295.94 '/>
+	</g>
+	<path stroke='rgb(  0,   0,   0)'  d='M495.13,295.94 L495.13,300.09 L483.72,295.94 L495.13,291.79 L495.13,295.94 Z  '/>	<path stroke='rgb(  0,   0,   0)'  d='M579.93,295.94 L495.13,295.94  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(  0,   0,   0)' points = '664.72,204.79 664.72,200.64 676.13,204.79 664.72,208.94 664.72,204.79 '/>
+	</g>
+	<path stroke='rgb(  0,   0,   0)'  d='M664.72,204.79 L664.72,200.64 L676.13,204.79 L664.72,208.94 L664.72,204.79 Z  '/>	<path stroke='rgb(  0,   0,   0)'  d='M579.93,204.79 L664.72,204.79  '/></g>
+<g fill="none" color="black" stroke="rgb(  0,   0,   0)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+
