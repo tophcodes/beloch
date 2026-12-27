@@ -1135,6 +1135,96 @@ let column (st : Fold_state.t) (t : Geom.point) : (Geom.point * bool) list =
          let inv = Isometry.inverse (Fold_state.face_iso2 st i) in
          (Isometry.apply_point inv t, Fold_state.face_up st i))
 
+(* A strip of [n] equal faces, one per n-th of the bottom edge, folded by the
+   statements of [src]. .p0 to .p<n-1> are the midpoints of the faces on that
+   edge, and .q<i> and .r<i> lie on the bottom and the top edge at i/n.
+   [strip_cell st n k] is the faces over the k-th n-th of the table, from the
+   top down. *)
+let strip n src =
+  let b = Buffer.create 512 in
+  Buffer.add_string b "paper square\n";
+  for i = 0 to n - 1 do
+    Printf.bprintf b ".p%d = free on --ab from .a at %d/%d\n" i ((2 * i) + 1) (2 * n);
+    if i > 0 then
+      Printf.bprintf b
+        ".q%d = free on --ab from .a at %d/%d\n.r%d = free on --cd from .d at %d/%d\n"
+        i i n i i n
+  done;
+  Buffer.add_string b src;
+  (Eval.eval_folded (Beloch.parse ~filename:"strip.bel" (Buffer.contents b)))
+    .Eval.state
+
+let strip_cell st n k =
+  column st { Geom.x = Num.of_q (Q.of_ints ((2 * k) + 1) (2 * n)); y = half }
+  |> List.rev_map (fun ((p : Geom.point), _) ->
+         int_of_float (Num.to_float p.Geom.x *. float_of_int n))
+
+let check_strip msg n src cells =
+  let st = strip n src in
+  List.iteri
+    (fun k want ->
+      Alcotest.(check (list int)) (Printf.sprintf "%s: cell %d" msg k) want
+        (strip_cell st n k))
+    cells
+
+(* Four faces, 2 and 3 folded over 1 and 0: over the left cell 3, 0, over the
+   right one 2, 1. *)
+let strip_half =
+  "mark (through .q1 .r1)\nmark (through .q3 .r3)\nfold (map .b onto .a)\n"
+
+let test_placed_fold_strip_of_four () =
+  let ax = strip_half ^ "fold (through .q1 .r1) " in
+  check_strip "face 3 under the flap it hangs on" 4
+    (ax ^ "(moving .p3) (up to .p3) (under .p2)\n")
+    [ [ 0 ]; [ 2; 3; 1 ] ];
+  check_strip "face 0 under the upper layer" 4
+    (ax ^ "(moving .p0) (up to .p0) (under .p2)\n")
+    [ [ 3 ]; [ 2; 0; 1 ] ];
+  expect_error "under .p1 would pierce layer" (fun () ->
+      strip 4 (ax ^ "(moving .p3) (up to .p3) (under .p1)\n"));
+  expect_error "under .p3 would pierce another layer" (fun () ->
+      strip 4
+        (ax ^ "(moving .p3) (up to .p3)\n"
+       ^ "fold (through .q1 .r1) (moving .p0) (up to .p0) (under .p3)\n"))
+
+let test_placed_fold_open_pocket () =
+  check_strip "face 0 under face 2" 3
+    "fold (through .q2 .r2) (moving .p2)\n\
+     fold (through .q1 .r1) (moving .p0) (up to .p0) (under .p2)\n"
+    [ []; [ 2; 0; 1 ] ]
+
+(* Five faces, 2, 3 and 4 folded over 1 and 0. Face 4 lies between the depth,
+   face 0, and the target's face 3, and hangs on face 3 by a hinge off the
+   axis: it stays with the target (spec folds, "A placed fold takes the layers
+   between its depth and its target"). *)
+let strip_five ?(four = "") place =
+  Printf.sprintf
+    "fold (through .q4 .r4) (moving .p4) %s\n\
+     fold (through .q2 .r2) (moving .p2)\n\
+     fold (through .q1 .r1) %s\n"
+    four place
+
+let test_placed_fold_layer_on_target_stays () =
+  let cells = [ [ 3; 4 ]; [ 2; 0; 1 ] ] in
+  check_strip "under the upper layer" 5
+    (strip_five "(moving .p0) (up to .p0) (under .p2)")
+    cells;
+  check_strip "over the lower layer" 5
+    (strip_five "(moving .p0) (up to .p0) (over .p1)")
+    cells;
+  check_strip "face 4 above face 3" 5
+    (strip_five ~four:"(mountain)" "(moving .p0) (up to .p0) (under .p2)")
+    [ [ 4; 3 ]; [ 2; 0; 1 ] ]
+
+(* The mirror image: the same strip folded behind, so that over and under
+   change places. *)
+let test_placed_fold_layer_on_target_stays_over () =
+  check_strip "over the lower layer" 5
+    "fold (through .q4 .r4) (moving .p4) (mountain)\n\
+     fold (through .q2 .r2) (moving .p2) (mountain)\n\
+     fold (through .q1 .r1) (moving .p0) (up to .p0) (over .p2)\n"
+    [ [ 4; 3 ]; [ 1; 0; 2 ] ]
+
 let test_e2e_preliminary_routes_agree () =
   let run name =
     (Eval.eval_folded (Beloch.parse ~filename:name (read_case name)))
@@ -1910,6 +2000,14 @@ let () =
             test_e2e_tuck_over_between;
           Alcotest.test_case "tuck target off the landing area" `Quick
             test_e2e_tuck_target_off;
+          Alcotest.test_case "placed folds on a strip of four faces" `Quick
+            test_placed_fold_strip_of_four;
+          Alcotest.test_case "a placed fold into an open pocket" `Quick
+            test_placed_fold_open_pocket;
+          Alcotest.test_case "a layer hanging on the target stays with it" `Quick
+            test_placed_fold_layer_on_target_stays;
+          Alcotest.test_case "a layer hanging on the target stays with it, over" `Quick
+            test_placed_fold_layer_on_target_stays_over;
           Alcotest.test_case "axiom7 rational crease fold emit" `Quick
             test_e2e_axiom7_rational_crease;
           Alcotest.test_case "precrease then fold emits V not U" `Quick
