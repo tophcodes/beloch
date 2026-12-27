@@ -21,27 +21,25 @@ read by a person, and the sections below list what there is to read.
 ## What is proved
 
 `Good` is the four conditions of `#def-noncrossing` in `MODEL.md` (order,
-tortilla-tortilla, taco-tortilla, taco-taco) together with one more,
-`TacoFlat`: a flat hinge that lies on the crease of a folded hinge has the
+tortilla-tortilla, taco-tortilla, taco-taco). `NonCrossing` holds them
+without the second clause of `#cond-taco-tortilla`, and `TacoFlat` is that
+clause: a flat hinge that lies on the crease of a folded hinge has the
 face beside it on one side of both faces of the fold. `Hull` is the order
 condition with Hull's three conditions [hull2020, sec. 6.5, p. 123], which
 he states on a net in which no face runs across the image of a crease.
 
 | Lean theorem | File | Statement |
 |---|---|---|
-| `State.Refines.nonCrossing`, `State.split_nonCrossing` | `Split` | A refinement of a state that satisfies the four conditions satisfies them. |
-| `Strip.converse_fails` | `Split` | The converse is false: a state that violates the taco-tortilla condition has a split that satisfies all four. |
+| `State.Refines.nonCrossing`, `State.split_nonCrossing` | `Split` | A refinement of a state that satisfies `NonCrossing` satisfies it. |
+| `Strip.converse_fails` | `Split` | The converse is false: a state that violates the first clause of the taco-tortilla condition has a split that satisfies `NonCrossing`. |
 | `State.Subdivides.good_iff` | `Invariance` | A state is `Good` exactly when a refinement of it is. |
-| `State.Same.good_iff` | `Invariance` | Two states with a common refinement are both `Good` or both not. |
-| `Strip.nonCrossing_not_invariant` | `Invariance` | Without `TacoFlat` that fails: two decompositions of one state get different answers. |
+| `State.Same.good_iff` | `Invariance` | Two states with a common refinement are both `Good` or both not (`#lem-noncrossing-decomposition`). |
+| `Strip.nonCrossing_not_invariant` | `Invariance` | Without `TacoFlat` that fails: two decompositions of one state get different answers (`#ex-strip-through-fold`). |
 | `State.same_of_refinements`, `State.Same.trans` | `Invariance` | Two refinements of a state have a common refinement, and "has a common refinement" is transitive (`#lem-refinement-overlay`). |
 | `State.Subdivides.good_iff_hull` | `Invariance` | A state is `Good` exactly when a saturated refinement of it is `Hull`. |
 | `State.good_iff_some_iff_every` | `Invariance` | "Some saturated refinement is `Hull`" and "every saturated refinement is `Hull`" say the same, and one exists: cut every face along all lines that carry a hinge image (`State.net_saturated`). |
 | `State.tacoTaco_iff_hull` | `Invariance` | The taco-taco condition, with "likewise with the pairs exchanged" read as "or", is Hull's condition (3). |
 | `HalfPlane.cut_exact`, `HalfPlane.separates` | `Sector` | In coordinates over an ordered field, a line puts every place on exactly one of its sides, and a line through the ray of a place separates the place from its opposite. |
-
-`MODEL.md` does not state `TacoFlat` yet, and so does not state the theorems
-that need it. Issue #485 holds the question of how the model says both.
 
 ## What the proofs assume
 
@@ -73,13 +71,9 @@ not proved here and rests on the source it cites.
 
 From `MODEL.md`:
 
-- The second clause of the tortilla-tortilla condition requires two different
-  hinges. The text allows one hinge taken twice, where it would read the
-  order of a face against itself.
-- The taco-taco condition takes four different faces and reads "and likewise
-  with the pairs exchanged" as "or". As a conjunction the condition rejects
-  two nested folds (`conjunction_rejects_nesting`), which its last sentence
-  allows.
+- The taco-taco condition lists the orders of the four faces it allows.
+  `MODEL.md` states it as "$C$ lies between $A$ and $B$ exactly when $D$
+  does", which allows the same orders under the order condition.
 - The order condition takes three different faces.
 - The layer order is a function on every pair of faces; the conditions read
   it on overlapping pairs alone.

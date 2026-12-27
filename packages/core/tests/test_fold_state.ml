@@ -211,6 +211,31 @@ let test_taco_tortilla_ok_outside () =
   in
   ignore g
 
+(* The same strip with f0 cut at x=1, the line that lands on the crease of
+   the taco: f0=[0,1], f1=[1,2], f2=[2,3], f3=[3,4], a flat hinge at x=1.
+   Neither piece crosses the crease, and the flat hinge lies on it. *)
+let cut_tortilla_faces () =
+  [| strip_face 0 1; strip_face 1 1; strip_face 2 1; strip_face 3 1 |]
+
+let cut_tortilla_hinges () =
+  [| mkh 0 1 (vline 1) (q 0);
+     mkh 1 2 (vline 2) (q 1);
+     mkh 2 3 (vline 3) (q 1) |]
+
+let test_taco_tortilla_fires_at_flat_hinge () =
+  (* f1 stacked between the taco (f2|f3), beside the flat hinge on its crease *)
+  expect_error "piece beside a flat hinge sandwiched in the taco"
+    (function Fold_state.Taco_tortilla _ -> true | _ -> false)
+    ~faces:(cut_tortilla_faces ()) ~hinges:(cut_tortilla_hinges ())
+    ~root:0 ~rank:[| 1; 2; 0; 3 |]
+
+let test_taco_tortilla_ok_outside_at_flat_hinge () =
+  let g =
+    mk ~faces:(cut_tortilla_faces ()) ~hinges:(cut_tortilla_hinges ())
+      ~rank:[| 0; 1; 2; 3 |] ()
+  in
+  ignore g
+
 let test_taco_tortilla_fires_reflected_root () =
   (* same geometry, root=1: f0 is now placed by a REFLECTION (CW table
      winding). The check must normalize winding or it is blind on most real
@@ -2103,6 +2128,10 @@ let () =
             test_taco_tortilla_fires;
           Alcotest.test_case "taco-tortilla silent outside the taco" `Quick
             test_taco_tortilla_ok_outside;
+          Alcotest.test_case "taco-tortilla fires beside a flat hinge on the crease"
+            `Quick test_taco_tortilla_fires_at_flat_hinge;
+          Alcotest.test_case "taco-tortilla silent outside, flat hinge on the crease"
+            `Quick test_taco_tortilla_ok_outside_at_flat_hinge;
           Alcotest.test_case "taco-tortilla fires on reflected (CW) tortilla"
             `Quick test_taco_tortilla_fires_reflected_root;
           Alcotest.test_case "taco-taco fires when pairs interleave" `Quick

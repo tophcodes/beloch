@@ -351,10 +351,10 @@ Let $A$ and $B$ be joined by a hinge $h$ of angle $0$.
 - Let $C$ be a face whose image contains a neighborhood of an interior point
   of $f(h)$, so that $C$ overlaps both $A$ and $B$ there. Then $C$ lies on the
   same side of both: $\lambda(A, C) = \lambda(B, C)$.
-- Let $C$ and $D$ be joined by a hinge $k$ of angle $0$ such that $f(h)$ and
-  $f(k)$ overlap in a segment of positive length, with $f(A)$ and $f(C)$ on one
-  side of that segment and $f(B)$ and $f(D)$ on the other. Then the two sides
-  are ordered alike: $\lambda(A, C) = \lambda(B, D)$.
+- Let $C$ and $D$ be joined by a hinge $k \neq h$ of angle $0$ such that
+  $f(h)$ and $f(k)$ overlap in a segment of positive length, with $f(A)$ and
+  $f(C)$ on one side of that segment and $f(B)$ and $f(D)$ on the other. Then
+  the two sides are ordered alike: $\lambda(A, C) = \lambda(B, D)$.
 
 A flat hinge joins two faces into one flat piece of paper, and two such pieces
 do not change places at a line on which neither is folded.
@@ -378,20 +378,36 @@ image without that hinge being its own edge.
 :::
 
 ::: {.condition #cond-taco-tortilla name="taco-tortilla condition" uses="def-flat-state cond-order" defines="term-taco term-tortilla"}
-Let $A$ and $B$ be joined by a folded hinge $h$, and let $C$ be a face whose
-image contains a neighborhood of an interior point of $f(h)$, so that $C$
-overlaps both $A$ and $B$ there. Then $C$ lies on the same side of both:
-$\lambda(A, C) = \lambda(B, C)$. A face cannot lie between the two sides of a
-fold.
+Let $A$ and $B$ be joined by a folded hinge $h$.
+
+- Let $C$ be a face whose image contains a neighborhood of an interior point
+  of $f(h)$, so that $C$ overlaps both $A$ and $B$ there. Then $C$ lies on the
+  same side of both: $\lambda(A, C) = \lambda(B, C)$.
+- Let $C$ and $D$ be joined by a hinge $k$ of angle $0$ such that $f(h)$ and
+  $f(k)$ overlap in a segment of positive length, with $f(C)$ on the same side
+  of that segment as $f(A)$ and $f(B)$. Then $C$ lies on the same side of
+  both: $\lambda(A, C) = \lambda(B, C)$.
+
+A face cannot lie between the two sides of a fold, and neither can one of two
+faces that a flat hinge joins across the fold. The second clause is Hull's
+taco-tortilla condition [@hull2020, sec. 6.5, p. 123]. It is the first clause
+for the face that $C$ and $D$ are pieces of, and [#ex-strip-through-fold]
+shows a state that the first clause alone accepts or rejects depending on
+its decomposition.
 :::
 
 ::: {.condition #cond-taco-taco name="taco-taco condition" uses="def-flat-state cond-order"}
 Let $A$ and $B$ be joined by a folded hinge $h$, and $C$ and $D$ by a folded
 hinge $k$, such that $f(h)$ and $f(k)$ overlap in a segment of positive length
-and all four faces overlap near it. Then the two pairs do not interleave: in
-the order of $A$, $B$, $C$, $D$ at that place, $C$ and $D$ are either both
-above $A$ and $B$, both below them, or both between them, and likewise with
-the pairs exchanged. Two folds along the same line are nested or separate.
+and the four faces are different and all overlap near it. Then the two pairs
+do not interleave: $C$ lies between $A$ and $B$ exactly when $D$ does,
+
+$$\lambda(A, C) = \lambda(B, C) \iff \lambda(A, D) = \lambda(B, D).$$
+
+In the order of the four faces at that place, $C$ and $D$ are then both above
+$A$ and $B$, both below them, both between them, or one above and one below,
+which puts $A$ and $B$ between $C$ and $D$. Two folds along the same line are
+nested or separate [@hull2020, sec. 6.5, p. 123, condition (3)].
 :::
 
 The last two conditions concern $f$ and the decomposition rather than
@@ -442,13 +458,66 @@ The conditions on a layer ordering that keep the paper from passing through
 itself.
 :::
 
+[#def-flat-state] reads a state up to refinement, so the conditions have to
+give one answer for a state and for every split of it. The next example shows
+what the second clause of [#cond-taco-tortilla] is needed for, and the lemma
+after it says that with this clause the answer is one.
+
+::: {.example #ex-strip-through-fold name="a strip through its own fold" uses="def-refinement cond-taco-tortilla"}
+Take the strip $[0, 4] \times [0, 1]$ with the faces $X = [0, 1] \times [0, 1]$,
+$Y = [1, 2] \times [0, 1]$ and $Z = [2, 4] \times [0, 1]$. Let $X$ stay, fold
+at $x = 1$ and at $x = 2$, so that $f(X) = f(Y) = [0, 1] \times [0, 1]$ and
+$f(Z) = [0, 2] \times [0, 1]$, and let $X$ lie above $Z$ and $Z$ above $Y$.
+The image of $Z$ contains a neighborhood of every interior point of the fold
+at $x = 1$, and $Z$ lies between $X$ and $Y$: the first clause of
+[#cond-taco-tortilla] rejects the state.
+
+Split $Z$ at $x = 3$, the line that lands on that fold, into $Z_1$ and $Z_2$.
+Neither piece contains a neighborhood of a point of the fold, so the first
+clause says nothing about them. The flat hinge between $Z_1$ and $Z_2$ lies
+on the fold, with $Z_1$ on the side of $X$ and $Y$ and between them: the
+second clause rejects the split state.
+:::
+
+::: {.lemma #lem-noncrossing-decomposition name="the conditions do not depend on the decomposition" uses="def-noncrossing def-refinement lem-refinement-overlay"}
+Let two triples $(\mathcal{F}, f, \lambda)$ as in [#def-flat-state] have a
+common refinement. Then $\lambda$ satisfies the order, tortilla-tortilla,
+taco-tortilla and taco-taco conditions in one of them if and only if it does
+in the other.
+
+*Proof.* Checked by machine: the theorem `State.Same.good_iff` of
+`packages/model`, whose `README.md` lists what the proof assumes about
+polygons and where its wording differs from this section. It is enough to
+compare a state with a refinement of it. A condition on faces of the
+refinement compares values of $\lambda$ that the faces they were cut from
+have, and it is an instance of a condition on those faces, except at a hinge
+that a split created: there the uncut face contains a neighborhood of the
+hinge, and the first clause of [#cond-tortilla-tortilla] or of
+[#cond-taco-tortilla] for the uncut face gives the claim. In the other
+direction, let the image of a face $C$ of the state contain a neighborhood of
+a point of a hinge image. In the refinement either one piece of $C$ contains
+such a neighborhood, and the same clause holds for it, or two pieces of $C$
+meet there in a flat hinge, and the second clause of the same condition
+gives the claim for $C$. Every other instance passes from the faces to their
+pieces unchanged.
+:::
+
 ::: {.lemma #lem-noncrossing-adequate name="the conditions are necessary and sufficient" uses="def-noncrossing def-flat-state"}
 Let $f$ be an isometric folding map of a sheet $P$ into the plane, with faces
 as in [#def-flat-state]. A layer ordering $\lambda$ on the faces describes a
 placement of $P$ in space that does not pass through itself if and only if
 $\lambda$ is non-crossing in the sense of [#def-noncrossing].
 
-*Proof.* Cited. Necessity: whenever two crease images coincide, the faces on
+*Proof.* Cited, for one decomposition. Hull states his three conditions on
+the superposition net, the sheet cut along every segment that a crease or the
+boundary is folded onto, in which no face runs across the image of a crease
+[@hull2020, sec. 6.5, pp. 120-123]. The conditions of [#def-noncrossing] hold
+for a state exactly when the order condition and Hull's three conditions hold
+on the refinement that cuts every face along all lines carrying a hinge
+image (`State.good_iff_some_iff_every` in `packages/model`, by
+[#lem-noncrossing-decomposition]). That refinement cuts along whole lines
+where Hull cuts along segments; that the two nets give one answer is not
+proved here. Necessity: whenever two crease images coincide, the faces on
 either side are two tacos, a taco and a tortilla, or two tortillas, and any
 self-intersection caused by the ordering falls into one of these three cases
 [@hull2020, sec. 6.5, p. 123]. Sufficiency: lift each face along the third
