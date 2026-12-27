@@ -5,3 +5,5 @@ import Model.Plane
 import Model.Hinge
 import Model.Concrete
 import Model.Fold
+import Model.Feasible
+import Model.Decide

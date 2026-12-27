@@ -48,6 +48,11 @@ he states on a net in which no face runs across the image of a crease.
 | `Sheet.cut_good_iff` | `Concrete` | Cutting a face of a sheet along a line keeps the answer, without a hypothesis on the pieces. |
 | `Sheet.good_iff_net_hull` | `Concrete` | A sheet of finitely many faces is `Good` exactly when its net, cut along the lines of all its edges, is `Hull`. |
 | `RatStrip.not_tacoTortilla`, `RatStrip.cut_not_good` | `Concrete` | The strip of `#ex-strip-through-fold` in rational coordinates violates the first clause of the taco-tortilla condition, and is not `Good` after its third face is cut. |
+| `Ineq.feasible?_iff` | `Feasible` | A function decides whether finitely many strict linear inequalities in two unknowns have a solution, by eliminating one unknown after the other. |
+| `Polygon.nonempty?_iff`, `Polygon.twoSided?_iff` | `Decide` | A function decides whether a polygon has a place, and whether one polygon has a place whose opposite a second polygon has. A polygon has a place exactly when its strict inequalities have a solution. |
+| `Sheet.overlap?_iff`, `Sheet.good?_iff` | `Decide` | For a sheet whose faces are finitely many and listed, over a field with decidable order, functions decide overlap, each layer condition and `Good`. |
+| `disjoint?_iff`, `antisymm?_iff` | `Decide` | Functions decide the two facts a sheet carries about its faces and its layer order. |
+| `RatStrip.conditions`, `RatStrip.cut_conditions`, `RatStrip.stacked_good` | `Decide` | Lean evaluates the conditions on the strip, on its cut and on the strip in a valid order, with no witness given by hand. |
 | `State.Fold.good`, `State.fold_good` | `Fold` | A fold placed *top* or *bottom* takes a state that is `Good` and not torn to a `Good` state (`#lem-fold-closed`). The first theorem takes the properties of the moving set as hypotheses (`State.Fold`); the second takes the moving set of `#def-fold`, which has them (`State.Moving.fold`). |
 | `State.Fold.closed_after` | `Fold` | The result of such a fold is not torn: each of its hinges is flat or folded. |
 | `HalfPlane.reflection` | `Fold` | The reflection across a line, in coordinates over an ordered field, has the properties the fold theorems use: applied twice it is the identity, it takes the two sides of a ray to the two sides of its image, it exchanges the two half-planes, and it exchanges the two sides of a ray on the axis. |
@@ -77,7 +82,8 @@ a sheet carries as data:
   (`Sheet.closed`), which is item 2 of `#def-flat-state`;
 - exchanging two faces that overlap reverses their layer order
   (`Sheet.antisymm`);
-- for the net, that the faces are finitely many and listed.
+- for the net and for the functions that decide a condition, that the faces
+  are finitely many and listed.
 
 The fold theorems assume that the axis is scored: every face lies on one side
 of it (`State.Scored`). That the scoring of `#def-score` leads to such a state
