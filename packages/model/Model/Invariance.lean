@@ -16,7 +16,7 @@ structure Good (S : State G F) : Prop where
   nonCrossing : S.NonCrossing
   tacoFlat : S.TacoFlat
 
-/-- The pieces cover the faces of `S`: every germ of a face is a germ of one of
+/-- The pieces cover the faces of `S`: every place of a face is a place of one of
 its pieces. -/
 def Covers (S' : State G F') (S : State G F) (par : F' → F) : Prop :=
   ∀ A q, S.mem A q → ∃ a, par a = A ∧ S'.mem a q
@@ -60,7 +60,7 @@ theorem lift_folded (R : Subdivides S' S par) {A B q} (h : S.FoldedHinge A B q) 
   obtain ⟨a, b, rfl, rfl, k⟩ := R.lift_hinge h.1
   exact ⟨a, b, rfl, rfl, k, by rw [R.iso_eq, R.iso_eq]; exact h.2⟩
 
-/-- A face that runs across a table germ does so in one piece, or in two pieces
+/-- A face that runs across a table place does so in one piece, or in two pieces
 joined by a flat hinge there. -/
 theorem lift_nbhd (R : Subdivides S' S par) {C g} (n : S.FillsNbhd C g) :
     (∃ c, par c = C ∧ S'.FillsNbhd c g) ∨
@@ -201,6 +201,23 @@ theorem split_good_iff (S : State G F) (A : F) (K : Cut S A)
     (cov : ∀ q, S.mem A q → ∃ i, K.part i q) :
     (S.split A K).Good ↔ S.Good :=
   (split_subdivides S A K cov).good_iff
+
+/-! ### The layer order off the overlapping pairs
+
+MODEL.md defines the layer order on overlapping pairs alone. `State.lam` has a
+value for every pair, so that it is a plain function. -/
+
+/-- **The values of the layer order on pairs that do not overlap decide
+nothing.** Two states with the same faces and isometries, whose layer orders
+agree on every overlapping pair, are both `Good` or both not. -/
+theorem good_congr (S T : State G F) (mem : ∀ A q, S.mem A q ↔ T.mem A q)
+    (iso : ∀ A q, S.iso A q = T.iso A q)
+    (lam : ∀ A B, S.Overlap A B → S.lam A B = T.lam A B) : S.Good ↔ T.Good :=
+  Subdivides.good_iff (par := id)
+    { iso_eq := iso
+      mem_sub := fun A q m => (mem A q).1 m
+      lam_eq := lam
+      covers := fun A q m => ⟨A, rfl, (mem A q).2 m⟩ }
 
 /-! ### States up to refinement -/
 
@@ -345,7 +362,7 @@ theorem FoldedHinge.symm {S : State G F} {A B q} (h : S.FoldedHinge A B q) :
   ⟨⟨h.1.1.symm, h.1.2.2, by rw [G.oppP_oppP]; exact h.1.2.1⟩,
     by rw [G.oppP_oppP]; exact h.2.symm⟩
 
-/-- `lam` is antisymmetric on faces with a common table germ. -/
+/-- `lam` is antisymmetric on faces with a common table place. -/
 theorem flip (S : State G F) {A B g} (ne : A ≠ B) (ha : S.Fills A g)
     (hb : S.Fills B g) : S.lam B A = !S.lam A B :=
   let ⟨q, mq, eq⟩ := ha
@@ -474,7 +491,7 @@ theorem Subdivides.hull_iff {S' : State G F'} {S : State G F} {par : F' → F}
 
 /-! ### A saturated refinement exists
 
-`cell` names, for every germ of the table, the region that holds it in a
+`cell` names, for every place of the table, the region that holds it in a
 partition of the table. The intended partition is that of finitely many lines:
 all lines that carry the image of a hinge. -/
 
