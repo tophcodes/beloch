@@ -1,4 +1,4 @@
-import Model.Plane
+import Model.Hinge
 import Model.Invariance
 
 /-
@@ -12,7 +12,7 @@ variable {K : Type} [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K] {F : Type}
 
 /-- A decomposition of the paper into polygons, an isometry for each of them and
-a layer order. -/
+a layer order. The isometries of two faces agree along a shared edge. -/
 structure Sheet (K F : Type) [Lean.Grind.Field K] [LE K] [LT K]
     [Std.LawfulOrderLT K] [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K] where
   poly : F → Polygon K
@@ -24,6 +24,10 @@ structure Sheet (K F : Type) [Lean.Grind.Field K] [LE K] [LT K]
   /-- Exchanging two faces that overlap on the table reverses their order. -/
   antisymm : ∀ A B g g', A ≠ B → (poly A).Has g → (poly B).Has g' →
     (iso A).place g = (iso B).place g' → lam B A = !lam A B
+  /-- The paper is not torn: where one face has a place and another face its
+  opposite, the isometries of the two faces agree along the ray of the place. -/
+  closed : ∀ A B g, A ≠ B → (poly A).Has g → (poly B).Has g.opp →
+    (iso A).AgreeAlong (iso B) g
 
 namespace Sheet
 
@@ -36,6 +40,14 @@ def state (S : Sheet K F) : State (frame K) F where
   iso_inj A _ _ := (S.iso A).place_inj
   iso_opp A := (S.iso A).place_opp
   antisymm := S.antisymm
+
+/-- **A hinge is flat or folded.** -/
+theorem hinge_cases (S : Sheet K F) {A B : F} {g : Place K}
+    (h : S.state.Hinge A B g) :
+    S.state.FlatHinge A B g ∨ S.state.FoldedHinge A B g := by
+  rcases (S.closed A B g h.1 h.2.1 h.2.2).eq_or_fold with e | e
+  · exact .inl ⟨h, fun r => congrArg (fun f : Isometry K => f.place r) e⟩
+  · exact .inr ⟨h, e.1⟩
 
 /-! ### Cuts -/
 
@@ -82,6 +94,18 @@ def cut (S : Sheet K F) (A : F) (h : HalfPlane K) : Sheet K (State.Piece F A) wh
     refine (S.state.split A (S.lineCut A h)).antisymm a b g g' ne ?_ ?_ e
     · cases a <;> exact ma
     · cases b <;> exact mb
+  closed a b g _ ma mb := by
+    have sub : ∀ (c : State.Piece F A) (p : Place K),
+        Polygon.Has (match c with
+          | .old B _ => S.poly B
+          | .new i => S.piece A h i) p → (S.poly c.parent).Has p := by
+      intro c p m
+      cases c with
+      | old B _ => exact m
+      | new i => exact (S.lineCut A h).sub i p m
+    by_cases e : a.parent = b.parent
+    · rw [e]; exact Isometry.AgreeAlong.refl _ g
+    · exact S.closed _ _ g e (sub a g ma) (sub b g.opp mb)
 
 /-- The state of the cut sheet is the split of the state. -/
 theorem cut_state (S : Sheet K F) (A : F) (h : HalfPlane K) :
@@ -214,6 +238,48 @@ theorem box_disjoint {a b c d : Rat} (h : b ≤ c) (g : Place Rat)
     (l : (box a b).Has g) (r : (box c d).Has g) : False :=
   left_right h g (l _ (by simp [box])) (r _ (by simp [box]))
 
+/-- A place left of `c` whose opposite lies right of `d ≥ c` has its ray on the
+line `x = c`, and `c = d`. -/
+theorem left_right_opp {c d : Rat} (h : c ≤ d) (q : Sector Rat)
+    (l : (left c).Has q) (r : (right d).Has q.opp) :
+    c = d ∧ q.px = c ∧ q.ux = 0 := by
+  cases e : q.side <;>
+    simp only [HalfPlane.Has, Sector.opp, left, right, e, sign] at l r <;> grind
+
+/-- Where a box and a box to its right share an edge, isometries that agree on
+the line of that edge agree along the ray. -/
+theorem box_closed {a b c d : Rat} (h : b ≤ c) {f k : Isometry Rat}
+    (e : b = c → ∀ y, f.point b y = k.point b y) (g : Place Rat)
+    (l : (box a b).Has g) (r : (box c d).Has g.opp) : f.AgreeAlong k g := by
+  induction g using Place.ind with
+  | h q =>
+    obtain ⟨hc, hx, hu⟩ := left_right_opp h q (l (left b) (by simp [box]))
+      (r (right c) (by simp [box]))
+    have hs : q.px + q.ux = b := by grind
+    show f.AgreeOn k q
+    unfold Isometry.AgreeOn
+    rw [hs, hx]
+    exact ⟨e hc _, e hc _⟩
+
+/-- The same with the box that has the place on the right. -/
+theorem box_closed' {a b c d : Rat} (h : b ≤ c) {f k : Isometry Rat}
+    (e : b = c → ∀ y, f.point b y = k.point b y) (g : Place Rat)
+    (r : (box c d).Has g) (l : (box a b).Has g.opp) : k.AgreeAlong f g :=
+  (Isometry.agreeAlong_opp.1
+    (box_closed h e g.opp l (by rw [Place.opp_opp]; exact r))).symm
+
+/-- `X` and `Y` agree on `x = 1`. -/
+theorem iso_XY (y : Rat) : (iso 0).point 1 y = (iso 1).point 1 y := by
+  simp only [Isometry.point, Isometry.det, iso, sign, Bool.not_true, Bool.not_false,
+    Prod.mk.injEq]
+  grind
+
+/-- `Y` and `Z` agree on `x = 2`. -/
+theorem iso_YZ (y : Rat) : (iso 1).point 2 y = (iso 2).point 2 y := by
+  simp only [Isometry.point, Isometry.det, iso, sign, Bool.not_true, Bool.not_false,
+    Prod.mk.injEq]
+  grind
+
 def sheet : Sheet Rat (Fin 3) where
   poly := poly
   iso := iso
@@ -230,6 +296,15 @@ def sheet : Sheet Rat (Fin 3) where
   antisymm A B _ _ ne _ _ _ :=
     (by decide : ∀ A B, A ≠ B →
       decide (height A < height B) = !decide (height B < height A)) A B ne
+  closed A B g ne hA hB := by
+    match A, B with
+    | 0, 0 | 1, 1 | 2, 2 => exact absurd rfl ne
+    | 0, 1 => exact box_closed (by decide) (fun _ => iso_XY) g hA hB
+    | 1, 2 => exact box_closed (by decide) (fun _ => iso_YZ) g hA hB
+    | 0, 2 => exact box_closed (by decide) (fun e => absurd e (by decide)) g hA hB
+    | 1, 0 => exact box_closed' (by decide) (fun _ => iso_XY) g hA hB
+    | 2, 1 => exact box_closed' (by decide) (fun _ => iso_YZ) g hA hB
+    | 2, 0 => exact box_closed' (by decide) (fun e => absurd e (by decide)) g hA hB
 
 /-- The place at the point `(x, 1/2)` with the ray in direction `(0, 1)`, on the
 side of smaller `x`. -/
@@ -267,3 +342,4 @@ end RatStrip
 #print axioms Sheet.good_iff_net_hull
 #print axioms RatStrip.not_tacoTortilla
 #print axioms RatStrip.cut_not_good
+#print axioms Sheet.hinge_cases

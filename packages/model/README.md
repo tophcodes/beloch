@@ -40,8 +40,10 @@ he states on a net in which no face runs across the image of a crease.
 | `State.good_iff_some_iff_every` | `Invariance` | "Some saturated refinement is `Hull`" and "every saturated refinement is `Hull`" say the same, and one exists: cut every face along all lines that carry a hinge image (`State.net_saturated`). |
 | `State.Same.hull_iff`, `State.Subdivides.hull_iff` | `Invariance` | Two decompositions of one state in which no face runs across a hinge image are both `Hull` or both not. |
 | `State.tacoTaco_iff_hull` | `Invariance` | The taco-taco condition, with "likewise with the pairs exchanged" read as "or", is Hull's condition (3). |
-| `HalfPlane.cut_exact`, `HalfPlane.separates` | `Sector` | In coordinates over an ordered field, a line puts every place on exactly one of its sides, and a line through the ray of a place separates the place from its opposite. |
+| `HalfPlane.cut_exact`, `HalfPlane.separates` | `Sector` | In coordinates over an ordered field, a line puts every place on exactly one of its sides (`#lem-place-cut`), and a line through the ray of a place separates the place from its opposite. |
 | `Isometry.place_inj`, `Isometry.place_opp` | `Plane` | A plane isometry with coefficients in an ordered field is one-to-one on places and takes the two sides of a ray to the two sides of its image. |
+| `Isometry.AgreeAlong.eq_or_fold`, `Sheet.hinge_cases` | `Hinge`, `Concrete` | Two isometries that agree at two points of a ray are equal or differ by the reflection across its line, so a hinge of a sheet is flat or folded (`#lem-hinge-cases`). |
+| `State.good_congr` | `Invariance` | Two states with the same faces and isometries whose layer orders agree on every overlapping pair are both `Good` or both not: a value stored for another pair changes no answer. |
 | `Sheet.state` | `Concrete` | Polygons given as lists of half-planes, with an isometry each and a layer order, form a `State`. |
 | `Sheet.cut_good_iff` | `Concrete` | Cutting a face of a sheet along a line keeps the answer, without a hypothesis on the pieces. |
 | `Sheet.good_iff_net_hull` | `Concrete` | A sheet of finitely many faces is `Good` exactly when its net, cut along the lines of all its edges, is `Hull`. |
@@ -65,22 +67,23 @@ a plane isometry. A theorem about a `Sheet` assumes about geometry only what
 a sheet carries as data:
 
 - two different faces share no place (`Sheet.disjoint`);
+- the isometries of two faces agree at the points of a hinge between them
+  (`Sheet.closed`), which is item 2 of `#def-flat-state`;
 - exchanging two faces that overlap reverses their layer order
   (`Sheet.antisymm`);
 - for the net, that the faces are finitely many and listed.
 
 A `Sheet` does not require that a face is bounded or has a place, that the
-faces cover the paper or hang together, or that the isometries of two faces
-agree along their hinge. A hinge of a sheet can therefore be neither flat
-nor folded, and the conditions say nothing about such a hinge
-(`#lem-hinge-cases`, `#cond-hinge-closure` and `#cond-connected` are not
-formalized).
+faces cover the paper, that they are connected through hinges, or that the
+sheet has no hole (`#def-sheet`, `#cond-connected`). No theorem here needs
+one of these.
 
-The header of `Model/Split.lean` says how "overlap", "neighborhood" and
-"segment of positive length" in `MODEL.md` read in terms of places. Lean
-does not check that reading. That a layer order which is `Good` can be
-folded, `#lem-noncrossing-adequate`, is not proved here and rests on the
-source it cites.
+`MODEL.md` defines overlap, hinge and "runs across" by places, as the Lean
+sources do (`#def-place`, `#def-flat-state`). What it says beside each
+definition about the real numbers, that a common place is an intersection of
+positive area and so on, is not proved here. That a layer order which is
+`Good` can be folded, `#lem-noncrossing-adequate`, is not proved here either
+and rests on the source it cites.
 
 ## Where the wording differs
 
@@ -90,8 +93,9 @@ From `MODEL.md`:
   `MODEL.md` states it as "$C$ lies between $A$ and $B$ exactly when $D$
   does", which allows the same orders under the order condition.
 - The order condition takes three different faces.
-- The layer order is a function on every pair of faces; the conditions read
-  it on overlapping pairs alone.
+- The layer order is a function on every pair of faces, where `MODEL.md`
+  defines it on overlapping pairs alone. The conditions read it on those
+  pairs alone (`State.good_congr`).
 - `Subdivides` is any refinement whose pieces cover the faces, which every
   finite sequence of splits is.
 
@@ -101,8 +105,8 @@ From Hull:
   segments. `State.net` cuts along the whole lines of all hinge images, so
   that the pieces stay convex. `State.Same.hull_iff` says that the two nets
   give one answer, for faces that meet the fields of `State`. The faces of
-  his net need not be convex, and the reading of places in the header of
-  `Model/Split.lean` is argued for convex polygons alone.
+  his net need not be convex, and `#def-place` says when a convex polygon
+  has a place.
 - His compared edges have equal images; here they share a place. He orders
   each stack of faces with one image totally; here that is antisymmetry and
   the order condition at each place.

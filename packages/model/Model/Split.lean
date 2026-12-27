@@ -2,25 +2,25 @@
 Splits preserve the non-crossing conditions of MODEL.md, section 3.
 Core Lean 4 only.
 
-The geometry enters through sector germs. A germ is a point `p` of a plane, a
+The geometry enters through places. A place is a point `p` of a plane, a
 ray from `p` and one of the two sides of that ray; it stands for all
 sufficiently thin and short sectors at `p` that have the ray as one edge and
 lie on that side. `opp` keeps the point and the ray and exchanges the side. A
-closed polygon "has" a germ when it contains one of these sectors. A line
-through `p` cuts no sufficiently thin sector, so a germ of a polygon that is
-cut along lines is a germ of exactly one piece. Dictionary for closed convex
-polygons:
+closed polygon "has" a place when it contains one of these sectors. A line
+through `p` cuts no sufficiently thin sector, so a place of a polygon that is
+cut along lines is a place of exactly one piece. MODEL.md defines its notions
+by places; over the real numbers and for closed convex polygons they read:
 
-* two images overlap with positive area  <->  they have a common germ;
+* two images overlap with positive area  <->  they have a common place;
 * an image contains a neighborhood of an interior point of a segment  <->  it
-  has a germ whose ray runs along the segment, and the opposite germ;
-* two faces share a boundary segment  <->  one has a germ whose ray runs along
-  the segment, and the other has the opposite germ;
+  has a place whose ray runs along the segment, and the opposite place;
+* two faces share a boundary segment  <->  one has a place whose ray runs along
+  the segment, and the other has the opposite place;
 * two crease images overlap in a segment of positive length  <->  they pass
-  through a common germ, up to its side.
+  through a common place, up to its side.
 -/
 
-/-- Germs of the paper plane and of the table plane. -/
+/-- Places of the paper plane and of the table plane. -/
 structure Frame where
   Paper : Type
   Table : Type
@@ -31,12 +31,13 @@ structure Frame where
 
 /-- Faces, isometries and layer order, before any non-crossing condition. -/
 structure State (G : Frame) (F : Type) where
-  /-- `mem A q`: the face `A` contains a sector of the paper germ `q`. -/
+  /-- `mem A q`: the face `A` contains a sector of the paper place `q`. -/
   mem : F → G.Paper → Prop
-  /-- The isometry of a face, acting on germs. -/
+  /-- The isometry of a face, acting on places. -/
   iso : F → G.Paper → G.Table
   /-- `lam A B = true` reads "A lies above B". Only values on overlapping
-  pairs carry meaning; no statement below reads another value. -/
+  pairs carry meaning: the other values change no answer
+  (`State.good_congr` in `Model/Invariance.lean`). -/
   lam : F → F → Bool
   /-- Faces have disjoint interiors. -/
   disjoint : ∀ A B q, mem A q → mem B q → A = B
@@ -51,7 +52,7 @@ structure State (G : Frame) (F : Type) where
 namespace State
 variable {G : Frame} {F F' : Type}
 
-/-- The image of `A` contains a sector of the table germ `g`. -/
+/-- The image of `A` contains a sector of the table place `g`. -/
 def Fills (S : State G F) (A : F) (g : G.Table) : Prop :=
   ∃ q, S.mem A q ∧ S.iso A q = g
 
@@ -64,7 +65,7 @@ def FillsNbhd (S : State G F) (A : F) (g : G.Table) : Prop :=
 def Overlap (S : State G F) (A B : F) : Prop :=
   A ≠ B ∧ ∃ g, S.Fills A g ∧ S.Fills B g
 
-/-- `A` and `B` share a boundary segment; `q` is a germ on it, on the side of `A`. -/
+/-- `A` and `B` share a boundary segment; `q` is a place on it, on the side of `A`. -/
 def Hinge (S : State G F) (A B : F) (q : G.Paper) : Prop :=
   A ≠ B ∧ S.mem A q ∧ S.mem B (G.oppP q)
 
@@ -323,7 +324,7 @@ def Piece.parent {A : F} : Piece F A → F
   | .old B _ => B
   | .new _ => A
 
-/-- A cut of `A` into two pieces, given by the germs each piece has. -/
+/-- A cut of `A` into two pieces, given by the places each piece has. -/
 structure Cut (S : State G F) (A : F) where
   part : Bool → G.Paper → Prop
   sub : ∀ i q, part i q → S.mem A q
@@ -428,7 +429,7 @@ end State
 
 /-! ### The converse fails
 
-A strip `[0, 4]` in dimension one, with creases at 1 and 2. A germ is an
+A strip `[0, 4]` in dimension one, with creases at 1 and 2. A place is an
 integer point with a side (`true` = right). `X = [0,1]` stays, `Y = [1,2]` is
 folded back by `x ↦ 2 - x`, `Z = [2,4]` returns by `x ↦ x - 2`. On the table
 `X` and `Y` cover `[0,1]`, `Z` covers `[0,2]`, and the order is `X`, `Z`, `Y`
@@ -474,7 +475,7 @@ def height (A : Fin 3) : Nat := [2, 0, 1][A]
 instance (A q) : Decidable (whole A q) := by unfold whole; infer_instance
 instance (A q) : Decidable (cut A q) := by unfold cut; infer_instance
 
-/-- Quantifiers over germs are finite. -/
+/-- Quantifiers over places are finite. -/
 instance {p : Germ → Prop} [DecidablePred p] : Decidable (∀ q, p q) :=
   decidable_of_iff (∀ x s, p (x, s)) ⟨fun h q => h q.1 q.2, fun h x s => h (x, s)⟩
 instance {p : Germ → Prop} [DecidablePred p] : Decidable (∃ q, p q) :=
@@ -507,7 +508,7 @@ def after : State frame (Fin 4) where
       (move (par A) q : Germ) = move (par B) r → _
     decide +kernel
 
-/-! Every notion is decidable for finitely many faces and germs. -/
+/-! Every notion is decidable for finitely many faces and places. -/
 
 section Decide
 variable {n : Nat} (S : State frame (Fin n)) [∀ A q, Decidable (S.mem A q)]
