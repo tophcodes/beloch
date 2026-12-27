@@ -55,7 +55,7 @@ the paper. `;` starts a comment.
 | two points onto two lines | `(map .p onto --l and .q onto --m)` |
 | an existing crease | `(--l)` or `(--l & .p)` |
 
-Where several lines qualify, `(toward .x)` names the side that stays.
+Where several lines qualify, `(staying .x)` names the side that stays.
 
 ## Statements
 

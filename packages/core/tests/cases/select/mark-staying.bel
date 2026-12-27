@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A mark selects its line as a fold along it would: --k is the diagonal
+; through .a and .c.
+
+paper square
+
+mark (map .a onto .b) as --v
+mark (map .a onto .d) as --h
+
+mark (map --v onto --h) (staying .b) as --k
+mark (--k) as --m
+.x = --m * --ab
+
+; assert .x = (0, 0)

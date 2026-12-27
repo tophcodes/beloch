@@ -20,16 +20,16 @@ module.exports = grammar({
   extras: $ => [/[ \t\r\n]+/, $.comment],
 
   rules: {
-    // a binding of a construction takes `(toward …)` and `(moving …)` items
-    // after it, as a write does (spec selection, "toward names the side that
+    // a binding of a construction takes `(staying …)` and `(moving …)` items
+    // after it, as a write does (spec selection, "staying names the side that
     // stays on every write")
     source_file: $ => repeat(choice(
-      $.write_statement, $.definition_head, $.application, $.construction, $.selection_item, $.anchor_item, $._group, $._token,
+      $.write_statement, $.definition_head, $.application, $.construction, $.stayer_item, $.anchor_item, $._group, $._token,
     )),
 
     // a parenthesized operand outside an item, as in `.x = (--h & .m) * --ac`:
     // a group of tokens, so that its `(` opens no item
-    _group: $ => seq('(', $._operand, ')'),
+    _group: $ => prec(1, seq('(', $._operand, ')')),
 
     // `def name(.p --l)`: the head of a definition, whose parameters are
     // points, creases and letters, a letter as a bare name; its body in
@@ -82,7 +82,6 @@ module.exports = grammar({
       $.order_item,
       $.alignment_item,
       $.stayer_item,
-      $.selection_item,
     ),
 
     _ray_item: $ => choice(
@@ -99,7 +98,6 @@ module.exports = grammar({
       $.alignment_item,
       $.stayer_item,
       $.emergent_item,
-      $.selection_item,
     ),
 
     // a bare crease name, with an optional inline mountain/valley pin:
@@ -161,18 +159,14 @@ module.exports = grammar({
     // onto its target
     alignment_item: $ => seq('(', $._operand, 'onto', $._operand, ')'),
 
-    // `(staying .a)`
-    stayer_item: $ => seq('(', 'staying', $._operand, ')'),
+    // `(staying .a)`, `(staying --ab)`
+    stayer_item: $ => prec(1, seq('(', 'staying', $._operand, ')')),
 
     // `(emergent beside .a)`: the wedge the emergent ray of an odd fan lies in
     emergent_item: $ => seq('(', 'emergent', 'beside', $._operand, ')'),
 
-    // `(toward .q)`, or `(--v toward .q)` naming what goes toward it
-    selection_item: $ => prec(1, seq('(', optional($._operand), 'toward', $._operand, ')')),
-
-    // a construction: the canonical `align` over its alignments and its
-    // `heading`, or one of the prose spellings that desugar to the same
-    // alignments (spec selection, "A construction is one of the seven
+    // a construction: the canonical `align` over its alignments, or one of the
+    // prose spellings that desugar to the same alignments (spec selection, "A construction is one of the seven
     // alignment sets"):
     // `(align (.a onto .c))`, `(map .a onto .c)`, `(through .a .b)`,
     // `(perp --l through .p)`
@@ -193,14 +187,13 @@ module.exports = grammar({
 
     // one part of an `align`: an alignment, `(.a onto .c)`, `(through .a)`,
     // `(perp --l)`, each optionally naming the fold line it constrains
-    // (`(--f through .a)`), or the direction of the crease, `(heading --l)`.
+    // (`(--f through .a)`).
     // The `onto` alternative takes that prefix through its own leading
     // `_operand`, which a crease name can start.
     alignment: $ => seq('(', choice(
       seq(optional($.crease), 'through', $._operand),
       seq(optional($.crease), 'perp', $._operand),
       seq($._operand, 'onto', $._operand),
-      seq('heading', $._operand),
     ), ')'),
 
     // Operands inside an item stay unstructured: a run of the existing
@@ -262,7 +255,7 @@ module.exports = grammar({
     keyword: _ => choice(
       'paper', 'square', 'shape', 'trim', 'unit',
       'def', 'apply', 'export',
-      'through', 'map', 'onto', 'perp', 'toward', 'heading',
+      'through', 'map', 'onto', 'perp',
       'and', 'moving', 'up', 'down', 'to', 'mountain', 'valley', 'over', 'under', 'outside', 'staying',
       'between', 'at', 'as',
       'free', 'on', 'from', 'by',

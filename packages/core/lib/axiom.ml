@@ -67,25 +67,14 @@ let classify (c : Ast.construction) : classified =
   and onto_ll = List.rev !onto_ll
   and through = List.rev !through
   and perp = List.rev !perp in
-  let one_line () =
-    (* heading selects among the candidates of axioms 5, 6 and 7; the other
-       four determine one line *)
-    if c.Ast.c_heading <> None then
-      Error.fail ~hint:"drop heading" c.Ast.c_span
-        "this construction determines one line"
-  in
   match (onto_pp, onto_pl, onto_ll, through, perp) with
     | [], [], [], [ p; q ], [] ->
-        one_line ();
         Ax1 (p, q)
     | [ (p, q) ], [], [], [], [] ->
-        one_line ();
         Ax2 (p, q)
     | [], [], [], [ p ], [ l ] ->
-        one_line ();
         Ax3 (p, l)
     | [], [ (p, d) ], [], [], [ m ] ->
-        one_line ();
         Ax4 (p, d, m)
     | [], [], [ (l, m) ], [], [] -> Ax5 (l, m)
     | [], [ (p, d) ], [], [ q ], [] -> Ax6 (p, d, q)
@@ -126,21 +115,16 @@ type pending = {
   cands : Geom.line list;
   single : bool;
       (* one line by construction (axioms 1 to 4, a parallel axiom 5): no
-         paper filter and no `heading`, only the side items *)
+         paper filter, only the side items *)
   aligns : (obj * obj) list;  (* the `onto` alignments, in source order *)
-  heading : (Geom.line * string) option;
   base : string list;  (* [provenance] sources *)
   conics : Trace.conic list;
   al_spans : Error.span list;  (* every alignment, in source order *)
   onto_spans : Error.span list;  (* the `onto` alignments, one per [aligns] entry *)
-  heading_span : Error.span option;
   operands : Trace.obj list;  (* the points and lines it is built from, for the trace *)
   circle : (Geom.point * Geom.point) option;
       (* axiom 6: the circle about the point on the crease, through the point
          that moves, for the trace *)
-  written : Ast.align_object list;
-      (* the objects of the `onto` alignments, once each, as the program
-         writes them: the subjects a suggestion tries *)
 }
 
 (* The bundle a line operand names, on the table (spec operands,
@@ -190,9 +174,8 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
     Obj_line (ll, material, l lo, Fold_state.line_material_segments !(ctx.state) ll)
   in
   let one ?(aligns = []) what line base =
-    { tag = t; what; cands = [ line ]; single = true; aligns;
-      heading = None; base; conics = []; al_spans = []; onto_spans = []; heading_span = None; operands = [];
-      circle = None; written = [] }
+    { tag = t; what; cands = [ line ]; single = true; aligns;  base; conics = []; al_spans = []; onto_spans = []; operands = [];
+      circle = None }
   in
   let pend =
     match cl with
@@ -243,9 +226,7 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
               Error.fail span "lines are identical";
             one ~aligns what (Geom.parallel_midline la lb) base
         | Some (b1, b2) ->
-            { tag = t; what; cands = [ b1; b2 ]; single = false; aligns;
-              heading = None; base; conics = []; al_spans = []; onto_spans = [];
-              heading_span = None; operands = []; circle = None; written = [] })
+            { tag = t; what; cands = [ b1; b2 ]; single = false; aligns;  base; conics = []; al_spans = []; onto_spans = []; operands = []; circle = None })
     | Ax6 (a, d, q) ->
         let aa = pt a and dd = ln d and qq = pt q in
         if Geom.point_equal aa qq then
@@ -264,9 +245,9 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
                (p a) (l d) (p q))
         end;
         { tag = t; what; cands; single = false;
-          aligns = [ (Obj_point (aa, p a), obj_l d) ]; heading = None; base = [ p a; l d; p q ];
-          conics; al_spans = []; onto_spans = []; heading_span = None; operands = [];
-          circle = Some (qq, aa); written = [] }
+          aligns = [ (Obj_point (aa, p a), obj_l d) ];  base = [ p a; l d; p q ];
+          conics; al_spans = []; onto_spans = []; operands = [];
+          circle = Some (qq, aa) }
     | Ax7 (a, d, q, e) ->
         let aa = pt a and dd = ln d and qq = pt q and ee = ln e in
         let what =
@@ -298,10 +279,8 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
                (p a) (l d) (p q) (l e))
         end;
         { tag = t; what; cands; single = false;
-          aligns = [ (Obj_point (aa, p a), obj_l d); (Obj_point (qq, p q), obj_l e) ];
-          heading = None;
-          base = [ p a; l d; p q; l e ]; conics; al_spans = []; onto_spans = [];
-          heading_span = None; operands = []; circle = None; written = [] }
+          aligns = [ (Obj_point (aa, p a), obj_l d); (Obj_point (qq, p q), obj_l e) ]; 
+          base = [ p a; l d; p q; l e ]; conics; al_spans = []; onto_spans = []; operands = []; circle = None }
   in
   (* the objects in the order the program writes them: a line onto a point
      keeps the line first, which is what the default side reads *)
@@ -322,7 +301,6 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
           pend.aligns
     | Ax1 _ | Ax2 _ | Ax3 _ | Ax5 _ -> pend.aligns
   in
-  let heading = Option.map (fun lo -> (ln lo, l lo)) c.Ast.c_heading in
   let al_spans = List.map (fun (a : Ast.alignment) -> a.Ast.al_span) c.Ast.c_alignments in
   let onto_spans =
     List.filter_map
@@ -341,98 +319,22 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
     | Ax6 (a, d, q) -> [ op_p a; op_l d; op_p q ]
     | Ax7 (a, d, q, e) -> [ op_p a; op_l d; op_p q; op_l e ]
   in
-  let ao_str = function Ast.AoPoint po -> p po | Ast.AoLine lo -> l lo in
-  let written =
-    List.fold_left
-      (fun acc o -> if List.exists (fun x -> ao_str x = ao_str o) acc then acc else acc @ [ o ])
-      []
-      (List.concat_map
-         (fun (a : Ast.alignment) ->
-           match a.Ast.al_kind with Ast.AlOnto (x, y) -> [ x; y ] | _ -> [])
-         c.Ast.c_alignments)
-  in
-  (cl, { pend with heading; aligns; al_spans; onto_spans; heading_span = c.Ast.c_heading_span;
-         operands; written })
-
-
-(* ---- exact distances on the table ---- *)
-
-let dist2 (u : Geom.point) (v : Geom.point) : Num.t =
-  let dx = Num.sub u.Geom.x v.Geom.x and dy = Num.sub u.Geom.y v.Geom.y in
-  Num.add (Num.mul dx dx) (Num.mul dy dy)
-
-let num_min (xs : Num.t list) : Num.t =
-  List.fold_left (fun m x -> if Num.compare x m < 0 then x else m) (List.hd xs) xs
-
-(* the point of a segment, which may be a point, nearest to [r] *)
-let nearest_on_segment (r : Geom.point) ((a, b) : Geom.segment) : Geom.point =
-  if Geom.point_equal a b then a
-  else
-    let t = Geom.seg_param (a, b) r in
-    if Num.sign t <= 0 then a
-    else if Num.compare t Num.one >= 0 then b
-    else
-      { Geom.x = Num.add a.Geom.x (Num.mul t (Num.sub b.Geom.x a.Geom.x));
-        y = Num.add a.Geom.y (Num.mul t (Num.sub b.Geom.y a.Geom.y)) }
-
-(* the pair of [ps] with the least squared distance, the first on a tie *)
-let least_pair (ps : (Geom.point * Geom.point) list) : Num.t * (Geom.point * Geom.point) =
-  List.fold_left
-    (fun (m, best) (u, v) ->
-      let d = dist2 u v in
-      if Num.compare d m < 0 then (d, (u, v)) else (m, best))
-    (let u, v = List.hd ps in (dist2 u v, (u, v)))
-    ps
-
-(* Two segments that cross share a point; collinear ones never count as
-   crossing here, and the endpoint distances cover their overlap. *)
-let segments_cross ((a, b) : Geom.segment) ((c, d) : Geom.segment) : bool =
-  (not (Geom.point_equal a b || Geom.point_equal c d))
-  &&
-  let l1 = Geom.line_through a b and l2 = Geom.line_through c d in
-  let sc = Geom.side_of_line l1 c and sd = Geom.side_of_line l1 d in
-  let sa = Geom.side_of_line l2 a and sb = Geom.side_of_line l2 b in
-  (sc <> 0 || sd <> 0) && sc * sd <= 0 && sa * sb <= 0
-
-(* The squared distance between two segments and the nearest pair, the
-   point of [s] first: the crossing where they cross, else an end of one and
-   its nearest point on the other. *)
-let nearest_segments (s : Geom.segment) (u : Geom.segment) : Num.t * (Geom.point * Geom.point) =
-  let a, b = s and c, d = u in
-  match
-    if segments_cross s u then
-      Geom.intersection (Geom.line_through a b) (Geom.line_through c d)
-    else None
-  with
-  | Some x -> (Num.zero, (x, x))
-  | None ->
-      least_pair
-        [ (a, nearest_on_segment a u); (b, nearest_on_segment b u);
-          (nearest_on_segment c s, c); (nearest_on_segment d s, d) ]
-
-(* The squared distance between two sets of segments, both non-empty, and
-   the nearest pair, the point of [xs] first; the first pair on a tie. *)
-let nearest_sets (xs : Geom.segment list) (ys : Geom.segment list)
-    : Num.t * (Geom.point * Geom.point) =
-  let all = List.concat_map (fun x -> List.map (nearest_segments x) ys) xs in
-  List.fold_left
-    (fun (m, best) (d, pr) -> if Num.compare d m < 0 then (d, pr) else (m, best))
-    (List.hd all) all
+  (cl, { pend with aligns; al_spans; onto_spans; operands })
 
 (* ---- the selection (spec selection,
    "A construction yields candidates and a selection keeps one") ---- *)
 
-(* what a `toward` item names, on the table *)
-type toward_obj = { t_segs : Geom.segment list; t_point : Geom.point option; t_str : string }
+(* what a `staying` item names, on the table *)
+type stay_obj = { s_segs : Geom.segment list; s_point : Geom.point option; s_str : string }
 
-let toward_obj (ctx : Ctx.ctx) (t : Ast.toward) : toward_obj =
+let stay_obj (ctx : Ctx.ctx) (t : Ast.stay) : stay_obj =
   match t with
-  | Ast.TowardPoint po ->
+  | Ast.StayPoint po ->
       let x = Resolve.table_of ctx po in
-      { t_segs = [ (x, x) ]; t_point = Some x; t_str = Resolve.pstr po }
-  | Ast.TowardLine lo ->
-      { t_segs = line_material ctx lo (Resolve.resolve_line ctx lo);
-        t_point = None; t_str = Resolve.lstr lo }
+      { s_segs = [ (x, x) ]; s_point = Some x; s_str = Resolve.pstr po }
+  | Ast.StayLine lo ->
+      { s_segs = line_material ctx lo (Resolve.resolve_line ctx lo);
+        s_point = None; s_str = Resolve.lstr lo }
 
 (* The side of [c] that a set of segments lies on; none where they lie on
    both sides or only on [c]. *)
@@ -445,10 +347,9 @@ let side_of_segs (c : Geom.line) (segs : Geom.segment list) : int option =
   | false, true -> Some (-1)
   | _ -> None
 
-(* The side of [c] a `toward` names: the side that holds the point, or the
-   side the line's material lies on. A point on [c], or a line [c] crosses,
-   names no side of it. *)
-let toward_side (c : Geom.line) (t : toward_obj) : int option = side_of_segs c t.t_segs
+(* The side of [c] a `staying` names: the side that holds the point, or the
+   side the line's bundle lies on; none where it lies on [c] or on both. *)
+let stay_side (c : Geom.line) (t : stay_obj) : int option = side_of_segs c t.s_segs
 
 (* The side of [c] a `moving` names: the side of its first anchor point off
    [c], which is the side the fold then moves, or the side of the material of
@@ -538,9 +439,6 @@ let point_str (r : Geom.point) : string =
   let n x = try Num.to_rational_string x with Invalid_argument _ -> Printf.sprintf "%.4g" (Num.to_float x) in
   Printf.sprintf "(%s, %s)" (n (Scale.coord r.Geom.x)) (n (Scale.coord r.Geom.y))
 
-(* What the fold along [c] with folding side [s] lands of the object [o]:
-   a point on that side, and the part of a line on it, reflected. The part
-   of a line on the other side stays, and a point on [c] stays where it is. *)
 (* The part of a line's material in the closed side [s] of [c]: what a fold
    with that folding side moves, or leaves in place on [c]. *)
 let part_on (c : Geom.line) (s : int) (segs : Geom.segment list) : Geom.segment list =
@@ -556,12 +454,6 @@ let part_on (c : Geom.line) (s : int) (segs : Geom.segment list) : Geom.segment 
         | None -> None)
     segs
 
-let landed_of (c : Geom.line) (s : int) (o : obj) : Geom.segment list =
-  let r = Geom.reflect_point c in
-  match o with
-  | Obj_point (p, _) -> if Geom.side_of_line c p = s then [ (r p, r p) ] else []
-  | Obj_line (_, segs, _, _) -> List.map (fun (u, v) -> (r u, r v)) (part_on c s segs)
-
 (* How the fold along [c] with folding side [s] moves [m] onto [target], for
    the trace: a point and its image; for a line onto a point, the place of
    the line that lands on the point; for a line onto a line, the part that
@@ -576,64 +468,14 @@ let motion (c : Geom.line) (s : int) (m : obj) (target : obj) : Trace.motion =
       let src = part_on c s segs in
       { Trace.source = src; image = List.map (fun (u, v) -> (r u, r v)) src }
 
-(* the square of the cosine of the angle between two lines *)
-let cos2 (l1 : Geom.line) (l2 : Geom.line) : Num.t =
-  let dot = Num.add (Num.mul l1.Geom.a l2.Geom.a) (Num.mul l1.Geom.b l2.Geom.b) in
-  let n (l : Geom.line) = Num.add (Num.mul l.Geom.a l.Geom.a) (Num.mul l.Geom.b l.Geom.b) in
-  Num.div (Num.mul dot dot) (Num.mul (n l1) (n l2))
-
-(* the candidates of [xs] with the least [key]; several on a tie *)
-let least (key : Geom.line -> Num.t) (xs : Geom.line list) : Geom.line list =
-  let ks = List.map (fun c -> (key c, c)) xs in
-  let m = num_min (List.map fst ks) in
-  List.filter_map (fun (k, c) -> if Num.compare k m = 0 then Some c else None) ks
-
 let obj_str (o : obj) : string = match o with Obj_point (_, s) | Obj_line (_, _, s, _) -> s
-
-(* every object of the alignments, once *)
-let objects (p : pending) : obj list =
-  List.fold_left
-    (fun acc o -> if List.memq o acc then acc else acc @ [ o ])
-    [] (List.concat_map (fun (x, y) -> [ x; y ]) p.aligns)
-
-(* The objects an `(x toward …)` names: those at the place of [x]. *)
-let subject_objs (ctx : Ctx.ctx) (span : Error.span) (p : pending) (x : Ast.align_object)
-    : obj list * string =
-  let matching, xs =
-    match x with
-    | Ast.AoPoint po ->
-        let q = Resolve.table_of ctx po in
-        ( List.filter
-            (function Obj_point (r, _) -> Geom.point_equal q r | Obj_line _ -> false)
-            (objects p),
-          Resolve.pstr po )
-    | Ast.AoLine lo ->
-        let m = Resolve.resolve_line ctx lo in
-        ( List.filter
-            (function Obj_line (l, _, _, _) -> Geom.same_line m l | Obj_point _ -> false)
-            (objects p),
-          Resolve.lstr lo )
-  in
-  if matching = [] then
-    Error.fail
-      ~hint:
-        (Printf.sprintf "name one of %s"
-           (String.concat ", " (List.map obj_str (objects p))))
-      span
-      (Printf.sprintf "%s is none of the objects of %s" xs p.what);
-  (matching, xs)
 
 (* What the stages of a selection found for one candidate, for the trace. *)
 type found = {
   mutable at : (Trace.removal * Trace.stage) option;
-  mutable angle : float option;
   mutable side : int option;
   mutable side_from : Trace.side_from option;
   mutable attempts : Trace.attempt list;
-  mutable subject_folds : bool option;
-  mutable landed : Geom.segment list option;
-  mutable distance : float option;
-  mutable nearest : (Geom.point * Geom.point) option;
   mutable suggestion : string option;
 }
 
@@ -652,9 +494,6 @@ let trace_obj (o : obj) : Trace.obj =
   | Obj_point (q, name) -> { Trace.name; point = Some q; segments = [] }
   | Obj_line (_, segs, name, _) -> { Trace.name; point = None; segments = segs }
 
-let degrees (cos2 : Num.t) : float =
-  Float.acos (Float.min 1. (Float.sqrt (Num.to_float cos2))) *. 180. /. Float.pi
-
 type chosen = {
   line : Geom.line;
   fold_side : int option;
@@ -664,8 +503,8 @@ type chosen = {
 }
 
 (* The named points, then the named lines, in scope, in program order: what
-   a suggestion tries as `toward`. *)
-let named_in_scope (ctx : Ctx.ctx) : Ast.toward list =
+   a suggestion tries as a side item. *)
+let named_in_scope (ctx : Ctx.ctx) : Ast.stay list =
   let ordered steps tbl =
     List.concat_map
       (fun (sc : Ctx.scope) ->
@@ -681,42 +520,101 @@ let named_in_scope (ctx : Ctx.ctx) : Ast.toward list =
   in
   let dummy = (Lexing.dummy_pos, Lexing.dummy_pos) in
   List.map
-    (fun name -> Ast.TowardPoint (Ast.PNamed { Ast.name; span = dummy }))
+    (fun name -> Ast.StayPoint (Ast.PNamed { Ast.name; span = dummy }))
     (ordered (fun sc -> sc.Ctx.point_steps) (fun sc -> sc.Ctx.points))
   @ List.map
-      (fun cname -> Ast.TowardLine (Ast.LNamed { Ast.cname; cspan = dummy }))
+      (fun cname -> Ast.StayLine (Ast.LNamed { Ast.cname; cspan = dummy }))
       (ordered (fun sc -> sc.Ctx.line_steps) (fun sc -> sc.Ctx.lines))
 
-let toward_item_str (ti : Ast.toward_item) : string =
-  let target =
-    match ti.Ast.target with
-    | Ast.TowardPoint po -> Resolve.pstr po
-    | Ast.TowardLine lo -> Resolve.lstr lo
-  in
-  match ti.Ast.subject with
-  | None -> Printf.sprintf "(toward %s)" target
-  | Some (Ast.AoPoint po) -> Printf.sprintf "(%s toward %s)" (Resolve.pstr po) target
-  | Some (Ast.AoLine lo) -> Printf.sprintf "(%s toward %s)" (Resolve.lstr lo) target
+(* A side item as a suggestion tries it: its text, and the side of a
+   candidate that folds over under it, where it names one. *)
+type side_try = { text : string; folds : Geom.line -> int option }
 
-let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
+let stay_try (t : stay_obj) : side_try =
+  { text = Printf.sprintf "(staying %s)" t.s_str;
+    folds = (fun c -> Option.map (fun s -> -s) (stay_side c t)) }
+
+let moving_try (ctx : Ctx.ctx) (fa : Ast.flap_arg) : side_try =
+  { text = Printf.sprintf "(moving %s)" (Resolve.fstr fa);
+    folds = (fun c -> moving_side ctx c fa) }
+
+(* For each of [several], the side items that keep it alone among [lines],
+   the candidates on the paper (spec selection,
+   "An ambiguous selection suggests side items per candidate"): the items the
+   write has with one of the missing kind, then one `staying`, one `moving`,
+   and one of each, over the names in scope in program order. *)
+let suggestions (ctx : Ctx.ctx) (aligns : (obj * obj) list) ~(stay : stay_obj option)
+    ~(moving : Ast.flap_arg option) (lines : Geom.line list) (several : Geom.line list)
+    : string option list =
+  let lines = Array.of_list lines in
+  let carried = Array.map (fun c -> (performs c 1 aligns, performs c (-1) aligns)) lines in
+  let carries_out i s = if s > 0 then fst carried.(i) else snd carried.(i) in
+  let sides t = Array.map t.folds lines in
+  (* the side items of [ts], and the one candidate they keep, if it is one *)
+  let kept_alone ts =
+    let keeps i =
+      match (snd (List.hd ts)).(i) with
+      | Some s -> carries_out i s && List.for_all (fun (_, f) -> f.(i) = Some s) ts
+      | None -> false
+    in
+    match List.filter keeps (List.init (Array.length lines) Fun.id) with
+    | [ i ] -> Some (lines.(i), String.concat " " (List.map fst ts))
+    | _ -> None
+  in
+  let tried f x =
+    match f x with
+    | t -> ( try Some (t.text, sides t) with Error.Beloch_error _ | Num.Near_miss _ -> None)
+    | exception (Error.Beloch_error _ | Num.Near_miss _) -> None
+  in
+  let names = named_in_scope ctx in
+  let stays = List.filter_map (tried (fun n -> stay_try (stay_obj ctx n))) names in
+  let movings =
+    List.filter_map
+      (function
+        | Ast.StayPoint po -> tried (fun po -> moving_try ctx (Ast.FlapPoint po)) po
+        | Ast.StayLine _ -> None)
+      names
+  in
+  let one xs = Seq.map (fun x -> [ x ]) (List.to_seq xs) in
+  let both ms ss =
+    Seq.concat_map (fun m -> Seq.map (fun s -> [ m; s ]) (List.to_seq ss)) (List.to_seq ms)
+  in
+  let added =
+    match (Option.bind stay (tried stay_try), Option.bind moving (tried (moving_try ctx))) with
+    | Some s, None -> both movings [ s ]
+    | None, Some m -> both [ m ] stays
+    | _ -> Seq.empty
+  in
+  let tries =
+    Seq.append added (Seq.append (one stays) (Seq.append (one movings) (both movings stays)))
+  in
+  (* the search ends once every candidate has its items *)
+  let rec search found todo tries =
+    if todo = [] then found
+    else
+      match tries () with
+      | Seq.Nil -> found
+      | Seq.Cons (ts, rest) -> (
+          match kept_alone ts with
+          | Some (c, text) when List.memq c todo ->
+              search ((c, text) :: found) (List.filter (fun x -> x != c) todo) rest
+          | _ -> search found todo rest)
+  in
+  let found = search [] several tries in
+  List.map (fun c -> List.assq_opt c found) several
+
+let select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
     ~(fold : bool) (sides : Ast.sides) : chosen =
   let found =
     List.map
       (fun c ->
         ( c,
-          { at = None; angle = None; side = None; side_from = None; attempts = [];
-            subject_folds = None; landed = None; distance = None; nearest = None;
-            suggestion = None } ))
+          { at = None; side = None; side_from = None; attempts = []; suggestion = None } ))
       p.cands
   in
   let f c = List.assq c found in
   let remove why stage cs = List.iter (fun c -> (f c).at <- Some (why, stage)) cs in
-  let t = Option.map (fun (ti : Ast.toward_item) -> toward_obj ctx ti.Ast.target) sides.Ast.s_toward in
-  let subject =
-    match sides.Ast.s_toward with
-    | Some { Ast.subject = Some x; _ } -> Some (subject_objs ctx span p x)
-    | _ -> None
-  in
+  let t = Option.map (stay_obj ctx) sides.Ast.s_staying in
   let moving = sides.Ast.s_moving in
   let finish chosen =
     if trace then
@@ -729,11 +627,10 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
       in
       Ctx.record_trace ctx
         { Trace.axiom = p.tag;
-          toward = Option.bind t (fun t -> t.t_point);
-          toward_segments =
-            (match t with Some { t_point = None; t_segs; _ } -> t_segs | _ -> []);
-          toward_name = Option.map (fun t -> t.t_str) t;
-          subject = Option.map snd subject;
+          staying = Option.bind t (fun t -> t.s_point);
+          staying_segments =
+            (match t with Some { s_point = None; s_segs; _ } -> s_segs | _ -> []);
+          staying_name = Option.map (fun t -> t.s_str) t;
           moving_name = Option.map Resolve.fstr moving;
           moving_point =
             (match moving with
@@ -741,12 +638,10 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
                 Some (Resolve.table_of ctx po)
             | _ -> None);
           operands = p.operands;
-          heading_line = Option.map fst p.heading;
-          heading_name = Option.map snd p.heading;
           alignments = aligns;
           spans =
-            { Trace.alignment_spans = p.al_spans; heading = p.heading_span;
-              toward_span = sides.Ast.s_spans.Ast.toward_span;
+            { Trace.alignment_spans = p.al_spans;
+              staying_span = sides.Ast.s_spans.Ast.staying_span;
               moving_span = sides.Ast.s_spans.Ast.moving_span };
           conics = p.conics;
           candidates =
@@ -762,10 +657,8 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
                       when removed_by <> Some Trace.By_paper ->
                         Some (Geom.reflect_point c q)
                     | _ -> None);
-                  angle = k.angle; side = k.side; side_from = k.side_from;
-                  attempts = k.attempts; subject_folds = k.subject_folds;
-                  landed = k.landed; distance = k.distance; nearest = k.nearest;
-                  suggestion = k.suggestion })
+                  side = k.side; side_from = k.side_from;
+                  attempts = k.attempts; suggestion = k.suggestion })
               p.cands;
           circle = p.circle }
   in
@@ -773,8 +666,6 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
     finish None;
     Error.fail ?hint span msg
   in
-  if p.single && p.heading <> None then
-    fail ~hint:"drop heading" "this construction determines one line";
   (* 1. the paper: a line off the paper is no fold *)
   let kept =
     if p.single then p.cands
@@ -789,18 +680,8 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
     fail
       (Printf.sprintf "%s: no crease lands on the paper, so there is no fold to make"
          p.what);
-  (* 2. heading: the direction of the crease; a tie passes on to toward *)
-  let kept =
-    match p.heading with
-    | Some (la, _) when not p.single ->
-        List.iter (fun c -> (f c).angle <- Some (degrees (cos2 c la))) kept;
-        let near = least (fun c -> Num.neg (cos2 c la)) kept in
-        remove Trace.By_heading Trace.Heading (List.filter (fun c -> not (List.memq c near)) kept);
-        near
-    | _ -> kept
-  in
-  (* 3. the folding side, and whether the fold with it carries out every
-     alignment. [conflict] is set where `moving` names the side `toward`
+  (* 2. the folding side, and whether the fold with it carries out every
+     alignment. [conflict] is set where `moving` names the side `staying`
      keeps. *)
   let conflict = ref false in
   (* the candidates for which `moving` names no side: its points lie on them *)
@@ -809,8 +690,8 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
   let side_of c : (int option, Trace.removal) result =
     match (t, moving) with
     | Some t, mv -> (
-        match toward_side c t with
-        | None -> Error Trace.By_toward
+        match stay_side c t with
+        | None -> Error Trace.By_staying
         | Some s -> (
             match mv with
             | None -> Ok (Some (-s))
@@ -842,12 +723,7 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
         | None -> Some None)
   in
   let why_fail = match (t, moving) with
-    | Some _, _ -> Trace.By_toward | None, Some _ -> Trace.By_moving | None, None -> Trace.By_moved
-  in
-  let subject_folds c s =
-    match subject with
-    | None -> true
-    | Some (objs, _) -> List.exists (fun o -> landed_of c s o <> []) objs
+    | Some _, _ -> Trace.By_staying | None, Some _ -> Trace.By_moving | None, None -> Trace.By_moved
   in
   let tried c sides =
     (f c).attempts <-
@@ -888,7 +764,7 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
                 remove why_fail Trace.Moved [ c ]; None)
         | Ok (Some s) ->
             k.side <- Some s;
-            k.side_from <- Some (if t <> None then Trace.From_toward else Trace.From_moving);
+            k.side_from <- Some (if t <> None then Trace.From_staying else Trace.From_moving);
             tried c [ s ];
             if performs c s p.aligns then Some (c, Some s)
             else (
@@ -921,138 +797,40 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
           Printf.sprintf "moving %s names no side of the fold line of %s" (Resolve.fstr fa)
             p.what
       | Some t, Some fa when !conflict ->
-          Printf.sprintf "toward %s and moving %s name the same side of the fold line"
-            t.t_str (Resolve.fstr fa)
-      | Some t, _ when p.single && toward_side (List.hd kept) t = None ->
-          Printf.sprintf "toward %s names no side of the fold line of %s" t.t_str p.what
+          Printf.sprintf "staying %s and moving %s name the same side of the fold line"
+            t.s_str (Resolve.fstr fa)
+      | Some t, _ when p.single && stay_side (List.hd kept) t = None ->
+          Printf.sprintf "staying %s names no side of the fold line of %s" t.s_str p.what
       | Some t, _ ->
           Printf.sprintf
             "no fold of %s keeps %s on the side that stays and carries out its \
              alignments"
-            p.what t.t_str
+            p.what t.s_str
       | None, Some fa ->
           Printf.sprintf "no fold of %s moves %s and carries out its alignments" p.what
             (Resolve.fstr fa)
       | None, None ->
           Printf.sprintf "no fold of %s carries out all its alignments at once" p.what)
   end;
-  (* 4. with a subject, only the folds that fold it over, since the others
-     land nothing of it; a single remaining candidate is held to this too *)
-  let sided =
-    match subject with
-    | None -> sided
-    | Some (_, xs) ->
-        let folds =
-          List.filter
-            (fun (c, s) ->
-              let yes = subject_folds c (Option.get s) in
-              (f c).subject_folds <- Some yes;
-              if not yes then remove Trace.By_toward Trace.Landing [ c ];
-              yes)
-            sided
-        in
-        if folds = [] then
-          fail
-            (Printf.sprintf
-               "no fold of %s keeps %s on the side that stays, folds %s over and \
-                carries out its alignments"
-               p.what (match t with Some t -> t.t_str | None -> "") xs);
-        folds
-  in
-  (* then toward keeps the candidate that lands the objects of its
-     alignments nearest it, or only the named object's part of them *)
-  let sided =
-    match (sided, t) with
-    | _ :: _ :: _, Some t ->
-        let landing c s =
-          let objs = match subject with Some (objs, _) -> objs | None -> objects p in
-          List.concat_map (landed_of c s) objs
-        in
-        let d =
-          List.filter_map
-            (fun (c, s) ->
-              let l = landing c (Option.get s) in
-              (f c).landed <- Some l;
-              match l with
-              | [] -> remove Trace.By_toward Trace.Landing [ c ]; None
-              | l ->
-                  let d, pair = nearest_sets l t.t_segs in
-                  (f c).distance <- Some (Float.sqrt (Num.to_float (Scale.coord (Scale.coord d))));
-                  (f c).nearest <- Some pair;
-                  Some ((c, s), d))
-            sided
-        in
-        if d = [] then []
-        else
-          let m = num_min (List.map snd d) in
-          List.filter_map
-            (fun ((c, s), x) ->
-              if Num.compare x m = 0 then Some (c, s)
-              else (remove Trace.By_toward Trace.Landing [ c ]; None))
-            d
-    | _ -> sided
-  in
-  (* Several candidates remain: for each, the first item that keeps it
-     alone. Without `toward`, a `toward` at each named object in scope;
-     after a tie of `toward`, the objects of the alignments as its subject. *)
-  let suggest () =
-    if trace then begin
-      let items =
-        match sides.Ast.s_toward with
-        | None ->
-            List.map (fun target -> { Ast.target; subject = None }) (named_in_scope ctx)
-        | Some ({ Ast.subject = None; _ } as ti) ->
-            List.map (fun x -> { ti with Ast.subject = Some x }) p.written
-        | Some _ -> []
-      in
-      let kept =
-        List.filter_map
-          (fun ti ->
-            let saved = ctx.Ctx.references_rev in
-            let r =
-              try
-                Some
-                  ((select ~trace:false ctx span p ~fold { sides with Ast.s_toward = Some ti }).line,
-                   ti)
-              with Error.Beloch_error _ -> None
-            in
-            ctx.Ctx.references_rev <- saved;
-            r)
-          items
-      in
-      List.iter
-        (fun (c, _) ->
-          match List.find_opt (fun (l, _) -> l == c) kept with
-          | Some (_, ti) -> (f c).suggestion <- Some (toward_item_str ti)
-          | None -> ())
-        sided
-    end
-  in
   let c, fold_side =
-    match (sided, t) with
-    | [ one ], _ -> one
-    | _, Some t ->
-        suggest ();
+    match sided with
+    | [ one ] -> one
+    | _ ->
+        let several = List.map fst sided in
+        let texts =
+          if not trace then []
+          else begin
+            let references = ctx.Ctx.references_rev in
+            let texts = suggestions ctx p.aligns ~stay:t ~moving kept several in
+            ctx.Ctx.references_rev <- references;
+            List.iter2 (fun c text -> (f c).suggestion <- text) several texts;
+            List.filter_map Fun.id texts
+          end
+        in
         fail
           ~hint:
-            (match (subject, first) with
-            | None, Some x ->
-                Printf.sprintf "name what goes toward %s, e.g. (%s toward %s)" t.t_str
-                  (obj_str x) t.t_str
-            | _ -> "name a toward nearer to one of them")
-          (Printf.sprintf
-             "toward %s lies as near to where one fold of %s lands %s as to where \
-              another does"
-             t.t_str p.what
-             (match subject with
-             | Some (_, xs) -> xs
-             | None -> "the objects of its alignments"))
-    | _, None ->
-        suggest ();
-        fail
-          ~hint:
-            (if moving = None && p.heading = None then "add (toward .x) or a heading"
-             else "add (toward .x)")
+            (if texts = [] then "add (staying .p) or (moving .q)"
+             else "select one with " ^ String.concat " or " texts)
           (Printf.sprintf "%s is ambiguous: %d folds carry it out, all landing on the paper"
              p.what (List.length sided))
   in
@@ -1066,26 +844,22 @@ let rec select ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (p : pending)
   let decided = List.length p.cands > 1 in
   let sources =
     p.base
-    @ (match p.heading with Some (_, s) when not p.single -> [ s ] | _ -> [])
-    @ (match t with Some t when decided -> [ t.t_str ] | _ -> [])
+    @ (match t with Some t when decided -> [ t.s_str ] | _ -> [])
   in
   { line = c; fold_side; sources }
 
-(* The side items over an axis that is no construction: `toward` names the
+(* The side items over an axis that is no construction: `staying` names the
    side that stays, and `moving`, when also given, has to name the other. *)
 let fold_side_of_line (ctx : Ctx.ctx) (span : Error.span) (axis : Geom.line)
     (sides : Ast.sides) : int option =
-  match sides.Ast.s_toward with
+  match sides.Ast.s_staying with
   | None -> None
-  | Some { Ast.subject = Some _; _ } ->
-      Error.fail ~hint:"write (toward .p)" span
-        "an axis that is no construction has no objects to name before toward"
-  | Some { Ast.target; _ } -> (
-      let t = toward_obj ctx target in
-      match toward_side axis t with
+  | Some stay -> (
+      let t = stay_obj ctx stay in
+      match stay_side axis t with
       | None ->
           Error.fail span
-            (Printf.sprintf "toward %s names no side of the fold line" t.t_str)
+            (Printf.sprintf "staying %s names no side of the fold line" t.s_str)
       | Some s ->
           (match sides.Ast.s_moving with
           | Some fa when moving_side ctx axis fa = None ->
@@ -1094,7 +868,7 @@ let fold_side_of_line (ctx : Ctx.ctx) (span : Error.span) (axis : Geom.line)
           | Some fa when moving_side ctx axis fa <> Some (-s) ->
               Error.fail ~hint:"drop one of them" span
                 (Printf.sprintf
-                   "toward %s and moving %s name the same side of the fold line"
-                   t.t_str (Resolve.fstr fa))
+                   "staying %s and moving %s name the same side of the fold line"
+                   t.s_str (Resolve.fstr fa))
           | _ -> ());
           Some (-s))

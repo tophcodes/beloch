@@ -44,7 +44,7 @@ what gets rendered:
                             else the last that chose)
   --source FILE             the program text the stages view prints; a .bel
                             input passes itself
-  --stage N                 stages: draw stage N (0 to 4) alone
+  --stage N                 stages: draw stage N (0 to 2) alone
   --checks                  stages: add the rows that say what each stage
                             checks
   --view side --along --l   the section along the line --l: the layers pulled

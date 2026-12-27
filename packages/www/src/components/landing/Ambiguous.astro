@@ -1,6 +1,6 @@
 ---
 // "When a fold could mean two things, Beloch asks": a fold two creases carry
-// out, the error the kernel raises for it, and the two folds a `toward`
+// out, the error the kernel raises for it, and the two folds a `staying`
 // item picks between, each drawn as its crease pattern with the folded
 // state over its corner.
 import Band from "../Band.astro";
@@ -14,15 +14,15 @@ const SRC = `paper square
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 fold (map --ac onto --bd)`;
-// The two edges a `toward` item can name to pick each fold.
-const TOWARD = ["--ab", "--da"];
+// The two edges a `staying` item can name to pick each fold.
+const STAYING = ["--ab", "--da"];
 
 const BARE = { theme: LANDING_THEME, annotate: [], dots: "annotated" as const };
 const picks = await Promise.all(
-  TOWARD.map(async (edge) => {
-    const scene = parseFold(cachedFold(`${SRC} (toward ${edge})`) as object);
+  STAYING.map(async (edge) => {
+    const scene = parseFold(cachedFold(`${SRC} (staying ${edge})`) as object);
     return {
-      code: (await highlightBel(`${SRC.split("\n").at(-1)}\n  (toward ${edge})`)).split("\n"),
+      code: (await highlightBel(`${SRC.split("\n").at(-1)}\n  (staying ${edge})`)).split("\n"),
       cp: paperOnly(renderCP(scene, BARE)),
       // The folded state fills its own drawing, which lies over a corner of
       // the crease pattern.

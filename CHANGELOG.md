@@ -6,6 +6,18 @@ is pushed.
 
 ## [Unreleased]
 
+- `toward` and `heading` are gone. `(staying .p)` or `(staying --l)` names the
+  side that stays on `fold`, `mark`, `reverse` and `unfold`, as it does on
+  `flatten`, and `(moving .p)` names the side that folds over. Beloch no
+  longer picks the nearest of several possible creases: a statement that
+  leaves more than one fails with `is ambiguous`, and the hint names items
+  that select each of them. This affects programs. `(toward X)` becomes
+  `(staying X)`; a `(.x toward .y)`, a `heading`, or a `toward` that chose by
+  distance becomes a `(moving .p) (staying .q)` pair
+  ([#373](https://github.com/tophcodes/beloch/issues/373)).
+- The stages view has three stages, 0 to 2, and `beloch:trace` drops the
+  fields of the `heading` and landing stages
+  ([#373](https://github.com/tophcodes/beloch/issues/373)).
 - A `def` takes a letter, `mountain` or `valley`, as a parameter: a bare name
   such as `k` in `def zigzag(--h --v .s k)`, used as `(--h k)` in the body.
   The syntax of parameters and arguments is subject to change

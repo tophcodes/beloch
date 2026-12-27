@@ -49,8 +49,8 @@ let same_dir (o : Geom.point) (p : Geom.point) (q : Geom.point) : bool =
   Geom.ccw_compare ~center:o p q = 0
 
 let no_sides : Ast.sides =
-  { Ast.s_toward = None; s_moving = None;
-    s_spans = { Ast.toward_span = None; moving_span = None } }
+  { Ast.s_staying = None; s_moving = None;
+    s_spans = { Ast.staying_span = None; moving_span = None } }
 
 (* Cut every crease the ray item names into the paper: a marked crease is cut
    as it resolves, which renumbers the faces. *)

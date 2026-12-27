@@ -185,12 +185,12 @@ fold (--m) (moving .c)
 
 | message | hint |
 |---|---|
-| `<construction> is ambiguous: <n> folds carry it out, all landing on the paper` | `add (toward .x) or a heading` |
+| `<construction> is ambiguous: <n> folds carry it out, all landing on the paper` | `select one with <items> or <items>`, side items that keep each of them alone, or `add (staying .p) or (moving .q)` |
 | `<construction>: no crease lands on the paper, so there is no fold to make` | |
 | `no fold of <construction> carries out all its alignments at once` | |
 
 A construction of axiom 5, 6 or 7 may have several candidate lines, and
-`toward`, `moving` and `heading` select among them
+`staying` and `moving` select among them
 ([[reference/beloch-constructions#selection]]). The selection fails when
 no candidate is left and when several are; the page states every message
 of the selection, with the stage that raises it.
@@ -211,7 +211,7 @@ mark (map --ac onto --bd)
 
 A fold along a line construction, `fold (through …)` or `fold (perp …)`,
 and a fold along existing material, `fold (--c)`, derive no side from
-their line: `moving` or `toward` names it, and a `moving` point on the
+their line: `moving` or `staying` names it, and a `moving` point on the
 axis names none. A fold whose `up to` names a crease walks inward from
 its moving flap, and the axiom 5 fold `fold (map --l onto --m)` derives
 no `moving` from its construction, so it needs one written
@@ -291,18 +291,18 @@ The FOLD file carries it in `beloch:warnings`
 
 | message | hint |
 |---|---|
-| `moving <p> changes nothing: toward already names the side that stays` | `drop (moving <p>)` |
+| `moving <p> changes nothing: staying already names the side that stays` | `drop (moving <p>)` |
 
-A fold with `toward` folds over the side opposite it, so a `moving` beside
+A fold with `staying` folds over the side opposite it, so a `moving` beside
 it that names this side adds nothing:
 
 ```{.bel .frag}
-fold (map .a onto .b) (toward .b) (moving .a)
+fold (map .a onto .b) (staying .b) (moving .a)
 ```
 
 Three folds do not warn, because their `moving` says something or can come
-to: one without `toward`, where the default side depends on the order of the
-alignments; one whose `toward` alone leaves two folds; and one whose
+to: one without `staying`, where the default side depends on the order of the
+alignments; one whose `staying` alone leaves two folds; and one whose
 `(up to --l)` walks to the crease from the moving flap. A fold in the body of
 a `def` warns once for all applications, and only when none of them needs the
 item.

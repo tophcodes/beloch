@@ -172,12 +172,11 @@ history for output: the FOLD file carries one frame per statement in
 ## Selection
 
 `Axiom.axis_of` recognizes a construction and solves it into its candidates
-and the objects it moves; `Axiom.select` runs the four stages of
+and the objects it moves; `Axiom.select` runs the stages of
 [[reference/model#def-selection|def-selection]] on them with the side items of the
-statement that reads it, and `Axiom.fold_side_of_line` gives `toward` its
-meaning on a fold along an existing crease. The comparisons are exact:
-squared distances between points and segments, and squared cosines between
-lines, in `Num`. The side the selection fixes reaches the write as the
+statement that reads it, and `Axiom.fold_side_of_line` gives `staying` its
+meaning on a fold along an existing crease. The tests are exact, in `Num`.
+`Axiom.suggestions` finds the side items the ambiguity error names. The side the selection fixes reaches the write as the
 moving side. `Resolve.placed_fold_plan` takes every layer on that side as
 the block unless `up to` names a flap, then closes the block under hinges
 off the axis and outward up to the target, as
@@ -187,7 +186,7 @@ anchor on the side that stays is dropped, because the
 alignment it belongs to is carried out by the other object.
 
 `Axiom.line_material` reads the bundle of a line in an alignment, a
-`toward` or a `moving`: for a crease its own segments, for a mark its
+`staying` or a `moving`: for a crease its own segments, for a mark its
 extent, and for a paper edge all the paper on it.
 A state does not split its faces along a mark: `Fold_state` keeps each
 extent as a record in paper coordinates beside the faces, and
@@ -779,8 +778,8 @@ the work does not grow with the letter patterns of the ring.
 as it stands; its axis is the current table line of the crease it names. The
 moving set with a depth is `Fold_state.select_scope`, the selection a fold
 with `up to` uses, from the flap `up to` names or else the flap `moving`
-names. With `toward` alone, `select_scope` runs from the flap of the
-`toward` point in the other direction, and the moving set is every face with
+names. With `staying` alone, `select_scope` runs from the flap of the
+`staying` point in the other direction, and the moving set is every face with
 material on the moving side outside its result. The block is reflected with
 `Axis_fan.fold_blocks`, placed `Top`, or `Bottom` with `(moving … down)`; it cuts
 no face, so the write adds no hinge, and each hinge on the axis between a
@@ -791,11 +790,11 @@ vertex of every face lies on the line or on one side of it.
 
 | message | hint |
 |---|---|
-| `unfold needs to know which layers turn over the line` | `name a layer that turns with (moving .p), or one that stays with (toward .p)` |
+| `unfold needs to know which layers turn over the line` | `name a layer that turns with (moving .p), or one that stays with (staying .p)` |
 | `a layer that unfold moves runs across the axis, so part of it would not cross it; unfold turns layers over whole` | `fold along the line to crease that layer` |
 | `a layer that unfold moves lies flat beside a layer that stays across the axis, …` | `fold along the line: it folds the flat hinges on it and opens the folded ones` |
-| `no hinge on the axis lies between a layer that moves and one that stays, so unfold would open none` | `name fewer layers with moving or up to, or a layer that stays with toward` |
-| `the layer of <p> that toward names would turn with the moving layers` | |
+| `no hinge on the axis lies between a layer that moves and one that stays, so unfold would open none` | `name fewer layers with moving or up to, or a layer that stays with staying` |
+| `the layer of <p> that staying names would turn with the moving layers` | |
 | `turning these layers over would pierce layer <n>` | `turn the layers the other way with (moving … down) or (moving … up), or name more of them` |
 | `unfold takes no (mountain): the direction of its layers goes on moving, as (moving … down)` | `write (moving .p down) to turn the layers below .p with it` |
 | `fold takes no direction on moving: …` | `drop it; a fold places its layers with (mountain)` |

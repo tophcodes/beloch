@@ -52,7 +52,7 @@ const span = (item: Token[]) => {
  *  "A write without side items folds the side that carries out the
  *  construction"): `.p` is what the fold maps, or lies on the line it maps. */
 function redundantMoving(statement: Token[]): Finding[] {
-  if (statement[0].text !== "fold" || statement.some((t) => t.text === "toward")) return [];
+  if (statement[0].text !== "fold" || statement.some((t) => t.text === "staying")) return [];
   const all = items(statement);
   // A placed fold needs its side written, and a walk to a crease starts at
   // the flap `moving` names.

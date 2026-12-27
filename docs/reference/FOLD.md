@@ -281,16 +281,14 @@ none of this appears, and every other field is the same with and without it.
   entries, the construction's first.
 - A construction's entry covers a construction inside a `fold` or `mark` and
   one on the right-hand side of a binding alike. It carries the `axiom` tag
-  as in `beloch:edges`, the `toward` point when the statement names one (a
-  `toward` line leaves it null), and `candidates`: every line that satisfies
+  as in `beloch:edges`, the `staying` point when the statement names one (a
+  `staying` line leaves it null), and `candidates`: every line that satisfies
   the construction's alignments, each with its `line` (the table line's
   `coeffs` in that state) and `removed_by`, the stage of the selection
   ([[reference/model#def-selection|def-selection]]) that removed it: `"paper"` for a
   line that creases no face, which the model does not count as a candidate
-  at all ([[reference/model#def-construction|def-construction]]); `"heading"` for one
-  farther in direction from the `heading` line than another; `"toward"` for
-  one whose side the `toward` names no fold of, or whose landing lies
-  farther from the `toward` than another's; `"moving"` for one whose side
+  at all ([[reference/model#def-construction|def-construction]]); `"staying"` for
+  one whose side the `staying` names no fold of; `"moving"` for one whose side
   the anchor of `moving` names no fold of; `"moved"` for one along which no
   fold carries out every alignment; and null for one no stage
   removed. `selected` is true on the line the construction yields. For
@@ -309,25 +307,22 @@ none of this appears, and every other field is the same with and without it.
   `objects`: a `name`, and a `point` or the table `segments` of a line's
   material ([[reference/model#def-material|def-material]]). `spans` holds the source
   spans of every alignment (`alignments`, `onto` or not) and of the
-  `heading`, `toward` and `moving` items, each span covering the item
+  `staying` and `moving` items, each span covering the item
   inside its parentheses, or null where the program has no such item.
   `operands` lists the points and lines the construction is built from, the
   point of a `through` included, each an object as in `alignments` and
-  placed in the state the construction read. `toward_name`, `moving_name` and `subject` spell the
-  `toward` target, the `moving` operand and the `x` of `(x toward …)`.
+  placed in the state the construction read. `staying_name` and `moving_name`
+  spell the operands of `staying` and `moving`.
   `moving_point` is where the anchor of `moving` lies on the table when it
-  names a point, and null otherwise. `heading_name` and `heading_line` give
-  the `heading` line and its `coeffs`, and `toward_segments` holds the
-  material of a `toward` line, empty for a `toward` point. Each
+  names a point, and null otherwise. `staying_segments` holds the
+  material of a `staying` line, empty for a `staying` point. Each
   candidate carries `removed_at`, the stage that removed it: `"paper"`,
-  `"heading"`, `"side"` (the side items name no side of it, or name the
-  same side twice), `"moved"` (the fold with its side does not carry
-  out every alignment) or `"landing"` (it does not fold the subject of
-  `(x toward …)` over, or lands farther from the `toward` than another), and null for one no stage removed. A field of a
+  `"side"` (the side items name no side of it, or name the
+  same side twice) or `"moved"` (the fold with its side does not carry
+  out every alignment), and null for one no stage removed. A field of a
   stage the candidate did not reach, or the program does not use, is null
-  or empty. `angle` is the angle in degrees between the candidate and the
-  `heading` line. `side` is the side that folds over, as the sign in
-  `terms`, and `side_from` says where it came from: `"toward"`,
+  or empty. `side` is the side that folds over, as the sign in
+  `terms`, and `side_from` says where it came from: `"staying"`,
   `"moving"`, `"alone"` for the only side whose fold carries out every
   alignment, and `"first"` for the side of the first object of the first
   alignment where both sides do. `attempts` lists the sides the
@@ -341,14 +336,10 @@ none of this appears, and every other field is the same with and without it.
   point, the place of the line that lands there and the point; for a line
   that lands on a line, the part of it on the side that folds over and
   that part reflected.
-  `subject_folds` says whether that side folds the subject of
-  `(x toward …)` over. `landed` is the landed material the landing stage
-  measured, as segments, a point as a segment of length zero,
-  `distance` its distance to the `toward`, and `nearest` the pair of
-  points that distance lies between, the landed one first. Where several
-  candidates remain, each carries `suggestion`: the item that keeps it
-  alone, as the program would write it (`"(toward .d)"`,
-  `"(--v toward .u)"`), chosen as `BELOCH-CONSTRUCTIONS.md` states beside the errors of
+  Where several
+  candidates remain, each carries `suggestion`: the items that keep it
+  alone, as the program would write it (`"(staying .d)"`,
+  `"(moving .c) (staying .a)"`), chosen as `BELOCH-CONSTRUCTIONS.md` states beside the errors of
   the selection; null where none does, and on every candidate of a
   selection that decided.
 - A write's entry carries `write`, one of `"fold"`, `"reverse"`,

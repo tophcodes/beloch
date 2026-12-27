@@ -146,7 +146,7 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable) (ss : Ast.sink_sp
   let anchor = Ast.FlapPoint ss.Ast.point in
   let name = Resolve.fstr anchor in
   let sides =
-    { Ast.s_toward = None; s_moving = Some anchor; s_spans = ss.Ast.sspans }
+    { Ast.s_staying = None; s_moving = Some anchor; s_spans = ss.Ast.sspans }
   in
   let cid, bind_out, axis, prov, side, _ =
     Action.tip_axis ctx ~verb:"sink" out m sides span

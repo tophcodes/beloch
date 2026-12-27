@@ -183,7 +183,7 @@ let test_e2e_bisect_select () =
     (List.mem "axiom5" (creases ja));
   Alcotest.(check bool) "b has an axiom5 crease" true
     (List.mem "axiom5" (creases jb));
-  Alcotest.(check bool) "toward .a and .b produce different FOLD" false
+  Alcotest.(check bool) "staying .a and .b beside moving .c produce different FOLD" false
     (Yojson.Safe.equal
        (ja |> member "vertices_coords")
        (jb |> member "vertices_coords")
@@ -205,13 +205,13 @@ let test_e2e_kite () =
   Alcotest.(check int) "two axiom5 creases" 2
     (List.length (List.filter (( = ) "axiom5") axioms))
 
-let test_eval_map_through_toward () =
+let test_eval_map_through_staying () =
   let fd =
     Eval.eval_folded
       (Beloch.parse ~filename:"t.bel"
          "paper square\n\
           mark (through .a .b) as --bottom\n\
-          mark (map .d onto --bottom through .a) (toward .b)\n")
+          mark (map .d onto --bottom through .a) (staying .b)\n")
   in
   (* the axiom-6 crease is a full mark: it records as a chord (no fold-time
      edge), so read its line from the mark layer (the map crease is the last
@@ -335,7 +335,7 @@ let test_e2e_axiom7_rational_crease () =
     "paper square\n\
      mark (through .a .c) as --diag\n\
      mark (through .b .d) as --anti\n\
-     mark (map .a onto --anti and .d onto --diag) (.a toward .b)\n"
+     mark (map .a onto --anti and .d onto --diag) (moving .a) (staying .b)\n"
   in
   let json = Beloch.fold_string ~filename:"t.bel" src in
   let open Yojson.Safe.Util in
@@ -966,7 +966,7 @@ let test_mark_draws_its_extent () =
     "paper square\n\
      fold (map --ab onto --cd) (moving .a) as --m\n\
      .f = --m * --bc\n\
-     mark (map --da onto --cd) (toward .f) (on #[.a]) as --x\n"
+     mark (map --da onto --cd) (staying .f) (on #[.a]) as --x\n"
   in
   let json = Beloch.fold_string ~filename:"t.bel" src in
   let open Yojson.Safe.Util in
@@ -1892,8 +1892,8 @@ let () =
           Alcotest.test_case "bisect selector" `Quick test_e2e_bisect_select;
           Alcotest.test_case "kite base: two axiom5 creases, folds cleanly"
             `Quick test_e2e_kite;
-          Alcotest.test_case "map through toward selects diagonal" `Quick
-            test_eval_map_through_toward;
+          Alcotest.test_case "map through staying selects diagonal" `Quick
+            test_eval_map_through_staying;
           Alcotest.test_case "fold quarter accordion" `Quick test_e2e_fold_quarter;
           Alcotest.test_case "fold-quarter faceOrders sign golden" `Quick
             test_faceorders_stable_fold_quarter;

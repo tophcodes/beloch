@@ -116,7 +116,7 @@ the reads that pick pieces out of a bundle by incidence
 | `--l \ c` | the pieces `--l & c` drops |
 
 Filtering is incidence: `&` keeps the pieces the constraint is *on*. The
-side items `toward` and `moving` name a side of a fold line, which is a
+side items `staying` and `moving` name a side of a fold line, which is a
 different question ([[reference/beloch-constructions#selection]]). A
 constraint is a point, a bare crease name or a flap. A chain
 `--l & .p & --a` keeps the pieces that satisfy every constraint, which

@@ -79,7 +79,7 @@ let test_eval_bisect_errors () =
               "paper square\n\
                mark (through .a .c) as --x\n\
                mark (through .a .c) as --y\n\
-               mark (map --x onto --y) (toward .b)\n")));
+               mark (map --x onto --y) (staying .b)\n")));
   expect_error "ambiguous" (fun () ->
       ignore
         (Eval.eval_folded
@@ -347,16 +347,16 @@ let book_corner_fan ?(pp = "valley") ?(dg = "mountain") ~layer ~corner ~edge ~st
      fold (map --ab onto --cd) (moving .a) as --m\n\
      .e = --m * --da\n\
      .f = --m * --bc\n\
-     mark (map --da onto --cd) (toward .f) (on #[%s]) as --dg\n\
+     mark (map --da onto --cd) (staying .f) (on #[%s]) as --dg\n\
      .o = free on --dg from %s at 1/4\n\
      mark (perp --dg through .o) (on #[%s]) as --pp\n\
      mark (perp --da through .o) (on #[%s]) as --hz\n\
-     mark (map --hz onto --dg) (toward %s) (on #[%s]) as --r2\n\
-     mark (map --hz onto --pp) (toward .e) (on #[%s]) as --r4\n\
+     mark (map --hz onto --dg) (staying --bc) (on #[%s]) as --r2\n\
+     mark (map --hz onto --pp) (staying --da) (on #[%s]) as --r4\n\
      .z = free on %s from %s at 1/4\n\
      flatten (--pp & %s %s) (--r4 & %s) (--dg & %s %s) (--r2 & --da) \
      (staying .z)\n"
-    layer corner layer layer corner layer layer edge stay edge pp edge corner dg
+    layer corner layer layer layer layer edge stay edge pp edge corner dg
 
 let face_at (st : Fold_state.t) (p : Geom.point) : int =
   let faces = Fold_state.faces st in
@@ -428,12 +428,12 @@ let test_flatten_tip_between_layers () =
        fold (map --ab onto --cd) (moving .a) as --m\n\
        .e = --m * --da\n\
        .f = --m * --bc\n\
-       mark (map --da onto --cd) (toward .f) (on #[.a]) as --dg\n\
+       mark (map --da onto --cd) (staying .f) (on #[.a]) as --dg\n\
        .o = free on --dg from .a at 1/4\n\
        mark (perp --dg through .o) (on #[.a]) as --pp\n\
        mark (perp --da through .o) (on #[.a]) as --hz\n\
-       mark (map --hz onto --dg) (toward .a) (on #[.a]) as --r2\n\
-       mark (map --hz onto --pp) (toward .e) (on #[.a]) as --r4\n\
+       mark (map --hz onto --dg) (staying --bc) (on #[.a]) as --r2\n\
+       mark (map --hz onto --pp) (staying --da) (on #[.a]) as --r4\n\
        %s.z = free on --ab from .b at 1/4\n\
        flatten (--pp & --ab valley) (--r4 & --ab) (--dg & .a mountain) (--r2 \
        & --da) (staying .z)\n"
@@ -1221,10 +1221,10 @@ let test_eval_moving_flap_straddle_dissolves () =
   in
   Alcotest.(check int) "2 faces" 2 (Array.length (Fold_state.faces fd.Eval.state))
 
-(* ---- axiom 5: `toward` = direction semantics + paper-incidence filter ----
+(* ---- axiom 5: `staying` and the paper filter ----
    Square corners a=(0,0), b=(1,0), c=(1,1), d=(0,1). *)
 
-(* kite: left edge onto the a-c diagonal, no `toward`, no `moving`: the paper
+(* kite: left edge onto the a-c diagonal, no `staying`, no `moving`: the paper
    filter drops the −22.5° candidate (it only touches corner .a); .d lands at
    (√2⁄2, √2⁄2) via the 67.5° crease *)
 (* A square folded in half twice in the same direction, then its lower half
@@ -1283,17 +1283,17 @@ let test_ax5_kite_filter () =
   Alcotest.(check bool) ".d lands at x^2 = 1/2" true
     (Num.equal (Num.mul p.Geom.x p.Geom.x) half)
 
-(* same kite selected by `toward .b`, with and without `moving .d`: both must
+(* same kite selected by `staying .b`, with and without `moving .d`: both must
    land .d at the same place as the filtered fold above *)
-let test_ax5_kite_toward () =
+let test_ax5_kite_staying () =
   let landing src =
     Fold_state.table_position (eval_src src).Eval.state (pt 0 1)
   in
-  let p1 = landing "mark (through .a .c) as --ac\nfold (map --da onto --ac) (toward .b)\n" in
+  let p1 = landing "mark (through .a .c) as --ac\nfold (map --da onto --ac) (staying .b)\n" in
   let p2 =
-    landing "mark (through .a .c) as --ac\nfold (map --da onto --ac) (toward .b) (moving .d)\n"
+    landing "mark (through .a .c) as --ac\nfold (map --da onto --ac) (staying .b) (moving .d)\n"
   in
-  Alcotest.(check bool) "toward and toward+moving agree" true
+  Alcotest.(check bool) "staying and staying+moving agree" true
     (Geom.point_equal p1 p2);
   Alcotest.(check bool) ".d lands at x=y, x^2=1/2" true
     (Num.equal p1.Geom.x p1.Geom.y
@@ -1305,40 +1305,38 @@ let test_ax5_straddle_moving_unique () =
   let fd =
     eval_src
       "mark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
-       fold (map --ac onto --bd) (toward .b) (moving .c)\n"
+       fold (map --ac onto --bd) (staying .b) (moving .c)\n"
   in
   Alcotest.(check bool) ".c lands on (1,0)" true
     (Geom.point_equal (Fold_state.table_position fd.Eval.state (pt 1 1)) (pt 1 0))
 
-(* .d agrees with .b under both candidates, and both land the part of --ac
-   that folds over on the segment from the center to .b: toward .b lies as
-   near to one landing as to the other (spec selection, "toward keeps the
-   candidate that lands the objects nearest") *)
+(* .d folds over and .b stays under both candidates, and with .d in place of
+   .c nothing parts them *)
 let test_ax5_straddle_moving_both () =
-  expect_error "lies as near" (fun () ->
+  expect_error "is ambiguous: 2 folds" (fun () ->
       eval_src
         "mark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
-         fold (map --ac onto --bd) (toward .b) (moving .d)\n")
+         fold (map --ac onto --bd) (staying .b) (moving .d)\n")
 
-(* straddle without `moving`: both candidates land the part of --ac that folds
-   over on the same half of --bd, so toward .b selects nothing *)
+(* .b stays under both candidates; the hint names the items that keep each *)
 let test_ax5_straddle_no_moving () =
-  expect_error "lies as near" (fun () ->
+  expect_error_hint "is ambiguous: 2 folds"
+    "select one with (moving .c) (staying .b) or (moving .a) (staying .b)" (fun () ->
       eval_src
         "mark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
-         fold (map --ac onto --bd) (toward .b)\n")
+         fold (map --ac onto --bd) (staying .b)\n")
 
-(* moving .b names the side toward .b keeps, under both candidates *)
+(* moving .b names the side staying .b keeps, under both candidates *)
 let test_ax5_no_viable () =
-  expect_error_hint "toward .b and moving .b name the same side" "drop one of them" (fun () ->
+  expect_error_hint "staying .b and moving .b name the same side" "drop one of them" (fun () ->
       eval_src
         "mark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
-         fold (map --ac onto --bd) (toward .b) (moving .b)\n")
+         fold (map --ac onto --bd) (staying .b) (moving .b)\n")
 
-(* `toward .b` names a point ON l2 (bottom edge): legal now; --k binds the
+(* `staying .b` names a point on l2 (bottom edge); --k binds the
    y=x diagonal (through a and c, off the (1,0) corner) *)
 let test_ax5_bind_x_on_l2 () =
-  let fd = eval_src "mark (map --da onto --ab) (toward .b) as --k\n" in
+  let fd = eval_src "mark (map --da onto --ab) (staying .b) as --k\n" in
   match assoc4 "k" fd.Eval.named_lines with
   | Some k ->
       Alcotest.(check bool) "--k passes through (0,0)" true
@@ -1349,17 +1347,18 @@ let test_ax5_bind_x_on_l2 () =
         (Geom.side_of_line k (pt 1 0) <> 0)
   | None -> Alcotest.fail "expected --k"
 
-(* hinge at a segment endpoint: `toward .a` and `toward .b` bind different
-   creases (x+y=1/2 vs x−y=1/2, opposite sides of (1,1)) *)
+(* hinge at a segment endpoint: each crease cuts off one corner of the bottom
+   edge, so .c lies across from .a on one (x+y=1/2) and from .b on the other
+   (x−y=1/2) *)
 let test_ax5_bind_endpoint_directions () =
   let k src =
     match assoc4 "k" (eval_src src).Eval.named_lines with
     | Some k -> k
     | None -> Alcotest.fail "expected --k"
   in
-  let ka = k "mark (map .a onto .b) as --v\nmark (map --v onto --ab) (toward .a) as --k\n" in
-  let kb = k "mark (map .a onto .b) as --v\nmark (map --v onto --ab) (toward .b) as --k\n" in
-  Alcotest.(check bool) "toward .a and toward .b differ" true
+  let ka = k "mark (map .a onto .b) as --v\nmark (map --v onto --ab) (moving .c) (staying .a) as --k\n" in
+  let kb = k "mark (map .a onto .b) as --v\nmark (map --v onto --ab) (moving .c) (staying .b) as --k\n" in
+  Alcotest.(check bool) "staying .a and staying .b differ" true
     (Geom.side_of_line ka (pt 1 1) <> Geom.side_of_line kb (pt 1 1))
 
 (* a crease a mark scores on a folded state is named by its line on the
@@ -1387,12 +1386,12 @@ let test_mark_named_line_on_table () =
 (* bind, hinge at the sheet center (two midlines crossing): .b lies on the
    anti-diagonal candidate and names no side of it, so the a-c diagonal
    remains (#58, the figure of a line folding over in part) *)
-let test_ax5_bind_center_toward_corner () =
+let test_ax5_bind_center_staying_corner () =
   let fd =
     eval_src
       "mark (map .a onto .b) as --v\n\
        mark (map .b onto .c) as --h\n\
-       mark (map --v onto --h) (toward .b) as --k\n"
+       mark (map --v onto --h) (staying .b) as --k\n"
   in
   match assoc4 "k" fd.Eval.named_lines with
   | Some k ->
@@ -1400,31 +1399,21 @@ let test_ax5_bind_center_toward_corner () =
         (Geom.side_of_line k (pt 0 0) = 0 && Geom.side_of_line k (pt 1 1) = 0)
   | None -> Alcotest.fail "expected --k"
 
-(* `toward .a` names a point on the moved line, which names a side of each
-   candidate like any other point. Both candidates cross the diagonal at the
-   center, and `(--d toward .a)` measures the part of --d that folds over:
-   the steep one lands it on the left half of --h, nearer .a than the right
-   half the shallow one lands it on. *)
-let test_ax5_toward_on_moved_line () =
+(* .a lies on the moved line and names a side of each candidate like any other
+   point. Both candidates cross the diagonal at the center; .b lies across
+   from .a on the steep one alone. *)
+let test_ax5_staying_on_moved_line () =
   let fd =
     eval_src
       "mark (through .a .c) as --d\n\
        mark (map .b onto .c) as --h\n\
-       mark (map --d onto --h) (--d toward .a) as --k\n"
+       mark (map --d onto --h) (moving .b) (staying .a) as --k\n"
   in
   match assoc4 "k" fd.Eval.named_lines with
   | Some k ->
       Alcotest.(check bool) "--k is the steep bisector" true
         (Num.compare (Num.mul k.Geom.a k.Geom.a) (Num.mul k.Geom.b k.Geom.b) > 0)
   | None -> Alcotest.fail "expected --k"
-
-(* toward .c on the moved diagonal: both candidates land the part of --ac
-   that folds over at the same distance from .c *)
-let test_ax5_toward_on_l1 () =
-  expect_error "lies as near" (fun () ->
-      eval_src
-        "mark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
-         fold (map --ac onto --bd) (toward .c)\n")
 
 (* kite, `up to` with no `moving` and no implied anchor (axiom-5 folds have no
    implied anchor point: only line operands): the paper-incidence filter
@@ -1454,8 +1443,8 @@ let test_select_edge () =
          (Str.global_replace (Str.regexp_string "--ab") "EDGE" drop_refs))
   in
   Alcotest.(check string) "--[.a .b] == --ab"
-    (fold (base ^ "mark (map --v onto --ab) (toward .a)\n"))
-    (fold (base ^ "mark (map --v onto --[.a .b]) (toward .a)\n"))
+    (fold (base ^ "mark (map --v onto --ab) (staying --da)\n"))
+    (fold (base ^ "mark (map --v onto --[.a .b]) (staying --da)\n"))
 
 (* --[.a .c] names the diagonal, on which no crease or edge exists → error
    (no sight-lines) *)
@@ -1463,7 +1452,7 @@ let test_select_no_sightline () =
   expect_error "incident" (fun () ->
       ignore
         (Beloch.fold_string ~filename:"t.bel"
-           "paper square\nmark (map .a onto .b) as --v\nmark (map --v onto --[.a .c]) (toward .a)\n"))
+           "paper square\nmark (map .a onto .b) as --v\nmark (map --v onto --[.a .c]) (staying .a)\n"))
 
 (* ---- Notation cutover: mark/fold/flatten verbs replace @/bare-axiom (#24) ---- *)
 
@@ -1677,7 +1666,7 @@ let test_axiom7_source_order () =
 (* The implied anchor: axioms 2, 6 and 7 move a point, so a `reverse` over
    one needs no `moving` to name its tip; the other four have none. *)
 let test_implied_point () =
-  expect_error "this reverse needs `moving .p` or `toward .p` to name the tip" (fun () ->
+  expect_error "this reverse needs `moving .p` or `staying .q` to name the tip" (fun () ->
       ignore (folded "paper square\nreverse (align (through .a) (through .c))\n"));
   expect_error "does not split into two halves" (fun () ->
       ignore
@@ -1737,17 +1726,10 @@ let test_align_table_total () =
             (fun () -> ignore (folded src)))
     sets
 
-(* `align` over named fold lines, and `heading` on a construction that
-   determines one line. *)
 let test_recognition_refusals () =
   expect_error "a construction over named fold lines is not evaluated yet"
     (fun () ->
-      ignore (folded "paper square\nmark (align --f (.a onto .c)) as --z\n"));
-  expect_error_hint "this construction determines one line" "drop heading"
-    (fun () ->
-      ignore
-        (folded
-           "paper square\nmark (align (through .a) (through .c) (heading --ab))\n"))
+      ignore (folded "paper square\nmark (align --f (.a onto .c)) as --z\n"))
 
 (* ---- the output clause ---- *)
 
@@ -2006,7 +1988,7 @@ let test_fold_anchor_names_a_side () =
     (state_text (stack ".c").Eval.state)
 
 let test_mark_every_layer_by_default () =
-  let fd = folded (book ^ "mark (map --da onto --cd) (toward .f) as --x\n") in
+  let fd = folded (book ^ "mark (map --da onto --cd) (staying .f) as --x\n") in
   let key (a, b) =
     let s (pt : Geom.point) = (Num.to_float pt.Geom.x, Num.to_float pt.Geom.y) in
     List.sort compare [ s a; s b ]
@@ -2030,8 +2012,8 @@ let test_mark_partial_every_layer () =
     folded
       (book
      ^ ".e = free on --m from .f at 1/2\n\
-        mark (map --da onto --cd) (toward .f) (between .d .e) as --x\n\
-        mark (map --da onto --cd) (toward .f) (at .d) as --y\n")
+        mark (map --da onto --cd) (staying .f) (between .d .e) as --x\n\
+        mark (map --da onto --cd) (staying .f) (at .d) as --y\n")
   in
   let s (pt : Geom.point) = (Num.to_float pt.Geom.x, Num.to_float pt.Geom.y) in
   let marks = Array.to_list (Fold_state.marks fd.Eval.state) in
@@ -2115,10 +2097,10 @@ let test_unfold_up () =
   Alcotest.check flat_folded "one hinge on --q opens" (1, 1) (hinges_of fd "q");
   Alcotest.check pt ".a stays" (0., 0.) (table_of fd "a")
 
-(* toward alone names the layer that stays: the bottom layer, so the three
+(* staying alone names the layer that stays: the bottom layer, so the three
    above it turn, as with (moving .b) *)
-let test_unfold_toward () =
-  let fd = folded (two_folds ^ "unfold (--q) (toward .a)\n") in
+let test_unfold_staying () =
+  let fd = folded (two_folds ^ "unfold (--q) (staying .a)\n") in
   Alcotest.check flat_folded "one hinge on --q opens" (1, 1) (hinges_of fd "q");
   Alcotest.check pt ".b crosses --q" (0.5, 0.) (table_of fd "b")
 
@@ -2153,8 +2135,8 @@ let test_unfold_errors () =
   expect_error "runs across the axis"
     (fun () -> folded "paper square\nmark (map .b onto .a) as --m\nunfold (--m) (moving .b)\n");
   (* .c lies on the layer of .b, which moves *)
-  expect_error "that toward names would turn"
-    (fun () -> folded (two_folds ^ "unfold (--q) (moving .b) (toward .c)\n"));
+  expect_error "that staying names would turn"
+    (fun () -> folded (two_folds ^ "unfold (--q) (moving .b) (staying .c)\n"));
   expect_error "needs to know which layers"
     (fun () -> folded (half ^ "unfold (--d)\n"));
   expect_error "not a construction"
@@ -2230,8 +2212,8 @@ let () =
             test_reverse_two_openings_ambiguous;
           Alcotest.test_case "ax5 kite paper-incidence filter" `Quick
             test_ax5_kite_filter;
-          Alcotest.test_case "ax5 kite toward + moving agree" `Quick
-            test_ax5_kite_toward;
+          Alcotest.test_case "ax5 kite staying + moving agree" `Quick
+            test_ax5_kite_staying;
           Alcotest.test_case "ax5 straddle moving unique" `Quick
             test_ax5_straddle_moving_unique;
           Alcotest.test_case "ax5 straddle moving both flaps" `Quick
@@ -2240,18 +2222,16 @@ let () =
             test_ax5_straddle_no_moving;
           Alcotest.test_case "ax5 no viable candidate" `Quick
             test_ax5_no_viable;
-          Alcotest.test_case "ax5 bind toward point on l2" `Quick
+          Alcotest.test_case "ax5 bind staying point on l2" `Quick
             test_ax5_bind_x_on_l2;
           Alcotest.test_case "ax5 bind endpoint hinge directions" `Quick
             test_ax5_bind_endpoint_directions;
-          Alcotest.test_case "ax5 bind center, toward a corner" `Quick
-            test_ax5_bind_center_toward_corner;
+          Alcotest.test_case "ax5 bind center, staying a corner" `Quick
+            test_ax5_bind_center_staying_corner;
           Alcotest.test_case "a marked crease is named on the table" `Quick
             test_mark_named_line_on_table;
-          Alcotest.test_case "ax5 toward on the moved line" `Quick
-            test_ax5_toward_on_moved_line;
-          Alcotest.test_case "ax5 toward point on l1" `Quick
-            test_ax5_toward_on_l1;
+          Alcotest.test_case "ax5 staying on the moved line" `Quick
+            test_ax5_staying_on_moved_line;
           Alcotest.test_case "ax5 up to without moving" `Quick
             test_ax5_up_to_without_moving;
         ] );
@@ -2457,7 +2437,7 @@ let () =
           Alcotest.test_case "two folds, down: both hinges open" `Quick
             test_unfold_two_folds_down;
           Alcotest.test_case "up is the default" `Quick test_unfold_up;
-          Alcotest.test_case "toward names the layer that stays" `Quick test_unfold_toward;
+          Alcotest.test_case "staying names the layer that stays" `Quick test_unfold_staying;
           Alcotest.test_case "the folded half returns .b" `Quick test_unfold_folded_half;
           Alcotest.test_case "fold beside every layer names unfold" `Quick
             test_fold_beside_every_layer_names_unfold;

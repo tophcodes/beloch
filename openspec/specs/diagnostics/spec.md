@@ -50,26 +50,11 @@ A warning SHALL name only an item the author can drop or rewrite without changin
 - **WHEN** the author rewrites a program as a warning's hint says
 - **THEN** the program means the same and the warning is gone
 
-### Requirement: A redundant moving warns
-A fold that names both `toward` and `moving` SHALL warn on its `moving` item when the selection without `moving` keeps the same candidate and folds over the same side, with a hint to drop the item. A `moving` in a fold without `toward` SHALL NOT warn, even where it names the side the default takes.
-
-#### Scenario: A moving that agrees with toward
-- **WHEN** a fold names `toward` and a `moving` that the selection would take without it
-- **THEN** the program runs, and a warning on the `moving` item hints to drop it
-
-#### Scenario: A moving without toward
-- **WHEN** a fold names `moving` with the side the default would take and no `toward`
-- **THEN** no warning is reported
-
-#### Scenario: A moving that decides between two folds
-- **WHEN** a program folds one diagonal of the square onto the other with `(toward .b)`, which leaves two candidates, and `(moving .c)`, which leaves one of them
-- **THEN** no warning is reported
-
 ### Requirement: A moving that starts a walk does not warn
 Where `up to` names a crease, the walk to it starts at the flap `moving` names. Such a `moving` SHALL NOT warn, since it says more than the side.
 
 #### Scenario: A walk to a crease
-- **WHEN** a fold names `(toward .a)`, `(moving .c)` and `(up to --v)`
+- **WHEN** a fold names `(staying .a)`, `(moving .c)` and `(up to --v)`
 - **THEN** no warning is reported
 
 ### Requirement: A fold in a definition warns once for all applications
@@ -97,3 +82,18 @@ A bfold file SHALL carry `beloch:warnings`, a list in statement order, each entr
 #### Scenario: A plain file
 - **WHEN** `beloch fold --emit plain` runs a program that warns
 - **THEN** its FOLD file has no field `beloch:warnings`, and standard error shows the warning
+
+### Requirement: A moving that staying makes redundant warns
+A fold that names both `staying` and `moving` SHALL warn on its `moving` item when the selection without `moving` keeps the same candidate and folds over the same side, with a hint to drop the item. A `moving` in a fold without `staying` SHALL NOT warn, even where it names the side the default takes.
+
+#### Scenario: A moving that agrees with staying
+- **WHEN** a fold names `staying` and a `moving` that the selection would take without it
+- **THEN** the program runs, and a warning on the `moving` item hints to drop it
+
+#### Scenario: A moving without staying
+- **WHEN** a fold names `moving` with the side the default would take and no `staying`
+- **THEN** no warning is reported
+
+#### Scenario: A moving that decides between two folds
+- **WHEN** a program folds one diagonal of the square onto the other with `(staying .b)`, which leaves two candidates, and `(moving .c)`, which leaves one of them
+- **THEN** no warning is reported

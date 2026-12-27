@@ -64,8 +64,7 @@ type arg =
   | ALetter of mv_constraint * Error.span
 
 (* A construction, the read of sort line a write's axis comes from: the set
-   of alignments that together determine the fold line, with its `heading`
-   (spec selection, "A construction is one of the seven alignment sets").
+   of alignments that together determine the fold line (spec selection, "A construction is one of the seven alignment sets").
    The seven prose spellings desugar to this record at parse time;
    [Axiom.classify] recognizes the alignment set as one of the seven axioms
    where a solver is needed. *)
@@ -86,19 +85,13 @@ and alignment = {
 and construction = {
   c_fold_lines : string list;     (* CREASE_NAME* in the align head *)
   c_alignments : alignment list;  (* source order, one entry per alignment *)
-  c_heading : line_operand option;  (* the direction the crease keeps *)
-  c_heading_span : Error.span option;  (* the `(heading …)` part *)
   c_span : Error.span;
 }
 
-(* What a `toward` item names: the side of each candidate that holds the
-   point, or the side the line lies on (spec selection,
-   "toward names the side that stays"). *)
-type toward = TowardPoint of point_operand | TowardLine of line_operand
-
-(* `(toward .u)`, or `(x toward .u)` naming the object of the construction
-   whose landing the selection measures *)
-type toward_item = { target : toward; subject : align_object option }
+(* What a `staying` item names. For a write along a line, that is the side of
+   the line that holds the point, or the side the line named here lies on
+   (spec selection, "staying names the side that stays"). *)
+type stay = StayPoint of point_operand | StayLine of line_operand
 
 type direction = Valley | Mountain
 
@@ -126,21 +119,21 @@ type place_dir = PlaceOver | PlaceUnder
 (* The items of a write, a binding or a mark that name the side of the
    construction's line that stays and the side that folds over; they select
    among its candidates as they do in a fold (spec selection,
-   "toward names the side that stays on every write"). *)
+   "staying names the side that stays on every write"). *)
 type sides = {
-  s_toward : toward_item option;
+  s_staying : stay option;
   s_moving : flap_arg option;
   s_spans : side_spans;
 }
 
 (* where the side items stand in the source, for the trace *)
-and side_spans = { toward_span : Error.span option; moving_span : Error.span option }
+and side_spans = { staying_span : Error.span option; moving_span : Error.span option }
 
-let no_side_spans = { toward_span = None; moving_span = None }
+let no_side_spans = { staying_span = None; moving_span = None }
 
 type fold_spec = {
   moving : flap_arg option;
-  toward : toward_item option;
+  staying : stay option;
   up_to : flap_arg option;
   direction : direction;
   place : (place_dir * flap_arg) option;
@@ -157,7 +150,7 @@ type fold_spec = {
    the openings that give the hinge that letter. *)
 type reverse_spec = {
   rmoving : flap_arg option;
-  rtoward : toward_item option;
+  rstaying : stay option;
   outside : bool;
   rletters : (line_operand * mv_constraint * Error.span) list;
   rspans : side_spans;
@@ -237,7 +230,7 @@ type raw_item =
   | RiMovingDir of flap_arg * bool * Error.span
       (* (moving <flap> up|down): true for up; the direction of the moving
          set of `unfold` (spec folds,
-         "unfold selects its layers by moving, up to and toward") *)
+         "unfold selects its layers by moving, up to and staying") *)
   | RiUpTo of flap_arg * Error.span
   | RiLetter of mv_constraint * Error.span     (* (mountain) / (valley) *)
   | RiPlace of place_dir * flap_arg * Error.span
@@ -245,12 +238,11 @@ type raw_item =
   | RiOn of flap_arg * Error.span
   | RiExtent of extent * Error.span            (* (between …) / (at …) *)
   | RiOrder of flap_arg * flap_arg * Error.span
-  | RiStaying of point_operand list * Error.span
+  | RiStaying of stay list * Error.span
   | RiEmergent of point_operand * Error.span
       (* (emergent beside .p): the emergent ray of an odd fan lies in a
          wedge of the given rays that holds .p (spec multifold,
          "emergent beside names the wedge of the emergent ray") *)
-  | RiSelection of toward_item * Error.span
   | RiAlignment of line_operand * align_object * Error.span
       (* (--l onto --m) or (--l onto .p): the bare alignment of `squash`, a
          line of the spine onto its target, which the write completes with
@@ -290,7 +282,7 @@ type stmt =
   | Mark of output * markable * extent * direction * flap_arg option * sides
             * Error.span
       (* mark (<construction>|(--l)) [(between .a .b) | (at .p)] [(mountain)]
-         [(on <flap>)] [(toward …)] [(moving …)] [as --n | into --n]; flat
+         [(on <flap>)] [(staying …)] [(moving …)] [as --n | into --n]; flat
          crease. Full extent
          subdivides (emits F); a mid-face extent records (no subdivide). *)
   | Fold of output * markable * fold_spec * Error.span
@@ -300,7 +292,7 @@ type stmt =
       (* reverse (<construction>|(--l)) [(moving …)][(outside)]: inside/outside
          reverse fold of the tip beyond the line *)
   | Unfold of line_operand * fold_spec * Error.span
-      (* unfold (--l) [(moving … [up|down])][(up to …)][(toward …)]: the
+      (* unfold (--l) [(moving … [up|down])][(up to …)][(staying …)]: the
          selected layers turn across the line, opening the folded hinges on
          it between them and the layers that stay (spec folds, "unfold
          turns its layers as one block and opens the hinges on the axis");

@@ -1,0 +1,10 @@
+@author "Claude (Anthropic)"
+
+; A mark along an existing line selects nothing and moves nothing.
+
+paper square
+
+mark (map .a onto .b) as --v
+mark (--v) (staying .b)
+
+; expect error "a mark along an existing line has no candidates to select"

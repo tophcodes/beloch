@@ -28,9 +28,9 @@
     "keywords": {
       "patterns": [
         { "match": "(?<![A-Za-z0-9_])(mark|fold|unfold|reverse|flatten|squash|sink|flip)(?![A-Za-z0-9_])", "name": "keyword.control.write.beloch" },
-        { "match": "(?<![A-Za-z0-9_])(map|perp|through|align|onto|and|heading|free|from|by)(?![A-Za-z0-9_])", "name": "keyword.operator.construction.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(map|perp|through|align|onto|and|free|from|by)(?![A-Za-z0-9_])", "name": "keyword.operator.construction.beloch" },
         { "match": "(?<![A-Za-z0-9_])(mountain|valley)(?![A-Za-z0-9_])", "name": "constant.language.assignment.beloch" },
-        { "match": "(?<![A-Za-z0-9_])(moving|staying|toward|up|down|to|over|under|outside|on|between|at|fan|emergent|beside)(?![A-Za-z0-9_])", "name": "keyword.other.item.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(moving|staying|up|down|to|over|under|outside|on|between|at|fan|emergent|beside)(?![A-Za-z0-9_])", "name": "keyword.other.item.beloch" },
         { "match": "(?<![A-Za-z0-9_])(paper|unit)(?![A-Za-z0-9_])", "name": "keyword.control.paper.beloch" },
         { "match": "(?<![A-Za-z0-9_])(square)(?![A-Za-z0-9_])", "name": "constant.language.shape.beloch" },
         { "match": "(?<![A-Za-z0-9_])(apply|export|as|into|trim)(?![A-Za-z0-9_])", "name": "keyword.control.import.beloch" },

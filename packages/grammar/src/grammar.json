@@ -25,7 +25,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "selection_item"
+            "name": "stayer_item"
           },
           {
             "type": "SYMBOL",
@@ -43,21 +43,25 @@
       }
     },
     "_group": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_operand"
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "("
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_operand"
+          },
+          {
+            "type": "STRING",
+            "value": ")"
+          }
+        ]
+      }
     },
     "definition_head": {
       "type": "PREC",
@@ -523,10 +527,6 @@
         {
           "type": "SYMBOL",
           "name": "stayer_item"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "selection_item"
         }
       ]
     },
@@ -584,10 +584,6 @@
         {
           "type": "SYMBOL",
           "name": "emergent_item"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "selection_item"
         }
       ]
     },
@@ -1061,25 +1057,29 @@
       ]
     },
     "stayer_item": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "STRING",
-          "value": "staying"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_operand"
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "("
+          },
+          {
+            "type": "STRING",
+            "value": "staying"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_operand"
+          },
+          {
+            "type": "STRING",
+            "value": ")"
+          }
+        ]
+      }
     },
     "emergent_item": {
       "type": "SEQ",
@@ -1105,43 +1105,6 @@
           "value": ")"
         }
       ]
-    },
-    "selection_item": {
-      "type": "PREC",
-      "value": 1,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "("
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_operand"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
-            "type": "STRING",
-            "value": "toward"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_operand"
-          },
-          {
-            "type": "STRING",
-            "value": ")"
-          }
-        ]
-      }
     },
     "construction": {
       "type": "PREC",
@@ -1386,19 +1349,6 @@
                 {
                   "type": "STRING",
                   "value": "onto"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_operand"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "heading"
                 },
                 {
                   "type": "SYMBOL",
@@ -1727,14 +1677,6 @@
         {
           "type": "STRING",
           "value": "perp"
-        },
-        {
-          "type": "STRING",
-          "value": "toward"
-        },
-        {
-          "type": "STRING",
-          "value": "heading"
         },
         {
           "type": "STRING",

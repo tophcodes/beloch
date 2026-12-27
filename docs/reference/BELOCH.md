@@ -263,11 +263,11 @@ placement a menu of four entries.
 
 | type | values | slots |
 |---|---|---|
-| line | a construction, or a crease whose segments lie on one table line ([[reference/model#def-line\|def-line]]) | the operands of a construction, `heading`, `toward`, the axis of `mark` |
+| line | a construction, or a crease whose segments lie on one table line ([[reference/model#def-line\|def-line]]) | the operands of a construction, `staying`, the axis of `mark` |
 | crease | a name bound by `as`: the material scored under that name ([[reference/model#def-bundle\|def-bundle]]), or a selection from one | the axis `(--d)` of `fold`, `unfold`, `reverse` and `sink`, the rays of `flatten`, the meet `*`, the filters `&` `\`, `free on` |
 | flap | a point, a line, or `#[…]`, resolved by incidence ([[reference/model#def-selector\|def-selector]]) | `moving`, `up to`, `on`, the target of `over` and `under` |
-| sector | one or more points of the paper; the part of the paper a fan leaves in place whose closure holds them all ([[reference/model#def-flatten\|def-flatten]]) | `staying` |
-| point | a named or selected point | `at`, `between`, `toward`, the `moving` of `sink` |
+| sector | one or more points of the paper; the part of the paper a fan leaves in place whose closure holds them all ([[reference/model#def-flatten\|def-flatten]]) | the `staying` of `flatten` |
+| point | a named or selected point | `at`, `between`, `staying`, the `moving` of `sink` |
 | number | a number, or inside a shape one of its parameters | the side of `square`, `at` and `by` of `free on`, the values that open a shape |
 | placement | top, bottom, over a flap, under a flap ([[reference/model#def-reflection\|def-reflection]]) | `fold`; over or under a flap ([[reference/model#def-sink\|def-sink]]): `sink` |
 | kind | inside, outside ([[reference/model#def-reverse\|def-reverse]]) | `reverse` |
@@ -276,7 +276,7 @@ placement a menu of four entries.
 | intent | mountain, valley; the direction the crease pattern draws, no part of the state | `mark` |
 | letter | mountain, valley as a constraint on a ray, or on a hinge of the spine ([[reference/model#def-letter\|def-letter]]) | `flatten`, `reverse`; a letter parameter of a `def` |
 | order | the face that holds one point over the face that holds another | `flatten` |
-| selection | `toward` a point or a line, the side that stays; `moving` a flap, the side that folds over; `heading` a line, the direction of the crease ([[reference/model#def-selection\|def-selection]]) | `toward` and `moving`: `mark`, `fold` and `reverse`; `toward` a point and `moving` a flap with `up` or `down`, the layers that stay and the layers that turn: `unfold`; `heading`: `align` |
+| selection | `staying` a point or a line, the side that stays; `moving` a flap, the side that folds over ([[reference/model#def-selection\|def-selection]]) | `mark`, `fold` and `reverse`; `staying` a point and `moving` a flap with `up` or `down`, the layers that stay and the layers that turn: `unfold` |
 
 Line and crease are two sorts, and the source tells them apart: a
 construction is a line, and a name with `--` holds a crease or a paper

@@ -6,7 +6,7 @@
 ; .c` has two solutions (the circle around .c through the corner meets the
 ; center line twice); the outward one meets the base only at .c and creases
 ; nothing, so the paper-incidence filter leaves the inward one as the single
-; survivor and no `toward` is needed. The kite vertices carry sqrt(2)
+; survivor and no `staying` is needed. The kite vertices carry sqrt(2)
 ; coordinates, handled exactly. --ac is never creased on this route.
 ;
 ; The seven statements are Ida's steps 2-8; the finished state is her O_8

@@ -30,7 +30,6 @@ let head_of (it : raw_item) : string =
   | RiOrder _ -> "order"
   | RiStaying _ -> "staying"
   | RiEmergent _ -> "emergent"
-  | RiSelection _ -> "toward"
   | RiAlignment _ -> "alignment"
   | RiFan _ -> "fan"
 
@@ -50,7 +49,6 @@ let span_of (it : raw_item) : Error.span =
   | RiStaying (_, sp)
   | RiEmergent (_, sp)
   | RiAlignment (_, _, sp)
-  | RiSelection (_, sp)
   | RiFan (_, _, _, sp) ->
       sp
 
@@ -94,14 +92,18 @@ let direction_of (mv : mv_constraint) : direction =
 
 (* ---- the side items, shared by every statement over a construction ---- *)
 
-(* `(toward …)` and `(moving …)` name the side that stays and the side that
-   folds over (spec selection, "toward and moving name opposite sides"). *)
-let side_item (verb : string) ~(toward : (toward_item * Error.span) option ref)
+(* `(staying …)` and `(moving …)` name the side that stays and the side that
+   folds over (spec selection, "staying and moving name opposite sides"). *)
+let side_item (verb : string) ~(staying : (stay * Error.span) option ref)
     ~(moving : (flap_arg * Error.span) option ref) (it : raw_item) : bool =
   match it with
-  | RiSelection (t, sp) ->
-      slot verb "toward" toward sp (t, sp);
+  | RiStaying ([ t ], sp) ->
+      slot verb "staying" staying sp (t, sp);
       true
+  | RiStaying (_, sp) ->
+      Error.fail ~hint:"name one of them" sp
+        (Printf.sprintf
+           "the staying of %s names one point or one line, on the side that stays" verb)
   | RiMoving (fa, sp) ->
       slot verb "moving" moving sp (fa, sp);
       true
@@ -113,9 +115,9 @@ let side_item (verb : string) ~(toward : (toward_item * Error.span) option ref)
   | _ -> false
 
 (* the side items a verb collected, apart from where they stand *)
-let sides_of toward moving : sides =
-  { s_toward = Option.map fst !toward; s_moving = Option.map fst !moving;
-    s_spans = { toward_span = Option.map snd !toward; moving_span = Option.map snd !moving } }
+let sides_of staying moving : sides =
+  { s_staying = Option.map fst !staying; s_moving = Option.map fst !moving;
+    s_spans = { staying_span = Option.map snd !staying; moving_span = Option.map snd !moving } }
 
 (* ---- the verbs, and the binding of a construction ---- *)
 
@@ -135,11 +137,11 @@ let mark (items : raw_item list) (out : output) (span : Error.span) : stmt =
   and layer = ref None
   and extent = ref None
   and intent = ref None
-  and toward = ref None
+  and staying = ref None
   and moving = ref None in
   List.iter
     (fun it ->
-      if not (axis_item verb axis it || side_item verb ~toward ~moving it) then
+      if not (axis_item verb axis it || side_item verb ~staying ~moving it) then
         match it with
         | RiOn (fa, sp) -> slot verb "on" layer sp fa
         | RiExtent (e, sp) -> slot verb "extent" extent sp e
@@ -152,14 +154,14 @@ let mark (items : raw_item list) (out : output) (span : Error.span) : stmt =
       Option.value !extent ~default:Full,
       Option.value !intent ~default:Valley,
       !layer,
-      sides_of toward moving,
+      sides_of staying moving,
       span )
 
 let fold (items : raw_item list) (out : output) (span : Error.span) : stmt =
   let verb = "fold" in
   let axis = ref None
   and moving = ref None
-  and toward = ref None
+  and staying = ref None
   and up_to = ref None
   (* the placement slot holds one value: `over`/`under` a flap, or the
      bottom that `(mountain)` names *)
@@ -167,7 +169,7 @@ let fold (items : raw_item list) (out : output) (span : Error.span) : stmt =
   and place = ref None in
   List.iter
     (fun it ->
-      if not (axis_item verb axis it || side_item verb ~toward ~moving it) then
+      if not (axis_item verb axis it || side_item verb ~staying ~moving it) then
         match it with
         | RiUpTo (fa, sp) -> slot verb "up to" up_to sp (fa, sp)
         | RiLetter (MvMountain, sp) -> slot verb "placement" bottom sp sp
@@ -183,8 +185,8 @@ let fold (items : raw_item list) (out : output) (span : Error.span) : stmt =
       need_axis verb axis span,
       {
         moving = Option.map fst !moving;
-        toward = Option.map fst !toward;
-        spans = (sides_of toward moving).s_spans;
+        staying = Option.map fst !staying;
+        spans = (sides_of staying moving).s_spans;
         up_to = Option.map fst !up_to;
         direction = (if !bottom = None then Valley else Mountain);
         place = !place;
@@ -193,7 +195,7 @@ let fold (items : raw_item list) (out : output) (span : Error.span) : stmt =
 
 let reverse (items : raw_item list) (out : output) (span : Error.span) : stmt =
   let verb = "reverse" in
-  let axis = ref None and moving = ref None and toward = ref None
+  let axis = ref None and moving = ref None and staying = ref None
   and outside = ref None and letters = ref [] in
   List.iter
     (fun it ->
@@ -201,7 +203,7 @@ let reverse (items : raw_item list) (out : output) (span : Error.span) : stmt =
       | RiLine (lo, (MvMountain | MvValley | MvParam _ as mv), sp) ->
           letters := (lo, mv, sp) :: !letters
       | _ ->
-          if not (axis_item verb axis it || side_item verb ~toward ~moving it) then
+          if not (axis_item verb axis it || side_item verb ~staying ~moving it) then
             match it with
             | RiOutside sp -> slot verb "outside" outside sp ()
             | it -> refuse verb it)
@@ -209,8 +211,8 @@ let reverse (items : raw_item list) (out : output) (span : Error.span) : stmt =
   Reverse
     ( out,
       need_axis verb axis span,
-      (let sd = sides_of toward moving in
-       { rmoving = sd.s_moving; rtoward = sd.s_toward; outside = !outside <> None;
+      (let sd = sides_of staying moving in
+       { rmoving = sd.s_moving; rstaying = sd.s_staying; outside = !outside <> None;
          rletters = List.rev !letters; rspans = sd.s_spans }),
       span )
 
@@ -221,7 +223,7 @@ let reverse (items : raw_item list) (out : output) (span : Error.span) : stmt =
    the stack. *)
 let unfold (items : raw_item list) (out : output) (span : Error.span) : stmt =
   let verb = "unfold" in
-  let axis = ref None and moving = ref None and toward = ref None
+  let axis = ref None and moving = ref None and staying = ref None
   and up_to = ref None and down = ref false in
   List.iter
     (fun it ->
@@ -238,7 +240,7 @@ let unfold (items : raw_item list) (out : output) (span : Error.span) : stmt =
             "unfold takes no (mountain): the direction of its layers goes on \
              moving, as (moving … down)"
       | _ ->
-          if not (axis_item verb axis it || side_item verb ~toward ~moving it) then
+          if not (axis_item verb axis it || side_item verb ~staying ~moving it) then
             match it with
             | RiUpTo (fa, sp) -> slot verb "up to" up_to sp (fa, sp)
             | it -> refuse verb it)
@@ -256,8 +258,8 @@ let unfold (items : raw_item list) (out : output) (span : Error.span) : stmt =
     ( lo,
       {
         moving = Option.map fst !moving;
-        toward = Option.map fst !toward;
-        spans = (sides_of toward moving).s_spans;
+        staying = Option.map fst !staying;
+        spans = (sides_of staying moving).s_spans;
         up_to = Option.map fst !up_to;
         direction = (if !down then Mountain else Valley);
         place = None;
@@ -306,7 +308,16 @@ let flatten (items : raw_item list) (out : output) (span : Error.span) : stmt =
       | RiLine (lo, mv, _) -> rays := { cline = lo; cdir = mv } :: !rays
       | RiFan (at, its, bind, sp) -> fans := fan at its bind sp :: !fans
       | RiOrder (u, l, _) -> overs := (u, l) :: !overs
-      | RiStaying (ps, sp) -> slot verb "staying" staying sp ps
+      | RiStaying (ss, sp) ->
+          slot verb "staying" staying sp
+            (List.map
+               (function
+                 | StayPoint p -> p
+                 | StayLine _ ->
+                     Error.fail ~hint:"list the points: (staying .p .q)" sp
+                       "the staying of flatten takes points on the anchor, which \
+                        name the sector that stays")
+               ss)
       | RiOn (_, sp) ->
           Error.fail
             ~hint:"name the part that stays with (staying .p), or fold the layers \
@@ -315,10 +326,6 @@ let flatten (items : raw_item list) (out : output) (span : Error.span) : stmt =
       | RiPlace (_, _, sp) as it ->
           Error.fail ~hint:"order two layers with (.p over .q)" sp
             (Printf.sprintf "flatten takes no (%s) item" (head_of it))
-      | RiSelection (_, sp) ->
-          Error.fail
-            ~hint:"name the side of the emergent ray with (emergent beside .p), or give letters"
-            sp "flatten takes no (toward) item: an item is a condition"
       | it -> refuse verb it)
     items;
   match (!rays, !fans) with
@@ -386,7 +393,7 @@ let sink (items : raw_item list) (out : output) (span : Error.span) : stmt =
       Sink
         ( out, axis,
           { point; places = List.rev !places;
-            sspans = { toward_span = None; moving_span = Some sp } },
+            sspans = { staying_span = None; moving_span = Some sp } },
           span )
 
 let flip (items : raw_item list) (out : output) (span : Error.span) : stmt =

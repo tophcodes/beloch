@@ -12,7 +12,7 @@ paper square
 fold (map --ab onto --cd) (moving .a) as --m
 
 .f = --m * --bc
-mark (map --da onto --cd) (toward .f) (on #[.a]) as --dg
+mark (map --da onto --cd) (staying .f) (on #[.a]) as --dg
 
 .o = free on --dg from .a at 1/4
 mark (perp --dg through .o) (on #[.a]) as --pp

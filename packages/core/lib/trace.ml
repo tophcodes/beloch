@@ -1,16 +1,15 @@
 type removal =
   | By_paper
-  | By_toward
+  | By_staying
   | By_moving
-  | By_heading
   | By_moved
   | By_letter
   | By_bodies
   | By_crossing
 
 type segment = Geom.point * Geom.point
-type stage = Paper | Heading | Side | Moved | Landing
-type side_from = From_toward | From_moving | Alone | First
+type stage = Paper | Side | Moved
+type side_from = From_staying | From_moving | Alone | First
 type meets = Moves of int | Already | Misses
 type motion = { source : (Geom.point * Geom.point) list; image : (Geom.point * Geom.point) list }
 type attempt = { fold_side : int; meets : meets list; motions : motion option list }
@@ -21,14 +20,9 @@ type candidate = {
   removed_at : stage option;
   selected : bool;
   landing : Geom.point option;
-  angle : float option;
   side : int option;
   side_from : side_from option;
   attempts : attempt list;
-  subject_folds : bool option;
-  landed : segment list option;
-  distance : float option;
-  nearest : (Geom.point * Geom.point) option;
   suggestion : string option;
 }
 
@@ -77,15 +71,12 @@ and alignment = { objects : obj * obj; span : Error.span option }
 
 and construction = {
   axiom : string;
-  toward : Geom.point option;
-  toward_segments : segment list;
-  toward_name : string option;
-  subject : string option;
+  staying : Geom.point option;
+  staying_segments : segment list;
+  staying_name : string option;
   moving_name : string option;
   moving_point : Geom.point option;
   operands : obj list;
-  heading_line : Geom.line option;
-  heading_name : string option;
   alignments : alignment list;
   spans : spans;
   candidates : candidate list;
@@ -95,15 +86,14 @@ and construction = {
 
 and spans = {
   alignment_spans : Error.span list;
-  heading : Error.span option;
-  toward_span : Error.span option;
+  staying_span : Error.span option;
   moving_span : Error.span option;
 }
 
 let construction ~axiom ~conics =
-  { axiom; toward = None; toward_segments = []; toward_name = None; subject = None;
-    moving_name = None; moving_point = None; operands = []; heading_line = None; heading_name = None; alignments = [];
-    spans = { alignment_spans = []; heading = None; toward_span = None;
+  { axiom; staying = None; staying_segments = []; staying_name = None;
+    moving_name = None; moving_point = None; operands = []; alignments = [];
+    spans = { alignment_spans = []; staying_span = None;
               moving_span = None };
     candidates = []; conics; circle = None }
 
@@ -138,23 +128,21 @@ let removal_json = function
       `String
         (match r with
         | By_paper -> "paper"
-        | By_toward -> "toward"
+        | By_staying -> "staying"
         | By_moving -> "moving"
-        | By_heading -> "heading"
-        | By_moved -> "moved"
+              | By_moved -> "moved"
         | By_letter -> "letter"
         | By_bodies -> "bodies"
         | By_crossing -> "crossing")
 
 let stage_name = function
   | Paper -> "paper"
-  | Heading -> "heading"
   | Side -> "side"
   | Moved -> "moved"
-  | Landing -> "landing"
+
 
 let side_from_name = function
-  | From_toward -> "toward"
+  | From_staying -> "staying"
   | From_moving -> "moving"
   | Alone -> "alone"
   | First -> "first"
@@ -216,7 +204,6 @@ let to_json ~frame (e : entry) : Yojson.Safe.t =
              ("removed_by", removal_json k.removed_by);
              ("removed_at", opt (fun st -> str (stage_name st)) k.removed_at);
              ("selected", `Bool k.selected);
-             ("angle", opt (fun a -> `Float a) k.angle);
              ("side", opt (fun s -> `Int s) k.side);
              ("side_from", opt (fun f -> str (side_from_name f)) k.side_from);
              ( "attempts",
@@ -228,10 +215,6 @@ let to_json ~frame (e : entry) : Yojson.Safe.t =
                           ("alignments", `List (List.map meets a.meets));
                           ("motions", `List (List.map (opt motion) a.motions)) ])
                     k.attempts) );
-             ("subject_folds", opt (fun b -> `Bool b) k.subject_folds);
-             ("landed", opt segments k.landed);
-             ("distance", opt (fun d -> `Float d) k.distance);
-             ("nearest", opt (fun (u, v) -> `List [ point u; point v ]) k.nearest);
              ("suggestion", opt str k.suggestion);
            ]
           @ match k.landing with Some p -> [ ("landing", point p) ] | None -> [])
@@ -240,15 +223,12 @@ let to_json ~frame (e : entry) : Yojson.Safe.t =
         (head
         @ [
             ("axiom", str c.axiom);
-            ("toward", opt point c.toward);
-            ("toward_segments", segments c.toward_segments);
-            ("toward_name", opt str c.toward_name);
-            ("subject", opt str c.subject);
+            ("staying", opt point c.staying);
+            ("staying_segments", segments c.staying_segments);
+            ("staying_name", opt str c.staying_name);
             ("moving_name", opt str c.moving_name);
             ("moving_point", opt point c.moving_point);
             ("operands", `List (List.map obj c.operands));
-            ("heading_line", opt line c.heading_line);
-            ("heading_name", opt str c.heading_name);
             ( "alignments",
               `List
                 (List.map
@@ -259,8 +239,7 @@ let to_json ~frame (e : entry) : Yojson.Safe.t =
             ( "spans",
               `Assoc
                 [ ("alignments", `List (List.map span c.spans.alignment_spans));
-                  ("heading", opt span c.spans.heading);
-                  ("toward", opt span c.spans.toward_span);
+                  ("staying", opt span c.spans.staying_span);
                   ("moving", opt span c.spans.moving_span) ] );
             ("candidates", `List (List.map candidate c.candidates));
             ( "circle",
