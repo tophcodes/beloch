@@ -999,15 +999,21 @@ let inherit_order (g : t) ~(prov : State.provenance option)
   | Error v -> fail_of_violation prov v
   | Ok geo -> (
       (* a child lies inside its parent on the table, so two children of one
-         face, or of two faces that lie apart, lie apart too: [build] reads
-         them without the exact overlap test *)
+         face, or of two faces that lie apart, lie apart too, and a face that
+         was not cut is its parent, so two such faces overlap as their
+         parents do: [build] reads these pairs without the exact overlap
+         test *)
       (match geo.g_placed with
        | Ok p ->
            let n = Array.length faces' in
+           let children = Array.make (Array.length g.faces) 0 in
+           Array.iter (fun f -> children.(f) <- children.(f) + 1) parent;
+           let whole i = children.(parent.(i)) = 1 in
            for i = 0 to n - 1 do
              for j = i + 1 to n - 1 do
                if parent.(i) = parent.(j) || side g parent.(i) parent.(j) = 0
                then p.p_overlap.(i).(j) <- Some false
+               else if whole i && whole j then p.p_overlap.(i).(j) <- Some true
              done
            done
        | Error _ -> ());
