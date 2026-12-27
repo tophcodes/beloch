@@ -104,7 +104,7 @@ fold_item    := axis
               | "mountain"
               | ( "over" | "under" ) flap_operand
 unfold_item  := line_operand
-              | [ toward_subject ] "toward" ( point_operand | line_operand )
+              | "staying" point_operand
               | "moving" flap_operand [ "up" | "down" ]
               | "up" "to" flap_operand
 reverse_item := axis
@@ -129,7 +129,7 @@ squash_item  := line_operand "onto" ( point_operand | line_operand )
 sink_item    := axis
               | "moving" point_operand
               | ( "over" | "under" ) flap_operand
-side_item    := [ toward_subject ] "toward" ( point_operand | line_operand )
+side_item    := "staying" ( point_operand | line_operand )
               | "moving" flap_operand
 axis         := construction_body | line_operand
 ```
@@ -139,10 +139,8 @@ axis         := construction_body | line_operand
 [[reference/beloch-constructions]].
 
 ```grammar
-construction_body := "align" CREASE_NAME* align_part+
+construction_body := "align" CREASE_NAME* alignment+
                    | prose_axiom
-align_part        := alignment
-                   | "(" "heading" line_operand ")"
 alignment         := "(" [ CREASE_NAME ] object "onto" [ CREASE_NAME ] object ")"
                    | "(" [ CREASE_NAME ] "through" point_operand ")"
                    | "(" [ CREASE_NAME ] "perp" line_operand ")"
@@ -158,10 +156,6 @@ prose_axiom       := "through" point_operand point_operand
 line_binding      := CREASE_NAME "=" "(" construction_body ")" side_item*
 ```
 
-```grammar
-toward_subject := point_operand | line_operand
-```
-
 ## Annotations
 
 [[reference/beloch-annotations]].
@@ -173,3 +167,13 @@ arg        := value | WORD
 value      := flap_operand | TEXT | RATIONAL
 ```
 
+## Refused words
+
+No other rule takes these words, and a name without a sigil cannot be one of
+them. The parser reads each where an item or an alignment could stand and
+fails with a hint that names `staying` and `moving`
+([[reference/beloch-constructions#selection]]).
+
+```grammar
+refused_word := "toward" | "heading"
+```

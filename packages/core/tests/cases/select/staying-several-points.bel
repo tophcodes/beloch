@@ -1,0 +1,9 @@
+@author "Claude (Anthropic)"
+
+; A fold has one line and two sides, and its staying names one point or line.
+
+paper square
+
+fold (map .a onto .b) (staying .b .c)
+
+; expect error "the staying of fold names one point or one line"

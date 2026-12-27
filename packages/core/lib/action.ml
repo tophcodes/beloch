@@ -77,7 +77,7 @@ let run_fold (ctx : Ctx.ctx) ~(span : Error.span) ~(axis : Geom.line)
          flap instead of at the outside of the stack. The direction follows
          from the placement, so [valley] is unused here. *)
       if anchor_arg = None && side_override = None then
-        Error.fail span "a placed fold needs `moving .p` or `toward .p` to name the side";
+        Error.fail span "a placed fold needs `moving .p` or `staying .q` to name the side";
       let move_side, block, placement =
         Resolve.placed_fold_plan ctx axis ~anchor:anchor_arg ~depth ?side:side_override
           ~place span
@@ -209,10 +209,10 @@ let eval_mark (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     | `Fresh (cid, bind_out, axis, prov, _side_override, _implied) ->
         (cid, bind_out, axis, prov)
     | `Existing lo ->
-        if sides.Ast.s_toward <> None || sides.Ast.s_moving <> None then
+        if sides.Ast.s_staying <> None || sides.Ast.s_moving <> None then
           Error.fail ~hint:"drop them" span
             "a mark along an existing line has no candidates to select and moves \
-             nothing, so it takes no toward or moving";
+             nothing, so it takes no staying or moving";
         let axis = Resolve.resolve_line ctx lo in
         let cid, check_axis, bind_out =
           crease_id_for ctx out ~fresh:Fold_state.fresh_crease_id
@@ -422,14 +422,14 @@ let eval_mark (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
       dispatch_partial ~flap ~extent_geom ~paper_axis
 
 (* Whether a fold with both side items folds the same way without its
-   `moving` (spec diagnostics, "A redundant moving warns"), judged on the
+   `moving` (spec diagnostics, "A moving that staying makes redundant warns"), judged on the
    state the fold reads: the span of the item, with the warning when it can
    go. A walk to a crease that `up to` names starts at `moving`, so there it
    says more than the side. *)
 let judge_moving (ctx : Ctx.ctx) (span : Error.span) (m : Ast.markable)
     (fs : Ast.fold_spec) (sides : Ast.sides) ~(axis : Geom.line)
     ~(side_override : int option) : (Error.span * Ctx.warning option) option =
-  match (fs.Ast.toward, fs.Ast.moving, fs.Ast.spans.Ast.moving_span) with
+  match (fs.Ast.staying, fs.Ast.moving, fs.Ast.spans.Ast.moving_span) with
   | Some _, Some fa, Some item ->
       let references = ctx.references_rev in
       let walks =
@@ -463,7 +463,7 @@ let judge_moving (ctx : Ctx.ctx) (span : Error.span) (m : Ast.markable)
               { Ctx.w_span = item;
                 w_message =
                   Printf.sprintf
-                    "moving %s changes nothing: toward already names the side \
+                    "moving %s changes nothing: staying already names the side \
                      that stays"
                     name;
                 w_hint = Some (Printf.sprintf "drop (moving %s)" name);
@@ -473,7 +473,7 @@ let judge_moving (ctx : Ctx.ctx) (span : Error.span) (m : Ast.markable)
 
 let eval_fold (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     (fs : Ast.fold_spec) (span : Error.span) : unit =
-  let sides = { Ast.s_toward = fs.Ast.toward; s_moving = fs.Ast.moving; s_spans = fs.Ast.spans } in
+  let sides = { Ast.s_staying = fs.Ast.staying; s_moving = fs.Ast.moving; s_spans = fs.Ast.spans } in
   (* a name bound by `=` folds as its expression does, and the messages and
      the record of the fold keep the operand as the program writes it *)
   let written, m =
@@ -673,7 +673,7 @@ let tip_axis (ctx : Ctx.ctx) ~(verb : string) (out : Ast.output) (m : Ast.markab
 
 let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     (rs : Ast.reverse_spec) (span : Error.span) : unit =
-  let sides = { Ast.s_toward = rs.Ast.rtoward; s_moving = rs.Ast.rmoving; s_spans = rs.Ast.rspans } in
+  let sides = { Ast.s_staying = rs.Ast.rstaying; s_moving = rs.Ast.rmoving; s_spans = rs.Ast.rspans } in
   let cid, bind_out, axis, prov, side, implied =
     tip_axis ctx ~verb:"reverse" out m sides span
   in
@@ -686,7 +686,7 @@ let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
     | None, None -> None
   in
   if anchor = None && side = None then
-    Error.fail span "this reverse needs `moving .p` or `toward .p` to name the tip";
+    Error.fail span "this reverse needs `moving .p` or `staying .q` to name the tip";
   (* the letter items: each names hinges by their crease segments *)
   let letters =
     List.map
@@ -776,7 +776,7 @@ let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
    `def-fold` gives for a depth: the flap `up to` names, else the flap
    `moving` names, every layer outward of it (above, or below for
    `(moving … down)`) and every layer joined to those by a hinge off the axis. With
-   `toward` alone, the same closure run inward from the flap `toward` names
+   `staying` alone, the same closure run inward from the flap `staying` names
    is what stays, and every other layer on its side moves. *)
 let eval_unfold (ctx : Ctx.ctx) (lo : Ast.line_operand) (fs : Ast.fold_spec)
     (span : Error.span) : unit =
@@ -789,12 +789,12 @@ let eval_unfold (ctx : Ctx.ctx) (lo : Ast.line_operand) (fs : Ast.fold_spec)
   let n = Array.length (Fold_state.faces st) in
   let valley = fs.Ast.direction = Ast.Valley in
   let stayer =
-    match fs.Ast.toward with
+    match fs.Ast.staying with
     | None -> None
-    | Some { Ast.target = Ast.TowardPoint p; subject = None } -> Some p
+    | Some (Ast.StayPoint p) -> Some p
     | Some _ ->
-        Error.fail ~hint:"write (toward .p)" span
-          "the toward of unfold names a point of a layer that stays"
+        Error.fail ~hint:"write (staying .p)" span
+          "the staying of unfold names a point of a layer that stays"
   in
   let depth = match fs.Ast.up_to with Some d -> Some d | None -> fs.Ast.moving in
   let move_side =
@@ -802,10 +802,10 @@ let eval_unfold (ctx : Ctx.ctx) (lo : Ast.line_operand) (fs : Ast.fold_spec)
     | Some fa, _, _ | None, Some fa, _ -> Resolve.default_move_side ctx axis fa span
     | None, None, Some p ->
         let s = Geom.side_of_line axis (Resolve.table_of ctx p) in
-        if s = 0 then Error.fail span "the toward point lies on the axis" else s
+        if s = 0 then Error.fail span "the staying point lies on the axis" else s
     | None, None, None ->
         Error.fail
-          ~hint:"name a layer that turns with (moving .p), or one that stays with (toward .p)"
+          ~hint:"name a layer that turns with (moving .p), or one that stays with (staying .q)"
           span "unfold needs to know which layers turn over the line"
   in
   let cand f =
@@ -847,7 +847,7 @@ let eval_unfold (ctx : Ctx.ctx) (lo : Ast.line_operand) (fs : Ast.fold_spec)
           (Resolve.resolve_flap_cluster ctx (Ast.FlapPoint p) span)
       then
         Error.fail span
-          (Printf.sprintf "the layer of %s that toward names would turn with the moving layers"
+          (Printf.sprintf "the layer of %s that staying names would turn with the moving layers"
              (Resolve.pstr p))
   | _ -> ());
   let hs = Fold_state.hinges st in
@@ -883,7 +883,7 @@ let eval_unfold (ctx : Ctx.ctx) (lo : Ast.line_operand) (fs : Ast.fold_spec)
   | Error t -> tear_error span t);
   if not (List.exists (fun hi -> between hi && on_axis hi) hinge_ids) then
     Error.fail
-      ~hint:"name fewer layers with moving or up to, or a layer that stays with toward"
+      ~hint:"name fewer layers with moving or up to, or a layer that stays with staying"
       span
       "no hinge on the axis lies between a layer that moves and one that \
        stays, so unfold would open none";

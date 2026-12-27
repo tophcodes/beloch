@@ -692,8 +692,7 @@ let cut_filtered (ctx : Ctx.ctx) (c : Ast.construction) : unit =
       | Ast.AlOnto (x, y) -> obj x; obj y
       | Ast.AlThrough p -> point p
       | Ast.AlPerp l -> line ~filtered:false l)
-    c.Ast.c_alignments;
-  Option.iter (line ~filtered:false) c.Ast.c_heading
+    c.Ast.c_alignments
 
 let table_of (ctx : Ctx.ctx) (po : Ast.point_operand) : Geom.point =
   Fold_state.table_position !(ctx.state) (resolve_point ctx po)

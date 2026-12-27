@@ -529,8 +529,8 @@ let swivel_src over =
    mark (through .b .d) as --bd\n\
    mark (map --ab onto --cd) as --h\n\
    mark (map --da onto --bc) as --v\n\
-   mark (align (--h onto --ac) (heading --h)) as --s\n\
-   mark (align (--h onto --bd) (heading --h)) as --t\n\
+   mark (map --h onto --ac) (staying --ab) as --s\n\
+   mark (map --h onto --bd) (staying --ab) as --t\n\
    .q = free on --ab from .a at 1/4\n\
    .z = free on --cd from .c at 1/4\n\
    .f = free on --da from .a at 1/4\n\
@@ -580,8 +580,8 @@ let swivel_base_src items =
    mark (through .b .d) as --bd\n\
    mark (map --ab onto --cd) as --h\n\
    mark (map --da onto --bc) as --v\n\
-   mark (align (--h onto --ac) (heading --h)) as --s\n\
-   mark (align (--h onto --bd) (heading --h)) as --t\n\
+   mark (map --h onto --ac) (staying --ab) as --s\n\
+   mark (map --h onto --bd) (staying --ab) as --t\n\
    .q = free on --ab from .a at 1/4\n\
    .r = free on --ab from .b at 1/4\n\
    .z = free on --cd from .c at 1/4\n\

@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A line folded onto a line it crosses, along one of the two diagonals. .b
+; lies on the one through .b and .d and names no side of it, so staying .b
+; keeps the other: the side of .d folds over and .d lands on .b.
+
+paper square
+
+mark (map .a onto .b) as --v
+mark (map .a onto .d) as --h
+
+fold (map --v onto --h) (staying .b)
+
+; assert steps = 1
+; assert .d = (1, 0)

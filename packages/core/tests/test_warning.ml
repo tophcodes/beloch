@@ -29,7 +29,7 @@ let frames json =
            [ "vertices_coords"; "edges_vertices"; "edges_assignment"; "faces_vertices";
              "faceOrders" ])
 
-let halved = "paper square\nfold (map .a onto .b) (toward .b)%s\n"
+let halved = "paper square\nfold (map .a onto .b) (staying .b)%s\n"
 let filled fmt s = Str.global_replace (Str.regexp_string "%s") s fmt
 
 (* A program with a redundant item, and the same program without it. *)
@@ -47,13 +47,13 @@ let diagonals =
 
 let test_entry () =
   let json, _ =
-    fold "paper square\nmark (through .b .d)\nfold (map .a onto .b) (toward .b) (moving .a)\n"
+    fold "paper square\nmark (through .b .d)\nfold (map .a onto .b) (staying .b) (moving .a)\n"
   in
   match json |> member "beloch:warnings" |> to_list with
   | [ w ] ->
       Alcotest.(check (list string)) "the fields of beloch:error"
         [ "message"; "hint"; "span"; "statement" ] (keys w);
-      Alcotest.(check string) "over the item" "t.bel:3:36-45" (w |> member "span" |> to_string);
+      Alcotest.(check string) "over the item" "t.bel:3:37-46" (w |> member "span" |> to_string);
       Alcotest.(check int) "the second statement" 1 (w |> member "statement" |> to_int)
   | l -> Alcotest.failf "%d warnings" (List.length l)
 
@@ -69,7 +69,7 @@ let test_parts () =
    between two folds, or an edge onto the opposite one. *)
 let turn =
   diagonals
-  ^ "def turn(--k --l .s .m) {\n  fold (map --k onto --l) (toward .s) (moving .m)\n}\n"
+  ^ "def turn(--k --l .s .m) {\n  fold (map --k onto --l) (staying .s) (moving .m)\n}\n"
 
 let test_def () =
   Alcotest.(check int) "redundant in the one application" 1
@@ -77,7 +77,7 @@ let test_def () =
   Alcotest.(check int) "needed in the first of two" 0
     (List.length (hints (turn ^ "apply turn(--ac --bd .b .c)\napply turn(--da --bc .b .a)\n")));
   let twice =
-    "paper square\ndef half(.p .q) {\n  fold (map .p onto .q) (toward .q) (moving .p)\n}\n"
+    "paper square\ndef half(.p .q) {\n  fold (map .p onto .q) (staying .q) (moving .p)\n}\n"
     ^ "apply half(.a .b)\napply half(.c .b)\n"
   in
   match snd (fold twice) with
@@ -123,7 +123,7 @@ let test_cli_runs () =
     (Yojson.Safe.from_string out |> member "file_frames" <> `Null)
 
 let failing =
-  "paper square\nfold (map .a onto .b) (toward .b) (moving .a)\nmark (through .b .d) as --x\n\
+  "paper square\nfold (map .a onto .b) (staying .b) (moving .a)\nmark (through .b .d) as --x\n\
    fold (--nope)\n"
 
 let test_cli_traced () =
@@ -140,21 +140,21 @@ let () =
     [
       ( "redundant moving",
         [
-          warns "beside toward" halved "moving .a";
+          warns "beside staying" halved "moving .a";
           warns "along an existing line"
-            (diagonals ^ "fold (--ac) (toward .b)%s\n") "moving .d";
+            (diagonals ^ "fold (--ac) (staying .b)%s\n") "moving .d";
           warns "in a placed fold"
             "paper square\n\
              fold (map .b onto .a) as --d\n\
              mark (map .a onto .d) as --h\n\
-             fold (--h) (toward .a)%s (under #[.a])\n"
+             fold (--h) (staying .a)%s (under #[.a])\n"
             "moving .d";
-          silent "without toward" "paper square\nfold (map .a onto .b) (moving .a)\n";
-          silent "where toward alone leaves two folds"
-            (diagonals ^ "fold (map --ac onto --bd) (toward .b) (moving .c)\n");
+          silent "without staying" "paper square\nfold (map .a onto .b) (moving .a)\n";
+          silent "where staying alone leaves two folds"
+            (diagonals ^ "fold (map --ac onto --bd) (staying .b) (moving .c)\n");
           silent "where up to walks from it to a crease"
             "paper square\nfold (map .b onto .a) as --v\n.m = free on --bc from .b at 1/2\n\
-             fold (perp --da through .m) (toward .a) (moving .c) (up to --v)\n";
+             fold (perp --da through .m) (staying .a) (moving .c) (up to --v)\n";
           case "in a definition" test_def;
         ] );
       ("field", [ case "an entry" test_entry; case "the parts of the file" test_parts ]);

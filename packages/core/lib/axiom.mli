@@ -20,8 +20,7 @@ type classified =
 val classify : Ast.construction -> classified
 (** Recognize the alignment set as one of the seven, by the multiset of its
     alignment kinds. Fails naming the alignments when the set matches none of
-    them, when the head names fold lines, and when a construction that
-    determines one line names an `heading`. Order-insensitive across kinds;
+    them and when the head names fold lines. Order-insensitive across kinds;
     where a kind repeats, source order fixes the operand roles. *)
 
 val tag : classified -> string
@@ -45,7 +44,7 @@ val axis_of :
 type chosen = {
   line : Geom.line;
   fold_side : int option;
-      (** the sign of the side that folds over, when `toward` or a moved
+      (** the sign of the side that folds over, when `staying` or a moved
           line fixes it; [None] leaves the side to the anchor *)
   sources : string list;  (** [provenance] *)
 }
@@ -53,15 +52,14 @@ type chosen = {
 val select :
   ?trace:bool -> Ctx.ctx -> Error.span -> pending -> fold:bool -> Ast.sides -> chosen
 (** Keep one candidate (docs/reference/MODEL.md, def-selection): those that cross the
-    paper, those nearest in direction to the `heading`, those whose fold
-    carries out every alignment with the side that stays named by `toward`
-    or the side that folds over named by `moving`, and among several the
-    one that lands the objects of its alignments nearest the `toward`. Fails naming the
-    stage that left none or several, and where `toward` and `moving` name
-    the same side. [fold] asks for a side the fold can take, which a moved
+    paper, and whose fold carries out every alignment with the side that
+    stays named by `staying` or the side that folds over named by `moving`.
+    Fails naming the stage that left none, where several remain, with the
+    side items that would keep each alone, and where `staying` and `moving`
+    name the same side. [fold] asks for a side the fold can take, which a moved
     line lying across the fold line does not give. Records the candidates in
     the trace unless [trace] is [false]. *)
 
 val fold_side_of_line : Ctx.ctx -> Error.span -> Geom.line -> Ast.sides -> int option
 (** The side that folds over along an axis that is no construction: the one
-    opposite the `toward`, checked against `moving` when both are given. *)
+    opposite the `staying`, checked against `moving` when both are given. *)

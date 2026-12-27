@@ -1,6 +1,6 @@
 @author "Claude (Anthropic)"
 
-; reverse with toward and no moving: the tip on the side opposite .d is
+; reverse with staying and no moving: the tip on the side opposite .d is
 ; reversed, as (moving .b) would name it.
 
 paper square
@@ -9,6 +9,6 @@ fold (map .a onto .c) as --bd
 
 mark (map .b onto .c) as --h
 
-reverse (--h) (toward .d)
+reverse (--h) (staying .d)
 
 ; assert .b = .c

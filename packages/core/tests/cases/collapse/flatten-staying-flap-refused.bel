@@ -23,4 +23,4 @@ flatten (--d1 & .b)
         (--v \ --ab mountain)
         (staying #[.s0 .s1 .m])
 
-; expect error "staying takes points on the anchor"
+; expect error "staying takes points or a line, not a flap"

@@ -7,9 +7,9 @@ let fold_traced src =
   let json, failure = Beloch.fold_traced ~filename:"t.bel" src in
   (json, Option.is_some failure)
 
-let triangle toward =
+let triangle items =
   "paper square\nmark (map .a onto .b) as --ef\nfold (map .d onto --ef through .a)"
-  ^ toward ^ " as --s\n"
+  ^ items ^ " as --s\n"
 
 (* .d onto --ef through .q, where both landings of .d lie on --ef on the
    paper, mirrored in the line y = 2/5 that holds .q and .t *)
@@ -34,8 +34,8 @@ let test_ambiguous_keeps_both () =
   Alcotest.(check int) "two candidates" 2 (List.length cs);
   Alcotest.(check int) "none removed" 2 (count (fun c -> removed c = None) cs);
   Alcotest.(check int) "none selected" 0 (count selected cs);
-  Alcotest.(check (list (option string))) "a toward that keeps each alone"
-    [ Some "(toward .a)"; Some "(toward .c)" ]
+  Alcotest.(check (list (option string))) "a staying that keeps each alone"
+    [ Some "(staying --cd)"; Some "(staying --bc)" ]
     (List.map (fun c -> c |> member "suggestion" |> to_string_option) cs);
   let err = json |> member "beloch:error" in
   Alcotest.(check bool) "error names the ambiguity" true
@@ -46,19 +46,19 @@ let test_ambiguous_keeps_both () =
   Alcotest.(check int) "the failing statement has its log entry" 4 (List.length stmts);
   Alcotest.(check int) "the error names that entry" 3 (e |> member "statement" |> to_int)
 
-let test_toward_selects () =
-  let json, failed = fold_traced (triangle " (toward .c)") in
+let test_staying_selects () =
+  let json, failed = fold_traced (triangle " (staying .c)") in
   Alcotest.(check bool) "the program succeeds" false failed;
   let cs = candidates (List.nth (entries json) 1) in
   Alcotest.(check int) "one selected" 1 (count selected cs);
-  Alcotest.(check int) "one removed by toward" 1
-    (count (fun c -> removed c = Some "toward") cs);
+  Alcotest.(check int) "one removed by staying" 1
+    (count (fun c -> removed c = Some "staying") cs);
   Alcotest.(check bool) "no error field" true (json |> member "beloch:error" = `Null);
   Alcotest.(check int) "the candidates are read on the state before the fold" 0
     (List.nth (entries json) 1 |> member "frame_index" |> to_int)
 
 let test_conic () =
-  let json, _ = fold_traced (triangle " (toward .c)") in
+  let json, _ = fold_traced (triangle " (staying .c)") in
   let conics = List.nth (entries json) 1 |> member "conics" |> to_list in
   Alcotest.(check int) "one parabola" 1 (List.length conics);
   let c = List.hd conics in
@@ -122,7 +122,7 @@ let test_axiom5_bind () =
       "paper square\nmark (map --ab onto --cd) as --h\n.m = --h * --da\n\
        mark (through .m .c) as --mc\nmark (map --h onto --mc) as --k\n"
   in
-  Alcotest.(check bool) "ambiguous without toward" true failed;
+  Alcotest.(check bool) "ambiguous without side items" true failed;
   let e = List.nth (entries json) 2 in
   Alcotest.(check string) "axiom" "axiom5" (e |> member "axiom" |> to_string);
   Alcotest.(check int) "both bisectors kept open" 2
@@ -138,22 +138,19 @@ let spanned src sp =
 let stage c = c |> member "removed_at" |> to_string_option
 
 let test_spans () =
-  let src = triangle " (.d toward .c) (moving .d)" in
+  let src = triangle " (staying .c) (moving .d)" in
   let json, _ = fold_traced src in
   let e = List.nth (entries json) 1 in
   let spans = e |> member "spans" in
   Alcotest.(check (list string)) "each alignment whole"
     [ ".d onto --ef"; "through .a" ]
     (spans |> member "alignments" |> to_list |> List.map (fun j -> spanned src (to_string j)));
-  Alcotest.(check string) "the toward item" ".d toward .c"
-    (spanned src (spans |> member "toward" |> to_string));
+  Alcotest.(check string) "the staying item" "staying .c"
+    (spanned src (spans |> member "staying" |> to_string));
   Alcotest.(check string) "the moving item" "moving .d"
     (spanned src (spans |> member "moving" |> to_string));
-  Alcotest.(check bool) "no heading" true (spans |> member "heading" = `Null);
-  Alcotest.(check (option string)) "the subject" (Some ".d")
-    (e |> member "subject" |> to_string_option);
-  Alcotest.(check (option string)) "the toward" (Some ".c")
-    (e |> member "toward_name" |> to_string_option);
+  Alcotest.(check (option string)) "the staying" (Some ".c")
+    (e |> member "staying_name" |> to_string_option);
   Alcotest.(check (list string)) "the operands, the through point included"
     [ ".d"; "--ef"; ".a" ]
     (e |> member "operands" |> to_list |> List.map (fun o -> o |> member "name" |> to_string));
@@ -167,30 +164,12 @@ let test_spans () =
         (spanned src (a |> member "span" |> to_string))
   | l -> Alcotest.failf "expected one onto alignment, got %d" (List.length l)
 
-let test_heading_angle () =
-  let src =
-    "paper square\nmark (map .a onto .b) as --ef\n\
-     fold (align (.d onto --ef) (through .a) (heading --ab)) as --s\n"
-  in
-  let json, _ = fold_traced src in
-  let e = List.nth (entries json) 1 in
-  Alcotest.(check string) "the heading item" "heading --ab"
-    (spanned src (e |> member "spans" |> member "heading" |> to_string));
-  let cs = candidates e in
-  let angle c = c |> member "angle" |> to_number in
-  (* .d lands at (1/2, ±√3/2), so the creases run at 15 and 75 degrees to --ab *)
-  Alcotest.(check (list (float 1e-9))) "each angle" [ 15.; 75. ]
-    (List.sort compare (List.map angle cs));
-  let steep = List.find (fun c -> angle c > 45.) cs in
-  Alcotest.(check (option string)) "the steeper one removed by heading" (Some "heading")
-    (stage steep)
-
-let test_side_from_toward () =
-  let json, _ = fold_traced (triangle " (toward .c)") in
+let test_side_from_staying () =
+  let json, _ = fold_traced (triangle " (staying .c)") in
   let cs = candidates (List.nth (entries json) 1) in
   List.iter
     (fun c ->
-      Alcotest.(check (option string)) "from toward" (Some "toward")
+      Alcotest.(check (option string)) "from staying" (Some "staying")
         (c |> member "side_from" |> to_string_option);
       let a = List.hd (c |> member "attempts" |> to_list) in
       Alcotest.(check int) "tried the side it folds" (c |> member "side" |> to_int)
@@ -203,43 +182,6 @@ let test_side_from_toward () =
   Alcotest.(check bool) "with the alignment missed" true
     ((List.hd (lost |> member "attempts" |> to_list)) |> member "alignments" |> to_list
      = [ `Null ])
-
-let test_landing_distance () =
-  let json, _ = fold_traced (kite " (.d toward .t)") in
-  let cs = candidates (List.nth (entries json) 1) in
-  let ds = List.map (fun c -> c |> member "distance" |> to_number) cs in
-  Alcotest.(check int) "both measured" 2 (List.length ds);
-  Alcotest.(check (float 1e-9)) "equally near" (List.hd ds) (List.nth ds 1);
-  List.iter
-    (fun c ->
-      Alcotest.(check int) "the landed .d is one point" 1
-        (List.length (c |> member "landed" |> to_list));
-      Alcotest.(check (option bool)) ".d folds over" (Some true)
-        (c |> member "subject_folds" |> to_bool_option);
-      (* the landed .d and .b itself, as far apart as the distance says *)
-      match c |> member "nearest" |> to_list |> List.map floats with
-      | [ [ x1; y1 ]; [ x2; y2 ] ] ->
-          Alcotest.(check (list (float 1e-9))) "the toward end is .t" [ 1.; 0.4 ] [ x2; y2 ];
-          Alcotest.(check (float 1e-9)) "the pair lies the distance apart"
-            (c |> member "distance" |> to_number) (Float.hypot (x1 -. x2) (y1 -. y2))
-      | _ -> Alcotest.fail "nearest is a pair of points")
-    cs
-
-(* (.a toward .b) measures where .a lands, so a fold that leaves .a where it
-   is drops out at the landing stage, even with nothing left to compare *)
-let test_subject_at_landing () =
-  let json, failed =
-    fold_traced
-      "paper square\nmark (through .a .c) as --diag\nmark (through .b .d) as --anti\n\
-       mark (map .a onto --anti and .d onto --diag) (.a toward .b)\n"
-  in
-  Alcotest.(check bool) "the program succeeds" false failed;
-  let cs = candidates (List.nth (entries json) 2) in
-  let out = List.filter (fun c -> not (selected c)) cs in
-  Alcotest.(check (list (option string))) "removed at the landing stage" [ Some "landing" ]
-    (List.map stage out);
-  Alcotest.(check (option bool)) "for not folding .a over" (Some false)
-    (List.hd out |> member "subject_folds" |> to_bool_option)
 
 let test_default_side () =
   let json, _ =
@@ -423,8 +365,8 @@ let test_flatten_suggestions () =
     fold_traced
       "paper square\nmark (through .a .c) as --ac\nmark (through .b .d) as --bd\n\
        mark (map --ab onto --cd) as --h\nmark (map --da onto --bc) as --v\n\
-       mark (align (--h onto --ac) (heading --h)) as --s\n\
-       mark (align (--h onto --bd) (heading --h)) as --t\n\
+       mark (map --h onto --ac) (staying --ab) as --s\n\
+       mark (map --h onto --bd) (staying --ab) as --t\n\
        .q = free on --ab from .a at 1/4\n.r = free on --ab from .b at 1/4\n\
        .f = free on --da from .a at 1/4\n\
        flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) \
@@ -471,10 +413,9 @@ let test_flatten_odd () =
   Alcotest.(check int) "three given rays" 3 (List.length (s |> member "rays" |> to_list));
   Alcotest.(check int) "an emergent ray" 2 (List.length (s |> member "emergent" |> to_list))
 
-(* .d lands at (1/2, ±√3/2); every point of y = 0 is as near to one landing
-   as to the other, so `toward .b` selects nothing *)
+(* .d lands at (1/2, ±√3/2) *)
 let test_landing () =
-  let json, _ = fold_traced (triangle " (toward .c)") in
+  let json, _ = fold_traced (triangle " (staying .c)") in
   let lands =
     candidates (List.nth (entries json) 1) |> List.map (fun c -> c |> member "landing" |> floats)
   in
@@ -484,34 +425,32 @@ let test_landing () =
   Alcotest.(check (list (float 1e-9))) "one above, one below" [ -0.8660254037844386; 0.8660254037844386 ]
     (List.sort compare (List.map (fun l -> List.nth l 1) lands))
 
-let test_toward_tie () =
-  let json, failed = fold_traced (kite " (.d toward .t)") in
-  Alcotest.(check bool) "the program fails" true failed;
-  let cs = candidates (List.nth (entries json) 1) in
-  Alcotest.(check int) "both stay open" 2 (count (fun c -> removed c = None) cs);
-  Alcotest.(check int) "none selected" 0 (count selected cs);
-  let err = json |> member "beloch:error" in
-  Alcotest.(check bool) "the error names the tie" true
-    (Str.string_match (Str.regexp ".*as near") (err |> member "message" |> to_string) 0);
-  Alcotest.(check bool) "with a hint" true (err |> member "hint" <> `Null)
-
-(* After a tie of a bare toward, a suggestion names what goes toward it: the
-   objects of the alignments in the order the program writes them. *)
-let test_tie_suggests_subject () =
-  let json, failed =
-    fold_traced
-      "paper square\nmark (map .a onto .b) as --v\nmark (map .a onto .d) as --h\n\
-       .u = free on --ab from .b at 1/5\nfold (map --v onto --h) (toward .u)\n"
+(* Where the write has a side item, the suggestions add the other one to it;
+   where that parts no candidate, they name items of their own. *)
+let test_suggestions_beside_an_item () =
+  let suggested items =
+    let json, failed =
+      fold_traced
+        ("paper square\nmark (map .a onto .b) as --v\nmark (map --v onto --ab)" ^ items ^ "\n")
+    in
+    Alcotest.(check bool) "the program fails" true failed;
+    let cs = candidates (List.nth (entries json) 1) in
+    ( List.map (fun c -> c |> member "suggestion" |> to_string_option) cs,
+      json |> member "beloch:error" |> member "hint" |> to_string )
   in
-  Alcotest.(check bool) "the program fails" true failed;
-  let cs = candidates (List.nth (entries json) 2) in
-  Alcotest.(check (list (option string))) "--v measured alone keeps the first"
-    [ Some "(--v toward .u)"; None ]
-    (List.map (fun c -> c |> member "suggestion" |> to_string_option) cs)
+  let check name items expected =
+    let texts, hint = suggested items in
+    Alcotest.(check (list (option string))) name (List.map Option.some expected) texts;
+    Alcotest.(check string) (name ^ ", in the hint")
+      ("select one with " ^ String.concat " or " expected) hint
+  in
+  check "no item" "" [ "(staying --bc)"; "(staying --da)" ];
+  check "beside staying .a" " (staying .a)" [ "(moving .c) (staying .a)"; "(staying --da)" ];
+  check "beside moving .c" " (moving .c)" [ "(moving .c) (staying .a)"; "(moving .c) (staying .b)" ]
 
 (* A program with one candidate left carries no suggestion. *)
 let test_no_suggestion_when_decided () =
-  let json, _ = fold_traced (kite " (toward .c)") in
+  let json, _ = fold_traced (kite " (staying --bc)") in
   let cs = candidates (List.nth (entries json) 1) in
   Alcotest.(check int) "none" 0
     (count (fun c -> c |> member "suggestion" <> `Null) cs)
@@ -553,7 +492,7 @@ let test_motions_and_circle () =
     (candidates e)
 
 let test_untraced_unchanged () =
-  let src = triangle " (toward .c)" in
+  let src = triangle " (staying .c)" in
   let plain = Beloch.fold_string ~filename:"t.bel" src in
   Alcotest.(check bool) "no trace field without --trace" true
     (plain |> member "beloch:trace" = `Null);
@@ -572,8 +511,8 @@ let () =
         [
           Alcotest.test_case "an ambiguous construction keeps both" `Quick
             test_ambiguous_keeps_both;
-          Alcotest.test_case "toward selects, the other is removed" `Quick
-            test_toward_selects;
+          Alcotest.test_case "staying selects, the other is removed" `Quick
+            test_staying_selects;
           Alcotest.test_case "axiom 6 carries its parabola" `Quick test_conic;
           Alcotest.test_case "the paper filter is recorded" `Quick test_paper_filter;
           Alcotest.test_case "axiom 7 with the point on its line lists no non-line" `Quick
@@ -582,11 +521,10 @@ let () =
             test_single_solution;
           Alcotest.test_case "axiom 5 in a binding" `Quick test_axiom5_bind;
           Alcotest.test_case "axiom 6 records where the point lands" `Quick test_landing;
-          Alcotest.test_case "a toward point on the boundary selects nothing" `Quick
-            test_toward_tie;
+          Alcotest.test_case "suggestions beside a side item" `Quick
+            test_suggestions_beside_an_item;
           Alcotest.test_case "without --trace nothing changes" `Quick
             test_untraced_unchanged;
-          Alcotest.test_case "a tie suggests a subject" `Quick test_tie_suggests_subject;
           Alcotest.test_case "a decided selection suggests nothing" `Quick
             test_no_suggestion_when_decided;
           Alcotest.test_case "motions and the circle of axiom 6" `Quick test_motions_and_circle;
@@ -594,13 +532,8 @@ let () =
       ( "stages",
         [
           Alcotest.test_case "the spans of the alignments and side items" `Quick test_spans;
-          Alcotest.test_case "heading records each angle" `Quick test_heading_angle;
-          Alcotest.test_case "toward fixes the side" `Quick
-            test_side_from_toward;
-          Alcotest.test_case "the landing stage measures each distance" `Quick
-            test_landing_distance;
-          Alcotest.test_case "the subject of toward is checked at the landing stage" `Quick
-            test_subject_at_landing;
+          Alcotest.test_case "staying fixes the side" `Quick
+            test_side_from_staying;
           Alcotest.test_case "without side items both sides are tried" `Quick test_default_side;
           Alcotest.test_case "moving: which object folds onto which" `Quick test_moving_meets;
         ] );

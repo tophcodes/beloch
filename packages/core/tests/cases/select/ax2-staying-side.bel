@@ -1,11 +1,11 @@
 @author "Claude (Anthropic)"
 
-; toward names the side that stays on a construction of one line too: .c
+; staying names the side that stays on a construction of one line too: .c
 ; stays, so the side of .a folds over and .a lands on .b.
 
 paper square
 
-fold (map .a onto .b) (toward .c)
+fold (map .a onto .b) (staying .c)
 
 ; assert steps = 1
 ; assert .a = (1, 0)

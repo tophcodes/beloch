@@ -141,8 +141,8 @@ paper square
 fold (through .a .c) (moving .b)
 :::
 
-The opposite item is `toward`: it names a point on the side that stays.
-`fold (through .a .c) (toward .d)` is the same fold. When a construction
+The opposite item is `staying`: it names a point on the side that stays.
+`fold (through .a .c) (staying .d)` is the same fold. When a construction
 has several solutions that all crease paper, the same two items choose among
 them, and the reference explains how under
 [[reference/beloch-constructions#selection]].

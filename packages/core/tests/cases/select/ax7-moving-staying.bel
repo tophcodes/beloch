@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; Axiom 7: both candidates carry out the two alignments, the horizontal one
+; by folding the corner .d onto --diag at .a and --anti onto .a. Only the
+; vertical one parts .a from .b, so moving .a and staying .b keep it; it lands
+; .a on .b and .d on .c.
+
+paper square
+
+mark (through .a .c) as --diag
+mark (through .b .d) as --anti
+
+fold (map .a onto --anti and .d onto --diag) (moving .a) (staying .b)
+
+; assert steps = 1
+; assert .a = (1, 0)
+; assert .d = (1, 1)

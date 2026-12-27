@@ -1,0 +1,10 @@
+@author "Claude (Anthropic)"
+
+; toward is a word without a meaning; the hint names the items that select
+; (spec selection, "toward and heading are refused").
+
+paper square
+
+fold (map .a onto .b) (.a toward .b)
+
+; expect error "Beloch has no toward item"

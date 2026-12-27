@@ -18,7 +18,7 @@ fold (map .c onto .o) (moving .c)
 
 mark (through .a .c) (on #[.c]) as --x
 
-fold (map .a onto .o) (toward --x)
+fold (map .a onto .o) (staying --x)
 
 ; assert .a = (1/2, 1/2)
 ; assert .c = (1/2, 1/2)

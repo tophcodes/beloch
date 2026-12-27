@@ -186,8 +186,8 @@ fold (--t15r) (moving .e) (up to #[.r .cr .e])          ; step 18, right
 ; is a piece of --s12.
 .al = --s12 * (--s13l & .cl)
 .ar = --s12 * (--s13r & .cr)
-fold (map (--s12 & .al & .sq) onto --t15l) (toward .cl) (up to #[.cl .sq .al]) as --n19l    ; step 19, left
-fold (map (--s12 & .ar & .e) onto --t15r) (toward .cr) (up to #[.cr .e .ar]) as --n19r      ; step 19, right
+fold (map (--s12 & .al & .sq) onto --t15l) (staying .cl) (up to #[.cl .sq .al]) as --n19l    ; step 19, left
+fold (map (--s12 & .ar & .e) onto --t15r) (staying .cr) (up to #[.cr .e .ar]) as --n19r      ; step 19, right
 
 ; step 20: the near half with the back legs up along --h, where the front
 ; and the back legs meet

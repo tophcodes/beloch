@@ -13,8 +13,8 @@ mark (through .a .c) as --ac
 mark (through .b .d) as --bd
 mark (map --ab onto --cd) as --h
 mark (map --da onto --bc) as --v
-mark (align (--h onto --ac) (heading --h)) as --s
-mark (align (--h onto --bd) (heading --h)) as --t
+mark (map --h onto --ac) (staying --ab) as --s
+mark (map --h onto --bd) (staying --ab) as --t
 .q = free on --ab from .a at 1/4
 .r = free on --ab from .b at 1/4
 .z = free on --cd from .c at 1/4

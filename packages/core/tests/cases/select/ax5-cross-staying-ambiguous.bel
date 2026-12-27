@@ -1,0 +1,16 @@
+@author "Claude (Anthropic)"
+
+; A line folded onto a line it crosses. Both diagonals leave .b's side of the
+; paper in place under a fold that carries out the alignment, so (staying .u)
+; keeps both, however near .u either lands a line (spec selection, "Several
+; remaining candidates make the selection ambiguous").
+
+paper square
+
+mark (map .a onto .b) as --v
+mark (map .a onto .d) as --h
+
+.u = free on --ab from .b at 1/5
+fold (map --v onto --h) (staying .u)
+
+; expect error "map --v onto --h is ambiguous: 2 folds carry it out, all landing on the paper"

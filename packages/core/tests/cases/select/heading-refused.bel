@@ -1,0 +1,12 @@
+@author "Claude (Anthropic)"
+
+; heading is a word without a meaning; the hint names the items that select
+; (spec selection, "toward and heading are refused").
+
+paper square
+
+mark (map .a onto .b) as --v
+mark (map .a onto .d) as --h
+fold (align (--v onto --h) (heading --ab))
+
+; expect error "Beloch has no heading"

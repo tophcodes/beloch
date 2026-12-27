@@ -1,6 +1,6 @@
 @author "Claude (Anthropic)"
 
-; A binding selects its line as a fold along it would: --k is the diagonal
+; A mark selects its line as a fold along it would: --k is the diagonal
 ; through .a and .c.
 
 paper square
@@ -8,8 +8,7 @@ paper square
 mark (map .a onto .b) as --v
 mark (map .a onto .d) as --h
 
-.u = free on --ab from .b at 1/5
-mark (map --v onto --h) (--v toward .u) as --k
+mark (map --v onto --h) (staying .b) as --k
 mark (--k) as --m
 .x = --m * --ab
 

@@ -93,7 +93,6 @@ let cstr (c : Ast.construction) : string =
   | [] -> ""
   | ns -> String.concat " " (List.map (fun n -> "--" ^ n) ns) ^ " ")
   ^ String.concat "; " (alignments c)
-  ^ match c.Ast.c_heading with None -> "" | Some l -> "; heading " ^ lstr l
 
 let mstr (m : Ast.markable) : string =
   match m with
@@ -109,17 +108,13 @@ let outstr (o : Ast.output) : string =
 
 let optstr f = function None -> "-" | Some v -> f v
 
-let towardstr (t : Ast.toward_item) : string =
-  (match t.Ast.subject with
-  | Some (Ast.AoPoint p) -> pstr p ^ " "
-  | Some (Ast.AoLine l) -> lstr l ^ " "
-  | None -> "")
-  ^ match t.Ast.target with Ast.TowardPoint p -> pstr p | Ast.TowardLine l -> lstr l
+let staystr (t : Ast.stay) : string =
+  match t with Ast.StayPoint p -> pstr p | Ast.StayLine l -> lstr l
 
 (* the side items, printed only where given so the shapes without them stay
    as they are *)
-let sidestr (toward : Ast.toward_item option) (moving : Ast.flap_arg option) : string =
-  (match toward with Some t -> " toward=" ^ towardstr t | None -> "")
+let sidestr (staying : Ast.stay option) (moving : Ast.flap_arg option) : string =
+  (match staying with Some t -> " staying=" ^ staystr t | None -> "")
   ^ match moving with Some m -> " moving=" ^ fastr m | None -> ""
 
 let mvstr (d : Ast.mv_constraint) : string =
@@ -142,7 +137,7 @@ let stmt_shape (s : Ast.stmt) : string =
         | Ast.At p -> "at " ^ pstr p)
         (match dir with Ast.Mountain -> "mountain" | Ast.Valley -> "valley")
         (optstr fastr layer)
-        (sidestr sd.Ast.s_toward sd.Ast.s_moving)
+        (sidestr sd.Ast.s_staying sd.Ast.s_moving)
   | Ast.Fold (out, m, fs, _) ->
       Printf.sprintf "fold %s %s moving=%s upto=%s dir=%s place=%s%s"
         (outstr out) (mstr m)
@@ -156,7 +151,7 @@ let stmt_shape (s : Ast.stmt) : string =
              (match d with Ast.PlaceOver -> "over " | Ast.PlaceUnder -> "under ")
              ^ fastr f)
            fs.Ast.place)
-        (sidestr fs.Ast.toward None)
+        (sidestr fs.Ast.staying None)
   | Ast.Unfold (lo, fs, _) ->
       Printf.sprintf "unfold %s moving=%s upto=%s dir=%s%s" (lstr lo)
         (optstr fastr fs.Ast.moving)
@@ -164,11 +159,11 @@ let stmt_shape (s : Ast.stmt) : string =
         (match fs.Ast.direction with
         | Ast.Mountain -> "mountain"
         | Ast.Valley -> "valley")
-        (sidestr fs.Ast.toward None)
+        (sidestr fs.Ast.staying None)
   | Ast.Reverse (out, m, rs, _) ->
       Printf.sprintf "reverse %s %s moving=%s outside=%b%s" (outstr out) (mstr m)
         (optstr fastr rs.Ast.rmoving)
-        rs.Ast.outside (sidestr rs.Ast.rtoward None)
+        rs.Ast.outside (sidestr rs.Ast.rstaying None)
   | Ast.Flatten (out, elems, overs, staying, emergent, _) ->
       Printf.sprintf "flatten %s rays=[%s] overs=[%s] staying=%s emergent=%s"
         (outstr out)
@@ -295,31 +290,31 @@ let test_parse_map_onto_line () =
 
 let test_parse_bisect () =
   Alcotest.(check string)
-    "line onto line, toward an item of the mark"
-    "mark anon construction{--v onto --h} extent=full intent=valley on=- toward=.a"
-    (shape1 "mark (map --v onto --h) (toward .a)")
+    "line onto line, staying an item of the mark"
+    "mark anon construction{--v onto --h} extent=full intent=valley on=- staying=.a"
+    (shape1 "mark (map --v onto --h) (staying .a)")
 
 let test_parse_map_through () =
   Alcotest.(check string)
     "map through" ".c onto --d; through .a"
     (cstr (construction1 "mark (map .c onto --d through .a)"))
 
-let test_parse_map_through_toward () =
+let test_parse_map_through_staying () =
   Alcotest.(check string)
-    "map through toward"
-    "mark anon construction{.c onto --d; through .a} extent=full intent=valley on=- toward=.b"
-    (shape1 "mark (map .c onto --d through .a) (toward .b)")
+    "map through staying"
+    "mark anon construction{.c onto --d; through .a} extent=full intent=valley on=- staying=.b"
+    (shape1 "mark (map .c onto --d through .a) (staying .b)")
 
 let test_parse_map_both () =
   Alcotest.(check string)
     "map both" ".a onto --d; .c onto --e"
     (cstr (construction1 "mark (map .a onto --d and .c onto --e)"))
 
-let test_parse_map_both_toward () =
+let test_parse_map_both_staying () =
   Alcotest.(check string)
-    "map both toward"
-    "mark anon construction{.a onto --d; .c onto --e} extent=full intent=valley on=- toward=.b"
-    (shape1 "mark (map .a onto --d and .c onto --e) (toward .b)")
+    "map both staying"
+    "mark anon construction{.a onto --d; .c onto --e} extent=full intent=valley on=- staying=.b"
+    (shape1 "mark (map .a onto --d and .c onto --e) (staying .b)")
 
 let test_parse_fold_action () =
   Alcotest.(check string)
@@ -555,7 +550,7 @@ let reference_writes =
     "flatten (--ea) (--ec) (--eb) (emergent beside .a) as --ear";
     "flatten (--ba \\ .a) (--bc \\ .c) as --r";
     "flip";
-    "mark (map --a onto --b) (toward .p) as --l";
+    "mark (map --a onto --b) (staying .p) as --l";
     "--x = --ea & .a";
     "fold (align (.a onto .c)) (moving .a)";
     "fold (align (through .m) (through .n)) (moving .b) (under .p)";
@@ -564,7 +559,7 @@ let reference_writes =
     "mark (align (perp --l) (through .p))";
     "mark (align (.p onto --l) (through .q))";
     "mark (align (.p onto --l) (perp --m))";
-    "mark (align (--l onto --m)) (toward .p)";
+    "mark (align (--l onto --m)) (staying .p)";
     "mark (align (.p onto --l) (.q onto --m))";
     "mark (align --a --b (--a .p onto --l) (--b .q onto --m) (--a .r onto --b .s))";
   ]
@@ -732,15 +727,12 @@ let test_parse_flatten_followed_by_stmt () =
       ()
   | _ -> Alcotest.fail "expected Flatten then Point"
 
-let test_parse_flatten_toward_item () =
+let test_parse_flatten_emergent_item () =
   Alcotest.(check string)
     "the emergent item is an item like the others"
     "flatten anon rays=[--a & .p:free --b & .q:valley --c & .r:mountain] \
      overs=[] staying=- emergent=.s"
-    (shape1 "flatten (--a & .p) (--b & .q valley) (--c & .r mountain) (emergent beside .s)");
-  expect_error_hint "flatten takes no (toward) item"
-    "name the side of the emergent ray with (emergent beside .p), or give letters"
-    (fun () -> parse_stmts ~filename:"t.bel" "paper square\nflatten (--a) (--b) (--c) (toward .s)\n")
+    (shape1 "flatten (--a & .p) (--b & .q valley) (--c & .r mountain) (emergent beside .s)")
 
 (* Fan items, with a construction as a ray, `at` and `as` (spec multifold,
    "A fan item names or binds its vertex") *)
@@ -810,7 +802,7 @@ let test_parse_flatten_double_staying_rejected () =
         "span points at the second `staying`, not the first"
         second_staying start.Lexing.pos_cnum
 
-let test_parse_flatten_double_toward_rejected () =
+let test_parse_flatten_double_emergent_rejected () =
   expect_error "only one emergent item per flatten" (fun () ->
       parse_stmts ~filename:"t.bel"
         "paper square\nflatten (--a) (emergent beside .p) (emergent beside .q)\n")
@@ -821,7 +813,7 @@ let test_parse_flatten_brace_item_retired () =
   expect_error "syntax error" (fun () ->
       parse_stmts ~filename:"t.bel" "paper square\nflatten (--a) {staying .c}\n")
 
-let test_parse_flatten_trailing_toward_rejected () =
+let test_parse_flatten_trailing_emergent_rejected () =
   expect_error "syntax error" (fun () ->
       parse_stmts ~filename:"t.bel"
         "paper square\nflatten (--a) (--b) emergent beside .c\n")
@@ -911,8 +903,8 @@ let construction_pairs =
       "mark (align (.p onto --l) (perp --m))",
       [ ".p onto --l"; "perp --m" ] );
     ( "axiom 5",
-      "mark (map --l onto --m) (toward .p)",
-      "mark (align (--l onto --m)) (toward .p)",
+      "mark (map --l onto --m) (staying .p)",
+      "mark (align (--l onto --m)) (staying .p)",
       [ "--l onto --m" ] );
     ( "axiom 6",
       "mark (map .p onto --l through .q)",
@@ -959,23 +951,40 @@ let test_align_alignment_order_is_free () =
     (alignment_set (construction1 "mark (align (.p onto --l) (through .q))"))
     (alignment_set (construction1 "mark (align (through .q) (.p onto --l))"))
 
-let test_align_heading_is_kept () =
-  Alcotest.(check string)
-    "heading belongs to the construction" "--l onto --m; heading --n"
-    (cstr (construction1 "mark (align (--l onto --m) (heading --n)) (toward .p)"))
-
-let test_toward_inside_refused () =
+let test_toward_and_heading_refused () =
+  let refused message at src =
+    let src = "paper square\n" ^ src ^ "\n" in
+    match parse_stmts ~filename:"t.bel" src with
+    | _ -> Alcotest.fail ("expected a refusal: " ^ src)
+    | exception Error.Beloch_error ((p, q), m, hint) ->
+        Alcotest.(check string) "the message" message m;
+        Alcotest.(check bool) "with a hint" true (hint <> None);
+        Alcotest.(check string) "the span" at
+          (String.sub src p.Lexing.pos_cnum (q.Lexing.pos_cnum - p.Lexing.pos_cnum))
+  in
   List.iter
-    (fun src ->
-      match parse_stmts ~filename:"t.bel" ("paper square\n" ^ src ^ "\n") with
-      | _ -> Alcotest.fail ("expected a refusal: " ^ src)
-      | exception Error.Beloch_error (_, message, hint) ->
-          Alcotest.(check string) "the message"
-            "toward selects the fold, not the line; it is an item of the write"
-            message;
-          Alcotest.(check (option string)) "the hint"
-            (Some "write it as an item of the write: (toward .p)") hint)
-    [ "mark (map --l onto --m toward .p)"; "mark (align (--l onto --m) toward .p)" ]
+    (fun (at, src) -> refused "Beloch has no toward item" at src)
+    [ ("toward .p", "mark (map --l onto --m) (toward .p)");
+      ("toward --p", "fold (map --l onto --m) (toward --p)");
+      (".q toward .p", "fold (map .q onto .r) (.q toward .p)");
+      ("--l toward .p", "mark (map --l onto --m) (--l toward .p)");
+      ("toward .p", "flatten (--a) (--b) (--c) (toward .p)");
+      ("toward .p", "mark (map --l onto --m toward .p)");
+      ("toward .p", "mark (align (--l onto --m) toward .p)") ];
+  refused "Beloch has no heading" "(heading --n)" "mark (align (--l onto --m) (heading --n))"
+
+(* `staying` names the side of a write by a point or a line, and the sector
+   of a flatten by its points *)
+let test_staying_operands () =
+  Alcotest.(check string) "a line on a fold"
+    "fold anon construction{--l onto --m} moving=- upto=- dir=valley place=- staying=--n"
+    (shape1 "fold (map --l onto --m) (staying --n)");
+  let fails msg src =
+    expect_error msg (fun () -> parse_stmts ~filename:"t.bel" ("paper square\n" ^ src ^ "\n"))
+  in
+  fails "the staying of fold names one point or one line" "fold (--l) (staying .p .q)";
+  fails "the staying of flatten takes points" "flatten (--a) (--b) (staying --l)";
+  fails "not a flap" "fold (--l) (staying #[.p])"
 
 let test_align_named_fold_lines_kept () =
   (* AL6ab8, the two-fold construction of BELOCH-CONSTRUCTIONS.md: the names in the head
@@ -1063,8 +1072,8 @@ let test_err_head_the_verb_does_not_take () =
 let test_err_squash_takes_a_bare_alignment () =
   expect_error "squash completes the alignment" (fun () ->
       parse_stmts ~filename:"t.bel" "paper square\nsquash (map --h onto --ac)\n");
-  expect_error "squash takes no (toward) item" (fun () ->
-      parse_stmts ~filename:"t.bel" "paper square\nsquash (--h onto --ac) (toward .a)\n");
+  expect_error "squash takes no (staying) item" (fun () ->
+      parse_stmts ~filename:"t.bel" "paper square\nsquash (--h onto --ac) (staying .a)\n");
   expect_error "squash needs its alignment item" (fun () ->
       parse_stmts ~filename:"t.bel" "paper square\nsquash\n")
 
@@ -1085,7 +1094,7 @@ let test_err_sink_items () =
   fails "sink needs the point that goes in" "(--r)";
   fails "sink needs an axis item" "(moving .o)";
   fails "moving names that point" "(--r) (moving #[.o])";
-  fails "sink takes no (toward) item" "(--r) (moving .o) (toward .a)";
+  fails "sink takes no (staying) item" "(--r) (moving .o) (staying .a)";
   fails "sink takes no (mountain) item" "(--r) (moving .o) (mountain)"
 
 let test_err_items_on_flip () =
@@ -1231,11 +1240,11 @@ let () =
           Alcotest.test_case "parse map onto line" `Quick
             test_parse_map_onto_line;
           Alcotest.test_case "parse map through" `Quick test_parse_map_through;
-          Alcotest.test_case "parse map through toward" `Quick
-            test_parse_map_through_toward;
+          Alcotest.test_case "parse map through staying" `Quick
+            test_parse_map_through_staying;
           Alcotest.test_case "parse map both" `Quick test_parse_map_both;
-          Alcotest.test_case "parse map both toward" `Quick
-            test_parse_map_both_toward;
+          Alcotest.test_case "parse map both staying" `Quick
+            test_parse_map_both_staying;
           Alcotest.test_case "eq binding separator" `Quick test_parse_eq_binding;
           Alcotest.test_case "shorthand RHS" `Quick test_parse_shorthand_rhs;
           Alcotest.test_case "parse def" `Quick test_parse_def;
@@ -1274,8 +1283,8 @@ let () =
             test_parse_flatten_over_staying;
           Alcotest.test_case "flatten followed by stmt" `Quick
             test_parse_flatten_followed_by_stmt;
-          Alcotest.test_case "flatten emergent item, no toward" `Quick
-            test_parse_flatten_toward_item;
+          Alcotest.test_case "flatten emergent item" `Quick
+            test_parse_flatten_emergent_item;
           Alcotest.test_case "flatten fan items" `Quick
             test_parse_flatten_fan_items;
           Alcotest.test_case "flatten fan construction letter" `Quick
@@ -1286,11 +1295,11 @@ let () =
           Alcotest.test_case "flatten double staying rejected" `Quick
             test_parse_flatten_double_staying_rejected;
           Alcotest.test_case "flatten double emergent rejected" `Quick
-            test_parse_flatten_double_toward_rejected;
+            test_parse_flatten_double_emergent_rejected;
           Alcotest.test_case "flatten brace item retired" `Quick
             test_parse_flatten_brace_item_retired;
           Alcotest.test_case "flatten trailing emergent rejected" `Quick
-            test_parse_flatten_trailing_toward_rejected;
+            test_parse_flatten_trailing_emergent_rejected;
         ] );
       ( "items",
         [
@@ -1317,9 +1326,10 @@ let () =
             test_prose_and_align_agree_as_sets;
           Alcotest.test_case "alignment order is free" `Quick
             test_align_alignment_order_is_free;
-          Alcotest.test_case "heading is kept" `Quick test_align_heading_is_kept;
-          Alcotest.test_case "toward inside a construction is refused" `Quick
-            test_toward_inside_refused;
+          Alcotest.test_case "toward and heading are refused" `Quick
+            test_toward_and_heading_refused;
+          Alcotest.test_case "staying names a point, a line or points" `Quick
+            test_staying_operands;
           Alcotest.test_case "named fold lines are kept" `Quick
             test_align_named_fold_lines_kept;
           Alcotest.test_case "= binds no construction" `Quick

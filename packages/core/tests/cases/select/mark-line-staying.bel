@@ -5,6 +5,6 @@
 paper square
 
 mark (map .a onto .b) as --v
-mark (--v) (toward .b)
+mark (--v) (staying .b)
 
 ; expect error "a mark along an existing line has no candidates to select"

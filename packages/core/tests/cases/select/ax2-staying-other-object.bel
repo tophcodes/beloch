@@ -1,13 +1,13 @@
 @author "Claude (Anthropic)"
 
-; toward .a keeps the side of .a where it is. An alignment is an incidence,
+; staying .a keeps the side of .a where it is. An alignment is an incidence,
 ; so the side of .b folds over and lands .b on .a, which carries out
 ; (map .a onto .b) as well (spec selection, "An alignment names no object as
 ; the one that moves").
 
 paper square
 
-fold (map .a onto .b) (toward .a)
+fold (map .a onto .b) (staying .a)
 
 ; assert steps = 1
 ; assert .b = (0, 0)

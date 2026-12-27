@@ -14,30 +14,8 @@ let prose (span : Error.span) (kinds : (alignment_kind * Error.span) list) :
         (fun (k, sp) ->
           { al_fold_line = None; al_fold_line2 = None; al_kind = k; al_span = sp })
         kinds;
-    c_heading = None;
-    c_heading_span = None;
     c_span = span;
   }
-
-(* A part of an `align`: an alignment, or its `heading` *)
-type align_part = Part_alignment of alignment | Part_heading of line_operand * Error.span
-
-let align_body (span : Error.span) (heads : string list) (parts : align_part list)
-    : construction =
-  let heading = ref None in
-  let alignments =
-    List.filter_map
-      (function
-        | Part_alignment a -> Some a
-        | Part_heading (l, sp) ->
-            Items.slot "align" "heading" heading sp (l, sp);
-            None)
-      parts
-  in
-  if alignments = [] then Error.fail span "align needs at least one alignment";
-  { c_fold_lines = heads; c_alignments = alignments;
-    c_heading = Option.map fst !heading; c_heading_span = Option.map snd !heading;
-    c_span = span }
 
 (* An item of a shape body: a statement, the trim, or what a body may not
    hold, refused by name once the body is read *)
@@ -75,17 +53,22 @@ let shape_def ~(name : string) ~(name_span : Error.span)
   { sd_name = name; sd_name_span = name_span; sd_params = params;
     sd_sheet = sheet; sd_body = body; sd_trim = trim; sd_exports = exports }
 
-(* `staying` names points (spec multifold,
-   "staying names the part that holds every point"); a flap names no
-   sector *)
+(* `staying` names points or a line; a flap names no side and no sector *)
 let staying_flap (span : Error.span) : 'a =
-  Error.fail ~hint:"list the points: (staying .p .q)" span
-    "staying takes points on the anchor, which name the sector that stays"
+  Error.fail ~hint:"name a point: (staying .p)" span
+    "staying takes points or a line, not a flap"
 
-(* `toward` inside a construction, an old spelling *)
-let toward_inside (span : Error.span) : 'a =
-  Error.fail ~hint:"write it as an item of the write: (toward .p)" span
-    "toward selects the fold, not the line; it is an item of the write"
+(* `toward` and `heading` are words of the language with no meaning, so that
+   a program that writes one learns which item says it (spec selection,
+   "toward and heading are refused") *)
+let no_toward (span : Error.span) : 'a =
+  Error.fail ~hint:"name what stays with (staying .p), what folds over with (moving .q)"
+    span "Beloch has no toward item"
+
+let no_heading (span : Error.span) : 'a =
+  Error.fail
+    ~hint:"select the crease on the write, with (staying .p) or (moving .q)" span
+    "Beloch has no heading"
 %}
 
 %token PAPER SQUARE THROUGH MAP ONTO EQ EOF PERP TOWARD MOVING MOUNTAIN VALLEY FLIP RPAREN AND UP TO FOLD_KW
@@ -278,14 +261,14 @@ item_body:
   | ON flap_arg                         { Ast.RiOn ($2, $loc) }
   | BETWEEN point_operand point_operand { Ast.RiExtent (Between ($2, $3), $loc) }
   | AT point_operand                    { Ast.RiExtent (At $2, $loc) }
-  | STAYING point_operand_list          { Ast.RiStaying ($2, $loc) }
+  | STAYING point_operand_list
+      { Ast.RiStaying (List.map (fun p -> StayPoint p) $2, $loc) }
+  | STAYING line_operand                { Ast.RiStaying ([ StayLine $2 ], $loc) }
   | STAYING flap_operand                { staying_flap $loc($2) }
   | over_flap OVER over_flap            { Ast.RiOrder ($1, $3, $loc) }
-  | TOWARD toward_target                { Ast.RiSelection ({ target = $2; subject = None }, $loc) }
-  | point_operand TOWARD toward_target
-      { Ast.RiSelection ({ target = $3; subject = Some (AoPoint $1) }, $loc) }
-  | line_operand TOWARD toward_target
-      { Ast.RiSelection ({ target = $3; subject = Some (AoLine $1) }, $loc) }
+  | TOWARD toward_target                { no_toward $loc }
+  | point_operand TOWARD toward_target  { no_toward $loc }
+  | line_operand TOWARD toward_target   { no_toward $loc }
   | FAN items fan_as                    { Ast.RiFan (None, $2, $3, $loc) }
   | EMERGENT BESIDE point_operand       { Ast.RiEmergent ($3, $loc) }
   | FAN AT point_operand items fan_as   { Ast.RiFan (Some $3, $4, $5, $loc) }
@@ -296,10 +279,9 @@ fan_as:
   |          { None }
   | AS POINT { Some ($2, $loc($2)) }
 
-(* what a `toward` names: a point, or a line whose side it lies on *)
 toward_target:
-  | point_operand { TowardPoint $1 }
-  | line_operand  { TowardLine $1 }
+  | point_operand { () }
+  | line_operand  { () }
 
 params:
   | { [] }
@@ -328,13 +310,13 @@ flap_arg:
 
 (* A construction: the canonical `align` over its parts, or one of the seven
    prose spellings, which desugar to the same record (spec selection,
-   "A construction is one of the seven alignment sets"). A `toward` in
-   either place is an old spelling and is refused with its new place. *)
+   "A construction is one of the seven alignment sets"). *)
 construction_body:
-  | ALIGN fold_line_names align_parts { align_body $loc $2 $3 }
-  | ALIGN fold_line_names align_parts TOWARD point_operand { toward_inside $loc($4) }
+  | ALIGN fold_line_names align_parts
+      { { c_fold_lines = $2; c_alignments = $3; c_span = $loc } }
+  | ALIGN fold_line_names align_parts TOWARD point_operand { no_toward ($startpos($4), $endpos($5)) }
   | prose_axiom { $1 }
-  | prose_axiom TOWARD point_operand { toward_inside $loc($2) }
+  | prose_axiom TOWARD point_operand { no_toward ($startpos($2), $endpos($3)) }
 
 fold_line_names:
   |                        { [] }
@@ -347,9 +329,8 @@ align_parts:
 align_part:
   | LPAREN alignment_body RPAREN
       { let (f1, f2, k) = $2 in
-        Part_alignment
-          { al_fold_line = f1; al_fold_line2 = f2; al_kind = k; al_span = $loc } }
-  | LPAREN HEADING line_operand RPAREN { Part_heading ($3, ($startpos($2), $endpos($3))) }
+        { al_fold_line = f1; al_fold_line2 = f2; al_kind = k; al_span = $loc } }
+  | LPAREN HEADING line_operand RPAREN { no_heading $loc }
 
 (* The fold-line prefix is left-factored into every alternative: an object
    can itself begin with a crease name, so an optional leading CREASE would

@@ -28,13 +28,13 @@ mark (through .a .c) as --ac
 ```
 
 ```{.bel .construction prelude=axioms}
-(align (.a onto .c))                            ; axiom 2
-(align (through .a) (through .b))               ; axiom 1
-(align (perp --l) (through .p))                 ; axiom 3
-(align (.p onto --l) (through .q)) (toward .a)  ; axiom 6, and the side that stays
-(align (.p onto --l) (perp --m))                ; axiom 4
-(align (--l onto --m)) (toward .c)              ; axiom 5, and the side that stays
-(align (.a onto --m) (.c onto --l))             ; axiom 7
+(align (.a onto .c))                                         ; axiom 2
+(align (through .a) (through .b))                            ; axiom 1
+(align (perp --l) (through .p))                              ; axiom 3
+(align (.p onto --l) (through .q)) (moving .c) (staying .a)  ; axiom 6, and its side items
+(align (.p onto --l) (perp --m))                             ; axiom 4
+(align (--l onto --m)) (staying .c)                          ; axiom 5, and the side that stays
+(align (.a onto --m) (.c onto --l))                          ; axiom 7
 
 ; assert .p = (1/2, 1/2)
 ; assert .q = (1/2, 0)
@@ -50,13 +50,11 @@ error messages, in provenance (`"axiom": "axiom6"` in `beloch:edges`) and
 here, and it is no type of its own. A set that is none of the seven is an
 error naming its alignments.
 
-A construction holds what determines the line: its alignments and its
-`heading`. What determines the fold, `toward`, `moving` and the placement,
-are items of the statement that reads the construction (spec `selection`, "A
+A construction holds what determines the line: its alignments. What
+determines the fold, `staying`, `moving` and the placement, are items of the statement that reads the construction (spec `selection`, "A
 construction is one of the seven alignment sets"):
-`mark (map --v onto --h) (toward .b) as --k` selects the line the way a
-fold along it would. A `toward` written inside a construction is an error,
-with the hint `write it as an item of the write: (toward .p)`.
+`mark (map --v onto --h) (staying .b) as --k` selects the line the way a
+fold along it would.
 
 A construction over several fold lines names them and lets each alignment
 say which line folds: `(align --a --b (--a .p onto --l) (--b .q onto --m)
@@ -121,93 +119,78 @@ either may be the one that moves, so `(--l onto .p)` means `(.p onto
 --l)`. The stages run in order, numbered as in the model, and each error
 below names the stage that left no line or several.
 
-1. `(heading --l)` keeps the candidates whose line makes the smallest
-   angle with `--l`. The position of `--l` plays no part, and a tie passes
-   on to `toward`.
-2. `(toward …)` names the side of each candidate that stays: the side that
+1. `(staying …)` names the side of each candidate that stays: the side that
    holds the point, or the side the line lies on. A point on the
    candidate, or a line the candidate crosses on the paper, names no side
    of it. `(moving …)` names the side that folds over: the side of its
    first anchor point off the candidate, or the side of a line's material.
-   With both items, `moving` has to name the side opposite `toward`.
-3. A candidate remains when the fold with that side carries out every
+   With both items, `moving` has to name the side opposite `staying`.
+2. A candidate remains when the fold with that side carries out every
    alignment: one of its objects lies on the side that folds over and lands
    on the paper of the other, or a point lies on the candidate and on its
    target line already. A point that folds onto a line lands on the part of
    the line that lies on the paper, and a line that folds onto a point has
    paper at the place that lands on it. A landing on a line's extension
    beyond the edge cannot be made by eye; a program that wants one
-   constructs the target line first. A candidate for which stage 2 names no side does not remain.
-   With neither item, a candidate remains when either side carries the
-   construction out.
-4. Among several remaining candidates, `toward` keeps the one that lands
-   the objects of its alignments nearest it: the points and the parts of
-   lines that fold over, where they land, or with `(x toward …)` only the
-   part of `x`.
-   The rest of the flap goes unmeasured. Distances are between sets and
-   compared exactly.
+   constructs the target line first. A candidate for which stage 1 names no
+   side does not remain. With neither item, a candidate remains when either
+   side carries the construction out.
 
-The side that stage 2 names is the side the fold moves. With no side item,
+Every item is a condition on one candidate at a time, and no stage compares
+two candidates. Where several remain, the statement is ambiguous, and the
+error names the items that keep each of them alone.
+
+The side that stage 1 names is the side the fold moves. With no side item,
 the side that alone carries the construction out folds over, and where both
 do, the side of the first object as the program writes it: `fold (map .a
-onto .b)` folds `.a` onto `.b`, and `fold (map .a onto .b) (toward .a)`
+onto .b)` folds `.a` onto `.b`, and `fold (map .a onto .b) (staying .a)`
 folds `.b` onto `.a`. Where that object names no side either, a line lying
-across the candidate or a point on it, the write needs `toward` or
-`moving`. `toward` names the side that stays on every write: on a
+across the candidate or a point on it, the write needs `staying` or
+`moving`. `staying` names the side that stays on every write: on a
 construction of one line, on a fold along an existing crease, `fold (--v)
-(toward .b)`, on `reverse (--h) (toward .d)`, whose tip lies opposite `.d`,
-and on a placed fold, whose block is the material opposite the `toward`
+(staying .b)`, on `reverse (--h) (staying .d)`, whose tip lies opposite `.d`,
+and on a placed fold, whose block is the material opposite the `staying`
 where the write has no anchor.
 
 ```{.bel .frag}
-fold (map .a onto .b) (toward .a)
+fold (map .a onto .b) (staying .a)
 
 ; assert .b = (0, 0)
 ```
 
-`(x toward .u)` names what goes toward `.u`. `x` is one of the objects of
-the construction's alignments, compared by place, and the candidates that
-do not fold `x` over drop out at stage 4, where `x` is measured, also when
-no other candidate is left to compare.
+`staying` takes one point or one line on these writes. A `flatten` takes
+several points in one `staying` ([[reference/beloch-writes]]).
 
 Errors, with the stage that raises them:
 
-- no candidate crosses the paper: "map .p onto --d through .q: no crease
-  lands on the paper, so there is no fold to make";
-- no candidate carries out the construction: with `toward`, "no fold of map
-  .p onto --d through .q keeps .x on the side that stays and carries out
-  its alignments"; with `moving` alone, "no fold of … moves .c and carries
-  out its alignments"; with neither, "no fold of … carries out all its
-  alignments at once";
-- `toward` and `moving` naming the same side: "toward .x and moving .c name
-  the same side of the fold line", hint "drop one of them";
-- a `toward` on a line that determines one: "toward .x names no side of the
-  fold line";
-- `(x toward …)` with an `x` that is no object of the construction: "x is
-  none of the objects of …";
-- two candidates landing equally near `toward`: "toward .x lies as near to
-  where one fold of … lands the objects of its alignments as to where
-  another does", with `(x toward …)` naming `x` in place of the objects,
-  hint "name what goes toward .x, e.g. (.p toward .x)";
-- several candidates remaining without `toward`: "map .p onto --d through .q
-  is ambiguous: 2 folds carry it out, all landing on the paper", hint "add
-  (toward .x) or a heading";
-- `heading` on a construction that determines one line, a parallel axiom 5
-  among them: "this construction determines one line", hint "drop heading";
-- `toward` or `moving` on a `mark` along an existing line, which selects
+- no candidate crosses the paper: "map .p onto --d through .q: no
+  crease lands on the paper, so there is no fold to make";
+- stage 1, `staying` and `moving` name the same side: "staying .x and moving
+  .c name the same side of the fold line", hint "drop one of them";
+- stage 1, an item names no side of any candidate: "staying .x names no side
+  of the fold line";
+- stage 2, no candidate carries out the construction: with `staying`, "no
+  fold of map .p onto --d through .q keeps .x on the side that stays and
+  carries out its alignments"; with `moving` alone, "no fold of … moves .c
+  and carries out its alignments"; with neither, "no fold of … carries out
+  all its alignments at once";
+- several candidates remain: "map .p onto --d through .q is ambiguous: 2
+  folds carry it out, all landing on the paper", with a hint that names
+  items for each, "select one with (staying --ab) or (staying --da)";
+- `staying` or `moving` on a `mark` along an existing line, which selects
   nothing and moves nothing.
 
 When several candidates remain, the trace (`FOLD.md`, "The trace") carries
-one suggestion per remaining candidate: an item that, added to the
-statement, keeps that candidate alone. Without `toward`, the selection runs
-again with `(toward x)` for each named point in scope and then each named
-line, in program order, and the suggestion is the first `x` after which
-exactly that candidate remains. After a tie at stage 4 of a bare `toward`,
-it tries `(x toward …)` over the objects of the alignments in the order the
-program writes them. A candidate no such item keeps alone has no
-suggestion, and a selection that ends with no candidate has none. A
-suggestion is checked for its own statement only; a later statement that
-fails with it reports that failure where it happens.
+one suggestion per remaining candidate, and the hint of the error lists
+them: side items after which exactly that candidate remains. The selection
+runs again with the items the statement has and one of the kind it lacks,
+then with one `staying`, with one `moving`, and with one of each, over the
+named points in scope and then the named lines, in program order. The first
+that keeps the candidate alone is its suggestion. A candidate that no such
+item keeps alone has no suggestion, and where no candidate has one the hint
+is "add (staying .p) or (moving .q)". A suggestion is checked for its own
+statement only; a later statement that fails with it reports that failure
+where it happens.
 
 ## Axiom 1, the line through two points
 
@@ -271,7 +254,7 @@ mark (perp --ac through .o) as --p    ; .o lies on --ac
 `(map .p onto --l perp --m)` folds `.p` onto `--l` with a crease
 perpendicular to `--m`: `.p` moves parallel to `--m` until it lands on
 `--l` [@justin1986, §8.1, operation ④], [@hull2020, §1.5]. At most one
-line, so there is nothing to select, and `toward` still names the side
+line, so there is nothing to select, and `staying` still names the side
 that stays (Selection, above). When `.p` lies on `--l` already, the
 crease is the perpendicular to `--m` through `.p`. The result stays
 rational [@justin1986, §8.2(a)]. Its error is `--l` parallel to `--m`,
@@ -313,23 +296,20 @@ fold (map --da onto --ac)
 ; assert steps = 1
 ```
 
-Where the two lines cross inside the material of `--l1`, each bisector has
-material of both lines on both sides. `(--l1 toward .x)` measures the part
-of `--l1` on the side away from `.x`: the two folds land it on the two rays
-of `--l2` from the crossing, and the nearer landing is kept. Two landings
-on the same ray, as long as each other, are equally near every point, and
-so are two landings on opposite rays for a point on the perpendicular to
-`--l2` through the crossing
-([[reference/model#lem-crossing-landing|lem-crossing-landing]]). A bare `toward`
-measures the part of `--l2` that folds over too, and ties more often.
-`moving` then separates the candidates by the flap it names. A fold with no
+Where the two lines cross inside the paper, each bisector has material of
+both lines on both sides, and both candidates remain. The two bisectors cut
+the paper into four sectors. A point in one sector lies on one side of each
+bisector, so a `staying` or a `moving` alone keeps both candidates unless it
+lies on one of them. A `moving` and a `staying` on opposite sides of one
+bisector and on the same side of the other keep the first alone, and so does
+a line that lies on one side of it and crosses the other. A fold with no
 side item whose `--l1` lies across the fold line is an error, "--l1
 straddles the fold line", hint "add `moving` to pick the swinging flap".
 
 ```{.bel .frag}
 mark (through .a .c) as --ac
 mark (through .b .d) as --bd
-fold (map --ac onto --bd) (toward .b) (moving .c)
+fold (map --ac onto --bd) (staying .b) (moving .c)
 
 ; assert .c = .b
 ```
@@ -350,8 +330,9 @@ roots first appear with axiom 7.
 The bird base's kite crease is the case the paper settles: on the
 preliminary base, `map .sr onto --mid through .c` has two candidates, and
 the outward one meets the folded base only at `.c`
-(`packages/core/tests/cases/bases/bird-base.bel`). The largest equilateral triangle in the
-square needs `toward`, since both candidates cross the paper
+(`packages/core/tests/cases/bases/bird-base.bel`). In the largest equilateral
+triangle in the square both candidates cross the paper, and under one of
+them `.p` would land beyond the edge, so stage 2 keeps the other
 ([[reference/model#fig-candidates|fig-candidates]]).
 
 Without `through .q` the crease is not determined, and
@@ -375,12 +356,11 @@ $\alpha$ algebraic of degree 3, and they are compared exactly.
 A candidate with `.p` and `.q` on opposite sides still carries out both
 alignments when the side of `.p` folds over and has paper of `--e` at the
 place that lands on `.q`: `.p` lands on `--d`, and `--e` lands on `.q`.
-`(.p toward .x)` measures where `.p` lands.
 
 ```{.bel .frag}
 mark (through .a .c) as --diag
 mark (through .b .d) as --anti
-fold (map .a onto --anti and .d onto --diag) (.a toward .b)
+fold (map .a onto --anti and .d onto --diag) (moving .a) (staying .b)
 
 ; assert .a = (1, 0)
 ; assert .d = (1, 1)

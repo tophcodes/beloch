@@ -14,7 +14,7 @@ delimited on both sides and classified by its head.
 
 `flip` takes no item. Round parentheses are items and braces are blocks
 (`def`, `on`, `export`); no item uses braces. The side items name the side
-of the axis that stays, `toward`, and the side that folds over, `moving`,
+of the axis that stays, `staying`, and the side that folds over, `moving`,
 and select among the candidates of a construction by them
 ([[reference/beloch-constructions#selection]]). `flatten` takes no side
 item: its items are conditions on its states (spec `multifold`, "Every item of a
@@ -114,7 +114,7 @@ A `fold` has four parts ([[reference/model#def-fold|def-fold]]):
 | part | item | what it is |
 |---|---|---|
 | axis | a construction, or a crease | the line the paper turns about |
-| side | `moving`, `toward`, or derived | the side of the axis that folds over |
+| side | `moving`, `staying`, or derived | the side of the axis that folds over |
 | depth | `up to` | the deepest flap that moves; without it, every layer on the side |
 | placement | `mountain`, `over`, `under` | where the moved block lands: on top, underneath, or beside a flap |
 
@@ -125,7 +125,7 @@ point they move, and `(map --l onto --m)` from the material of `--l` that
 swings ([[reference/beloch-constructions#axiom-5-a-line-onto-a-line]]); a
 written `moving` overrides the derived side. A fold along
 `(through …)`, along `(perp …)` or along an existing crease derives none
-and needs `moving` or `toward` (`` this fold needs `moving .p` to choose
+and needs `moving` or `staying` (`` this fold needs `moving .p` to choose
 the side ``). A point on the axis names no side (`` moving .p names no
 side of the fold line of <construction> ``), and a flap that straddles the
 axis names none without a point.
@@ -235,7 +235,7 @@ the program has scored, and it scores none, so it takes no `as` or `into`.
 `(moving …)` names the flap the turning layers grow from, and a word after
 the flap says which layers turn with it: `(moving .b up)` the layers above
 it, `(moving .b down)` the layers below it; `(moving .b)` is `up`. `fold`
-takes neither word, and `unfold` takes no `(mountain)`. `(up to …)` names a deeper flap to grow from. `(toward …)`
+takes neither word, and `unfold` takes no `(mountain)`. `(up to …)` names a deeper flap to grow from. `(staying …)`
 names a layer that stays; alone, it turns every layer on its side of the
 crease that the same closure, run inward from it, leaves behind.
 
@@ -255,7 +255,7 @@ unfold (--q) (moving .b)                   ; the layer of .b and the two above i
 ```
 
 ```{.bel .frag prelude=two-folds}
-unfold (--q) (toward .a)                   ; every layer but the one of .a
+unfold (--q) (staying .a)                   ; every layer but the one of .a
 
 ; assert .b = (1/2, 0)
 ; assert .a = (0, 0)
@@ -532,11 +532,8 @@ the part of the paper that keeps its place, and `(emergent beside .p)`
 names where the emergent ray of an odd fan lies. Every item is a condition
 that narrows the set of states. `staying` and `emergent` stand at most
 once (`` only one staying item per flatten ``, `` only one emergent item
-per flatten ``), and an item that rules nothing out is no error. `toward`
-is refused (`` flatten takes no (toward) item: an item is a condition ``,
-hint `` name the side of the emergent ray with (emergent
-beside .p), or give letters ``), and so is `on` (`` flatten takes no (on)
-item ``, hint `` name the part that stays with (staying .p), or the layers
+per flatten ``), and an item that rules nothing out is no error. `on` is
+refused (`` flatten takes no (on) item ``, hint `` name the part that stays with (staying .p), or the layers
 a fan folds with (up to <flap>) ``).
 
 **The emergent ray.** `(emergent beside .p)` keeps the states whose

@@ -14,8 +14,8 @@ and the one that remains, or why none or several remain. Like the rest of
 other.
 
 The view reads the trace that `beloch fold --trace` writes (`FOLD.md`, "The
-trace") and repeats no part of the selection. Every candidate, side,
-landing and distance it draws is one the trace carries.
+trace") and repeats no part of the selection. Every candidate, side
+and landing it draws is one the trace carries.
 
 ## Invocation
 
@@ -49,12 +49,13 @@ The figure is one column, read from top to bottom.
 - **Program.** The statement the view draws, in bold, after the statements
   that define the names it reads, directly or through other names, in
   program order. Statements in between are left out.
-- **One row per stage**, 0 to 4, in order. A row holds the paper on the
+- **One row per stage**, 0 to 2, in order. A row holds the paper on the
   left and on the right the title, the statement with the part the stage
   reads underlined, and the text rows. A long statement wraps between its
   items.
 - **A stage the construction does not use** keeps its place as a short gray
-  row: its title and one line, "Skipped, as the fold names no heading."
+  row: its title and one line, "Skipped, as the fold names neither
+  staying nor moving."
   A stage the construction uses keeps its full row even when it removes
   nothing.
 - **One square per candidate.** When the marks of several candidates would
@@ -77,10 +78,8 @@ Every stage title names what the stage does:
 | Stage | Title |
 |---|---|
 | 0 | generate candidates |
-| 1 | compare with the heading |
-| 2 | name the folding side |
-| 3 | check what the fold moves |
-| 4 | measure the landing |
+| 1 | name the folding side |
+| 2 | check what the fold moves |
 
 ## Candidates
 
@@ -113,18 +112,17 @@ line drawn on the paper and not folded.
 | what a stage reads | a thin solid slate line, always labeled |
 | an edge a stage reads | a slate rail set inside the paper, parallel to the edge, labeled |
 | a construction | thin slate: the circle of axiom 6, the parabolas of axiom 7 |
-| the `toward` or `moving` target | a filled black diamond, labeled |
+| the `staying` or `moving` target | a filled black diamond, labeled |
 | the side that folds over | hatching in the candidate's color, its number inside; each candidate has its own hatch angle |
 | a point that moves | a filled dot, an arrow, and an outlined ring where it lands, labeled with a prime: `.d` becomes `.d′` |
 | a piece of line that moves | a filled bar, an arrow, and an outlined bar where it lands, labeled `--ef′` |
 | a motion the paper cannot make | a thin arrow from a cross where the missing paper would be, and a label naming it |
 | where a point can land (stage 0) | a thin line from the point to the landing, with a right-angle mark where the candidate crosses it |
 | an angle | an arc in the candidate's color, with its value |
-| a distance | a line from a dot on the nearest landed point to the target, its value in a tag with the candidate's number |
 
 A source is filled and its image is the same shape outlined, so a thing and
 the place it lands read as a pair. Every mark that belongs to a candidate
-carries its number: arrows, images, distances, hatched sides. A label never
+carries its number: arrows, images, hatched sides. A label never
 covers a line; it sits in a tag or at the end of a leader.
 
 Every distinction above holds in black on white, where the numbers, the
@@ -149,19 +147,13 @@ construction of the axiom:
 Its rows are Constructs, with `--checks`, and Yields, which names each
 candidate by what it is: "① halves the angle at the top right".
 
-### 1 · compare with the heading
+### 1 · name the folding side
 
-The heading line as input, and the angle of each candidate to it, as an
-arc with its value where the two meet. The candidates at the smallest
-angle pass; a tie passes on.
-
-### 2 · name the folding side
-
-The target of `toward` or `moving`, and per candidate the hatched side that
+The target of `staying` or `moving`, and per candidate the hatched side that
 folds over. A candidate the item names no side of is eliminated here, with
 the reason: "--ab crosses it, so it names no side".
 
-### 3 · check what the fold moves
+### 2 · check what the fold moves
 
 Per candidate and alignment, the motion that carries the alignment out.
 Whoever moves lands on the paper of the other object:
@@ -172,14 +164,8 @@ Whoever moves lands on the paper of the other object:
 - a line onto a line: the piece of the line that folds over, and its image
   on the other line.
 
-With neither `toward` nor `moving`, the Result row names the side that
+With neither `staying` nor `moving`, the Result row names the side that
 folds and why: "the side of .d folds over, as the statement reads".
-
-### 4 · measure the landing
-
-The images of what the stage measures, the target, and per candidate the
-distance from the nearest landed point. `(toward …)` measures the objects
-of the alignments; `(x toward …)` measures `x` alone.
 
 ## Text rows
 
@@ -187,17 +173,15 @@ of the alignments; `(x toward …)` measures `x` alone.
 |---|---|---|---|
 | Constructs | 0 | with `--checks` | how the axiom produces its candidates |
 | Yields | 0 | always | each candidate, by what it is |
-| Checks | 1 to 4 | with `--checks` | the stage's criterion in one sentence; a default names its reason |
-| Result | 1 to 4 | always | per candidate its verdict, then what the stage measured |
+| Checks | 1, 2 | with `--checks` | the stage's criterion in one sentence; a default names its reason |
+| Result | 1, 2 | always | per candidate its verdict, then what the stage found |
 | Outcome | closing block | always | the kept candidate, or that several or none remain |
-| Next | closing block | when several or none remain | per candidate the item that keeps it |
+| Next | closing block | when several or none remain | per candidate the items that keep it |
 
 A Result line starts with the candidate's number, drawn in the state it has
 in the square, then the verdict: `passes` or `eliminated`, and in the
 Outcome `holds`. The verdict is bold; the line of an eliminated candidate
-is gray. A value shows as many decimals as it takes to tell two different
-values apart, at least two. Values that print alike are a tie in the exact
-comparison, and the line says so.
+is gray. An angle shows no decimals where it is whole, and two otherwise.
 
 Next shows the suggestions the trace carries, one per remaining candidate:
-"① to keep it, add (toward .d)". The view computes none of them.
+"① to keep it, add (staying .d)". The view computes none of them.

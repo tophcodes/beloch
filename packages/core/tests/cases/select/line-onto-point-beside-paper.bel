@@ -11,7 +11,7 @@ paper square
 mark (map .a onto .b) as --ef
 
 .q = free on --da from .a at 1/6
-fold (map .d onto --ef through .q) (toward .d)
+fold (map .d onto --ef through .q) (staying .d)
 
 ; assert steps = 1
 ; assert .d = (0, 1)

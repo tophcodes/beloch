@@ -289,7 +289,7 @@ type program = {
   kind : int;  (** the axiom, 1 to 7 *)
   pts : int * int;  (** the point operands, as indices into [point_pool] *)
   lns : int * int;  (** the line operands, as indices into [line_pool] *)
-  toward : int;  (** the point of [point_pool] named by `toward` *)
+  staying : int;  (** the point of [point_pool] named by `staying` *)
 }
 
 let edges = [| ("ab", "a"); ("bc", "b"); ("cd", "c"); ("da", "d") |]
@@ -312,11 +312,11 @@ let program =
         [ (1, 1); (1, 2); (1, 3); (1, 4); (2, 5); (3, 6); (5, 7) ]
     and* pts = pair (int_range 0 7) (int_range 0 7)
     and* lns = pair (int_range 0 5) (int_range 0 5)
-    and* toward = int_range 0 3 in
+    and* staying = int_range 0 3 in
     (* the second edge point on another edge than the first, so the crease
        between them runs inside the paper *)
     let e2 = ((fst e1 + fst e2) mod 4, snd e2) in
-    return { edge_pts = ((e1, e2), e3); inner; kind; pts; lns; toward })
+    return { edge_pts = ((e1, e2), e3); inner; kind; pts; lns; staying })
 
 let construction (p : program) =
   let pt i = "." ^ point_pool.(i) and ln i = "--" ^ line_pool.(i) in
@@ -338,9 +338,9 @@ let source (p : program) =
     let line, from = edges.(e) in
     Printf.sprintf ".%s = free on --%s from .%s at %d/%d\n" name line from a b
   in
-  (* axioms 5 to 7 can have several candidates; `toward` picks one *)
-  let toward =
-    if p.kind >= 5 then Printf.sprintf " (toward .%s)" point_pool.(p.toward)
+  (* axioms 5 to 7 can have several candidates; `staying` picks one *)
+  let staying =
+    if p.kind >= 5 then Printf.sprintf " (staying .%s)" point_pool.(p.staying)
     else ""
   in
   "paper square\n" ^ edge_pt "e1" e1 ^ edge_pt "e2" e2 ^ edge_pt "e3" e3
@@ -348,7 +348,7 @@ let source (p : program) =
   ^ Printf.sprintf ".i1 = free on --m from .e1 at %d/%d\n" (fst p.inner)
       (snd p.inner)
   ^ "mark (through .e3 .i1) as --k\n"
-  ^ Printf.sprintf "--res = %s%s\n" (construction p) toward
+  ^ Printf.sprintf "--res = %s%s\n" (construction p) staying
 
 let assoc4 name l =
   List.find_map (fun (n, v, _, _) -> if n = name then Some v else None) l
@@ -393,7 +393,7 @@ let program_holds (p : program) =
           && maps_point_onto_line c (pt p2) (ln l2))
 
 (* Most draws are programs the language refuses (two equal operands, no
-   fold, an ambiguity `toward` does not settle), so the generator is called
+   fold, an ambiguity `staying` does not settle), so the generator is called
    many times per checked case. *)
 let program_axioms =
   Arb.make ~name:"the line a construction binds carries out its alignments"
