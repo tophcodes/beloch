@@ -252,7 +252,154 @@ theorem halfPlane_hasPlace (f : Isometry K) (h : HalfPlane K) (g : Place K) :
   induction g using Place.ind with
   | h q => exact f.halfPlane_has h q
 
+omit [LE K] [LT K] [Std.LawfulOrderLT K] [Std.IsLinearOrder K]
+  [Lean.Grind.OrderedRing K] in
+/-- An orthogonal matrix keeps the square of the length of a vector. -/
+theorem lin_norm {a b d : K} (u : a * a + b * b = 1) (s : d * d = 1) (x y : K) :
+    (a * x - d * b * y) * (a * x - d * b * y) +
+      (b * x + d * a * y) * (b * x + d * a * y) = x * x + y * y := by
+  grind
+
+omit [LE K] [LT K] [Std.LawfulOrderLT K] [Std.IsLinearOrder K]
+  [Lean.Grind.OrderedRing K] in
+/-- `f` after `f'`. -/
+def comp (f f' : Isometry K) : Isometry K where
+  a := f.a * f'.a - f.det * f.b * f'.b
+  b := f.b * f'.a + f.det * f.a * f'.b
+  tx := f.a * f'.tx - f.det * f.b * f'.ty + f.tx
+  ty := f.b * f'.tx + f.det * f.a * f'.ty + f.ty
+  flip := f.flip ^^ f'.flip
+  unit := by
+    have := f.unit
+    have := f'.unit
+    have := f.det_sq
+    grind
+
+theorem comp_place (f f' : Isometry K) (g : Place K) :
+    (f.comp f').place g = f.place (f'.place g) := by
+  induction g using Place.ind with
+  | h q =>
+    show ((f.comp f').sector q).place = (f.sector (f'.sector q)).place
+    have d : (f.comp f').det = f.det * f'.det := by
+      unfold det comp
+      cases f.flip <;> cases f'.flip <;> simp [sign] <;> grind
+    have s := f.det_sq
+    have : (f.comp f').sector q = f.sector (f'.sector q) := by
+      simp only [sector, d]
+      congr 1
+      · simp only [comp]; grind
+      · simp only [comp]; grind
+      · simp only [comp]; grind
+      · simp only [comp]; grind
+      · simp only [comp]; cases f.flip <;> cases f'.flip <;> cases q.side <;> rfl
+    rw [this]
+
 end Isometry
+
+/-! ### The reflection across a line -/
+
+namespace HalfPlane
+
+/-- The reflection across the line that bounds the half-plane. -/
+def mirror (h : HalfPlane K) : Isometry K where
+  a := (h.b * h.b - h.a * h.a) * (h.a * h.a + h.b * h.b)⁻¹
+  b := -(2 * h.a * h.b) * (h.a * h.a + h.b * h.b)⁻¹
+  tx := -(2 * h.c * h.a) * (h.a * h.a + h.b * h.b)⁻¹
+  ty := -(2 * h.c * h.b) * (h.a * h.a + h.b * h.b)⁻¹
+  flip := true
+  unit := by have := norm_ne h.line; grind
+
+/-- The reflected sector in coordinates: `x` moves by `-2 h(x) / n` times the
+normal `(a, b)`, where `n = a² + b²`. -/
+theorem mirror_sector (h : HalfPlane K) (q : Sector K) :
+    ∃ i, i * (h.a * h.a + h.b * h.b) = 1 ∧
+      (h.mirror.sector q).px = q.px - 2 * i * (h.a * q.px + h.b * q.py + h.c) * h.a ∧
+      (h.mirror.sector q).py = q.py - 2 * i * (h.a * q.px + h.b * q.py + h.c) * h.b ∧
+      (h.mirror.sector q).ux = q.ux - 2 * i * (h.a * q.ux + h.b * q.uy) * h.a ∧
+      (h.mirror.sector q).uy = q.uy - 2 * i * (h.a * q.ux + h.b * q.uy) * h.b ∧
+      (h.mirror.sector q).side = !q.side := by
+  have n := norm_ne h.line
+  have d : h.mirror.det = -1 := rfl
+  have n' : (h.a * h.a + h.b * h.b)⁻¹ * (h.a * h.a + h.b * h.b) = 1 := by grind
+  refine ⟨(h.a * h.a + h.b * h.b)⁻¹, n', ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [Isometry.sector, d]; simp only [mirror]; grind
+  · simp only [Isometry.sector, d]; simp only [mirror]; grind
+  · simp only [Isometry.sector, d]; simp only [mirror]; grind
+  · simp only [Isometry.sector, d]; simp only [mirror]; grind
+  · simp [Isometry.sector, mirror]
+
+theorem mirror_mirror (h : HalfPlane K) (g : Place K) :
+    h.mirror.place (h.mirror.place g) = g := by
+  induction g using Place.ind with
+  | h q =>
+    refine Sector.place_eq.2 ?_
+    obtain ⟨i, hi, a1, a2, a3, a4, a5⟩ := h.mirror_sector q
+    obtain ⟨j, hj, b1, b2, b3, b4, b5⟩ := h.mirror_sector (h.mirror.sector q)
+    have ij : j = i := by grind
+    subst ij
+    have v : h.a * (h.mirror.sector q).px + h.b * (h.mirror.sector q).py + h.c =
+        -(h.a * q.px + h.b * q.py + h.c) := by
+      rw [a1, a2]; clear a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 hj; grind
+    have w : h.a * (h.mirror.sector q).ux + h.b * (h.mirror.sector q).uy =
+        -(h.a * q.ux + h.b * q.uy) := by
+      rw [a3, a4]; clear a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 hj v; grind
+    rw [v, a1] at b1
+    rw [v, a2] at b2
+    rw [w, a3] at b3
+    rw [w, a4] at b4
+    clear a1 a2 a3 a4 v w hi hj
+    refine (Sector.same_iff _ _).2 ⟨?_, ?_, ⟨1, ?_, ?_, ?_⟩, ?_⟩
+    · rw [b1]; clear b1 b2 b3 b4; grind
+    · rw [b2]; clear b1 b2 b3 b4; grind
+    · grind
+    · rw [b3]; clear b1 b2 b3 b4; grind
+    · rw [b4]; clear b1 b2 b3 b4; grind
+    · rw [b5, a5, Bool.not_not]
+
+/-- The reflection exchanges the two sides of the line. -/
+theorem mirror_side (h : HalfPlane K) (g : Place K) :
+    h.HasPlace (h.mirror.place g) ↔ ¬ h.HasPlace g := by
+  rw [← h.other_hasPlace g]
+  induction g using Place.ind with
+  | h q =>
+    show h.Has (h.mirror.sector q) ↔ h.other.Has q
+    obtain ⟨i, hi, a1, a2, a3, a4, a5⟩ := h.mirror_sector q
+    have s : sign K (!q.side) = -sign K q.side := by
+      cases q.side <;> simp [sign] <;> grind
+    have e1 : h.a * (h.mirror.sector q).px + h.b * (h.mirror.sector q).py + h.c =
+        h.other.a * q.px + h.other.b * q.py + h.other.c := by
+      rw [a1, a2]; simp only [other]; grind
+    have e2 : h.a * (h.mirror.sector q).ux + h.b * (h.mirror.sector q).uy =
+        h.other.a * q.ux + h.other.b * q.uy := by
+      rw [a3, a4]; simp only [other]; grind
+    have e3 : sign K (h.mirror.sector q).side *
+        (h.b * (h.mirror.sector q).ux - h.a * (h.mirror.sector q).uy) =
+        sign K q.side * (h.other.b * q.ux - h.other.a * q.uy) := by
+      rw [a3, a4, a5, s]; simp only [other]; grind
+    simp only [Has]
+    rw [e1, e2, e3]
+
+/-- A ray whose two sides lie on different sides of the line runs along the
+line, and the reflection exchanges its sides. -/
+theorem mirror_axis (h : HalfPlane K) (g : Place K) (m : h.HasPlace g)
+    (n : ¬ h.HasPlace g.opp) : h.mirror.place g = g.opp := by
+  induction g using Place.ind with
+  | h q =>
+    have m : h.Has q := m
+    have n : ¬ h.Has q.opp := n
+    refine Sector.place_eq.2 ?_
+    obtain ⟨i, hi, a1, a2, a3, a4, a5⟩ := h.mirror_sector q
+    simp only [Has, Sector.opp] at m n
+    have v : h.a * q.px + h.b * q.py + h.c = 0 := by grind
+    have w : h.a * q.ux + h.b * q.uy = 0 := by grind
+    refine (Sector.same_iff _ _).2 ⟨?_, ?_, ⟨1, ?_, ?_, ?_⟩, a5⟩
+    · rw [a1, v]; simp only [Sector.opp]; grind
+    · rw [a2, v]; simp only [Sector.opp]; grind
+    · grind
+    · rw [a3, w]; simp only [Sector.opp]; grind
+    · rw [a4, w]; simp only [Sector.opp]; grind
+
+end HalfPlane
 
 /-! ### Polygons -/
 
