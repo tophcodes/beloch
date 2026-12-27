@@ -7,13 +7,14 @@ that `lean-toolchain` names. Every source listed below imports only the
 library that ships with Lean. A source imports Mathlib only when it states or
 proves something about the real numbers
 (`openspec/specs/architecture/spec.md`, "Requirement: The model proofs use
-Mathlib and no other library"); no source does yet.
+Mathlib and no other library"); `Model/PointOrder.lean` is the one that does.
 
 ```sh
 nix develop .#model --command scripts/check-model.sh
 ```
 
-The shell `model` carries Lean; the default shell does not. The script
+The shell `model` carries elan, which installs the release of Lean that
+`lean-toolchain` names; the default shell has no Lean. The script
 downloads the compiled files of Mathlib into `packages/model/.lake`, about
 7 GiB, on its first run. A `sorry` fails
 the build, and so does a declared axiom. Every declaration is in the
@@ -79,6 +80,32 @@ he states on a net in which no face runs across the image of a crease.
 | `Strip.both_cross`, `Strip.both_not_asked`, `Strip.low_good` | `Pocket` | A reflection of two layers between themselves whose result is not `Good`. The block fits a set $T$ that leaves out the moving face of the upper flap. The write `fold` does not ask for it, because it reads $T$ before outward closure: both faces of the upper flap stay, the end of the lower layer moves alone, and the result is `Good`. |
 | `LongStrip.five_asked`, `LongStrip.five_tuck_good`, `LongStrip.hung_layer_stays` | `Pocket` | In a strip of five faces a layer between the block and the flap hangs on the flap. By `#def-fold` it stays, and the result is `Good`. With a closure that takes it along (`State.MovingAtFree`), it takes a face of the flap along as well, and the result is not `Good`. |
 | `Strip.flap_clause_needed` | `Pocket` | Read word for word, the rule of `#def-reflection` for *under T* puts the block above the faces of `T`. |
+
+## What is stated and not proved
+
+`Model/PointOrder.lean` holds definitions and statements alone, over the real
+numbers. It defines the layer order on points as Akitaya, Demaine and Ku state
+it for a flat folded state [akitaya2024flatfolder, §3.1], after Demaine and O'Rourke
+[demaine2007, §11.2]: a function on pairs of different points that lie on no crease with
+the same image, and the four conditions that make it valid. Each statement
+below is a proposition with a name. No theorem proves one of them yet, and
+none is known to hold in this wording.
+
+| Lean name | Statement | Source |
+|---|---|---|
+| `Sheet.Antisymmetric` | If $p$ is above $q$, then $q$ is below $p$. | condition 1 |
+| `Sheet.Transitive` | If $\lambda(p, q) = -\lambda(r, q)$, then $\lambda(r, p) = \lambda(q, p)$. | condition 2 |
+| `Sheet.Consistent` | Two pairs that a path inside the domain of $\lambda$ joins have the same value. | condition 3 |
+| `Sheet.Noncrossing`, `Sheet.Uncrossed` | On small circles around two points with the same image, the next points on both sides of two points with the same image meet the tortilla-tortilla, taco-tortilla and taco-taco cases. | condition 4, its three cases |
+| `FaceOrderIffPointOrder` | A sheet of finitely many faces is `Good` exactly when the layer order on points that it induces is valid. | Theorem 1 [akitaya2024flatfolder, §3.3], with `Good` in place of their constraints on faces |
+| `PointOrderFromFaceOrder` | Every valid layer order on points comes from a layer order on the faces. | the same theorem, the direction from points to faces |
+| `OverlapIffInteriors` | Two faces have a common place on the table exactly when the interiors of their images have a common point. | the wording over the real numbers beside `#def-flat-state` |
+
+Where the wording differs from the source: the source takes the folding map
+$f$ as given on the whole paper, and here a point folds to wherever the
+isometry of a face that contains it takes it (`Sheet.FoldsTo`). The source
+writes "by symmetry" for the cases of condition 4 with the points exchanged,
+and `Sheet.Uncrossed` lists them. Distances are compared as squares.
 
 ## What the proofs assume
 
