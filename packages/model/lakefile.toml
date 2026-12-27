@@ -1,0 +1,7 @@
+name = "model"
+defaultTargets = ["Model"]
+
+[[lean_lib]]
+name = "Model"
+# a `sorry` is a warning in Lean; here it fails the build
+moreLeanArgs = ["-DwarningAsError=true"]

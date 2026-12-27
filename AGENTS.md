@@ -122,6 +122,13 @@ site, the kernel, `docs/reference/`, `examples/`, `scripts/` or the flake runs
 `check-all` in the deploy job, which deploys the site when it passes; any
 other push to `main` runs only the commit subject check.
 
+On a pull request that changes `packages/model` or the flake, CI runs the
+job `model-proofs`, which builds the Lean proofs of the model
+(`openspec/specs/architecture/spec.md`, "Requirement: A pull request that
+changes the model's proofs builds them"). Locally:
+`nix develop .#model --command scripts/check-model.sh`. No other job and
+no other shell carries Lean.
+
 On every pull request, CI also runs the job `reviewed-interfaces`, which
 fails when a pull request changes an interface whose hash the maintainer
 recorded (`openspec/specs/architecture/spec.md`, "Requirement: The check

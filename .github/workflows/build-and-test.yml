@@ -27,12 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.files.outputs.code }}
+      model: ${{ steps.files.outputs.model }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       # A Markdown file counts as prose unless a suite reads it: the kernel
       # and bun suites read docs/reference/ and the guide under packages/.
+      # The Lean proofs of packages/model are read by no suite of `check`
+      # and have a job of their own; the flake decides the tools of both.
       - name: Decide whether the pull request changes more than prose
         id: files
         env:
@@ -40,14 +43,18 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           code=false
+          model=false
           while read -r f; do
             case "$f" in
+              packages/model/* | scripts/check-model.sh) model=true ;;
+              flake.nix | flake.lock) code=true; model=true ;;
               docs/reference/* | packages/*) code=true ;;
               *.md) ;;
               *) code=true ;;
             esac
           done < <(git diff --name-only "$BASE...$HEAD")
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "model=$model" >> "$GITHUB_OUTPUT"
 
   build-and-test:
     name: build-and-test
@@ -73,6 +80,22 @@ jobs:
           save: false
       - name: Check
         run: nix develop --command check
+
+  # The Lean proofs of the model, on a pull request that changes them or the
+  # flake (spec architecture, "A pull request that changes the model's proofs
+  # builds them"). The shell `model` carries Lean and nothing of the kernel,
+  # so the job needs no store cache.
+  model-proofs:
+    name: model-proofs
+    needs: changes
+    if: needs.changes.outputs.model == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nixbuild/nix-quick-install-action@v35
+      - name: Build the proofs
+        run: nix develop .#model --command scripts/check-model.sh
 
   # A pull request that changes an interface the maintainer has reviewed
   # turns this job red, and it stays red until he records the new hash
