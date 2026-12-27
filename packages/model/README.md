@@ -7,7 +7,8 @@ that `lean-toolchain` names. Every source listed below imports only the
 library that ships with Lean. A source imports Mathlib only when it states or
 proves something about the real numbers
 (`openspec/specs/architecture/spec.md`, "Requirement: The model proofs use
-Mathlib and no other library"); `Model/PointOrder.lean` is the one that does.
+Mathlib and no other library"); `Model/PointOrder.lean` and
+`Model/OverlapInteriors.lean` do.
 
 ```sh
 nix develop .#model --command scripts/check-model.sh
@@ -80,6 +81,7 @@ he states on a net in which no face runs across the image of a crease.
 | `Strip.both_cross`, `Strip.both_not_asked`, `Strip.low_good` | `Pocket` | A reflection of two layers between themselves whose result is not `Good`. The block fits a set $T$ that leaves out the moving face of the upper flap. The write `fold` does not ask for it, because it reads $T$ before outward closure: both faces of the upper flap stay, the end of the lower layer moves alone, and the result is `Good`. |
 | `LongStrip.five_asked`, `LongStrip.five_tuck_good`, `LongStrip.hung_layer_stays` | `Pocket` | In a strip of five faces a layer between the block and the flap hangs on the flap. By `#def-fold` it stays, and the result is `Good`. With a closure that takes it along (`State.MovingAtFree`), it takes a face of the flap along as well, and the result is not `Good`. |
 | `Strip.flap_clause_needed` | `Pocket` | Read word for word, the rule of `#def-reflection` for *under T* puts the block above the faces of `T`. |
+| `overlapIffInteriors`, `Polygon.interior_closedSet` | `OverlapInteriors` | Over the real numbers, two faces have a common place on the table exactly when the interiors of their images have a common point (`OverlapIffInteriors`, the wording beside `#def-flat-state`). The interior of a closed polygon is the set of points at which every half-plane is strictly positive. The theorem needs no hypothesis on the sheet. |
 
 ## What is stated and not proved
 
@@ -89,7 +91,7 @@ it for a flat folded state [akitaya2024flatfolder, §3.1], after Demaine and O'R
 [demaine2007, §11.2]: a function on pairs of different points that lie on no crease with
 the same image, and the four conditions that make it valid. Each statement
 below is a proposition with a name. No theorem proves one of them yet, and
-none is known to hold in this wording.
+neither is known to hold in this wording.
 
 | Lean name | Statement | Source |
 |---|---|---|
@@ -99,7 +101,6 @@ none is known to hold in this wording.
 | `Sheet.Noncrossing`, `Sheet.Uncrossed` | On small circles around two points with the same image, the next points on both sides of two points with the same image meet the tortilla-tortilla, taco-tortilla and taco-taco cases. | condition 4, its three cases |
 | `FaceOrderIffPointOrder` | A sheet of finitely many faces is `Good` exactly when the layer order on points that it induces is valid. | Theorem 1 [akitaya2024flatfolder, §3.3], with `Good` in place of their constraints on faces |
 | `PointOrderFromFaceOrder` | Every valid layer order on points comes from a layer order on the faces. | the same theorem, the direction from points to faces |
-| `OverlapIffInteriors` | Two faces have a common place on the table exactly when the interiors of their images have a common point. | the wording over the real numbers beside `#def-flat-state` |
 
 Where the wording differs from the source: the source takes the folding map
 $f$ as given on the whole paper, and here a point folds to wherever the
@@ -145,9 +146,10 @@ sheet has no hole (`#def-sheet`, `#cond-connected`). No theorem here needs
 one of these.
 
 `MODEL.md` defines overlap, hinge and "runs across" by places, as the Lean
-sources do (`#def-place`, `#def-flat-state`). What it says beside each
-definition about the real numbers, that a common place is an intersection of
-positive area and so on, is not proved here. That a layer order which is
+sources do (`#def-place`, `#def-flat-state`). Of what it says beside each
+definition about the real numbers, the sentence on overlap is proved
+(`overlapIffInteriors`); the sentences on hinges and on a face that runs
+across a hinge image are not. That a layer order which is
 `Good` can be folded, `#lem-noncrossing-adequate`, is not proved here either
 and rests on the source it cites.
 
