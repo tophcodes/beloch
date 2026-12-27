@@ -167,8 +167,7 @@ const itemNodes: [string, string][] = [
   ["fold (on #[.c])", "layer_item"],
   ["flatten (.q over .r)", "order_item"],
   ["flatten (staying .a)", "stayer_item"],
-  ["fold (toward .q)", "selection_item"],
-  ["fold (--v toward .q)", "selection_item"],
+  ["fold (staying --ab)", "stayer_item"],
   ["mark (--d) as --x", "output_clause"],
   ["mark (--d) into --x", "output_clause"],
   // a head its verb rejects: `(outside)` is the reverse fold's, and `mark`

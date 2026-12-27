@@ -11,7 +11,7 @@ test("a moving that names what the fold maps is redundant", () => {
 test("a moving that says more stays silent", () => {
   for (const source of [
     "fold (map .a onto .b) (moving .b)",
-    "fold (map .d onto .b) (moving .d) (toward .c)",
+    "fold (map .d onto .b) (moving .d) (staying .c)",
     "fold (map .d onto .b) (moving .d) (up to --v)",
     "fold (map .d onto .b) (moving .d) (over .c)",
     "fold (through .p .q) (moving .p)",

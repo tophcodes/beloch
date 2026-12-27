@@ -264,7 +264,7 @@
  * ────────────────────────────────────────────────────────────────────────── */
 :root {
 	--bel-syntax-keyword:  #E8EDF5;  /* paper mark flatten assert */
-	--bel-syntax-axiom:    #7FD1C1;  /* map onto through as toward */
+	--bel-syntax-axiom:    #7FD1C1;  /* map onto through as */
 	--bel-syntax-point:    #F2B45C;  /* .a .c */
 	--bel-syntax-line:     #8FB8F5;  /* --diag --l1 */
 	--bel-syntax-selector: #D89CF0;  /* #[ ] */

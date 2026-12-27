@@ -16,7 +16,7 @@
 ["(" ")" "[" "]"] @punct
 (construction    ["align" "map" "through" "perp" "onto" "and"] @construction)
 (fan_construction ["align" "map" "through" "perp" "onto" "and"] @construction)
-(alignment       ["onto" "through" "perp" "heading"] @alignment)
+(alignment       ["onto" "through" "perp"] @alignment)
 (anchor_item     ["moving" "up" "down"] @anchor)
 (depth_item      ["up" "to"] @depth)
 (placement_item  ["over" "under"] @placement)
@@ -32,7 +32,6 @@
 (alignment_item  "onto" @alignment)
 (stayer_item     "staying" @stayer)
 (emergent_item   ["emergent" "beside"] @stayer)
-(selection_item  "toward" @selection)
 (output_clause   ["as" "into" "!"] @output)
 (definition_head "def" @keyword)
 (application     "apply" @keyword)
