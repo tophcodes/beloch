@@ -1394,17 +1394,29 @@ state can be reached by some folding motion.
 :::
 
 ::: {.lemma #lem-fold-closed name="an outward-closed fold crosses nothing" uses="def-fold def-reflection def-noncrossing cond-hinge-closure"}
-Let $M$ be the moving set of a fold placed *top* or *bottom*. If the
-reflection of $(M, \pi)$ satisfies the hinge closure condition, it satisfies
-the order, tortilla-tortilla, taco-tortilla and taco-taco conditions as well.
+Let $s$ be a state, and let $M$ be the moving set of a fold placed *top* or
+*bottom* ([#def-fold]). Then the reflection of $(M, \pi)$ satisfies the hinge
+closure condition and the order, tortilla-tortilla, taco-tortilla and
+taco-taco conditions.
 
-*Proof.* Pending. The order condition holds because the relation on
-stationary pairs is unchanged, the relation on moving pairs is reversed, and
-every moving face lies outside every stationary face it overlaps. The other
-three conditions need the case analysis at a crease image: a new taco on
-$\ell$ has its moving side outside its stationary side, and an old taco or
-tortilla lies wholly in $M$ or wholly outside it by outward closure and
-the closure under hinges off the axis.
+*Proof.* Checked by machine: `State.fold_good` and `State.Fold.closed_after`
+in `packages/model`, and `Sheet.fold_good` for faces in coordinates. The
+proof takes as given that $\ell$ is scored, so that every face lies on one
+side of it. The closure under hinges off the axis leaves a moving and a
+stationary face joined along $\ell$ alone, and by outward closure a moving
+face lies outside every stationary face it overlaps. The order condition
+follows: the relation on stationary pairs is unchanged, the relation on
+moving pairs is reversed, and a moving face lands outside every stationary
+face. At a crease image three cases remain. A flat hinge on $\ell$ between a
+moving and a stationary face becomes a folded one, with its moving side
+outside its stationary side. A folded hinge on $\ell$ between a moving and a
+stationary face opens and becomes flat. Every other hinge lies wholly in $M$
+or wholly outside it and keeps its angle. The hinges that open are where the
+conditions of $s$ are used: its taco-taco condition, and the second clause of
+its taco-tortilla condition, orders the faces beside an opened hinge against
+the faces of a hinge that stays. Without that clause the lemma is false
+(`Strip.tacoFlat_needed`), and without outward closure as well
+(`Strip.outward_needed`).
 :::
 
 ::: {.definition #def-unfold name="unfold" uses="def-write def-fold def-reflection def-flap lem-toggle"}
