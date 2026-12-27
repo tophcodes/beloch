@@ -1084,14 +1084,20 @@ let placed_fold_plan (ctx : Ctx.ctx) (axis : Geom.line) ~(anchor : Ast.flap_arg 
      "A placed fold takes the layers between its depth and its target"):
      under T, a candidate
      above a face of the block and below every face of T it overlaps joins
-     the block; over T, the same with above and below exchanged. T itself
-     stays. Alternates with the hinge closure until neither adds a face.
+     the block; over T, the same with above and below exchanged. T stays, and
+     with it every layer joined to it by hinges off the axis: taking one along
+     would take T along. Only the hinge closure of the depth itself may hold a
+     face of T, as where a corner goes under the flap it hangs on. Alternates
+     with the hinge closure until neither adds a face.
      [outward c f]: c lies on the side of f the block is placed toward, above
      it under T and below it over T. *)
   let under = dir = Ast.PlaceUnder in
   let outward c f = Fold_state.above st c f = under in
-  let in_target = Array.make n false in
-  List.iter (fun fi -> in_target.(fi) <- true) target_cluster;
+  let stays =
+    let in_target = Array.make n false in
+    List.iter (fun fi -> in_target.(fi) <- true) target_cluster;
+    Fold_state.close_off_axis st ~axis ~move_side in_target
+  in
   let pieces =
     Array.init n (fun fi ->
         let p = piece move_side fi in
@@ -1101,7 +1107,7 @@ let placed_fold_plan (ctx : Ctx.ctx) (axis : Geom.line) ~(anchor : Ast.flap_arg 
      there, and the whole of a face of T, which the axis may cut *)
   let joins block c =
     match pieces.(c) with
-    | Some pc when (not block.(c)) && not in_target.(c) ->
+    | Some pc when (not block.(c)) && not stays.(c) ->
         List.for_all
           (fun t ->
             (not (outward c t))
