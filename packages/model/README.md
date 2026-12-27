@@ -41,32 +41,46 @@ he states on a net in which no face runs across the image of a crease.
 | `State.Same.hull_iff`, `State.Subdivides.hull_iff` | `Invariance` | Two decompositions of one state in which no face runs across a hinge image are both `Hull` or both not. |
 | `State.tacoTaco_iff_hull` | `Invariance` | The taco-taco condition, with "likewise with the pairs exchanged" read as "or", is Hull's condition (3). |
 | `HalfPlane.cut_exact`, `HalfPlane.separates` | `Sector` | In coordinates over an ordered field, a line puts every place on exactly one of its sides, and a line through the ray of a place separates the place from its opposite. |
+| `Isometry.place_inj`, `Isometry.place_opp` | `Plane` | A plane isometry with coefficients in an ordered field is one-to-one on places and takes the two sides of a ray to the two sides of its image. |
+| `Sheet.state` | `Concrete` | Polygons given as lists of half-planes, with an isometry each and a layer order, form a `State`. |
+| `Sheet.cut_good_iff` | `Concrete` | Cutting a face of a sheet along a line keeps the answer, without a hypothesis on the pieces. |
+| `Sheet.good_iff_net_hull` | `Concrete` | A sheet of finitely many faces is `Good` exactly when its net, cut along the lines of all its edges, is `Hull`. |
+| `RatStrip.not_tacoTortilla`, `RatStrip.cut_not_good` | `Concrete` | The strip of `#ex-strip-through-fold` in rational coordinates violates the first clause of the taco-tortilla condition, and is not `Good` after its third face is cut. |
 
 ## What the proofs assume
 
-Faces, hinges and places are abstract. A place is a point, a ray from it and
-one side of that ray, and stands for every thin enough sector at the point
-between the ray and that side. The proofs take these facts as fields of
-`State`, `Cut` and `Subdivides` or as hypotheses of a theorem. Each is true
-for closed convex polygons and isometries of the plane:
+A place is a point, a ray from it and one side of that ray, and stands for
+every thin enough sector at the point between the ray and that side.
 
-- a piece of a face covers only places the face covers, and the pieces of a
-  face together cover every place of it;
-- two faces share no place on the paper;
-- the isometry of a face is one-to-one on places and takes the two sides of
-  a ray to the two sides of its image;
-- the other side of the other side of a ray is the first side;
-- exchanging two faces that overlap reverses their layer order (antisymmetry);
-- for `good_iff_some_iff_every`, the cells the table is cut into separate the
-  two sides of every hinge image.
+`Split` and `Invariance` hold for abstract faces. They take the facts about
+polygons as fields of `State`, `Cut` and `Subdivides` or as hypotheses of a
+theorem: a piece covers only places its face covers and the pieces cover the
+face, two faces share no place, the isometry of a face is one-to-one on
+places and keeps the two sides of a ray, and the cells a net cuts the table
+into separate the two sides of every hinge image.
+
+`Plane` and `Concrete` prove these facts for a `Sheet`: faces that are
+intersections of finitely many half-planes over an ordered field, each with
+a plane isometry. A theorem about a `Sheet` assumes about geometry only what
+a sheet carries as data:
+
+- two different faces share no place (`Sheet.disjoint`);
+- exchanging two faces that overlap reverses their layer order
+  (`Sheet.antisymm`);
+- for the net, that the faces are finitely many and listed.
+
+A `Sheet` does not require that a face is bounded or has a place, that the
+faces cover the paper or hang together, or that the isometries of two faces
+agree along their hinge. A hinge of a sheet can therefore be neither flat
+nor folded, and the conditions say nothing about such a hinge
+(`#lem-hinge-cases`, `#cond-hinge-closure` and `#cond-connected` are not
+formalized).
 
 The header of `Model/Split.lean` says how "overlap", "neighborhood" and
 "segment of positive length" in `MODEL.md` read in terms of places. Lean
-does not check that reading, and `Sector` is not joined to `State` as an
-instance of it. A hinge is taken to be flat or folded (`#lem-hinge-cases`);
-the hinge closure and connectivity conditions are not formalized. That a
-layer order which is `Good` can be folded, `#lem-noncrossing-adequate`, is
-not proved here and rests on the source it cites.
+does not check that reading. That a layer order which is `Good` can be
+folded, `#lem-noncrossing-adequate`, is not proved here and rests on the
+source it cites.
 
 ## Where the wording differs
 

@@ -55,7 +55,8 @@ variable {G : Frame} {F F' : Type}
 def Fills (S : State G F) (A : F) (g : G.Table) : Prop :=
   ∃ q, S.mem A q ∧ S.iso A q = g
 
-/-- The image of `A` contains a neighborhood of the point of `g`. -/
+/-- The image of `A` has both sides of the ray of `g`: it contains a
+neighborhood of every point of the ray close enough to its start. -/
 def FillsNbhd (S : State G F) (A : F) (g : G.Table) : Prop :=
   S.Fills A g ∧ S.Fills A (G.oppT g)
 
