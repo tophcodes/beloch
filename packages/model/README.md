@@ -48,6 +48,12 @@ he states on a net in which no face runs across the image of a crease.
 | `Sheet.cut_good_iff` | `Concrete` | Cutting a face of a sheet along a line keeps the answer, without a hypothesis on the pieces. |
 | `Sheet.good_iff_net_hull` | `Concrete` | A sheet of finitely many faces is `Good` exactly when its net, cut along the lines of all its edges, is `Hull`. |
 | `RatStrip.not_tacoTortilla`, `RatStrip.cut_not_good` | `Concrete` | The strip of `#ex-strip-through-fold` in rational coordinates violates the first clause of the taco-tortilla condition, and is not `Good` after its third face is cut. |
+| `State.Fold.good`, `State.fold_good` | `Fold` | A fold placed *top* or *bottom* takes a state that is `Good` and not torn to a `Good` state (`#lem-fold-closed`). The first theorem takes the properties of the moving set as hypotheses (`State.Fold`); the second takes the moving set of `#def-fold`, which has them (`State.Moving.fold`). |
+| `State.Fold.closed_after` | `Fold` | The result of such a fold is not torn: each of its hinges is flat or folded. |
+| `HalfPlane.reflection` | `Fold` | The reflection across a line, in coordinates over an ordered field, has the properties the fold theorems use: applied twice it is the identity, it takes the two sides of a ray to the two sides of its image, it exchanges the two half-planes, and it exchanges the two sides of a ray on the axis. |
+| `Sheet.fold_good` | `Fold` | A fold of a sheet that is `Good`, placed *top* or *bottom*, is a sheet (`Sheet.reflect`) and is `Good`. |
+| `Strip.outward_needed` | `Fold` | Without outward closure of the moving set the lemma is false: a `Good` strip has a reflection that violates the tortilla-tortilla condition. |
+| `Strip.tacoFlat_needed` | `Fold` | Without `TacoFlat` the lemma is false: a fold of a strip that satisfies `NonCrossing` violates the tortilla-tortilla condition. |
 
 ## What the proofs assume
 
@@ -72,6 +78,16 @@ a sheet carries as data:
 - exchanging two faces that overlap reverses their layer order
   (`Sheet.antisymm`);
 - for the net, that the faces are finitely many and listed.
+
+The fold theorems assume that the axis is scored: every face lies on one side
+of it (`State.Scored`). That the scoring of `#def-score` leads to such a state
+is not proved here. For abstract faces, `State.fold_good` also assumes that
+every hinge of the state is flat or folded, which `Sheet.hinge_cases` proves
+for a sheet, and the properties of a reflection, which are the fields of
+`Reflection`. `State.Fold.closed_after` assumes that two faces whose
+isometries agree at one place have equal isometries, which
+`Isometry.place_rigid` proves in coordinates. The placements *over $T$* and
+*under $T$* and folds of several blocks are not formalized.
 
 A `Sheet` does not require that a face is bounded or has a place, that the
 faces cover the paper, that they are connected through hinges, or that the
