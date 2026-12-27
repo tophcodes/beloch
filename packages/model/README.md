@@ -51,8 +51,10 @@ he states on a net in which no face runs across the image of a crease.
 | `Ineq.feasible?_iff` | `Feasible` | A function decides whether finitely many strict linear inequalities in two unknowns have a solution, by eliminating one unknown after the other. |
 | `Polygon.nonempty?_iff`, `Polygon.twoSided?_iff` | `Decide` | A function decides whether a polygon has a place, and whether one polygon has a place whose opposite a second polygon has. A polygon has a place exactly when its strict inequalities have a solution. |
 | `Sheet.overlap?_iff`, `Sheet.good?_iff` | `Decide` | For a sheet whose faces are finitely many and listed, over a field with decidable order, functions decide overlap, each layer condition and `Good`. |
-| `disjoint?_iff`, `antisymm?_iff` | `Decide` | Functions decide the two facts a sheet carries about its faces and its layer order. |
+| `disjoint?_iff`, `antisymm?_iff`, `closed?_iff` | `Decide` | Functions decide the three facts a sheet carries as data: that two faces share no place, that exchanging two overlapping faces reverses the layer order, and that the isometries of two faces agree at a hinge. |
+| `Sheet.ofData?_eq_some_iff` | `Decide` | A function takes polygons, isometries and a layer order for finitely many listed faces. It returns the sheet with these data when the three facts hold, and no sheet otherwise. |
 | `RatStrip.conditions`, `RatStrip.cut_conditions`, `RatStrip.stacked_good` | `Decide` | Lean evaluates the conditions on the strip, on its cut and on the strip in a valid order, with no witness given by hand. |
+| `RatStrip.built_eq`, `RatStrip.torn_rejected` | `Decide` | Lean builds the strip from its data by evaluation, and rejects the same three faces when the second face gets the isometry of the third, because the isometries of the first and second face then differ along their shared edge. |
 | `State.Fold.good`, `State.fold_good` | `Fold` | A fold placed *top* or *bottom* takes a state that is `Good` and not torn to a `Good` state (`#lem-fold-closed`). The first theorem takes the properties of the moving set as hypotheses (`State.Fold`); the second takes the moving set of `#def-fold`, which has them (`State.Moving.fold`). |
 | `State.Fold.closed_after` | `Fold` | The result of such a fold is not torn: each of its hinges is flat or folded. |
 | `HalfPlane.reflection` | `Fold` | The reflection across a line, in coordinates over an ordered field, has the properties the fold theorems use: applied twice it is the identity, it takes the two sides of a ray to the two sides of its image, it exchanges the two half-planes, and it exchanges the two sides of a ray on the axis. |
@@ -74,16 +76,12 @@ into separate the two sides of every hinge image.
 
 `Plane` and `Concrete` prove these facts for a `Sheet`: faces that are
 intersections of finitely many half-planes over an ordered field, each with
-a plane isometry. A theorem about a `Sheet` assumes about geometry only what
-a sheet carries as data:
-
-- two different faces share no place (`Sheet.disjoint`);
-- the isometries of two faces agree at the points of a hinge between them
-  (`Sheet.closed`), which is item 2 of `#def-flat-state`;
-- exchanging two faces that overlap reverses their layer order
-  (`Sheet.antisymm`);
-- for the net and for the functions that decide a condition, that the faces
-  are finitely many and listed.
+a plane isometry. A theorem about a `Sheet` assumes about geometry only the
+three facts a sheet carries as data, `Sheet.disjoint`, `Sheet.closed` (item 2
+of `#def-flat-state`) and `Sheet.antisymm`, and Lean decides all three for
+finitely many listed faces over a field with decidable order
+(`disjoint?_iff`, `closed?_iff`, `antisymm?_iff`). The net and the functions
+that decide a condition also take the faces as a finite list.
 
 The fold theorems assume that the axis is scored: every face lies on one side
 of it (`State.Scored`). That the scoring of `#def-score` leads to such a state

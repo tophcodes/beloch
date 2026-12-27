@@ -330,6 +330,85 @@ theorem Polygon.image_has_iff (f : Isometry K) (P : Polygon K) (g : Place K) :
 
 /-! ### The facts a sheet carries as data -/
 
+/-- `D` is positive at every point of the ray that is close enough to its start and
+different from it: positive at the start, or zero there and increasing along the
+ray. -/
+def Ineq.HasRay (D : Ineq K) (q : Sector K) : Prop :=
+  0 < D.val q.px q.py ∨ (D.val q.px q.py = 0 ∧ 0 < D.a * q.ux + D.b * q.uy)
+
+/-- Some place is in `P`, its opposite is in `Q`, and `D` is positive on
+its ray near the start. For a `D` that is not constant, this means that the
+half-plane of `D` has the place and its opposite. -/
+def Polygon.escapes? (P Q : Polygon K) (D : Ineq K) : Bool :=
+  if line : D.a ≠ 0 ∨ D.b ≠ 0 then
+    Polygon.twoSided? (⟨D.a, D.b, D.c, line⟩ :: P) (⟨D.a, D.b, D.c, line⟩ :: Q)
+  else decide (0 < D.c) && P.twoSided? Q
+
+omit [DecidableEq K] [DecidableLT K] in
+/-- A half-plane has a sector and its opposite exactly when it is positive on the
+ray near its start. -/
+theorem HalfPlane.hasRay_iff (h : HalfPlane K) (q : Sector K) :
+    h.Has q ∧ h.Has q.opp ↔ h.ineq.HasRay q := by
+  cases e : q.side <;>
+    simp only [Has, Sector.opp, Ineq.HasRay, Ineq.val, ineq, e, sign, Bool.not_true,
+      Bool.not_false] <;> grind
+
+theorem Polygon.escapes?_iff (P Q : Polygon K) (D : Ineq K) :
+    P.escapes? Q D = true ↔
+      ∃ q : Sector K, P.Has q.place ∧ Q.Has q.opp.place ∧ D.HasRay q := by
+  unfold Polygon.escapes?
+  split
+  · next line =>
+    rw [Polygon.twoSided?_iff]
+    simp only [Polygon.has_cons]
+    constructor
+    · rintro ⟨g, ⟨d, p⟩, d', p'⟩
+      induction g using Place.ind with
+      | h q => exact ⟨q, p, p', (HalfPlane.hasRay_iff ⟨D.a, D.b, D.c, line⟩ q).1 ⟨d, d'⟩⟩
+    · rintro ⟨q, p, p', d⟩
+      have d := (HalfPlane.hasRay_iff ⟨D.a, D.b, D.c, line⟩ q).2 d
+      exact ⟨q.place, ⟨d.1, p⟩, d.2, p'⟩
+  · next line =>
+    have a : D.a = 0 := Classical.byContradiction fun n => line (.inl n)
+    have b : D.b = 0 := Classical.byContradiction fun n => line (.inr n)
+    have r : ∀ q : Sector K, D.HasRay q ↔ 0 < D.c := by
+      intro q; simp only [Ineq.HasRay, Ineq.val, a, b]; grind
+    simp only [r, Bool.and_eq_true, decide_eq_true_eq, Polygon.twoSided?_iff]
+    constructor
+    · rintro ⟨c, g, p, p'⟩
+      induction g using Place.ind with
+      | h q => exact ⟨q, p, p', c⟩
+    · rintro ⟨q, p, p', c⟩; exact ⟨c, q.place, p, p'⟩
+
+omit [LE K] [LT K] [Std.LawfulOrderLT K] [Std.IsLinearOrder K]
+  [Lean.Grind.OrderedRing K] [DecidableEq K] [DecidableLT K] in
+/-- The two coordinates of the difference of the images of a point under `f` and
+`k`, each with both signs. -/
+def Isometry.differences (f k : Isometry K) : List (Ineq K) :=
+  let x : Ineq K := ⟨f.a - k.a, k.det * k.b - f.det * f.b, f.tx - k.tx⟩
+  let y : Ineq K := ⟨f.b - k.b, f.det * f.a - k.det * k.a, f.ty - k.ty⟩
+  [x, ⟨-x.a, -x.b, -x.c⟩, y, ⟨-y.a, -y.b, -y.c⟩]
+
+omit [DecidableEq K] [DecidableLT K] in
+/-- Two isometries agree along a ray exactly when no coordinate of their
+difference is positive or negative on it near its start. -/
+theorem Isometry.agreeOn_iff (f k : Isometry K) (q : Sector K) :
+    f.AgreeOn k q ↔ ∀ D ∈ f.differences k, ¬ D.HasRay q := by
+  simp only [AgreeOn, point, differences, List.forall_mem_cons, List.not_mem_nil,
+    Ineq.HasRay, Ineq.val, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3, h4⟩
+    refine ⟨?_, ?_, ?_, ?_, by simp⟩ <;> grind
+  · rintro ⟨h1, h2, h3, h4, _⟩
+    have x : (f.a - k.a) * q.px + (k.det * k.b - f.det * f.b) * q.py + (f.tx - k.tx) = 0 := by
+      grind
+    have y : (f.b - k.b) * q.px + (f.det * f.a - k.det * k.a) * q.py + (f.ty - k.ty) = 0 := by
+      grind
+    have x' : (f.a - k.a) * q.ux + (k.det * k.b - f.det * f.b) * q.uy = 0 := by grind
+    have y' : (f.b - k.b) * q.ux + (f.det * f.a - k.det * k.a) * q.uy = 0 := by grind
+    clear h1 h2 h3 h4
+    exact ⟨⟨by grind, by grind⟩, by grind, by grind⟩
+
 section Data
 variable {F : Type} [DecidableEq F] (faces : List F) (poly : F → Polygon K)
 
@@ -374,6 +453,58 @@ theorem antisymm?_iff (all : ∀ A, A ∈ faces) :
       h A (all A) B (all B) ne n ⟨_, ⟨g, a, rfl⟩, ⟨g', b, e.symm⟩⟩
   · rintro h A _ B _ ne n ⟨_, ⟨g, a, rfl⟩, ⟨g', b, e⟩⟩
     exact n (h A B g g' ne a b e.symm)
+
+omit lam in
+/-- Whether the isometries of two different listed faces agree along the ray of
+every place that one face has and whose opposite the other has. -/
+def closed? : Bool :=
+  decide (∀ A ∈ faces, ∀ B ∈ faces, A ≠ B → ¬ (iso A).same? (iso B) = true →
+    ∀ D ∈ (iso A).differences (iso B), (poly A).escapes? (poly B) D = false)
+
+/-- **`closed?` decides the field `Sheet.closed`.** -/
+theorem closed?_iff (all : ∀ A, A ∈ faces) :
+    closed? faces poly iso = true ↔
+      ∀ A B g, A ≠ B → (poly A).Has g → (poly B).Has g.opp →
+        (iso A).AgreeAlong (iso B) g := by
+  simp only [closed?, decide_eq_true_eq, Isometry.same?_iff,
+    ← Bool.not_eq_true (Polygon.escapes? _ _ _), Polygon.escapes?_iff]
+  constructor
+  · intro h A B g ne a b
+    induction g using Place.ind with
+    | h q =>
+      by_cases e : iso A = iso B
+      · rw [e]; exact Isometry.AgreeAlong.refl _ _
+      · exact ((iso A).agreeOn_iff (iso B) q).2 fun D m r =>
+          h A (all A) B (all B) ne e D m ⟨q, a, b, r⟩
+  · rintro h A _ B _ ne _ D m ⟨q, a, b, r⟩
+    exact ((iso A).agreeOn_iff (iso B) q).1 (h A B q.place ne a b) D m r
+
+/-- The sheet with the given polygons, isometries and layer order, when the three
+checks pass. -/
+def Sheet.ofData? (all : ∀ A, A ∈ faces) : Option (Sheet K F) :=
+  if h : disjoint? faces poly = true ∧ antisymm? faces poly iso lam = true ∧
+      closed? faces poly iso = true then
+    some {
+      poly, iso, lam
+      disjoint := (disjoint?_iff faces poly all).1 h.1
+      antisymm := (antisymm?_iff faces poly iso lam all).1 h.2.1
+      closed := (closed?_iff faces poly iso all).1 h.2.2 }
+  else none
+
+/-- **`ofData?` returns every sheet from its data**, and nothing else. -/
+theorem Sheet.ofData?_eq_some_iff (all : ∀ A, A ∈ faces) (S : Sheet K F) :
+    Sheet.ofData? faces poly iso lam all = some S ↔
+      S.poly = poly ∧ S.iso = iso ∧ S.lam = lam := by
+  constructor
+  · intro h
+    unfold Sheet.ofData? at h
+    split at h
+    · cases h; exact ⟨rfl, rfl, rfl⟩
+    · cases h
+  · rintro ⟨rfl, rfl, rfl⟩
+    exact dif_pos ⟨(disjoint?_iff faces S.poly all).2 S.disjoint,
+      (antisymm?_iff faces S.poly S.iso S.lam all).2 S.antisymm,
+      (closed?_iff faces S.poly S.iso all).2 S.closed⟩
 
 end Data
 
@@ -739,6 +870,31 @@ def stacked : Sheet Rat (Fin 3) :=
 
 theorem stacked_good : stacked.state.Good := by decide +kernel
 
+/-- The strip built from its polygons, isometries and layer order by
+evaluation. -/
+def built : Sheet Rat (Fin 3) :=
+  (Sheet.ofData? (List.finRange 3) poly iso (fun A B => decide (height B < height A))
+    List.mem_finRange).get (by decide +kernel)
+
+theorem built_eq : built = sheet :=
+  Option.get_of_eq_some _
+    ((Sheet.ofData?_eq_some_iff _ _ _ _ _ sheet).2 ⟨rfl, rfl, rfl⟩)
+
+theorem built_not_good : ¬ built.state.Good := by decide +kernel
+
+/-- The isometries of the strip with `Y` moved by `-2` like `Z`, which takes it
+away from `X` at `x = 1`. -/
+def torn : Fin 3 → Isometry Rat
+  | 0 => iso 0
+  | _ => iso 2
+
+/-- The faces of the torn strip share no place, and `closed?` rejects its
+isometries. -/
+theorem torn_rejected : disjoint? (List.finRange 3) poly = true ∧
+    closed? (List.finRange 3) poly iso = true ∧
+    closed? (List.finRange 3) poly torn = false := by
+  decide +kernel
+
 end RatStrip
 
 #print axioms Polygon.nonempty?_iff
@@ -747,3 +903,7 @@ end RatStrip
 #print axioms RatStrip.not_good
 #print axioms RatStrip.cut_not_good_evaluated
 #print axioms RatStrip.stacked_good
+#print axioms closed?_iff
+#print axioms Sheet.ofData?_eq_some_iff
+#print axioms RatStrip.built_not_good
+#print axioms RatStrip.torn_rejected
