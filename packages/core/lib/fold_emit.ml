@@ -614,12 +614,12 @@ let beloch_inspect_json (state : Fold_state.t)
       ("edges", `Assoc edges_json);
     ]
 
-(* The version of Beloch's own fields. It rises when a reader of the previous
+(* The version of beloch's own fields. It rises when a reader of the previous
    version would misread a file (docs/reference/FOLD.md, "The head of the
    file"); a new field alone leaves it. *)
 let bfold_version = 1
 
-(* The parts of Beloch's fields a file can hold (docs/reference/FOLD.md, "The
+(* The parts of beloch's fields a file can hold (docs/reference/FOLD.md, "The
    parts of a bfold file"). *)
 type part = Steps | Names | Notes | Editor | Text | Source
 
@@ -852,7 +852,7 @@ let emit ~(trace : bool) ~(parts : part list) ~(program : (string * string) opti
       fd.Eval.annotations
   in
   let credits = List.filter is_program_annotation fd.Eval.annotations in
-  (* a file without Beloch's fields names the model in FOLD's description *)
+  (* a file without beloch's fields names the model in FOLD's description *)
   let plain_credits =
     let texts key =
       List.concat_map
@@ -888,7 +888,7 @@ let emit ~(trace : bool) ~(parts : part list) ~(program : (string * string) opti
            ( "file_description",
              `String
                (Printf.sprintf
-                  "bfold %d (beloch-fold): a FOLD file annotated by Beloch with the \
+                  "bfold %d (beloch-fold): a FOLD file annotated by beloch with the \
                    program's steps, names and constructions. Any FOLD reader can open it."
                   bfold_version) );
            ( "beloch:bfold",

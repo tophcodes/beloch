@@ -1,5 +1,5 @@
 /**
- * Beloch syntax coloring for the playground editor.
+ * Syntax coloring for beloch in the playground editor.
  *
  * The browser half of the pair described in highlight-bel.ts: the same grammar
  * wasm and the same highlights.scm, parsed with web-tree-sitter and handed to

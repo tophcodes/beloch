@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
-// The figures of the reference documents and the guide, drawn by Beloch's own
+// The figures of the reference documents and the guide, drawn by beloch's own
 // pipeline.
 //
 // Scans docs/reference/*.md and the guide's pages for `::: {.figure #fig-point
 // caption="…" views="cp folded" highlight=".p"}` blocks, whose body is a
-// Beloch program, evaluates each one
+// beloch program, evaluates each one
 // with the `beloch` binary and renders the requested views through
 // packages/render-2d, the same functions the docs site's <Beloch> card uses.
 //

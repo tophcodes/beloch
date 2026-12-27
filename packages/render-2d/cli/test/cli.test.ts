@@ -183,7 +183,7 @@ test("CLI: a file that is missing, a directory or no FOLD exits 1 with a plain e
   expect(await run(`${dir}/none.fold`)).toBe(`beloch-render: cannot read '${dir}/none.fold': no such file\n`);
   expect(await run(dir)).toBe(`beloch-render: cannot read '${dir}': it is a directory\n`);
   expect(await run(`${dir}/program.bel`)).toBe(
-    `beloch-render: '${dir}/program.bel' is a Beloch program, not a FOLD file; fold it first: beloch fold '${dir}/program.bel' | beloch-render -\n`,
+    `beloch-render: '${dir}/program.bel' is a beloch program, not a FOLD file; fold it first: beloch fold '${dir}/program.bel' | beloch-render -\n`,
   );
   for (const f of ["list", "null"]) {
     expect(await run(`${dir}/${f}.json`)).toBe(`beloch-render: '${dir}/${f}.json' is not a FOLD file\n`);

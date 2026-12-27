@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
- * Evaluate Beloch source to a FOLD object using the native `beloch` binary.
+ * Evaluate beloch source to a FOLD object using the native `beloch` binary.
  *
  * Build-time only — never import this into a client bundle. `beloch` must be on
  * PATH (the Nix devShell provides it in dev; `nix build .#beloch` in CI). Throws

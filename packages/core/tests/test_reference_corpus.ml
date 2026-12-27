@@ -52,7 +52,7 @@ let attrs_of (tokens : string list) : (string * string) list =
 
 (* [info] is the text right after the opening ``` , e.g. "{.bel .frag
    prelude=triangle}" or "bel" or "grammar". [None] when it does not tag a
-   Beloch block (a `grammar*` fence, or any other info string), which the
+   beloch block (a `grammar*` fence, or any other info string), which the
    corpus test skips exactly as the site does. *)
 let parse_tag (info : string) : tag option =
   let info = String.trim info in

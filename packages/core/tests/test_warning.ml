@@ -63,7 +63,7 @@ let test_parts () =
     |> member "beloch:warnings" <> `Null
   in
   Alcotest.(check bool) "steps alone" true (warned [ Fold_emit.Steps ]);
-  Alcotest.(check bool) "plain holds no field of Beloch's" false (warned [])
+  Alcotest.(check bool) "plain holds no field of beloch's" false (warned [])
 
 (* `turn` folds the diagonal onto the other, where only `moving` decides
    between two folds, or an edge onto the opposite one. *)

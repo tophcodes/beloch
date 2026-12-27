@@ -1,7 +1,7 @@
 # simulation
 
 A numerical simulation of paper that opens a folded model. It reads the FOLD
-file of a Beloch program and starts from the last flat state. The kernel holds
+file of a beloch program and starts from the last flat state. The kernel holds
 flat states only; the simulation computes how the paper bends after them.
 
 This package is a prototype. Issue

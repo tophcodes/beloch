@@ -1,5 +1,5 @@
 /**
- * Turning tree-sitter captures into Beloch token ranges.
+ * Turning tree-sitter captures into beloch token ranges.
  *
  * Two surfaces highlight .bel source and they have to agree: highlight-bel.ts
  * builds HTML at build time for the <Beloch> cards and the markdown fences,

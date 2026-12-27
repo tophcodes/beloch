@@ -1,4 +1,4 @@
-(** Abstract syntax for Beloch. Spans point into the source for diagnostics. *)
+(** Abstract syntax for beloch. Spans point into the source for diagnostics. *)
 
 type point_ref = { name : string; span : Error.span }
 type crease_ref = { cname : string; cspan : Error.span }

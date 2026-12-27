@@ -1,15 +1,15 @@
 ---
-// Live Beloch playground: CodeMirror 6 editor -> Web Worker (eval-worker.js,
+// Live beloch playground: CodeMirror 6 editor -> Web Worker (eval-worker.js,
 // running the committed js_of_ocaml bundle) -> @beloch/scene + @beloch/render-svg
 // -> injected SVG. No framework island — a plain client <script type="module">
 // wires every `.beloch-playground` instance on the page (Astro dedupes and
 // hoists this script once even if the component is used multiple times, so
 // the wiring must be instance-scoped via querySelectorAll, not a singleton).
 //
-// Beloch-aware syntax highlighting (tree-sitter, via ../lib/highlight-bel.ts)
+// Syntax highlighting for beloch (tree-sitter, via ../lib/highlight-bel.ts)
 // is a build-time-only pipeline today (see Beloch.astro) — a live CM6
 // language/highlight extension for .bel is not wired up yet, so the editor
-// runs with CM6's basicSetup only (no Beloch token coloring).
+// runs with CM6's basicSetup only (no beloch token coloring).
 import { highlightBel } from "../lib/highlight-bel";
 
 interface Props {

@@ -15,7 +15,7 @@ test("parses bisect-a: CP frame, provenance, named points/lines, creases", async
   expect(scene.cp.edgesProvenance[3]?.axiom).toBe("axiom2");
   expect(scene.cp.edgesProvenance[3]?.name).toBe("v");
   // named constructions
-  // Beloch has no line sign convention (see lib/geom.ml): `coeffs` are whatever
+  // A line in beloch has no sign convention (see lib/geom.ml): `coeffs` are whatever
   // construction order produces. This "v" line comes from record_full's
   // extreme_pair(a,b) over the face clip endpoints, which orders b=(0.5,1)
   // before a=(0.5,0) here, giving [-1,0,-0.5] (same line as [1,0,0.5], sign

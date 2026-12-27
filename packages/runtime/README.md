@@ -1,7 +1,7 @@
 # runtime
 
 Bun workspace for the state the web client shows: a document in, a drawing
-order and a set of editor marks out. It holds what a reader of a Beloch
+order and a set of editor marks out. It holds what a reader of a beloch
 program is looking at, so that every view of that program agrees.
 
 The core is free of the DOM and free of side effects. A consumer loads it,

@@ -10,7 +10,7 @@
 // `.term` blocks are moved out of the text into that glossary.
 //
 // `::: {.figure #fig-point caption="…" views="cp folded" highlight=".p"}` is a
-// Beloch program with its crease pattern and its folded form beside it. The
+// beloch program with its crease pattern and its folded form beside it. The
 // SVGs come pre-rendered from _build/reference/figures (scripts/render-figures.ts);
 // a figure with no files there renders a placeholder and the build carries on.
 // Figures are numbered per section on a counter of their own, so adding one
@@ -19,7 +19,7 @@
 // Whether a figure shows its program is decided per document: the model shows
 // drawings and no program text, every other document shows the program. A block
 // writes `program="shown"` or `program="hidden"` to escape its document's
-// default. The body stays a Beloch program in the markdown either way, and
+// default. The body stays a beloch program in the markdown either way, and
 // scripts/render-figures.ts keeps evaluating it.
 //
 // `highlight` lists the entities the caption refers to. Each takes its own
@@ -429,8 +429,8 @@ function colorCaption(caption: any[], highlight: string[]) {
 	});
 }
 
-// The rest of the caption's inline code is highlighted as Beloch where it is
-// Beloch, the way remark-bel.ts treats inline code in the running text.
+// The rest of the caption's inline code is highlighted as beloch where it is
+// beloch, the way remark-bel.ts treats inline code in the running text.
 async function highlightCaption(caption: any[]) {
 	const nodes: any[] = [];
 	visit({ type: "root", children: caption } as any, "inlineCode", (node: any) => {

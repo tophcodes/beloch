@@ -1,4 +1,4 @@
-/** Points at forms of Beloch that have a shorter spelling. Reads tokens and
+/** Points at forms of beloch that have a shorter spelling. Reads tokens and
  *  evaluates nothing. */
 
 import { groups, isComment, starts, tokenize, type Token } from "./format";

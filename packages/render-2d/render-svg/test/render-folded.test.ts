@@ -268,7 +268,7 @@ test("renderFolded: markOverlay with an empty marks array draws nothing, same as
 test("renderFolded: markOverlay draws real marks — boundary endpoints and multi-face spans", async () => {
   // mark-overlay-regression.fold is `paper square / mark --diag = map .a
   // onto .c / step left / mark --ray = through .a .c / fold map --ab onto
-  // --diag` — both marks are real Beloch marks (not hand-picked
+  // --diag` — both marks are real beloch marks (not hand-picked
   // safely-interior geometry): their endpoints are the paper's own
   // corners, sitting exactly ON the boundary of whatever face they land
   // in. --diag (frame 0, the synthetic flat sheet — always 1 face) exposed

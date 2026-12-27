@@ -1,5 +1,5 @@
 /**
- * Beloch syntax highlighting via the ad-hoc tree-sitter grammar.
+ * Syntax highlighting for beloch via the ad-hoc tree-sitter grammar.
  *
  * The build-time half: used by the <Beloch> card and the markdown `bel`
  * code-fence plugin to emit HTML. This module reads the grammar off disk and
@@ -62,14 +62,14 @@ function esc(s: string): string {
     .replace(/>/g, "&gt;");
 }
 
-/** Highlight Beloch source to an HTML string of <span class="bel-*"> tokens. */
+/** Highlight beloch source to an HTML string of <span class="bel-*"> tokens. */
 export async function highlightBel(source: string): Promise<string> {
   return (await render(source)).html;
 }
 
 /**
- * Highlight an inline fragment, or `null` when it is not Beloch. A fragment
- * counts as Beloch when the highlighter covers every character outside
+ * Highlight an inline fragment, or `null` when it is not beloch. A fragment
+ * counts as beloch when the highlighter covers every character outside
  * whitespace; a path such as `examples/crane.bel` leaves text over and stays
  * plain.
  */

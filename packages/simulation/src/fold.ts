@@ -76,7 +76,7 @@ export function parse(doc: any): Fold {
     const matrix: number[][] = f["beloch:faces_matrix"];
     if (!matrix)
       throw new Error(
-        "the file has no beloch:faces_matrix; it needs the folded states of a Beloch program",
+        "the file has no beloch:faces_matrix; it needs the folded states of a beloch program",
       );
     const n = matrix.length,
       T: P[] = f.vertices_coords;

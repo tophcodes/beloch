@@ -1,7 +1,7 @@
 // Recover raw text from an Astro slot's rendered HTML.
 //
 // `Astro.slots.render("default")` returns HTML: wrapper tags plus
-// entity-encoded text. Beloch source uses characters Astro escapes — notably
+// entity-encoded text. A beloch program uses characters Astro escapes — notably
 // `&` (the keep/filter operator), which Astro emits as the NUMERIC entity
 // `&#x26;`, not the named `&amp;`. So decoding must cover numeric entities
 // (hex and decimal), not just a hand-picked set of named ones, or the raw

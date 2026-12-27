@@ -1,6 +1,6 @@
 @author "Claude (Anthropic)"
 
-; Beloch logo mark, direction B ("one knot"), evaluated rather than drawn.
+; The beloch logo mark, direction B ("one knot"), evaluated rather than drawn.
 ;
 ;   nix develop --command dune exec beloch -- fold \
 ;     packages/www/public/brand/mark.bel > /tmp/logo.fold

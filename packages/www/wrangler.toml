@@ -1,4 +1,4 @@
-# Cloudflare Pages project config for the Beloch docs site.
+# Cloudflare Pages project config for the beloch docs site.
 # The project name must match the one created in Cloudflare
 # (`wrangler pages project create beloch-docs --production-branch=main`).
 # Output lives in packages/www/dist; wrangler is run from the packages/www/ directory.

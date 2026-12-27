@@ -1,4 +1,4 @@
-/** Formats Beloch source. Only whitespace changes: the result holds the same
+/** Formats beloch source. Only whitespace changes: the result holds the same
  *  tokens, comments and annotation lines as the input. */
 
 /** The widest line of code; a trailing comment does not count toward it. */
