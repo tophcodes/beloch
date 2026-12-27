@@ -45,10 +45,73 @@ Intuition: a sheet of paper is a flat shape whose points keep their identity
 no matter how the sheet is folded. Everything Beloch names is a point of the
 sheet, a line drawn on the sheet, or a set of such things.
 
+Coordinates are numbers of an ordered field $K$: numbers that can be added,
+multiplied and compared, such as the rational or the real numbers. Sections 1
+to 3 use nothing else of $K$. A reader may take $K = \mathbb{R}$; the kernel
+computes in the real algebraic numbers. The plane is $K^2$, a line is the set
+where a function $a(x, y) = \alpha x + \beta y + \gamma$ with
+$(\alpha, \beta) \neq (0, 0)$ is zero, and its two closed half-planes are
+$a \geq 0$ and $a \leq 0$. A convex polygon is a bounded intersection of
+finitely many closed half-planes that has a [place](#term-place) in the sense
+of the next definition.
+
+Whether paper lies on paper, where a face ends and where two faces meet are
+questions about the paper next to a point. A point alone cannot answer them:
+a point of an edge that two faces share lies in both. The model asks them of
+a place.
+
+::: {.definition #def-place name="place" defines="term-place"}
+A place is a point $p \in K^2$, a ray from $p$ and one of the two sides of
+the ray. The *opposite* place has the same point and ray and the other side.
+Let $u \neq 0$ be a direction of the ray and $n$ the vector $u$ turned by a
+quarter turn toward the side. A closed half-plane $a \geq 0$ *has* the place
+when the first of the three numbers
+
+$$a(p), \qquad a(p + u) - a(p), \qquad a(p + n) - a(p)$$
+
+that is not zero is positive. A convex polygon has a place when each of its
+half-planes has it.
+:::
+
+The three numbers are not all zero, and which of them is first and what sign
+it has does not depend on the length of $u$. A place stands for the thin
+triangles with corners $p$, $p + s u$ and $p + s u + t n$, where $s > 0$ is
+small and $t > 0$ is small against $s$: the polygon has the place exactly
+when it contains all such triangles from some size on. A polygon has every
+place at a point of its interior. At a point of an edge, with the ray along
+the edge, it has the place on its own side and not the opposite one, and
+with the ray into the polygon it has both. Geometry knows a point, a ray from
+it and a half-plane bounded by the ray's line as a flag
+[@friedenbergmincheva2026, Definition 3.1].
+
+::: {.lemma #lem-place-cut name="a line puts a place on one side" uses="def-place"}
+Of the two closed half-planes of a line, exactly one has a given place.
+Consequently, when a convex polygon is cut along a line into two convex
+polygons, each place of the polygon is a place of exactly one of them.
+
+*Proof.* Checked by machine: `HalfPlane.cut_exact` in `packages/model`. The
+three numbers of [#def-place] for $-a$ are those for $a$ with the opposite
+sign, and they are not all zero.
+:::
+
+A point of the cutting line lies in both pieces, and a half-disc at such a
+point lies in neither when the line crosses it. A place lies in one. This is
+what lets [#def-refinement] call a state and a split of it the same state:
+no place of the paper tells the two apart.
+
+::: {.term #term-place name="place"}
+A point, a ray from it and one side of the ray; the paper or the table next
+to the point, between the ray and that side.
+:::
+
 ::: {.definition #def-sheet name="sheet" defines="term-paper-frame"}
-A sheet is a simple polygon $P \subset \mathbb{R}^2$: a closed boundary
-without self-intersection and without holes. The plane of $P$ is the
-[paper frame](#term-paper-frame). A paper point is an element of $P$.
+A sheet is a set $P \subset K^2$ that is the union of finitely many convex
+polygons, no two of which have a [place](#term-place) in common, such that
+every one of them is reached from every other through shared edges, and that
+has no hole: its boundary is one closed curve without self-intersection, so
+that $P$ is a simple polygon. The plane of $P$ is the
+[paper frame](#term-paper-frame). A paper point is an element of $P$, and a
+place of the sheet is a place of one of the polygons.
 :::
 
 ::: {.term #term-paper-frame name="paper frame"}
@@ -63,7 +126,17 @@ by flat hinges (angle $0$), and a convex sheet is a single face.
 Holes are excluded because the tortilla conditions of [#def-noncrossing] are
 stated for regions without holes [@hullzakharevich2023, §2.1] and because the
 existence of a folding motion is proven for simple polygons only
-[@demaine2007, sec. 11.6, Theorem 11.6.2].
+[@demaine2007, sec. 11.6, Theorem 11.6.2]. With a hole the layer conditions
+are not enough: the image of the boundary curves has to be unknotted and
+unlinked as well [@hull2020, sec. 6.5, Proposition 6.14, p. 125]. "Without a
+hole" is the one requirement on a sheet that this document states for the
+boundary as a curve and not by places, and the proofs in `packages/model` do
+not use it.
+
+::: {.open #open-number-field name="what constructions require of the numbers" uses="def-sheet"}
+Sections 4 and 5 construct lines by taking roots, which not every ordered
+field holds. What they require of $K$ beyond an order is not stated yet.
+:::
 
 Sources: paper as an orientable 2-manifold with boundary [@demaine2007,
 §11.4.1]; faces as strictly convex polygons because face division and overlap
@@ -90,36 +163,49 @@ In particular a state does not remember how it was reached.[^history]
     read it.
 
 ::: {.definition #def-flat-state name="flat folded state" uses="def-sheet def-refinement def-noncrossing" defines="term-table term-face term-layer"}
-Let $P$ be a sheet and let $T = \mathbb{R}^2$ be the [table](#term-table), a
+Let $P$ be a sheet and let $T = K^2$ be the [table](#term-table), a
 plane with a chosen side called *up*. A flat folded state of $P$ is a triple
 $(\mathcal{F}, f, \lambda)$, read up to the refinement equivalence of
 [#def-refinement], where
 
-1. $\mathcal{F}$ is a finite set of convex polygons, the faces, with pairwise
-   disjoint interiors and $\bigcup \mathcal{F} = P$: the faces cover the sheet
-   and overlap at most along their boundaries;
+1. $\mathcal{F}$ is a finite set of convex polygons, the faces, no two of
+   which have a [place](#term-place) in common, with
+   $\bigcup \mathcal{F} = P$: the faces cover the sheet and meet at most
+   along their boundaries;
 2. for every face $A$ there is a plane isometry $\phi_A$, a map
-   $\mathbb{R}^2 \to \mathbb{R}^2$ that preserves distances (every such map is
-   a composition of translations, rotations and reflections), such that
-   $\phi_A(p) = \phi_B(p)$ for all $p \in A \cap B$, and $f : P \to T$ is the
-   map with $f(p) = \phi_A(p)$ for $p \in A$. The agreement on shared
-   boundaries makes $f$ well defined, and since the faces are finitely many
-   closed sets, $f$ is continuous;
-3. with $\Omega = \{(A, B) \in \mathcal{F} \times \mathcal{F} : A \neq B,\
-   \operatorname{int} f(A) \cap \operatorname{int} f(B) \neq \emptyset\}$
-   the set of ordered pairs of overlapping faces, $\lambda : \Omega \to
-   \{+1, -1\}$ is a function with $\lambda(B, A) = -\lambda(A, B)$, and
-   $\lambda(A, B) = +1$ reads as "$A$ lies above $B$": throughout their
-   overlap, $A$ is on the up side of $B$;
+   $x \mapsto M x + t$ of $K^2$ whose matrix $M$ has two orthogonal columns
+   of length $1$ (a rotation or a reflection, followed by a translation), such
+   that $\phi_A(p) = \phi_B(p)$ for all $p \in A \cap B$, and
+   $f : P \to T$ is the map with $f(p) = \phi_A(p)$ for $p \in A$. The
+   agreement on shared boundaries makes $f$ well defined: the sheet is not
+   torn where two faces meet;
+3. with $\Omega$ the set of ordered pairs $(A, B)$ of different faces whose
+   images $f(A)$ and $f(B)$ have a place of the table in common, the pairs of
+   overlapping faces, $\lambda : \Omega \to \{+1, -1\}$ is a function with
+   $\lambda(B, A) = -\lambda(A, B)$, and $\lambda(A, B) = +1$ reads as
+   "$A$ lies above $B$": throughout their overlap, $A$ is on the up side of
+   $B$;
 
 and $\lambda$ satisfies the non-crossing conditions of [#def-noncrossing].
 :::
 
-Reading the notation: $\bigcup \mathcal{F}$ is the union of all faces;
-$\operatorname{int} X$ is the interior of $X$, the set without its boundary,
-and for convex polygons "the interiors meet" is the same as "the intersection
-has positive area"; $\lambda : \Omega \to \{+1, -1\}$ names the function, its
-domain and its set of values, in that order.
+Reading the notation: $\bigcup \mathcal{F}$ is the union of all faces, and
+$\lambda : \Omega \to \{+1, -1\}$ names the function, its domain and its set
+of values, in that order.
+
+An isometry carries a place to a place: the point and the ray by the map, and
+the side to its image, which a reflection puts on the other side of the image
+ray. The image $f(A)$ has a place of the table when $\phi_A$ carries a place
+of $A$ to it. Over the real numbers, two faces have no place in common
+exactly when their interiors are disjoint, two images have a place in common
+exactly when their intersection has positive area, the isometries are the
+maps that preserve distances, and $f$ is continuous. The literature states
+the definition in those words [@demaine2007, §11.4; @akitaya2016, §2].
+
+$\lambda$ has no value for two faces that do not overlap. An implementation
+that stores a value for every pair may store any value there: the conditions
+of [#def-noncrossing] read $\lambda$ on overlapping pairs alone
+(`State.good_congr` in `packages/model`).
 
 One value per pair of faces is enough because the overlap of two convex faces
 is a single convex region that contains no crease of either face, and the
@@ -158,8 +244,11 @@ mark (perp --bd through .m) (on #[.a]) as --s
 .f = --s * --v
 :::
 
-A segment of positive length shared by the boundaries of two faces $A$ and
-$B$ is a [hinge](#term-hinge). Its angle is $0$ when $\phi_A = \phi_B$, so that
+Two faces $A$ and $B$ have a [hinge](#term-hinge) where $A$ has a place and
+$B$ has the opposite place: the ray of the place runs along an edge that the
+two faces share, with $A$ on one side and $B$ on the other. Over the real
+numbers a hinge is a segment of positive length shared by the boundaries of
+the two faces. Its angle is $0$ when $\phi_A = \phi_B$, so that
 on the table the two faces continue each other without a bend; it is
 $\pm\pi$ when $\phi_B = \phi_A \circ \rho_e$, where $\rho_e$ is the
 reflection of the paper across the line through the segment $e$, so that on
@@ -168,22 +257,24 @@ hinge of angle $0$ is a flat crease; a hinge of angle $\pm\pi$ is a folded
 crease. That these are the only two cases is [#lem-hinge-cases].
 
 ::: {.lemma #lem-hinge-cases name="a hinge is flat or folded" uses="def-flat-state" defines="term-hinge"}
-Let $A$ and $B$ be faces sharing a boundary segment $e$ of positive length.
+Let $A$ and $B$ be two faces with a hinge along a segment $e$.
 Then either $\phi_A = \phi_B$, or $\phi_B = \phi_A \circ \rho_e$ with $\rho_e$
 the reflection across the line through $e$.
 
-*Proof.* The isometry $\psi = \phi_A^{-1} \circ \phi_B$ fixes every point of
-$e$, since $\phi_A$ and $\phi_B$ agree there. An isometry that fixes two
-distinct points $u$, $v$ fixes every point of the line through them, because
-a point of that line is determined by its distances to $u$ and $v$. A point
-$q$ off the line is sent to a point with the same distances to $u$ and $v$ as
-$q$, and there are exactly two such points, $q$ and its mirror image across
-the line. Hence $\psi$ is the identity or $\rho_e$, which is the claim.
+*Proof.* Checked by machine: `Sheet.hinge_cases` in `packages/model`. The
+isometries agree at two different points $v$ and $v + u$ of $e$
+([#def-flat-state], item 2), so their matrices send $u$ to one vector. Two
+rotations, or two reflections, that agree on a vector $u \neq 0$ are equal,
+and the translations are then equal because the maps agree at $v$. A rotation
+and a reflection that agree on $u$ differ by the reflection across the line
+of $u$.
 :::
 
 ::: {.term #term-hinge name="hinge"}
-A boundary segment of positive length shared by two faces, with an angle of
-$0$ (flat crease) or $\pm\pi$ (folded crease).
+Two faces of which one has a place and the other the opposite place, along an
+edge they share; over the real numbers a boundary segment of positive length
+shared by the two faces. Its angle is $0$ (flat crease) or $\pm\pi$ (folded
+crease).
 :::
 
 A state relates its faces in two ways, and each relation is a graph with the
@@ -241,7 +332,8 @@ not the state was reached by folding.
 
 ::: {.definition #def-refinement name="refinement equivalence" uses="def-flat-state" defines="term-refinement"}
 A split of a state $(\mathcal{F}, f, \lambda)$ replaces one face $A$ by two
-convex faces $A_1$, $A_2$ with $A_1 \cup A_2 = A$ and disjoint interiors, sets
+convex faces $A_1$, $A_2$ with $A_1 \cup A_2 = A$ and no place in common, the
+parts of $A$ on the two sides of a line, sets
 $\phi_{A_1} = \phi_{A_2} = \phi_A$, and sets $\lambda(A_i, B) = \lambda(A, B)$
 for every face $B$ with $(A_i, B) \in \Omega$; $f$ is unchanged. A refinement
 of a state is the result of finitely many splits. Two states are the same
@@ -256,9 +348,9 @@ state" in [#def-refinement] is well defined.
 *Proof.* Let $\mathcal{F}_1$ and $\mathcal{F}_2$ be the face sets of two
 refinements of $(\mathcal{F}, f, \lambda)$. The overlay
 $\{A_1 \cap A_2 : A_1 \in \mathcal{F}_1, A_2 \in \mathcal{F}_2\}$, with the
-pieces of empty interior dropped, consists of convex polygons with disjoint
-interiors covering $P$, since the intersection of two convex polygons is a
-convex polygon. Each piece $A_1 \cap A_2$ arises from $A_1$ by cutting along
+intersections that have no place dropped, consists of convex polygons, no two
+with a place in common, that cover $P$, since the intersection of two convex
+polygons that has a place is a convex polygon. Each piece $A_1 \cap A_2$ arises from $A_1$ by cutting along
 the lines through the edges of $A_2$, one at a time, and each cut is a split.
 The overlay therefore refines $\mathcal{F}_1$, and by the same argument
 $\mathcal{F}_2$. The isometries and the values of $\lambda$ on the overlay
@@ -340,20 +432,41 @@ regions which fully overlap are ordered as wholes. For two faces it is part of
 uncreased region into two faces, and [#cond-tortilla-tortilla] says what
 $\lambda$ has to satisfy there.
 
+The conditions at a hinge use two more words. Let $h$ be a hinge between $A$
+and $B$, and $q$ a place of $A$ whose opposite is a place of $B$. The table
+place $\phi_A(q)$ is a place *on* $f(h)$: its ray runs along the image of the
+hinge. A face $C$ [runs across](#term-runs-across) $f(h)$ when $f(C)$ has a
+place on $f(h)$ and the opposite place. Two hinges
+[lie on one another](#term-lie-on-one-another) when a place on the image of
+the one is a place on the image of the other or opposite to one. Over the
+real numbers, $C$ runs across $f(h)$ exactly when $f(C)$ contains a
+neighborhood of a point of $f(h)$ that is no endpoint, and two hinges lie on
+one another exactly when their images overlap in a segment of positive
+length.
+
+::: {.term #term-runs-across name="runs across"}
+A face runs across the image of a hinge when its image has both sides of a
+ray along it.
+:::
+
+::: {.term #term-lie-on-one-another name="lie on one another"}
+Two hinges whose images have a ray in common, each with one of its sides.
+:::
+
 ::: {.condition #cond-order name="order condition" uses="def-flat-state"}
-For faces $A$, $B$, $C$ whose images share a region of positive area: if $A$
+For faces $A$, $B$, $C$ whose images have a place of the table in common: if $A$
 is above $B$ and $B$ is above $C$, then $A$ is above $C$.
 :::
 
 ::: {.condition #cond-tortilla-tortilla name="tortilla-tortilla condition" uses="def-flat-state cond-order"}
 Let $A$ and $B$ be joined by a hinge $h$ of angle $0$.
 
-- Let $C$ be a face whose image contains a neighborhood of an interior point
-  of $f(h)$, so that $C$ overlaps both $A$ and $B$ there. Then $C$ lies on the
+- Let $C$ be a face that runs across $f(h)$, so that $C$ overlaps both $A$
+  and $B$ there. Then $C$ lies on the
   same side of both: $\lambda(A, C) = \lambda(B, C)$.
-- Let $C$ and $D$ be joined by a hinge $k \neq h$ of angle $0$ such that
-  $f(h)$ and $f(k)$ overlap in a segment of positive length, with $f(A)$ and
-  $f(C)$ on one side of that segment and $f(B)$ and $f(D)$ on the other. Then
+- Let $C$ and $D$ be joined by a hinge $k \neq h$ of angle $0$ such that $h$
+  and $k$ lie on one another, with $f(A)$ and $f(C)$ on one side of the
+  common ray and $f(B)$ and $f(D)$ on the other. Then
   the two sides are ordered alike: $\lambda(A, C) = \lambda(B, D)$.
 
 A flat hinge joins two faces into one flat piece of paper, and two such pieces
@@ -373,19 +486,18 @@ hinge, open away from it.
 :::
 
 ::: {.term #term-tortilla name="tortilla"}
-A face whose image covers a neighborhood of a point of a folded hinge's
-image without that hinge being its own edge.
+A face that runs across the image of a folded hinge.
 :::
 
 ::: {.condition #cond-taco-tortilla name="taco-tortilla condition" uses="def-flat-state cond-order" defines="term-taco term-tortilla"}
 Let $A$ and $B$ be joined by a folded hinge $h$.
 
-- Let $C$ be a face whose image contains a neighborhood of an interior point
-  of $f(h)$, so that $C$ overlaps both $A$ and $B$ there. Then $C$ lies on the
+- Let $C$ be a face that runs across $f(h)$, so that $C$ overlaps both $A$
+  and $B$ there. Then $C$ lies on the
   same side of both: $\lambda(A, C) = \lambda(B, C)$.
-- Let $C$ and $D$ be joined by a hinge $k$ of angle $0$ such that $f(h)$ and
-  $f(k)$ overlap in a segment of positive length, with $f(C)$ on the same side
-  of that segment as $f(A)$ and $f(B)$. Then $C$ lies on the same side of
+- Let $C$ and $D$ be joined by a hinge $k$ of angle $0$ such that $h$ and $k$
+  lie on one another, with $f(C)$ on the same side of the common ray as
+  $f(A)$ and $f(B)$. Then $C$ lies on the same side of
   both: $\lambda(A, C) = \lambda(B, C)$.
 
 A face cannot lie between the two sides of a fold, and neither can one of two
@@ -398,8 +510,8 @@ its decomposition.
 
 ::: {.condition #cond-taco-taco name="taco-taco condition" uses="def-flat-state cond-order"}
 Let $A$ and $B$ be joined by a folded hinge $h$, and $C$ and $D$ by a folded
-hinge $k$, such that $f(h)$ and $f(k)$ overlap in a segment of positive length
-and the four faces are different and all overlap near it. Then the two pairs
+hinge $k$, such that $h$ and $k$ lie on one another and the four faces are
+different and all on one side of the common ray. Then the two pairs
 do not interleave: $C$ lies between $A$ and $B$ exactly when $D$ does,
 
 $$\lambda(A, C) = \lambda(B, C) \iff \lambda(A, D) = \lambda(B, D).$$
@@ -468,13 +580,13 @@ Take the strip $[0, 4] \times [0, 1]$ with the faces $X = [0, 1] \times [0, 1]$,
 $Y = [1, 2] \times [0, 1]$ and $Z = [2, 4] \times [0, 1]$. Let $X$ stay, fold
 at $x = 1$ and at $x = 2$, so that $f(X) = f(Y) = [0, 1] \times [0, 1]$ and
 $f(Z) = [0, 2] \times [0, 1]$, and let $X$ lie above $Z$ and $Z$ above $Y$.
-The image of $Z$ contains a neighborhood of every interior point of the fold
-at $x = 1$, and $Z$ lies between $X$ and $Y$: the first clause of
+$Z$ runs across the fold at $x = 1$ and lies between $X$ and $Y$: the first
+clause of
 [#cond-taco-tortilla] rejects the state.
 
 Split $Z$ at $x = 3$, the line that lands on that fold, into $Z_1$ and $Z_2$.
-Neither piece contains a neighborhood of a point of the fold, so the first
-clause says nothing about them. The flat hinge between $Z_1$ and $Z_2$ lies
+Neither piece runs across the fold, so the first clause says nothing about
+them. The flat hinge between $Z_1$ and $Z_2$ lies
 on the fold, with $Z_1$ on the side of $X$ and $Y$ and between them: the
 second clause rejects the split state.
 :::
@@ -491,12 +603,12 @@ polygons and where its wording differs from this section. It is enough to
 compare a state with a refinement of it. A condition on faces of the
 refinement compares values of $\lambda$ that the faces they were cut from
 have, and it is an instance of a condition on those faces, except at a hinge
-that a split created: there the uncut face contains a neighborhood of the
+that a split created: there the uncut face runs across the image of the
 hinge, and the first clause of [#cond-tortilla-tortilla] or of
 [#cond-taco-tortilla] for the uncut face gives the claim. In the other
-direction, let the image of a face $C$ of the state contain a neighborhood of
-a point of a hinge image. In the refinement either one piece of $C$ contains
-such a neighborhood, and the same clause holds for it, or two pieces of $C$
+direction, let a face $C$ of the state run across a hinge image. In the
+refinement either one piece of $C$ runs across it, and the same clause holds
+for it, or two pieces of $C$
 meet there in a flat hinge, and the second clause of the same condition
 gives the claim for $C$. Every other instance passes from the faces to their
 pieces unchanged.
