@@ -7,8 +7,9 @@ that `lean-toolchain` names. Every source listed below imports only the
 library that ships with Lean. A source imports Mathlib only when it states or
 proves something about the real numbers
 (`openspec/specs/architecture/spec.md`, "Requirement: The model proofs use
-Mathlib and no other library"); `Model/PointOrder.lean` and
-`Model/OverlapInteriors.lean` do.
+Mathlib and no other library"); `Model/PointOrder.lean`,
+`Model/OverlapInteriors.lean`, `Model/PointToFace.lean`,
+`Model/FaceToPoint.lean` and `Model/Equivalence.lean` do.
 
 ```sh
 nix develop .#model --command scripts/check-model.sh
@@ -82,16 +83,21 @@ he states on a net in which no face runs across the image of a crease.
 | `LongStrip.five_asked`, `LongStrip.five_tuck_good`, `LongStrip.hung_layer_stays` | `Pocket` | In a strip of five faces a layer between the block and the flap hangs on the flap. By `#def-fold` it stays, and the result is `Good`. With a closure that takes it along (`State.MovingAtFree`), it takes a face of the flap along as well, and the result is not `Good`. |
 | `Strip.flap_clause_needed` | `Pocket` | Read word for word, the rule of `#def-reflection` for *under T* puts the block above the faces of `T`. |
 | `overlapIffInteriors`, `Polygon.interior_closedSet` | `OverlapInteriors` | Over the real numbers, two faces have a common place on the table exactly when the interiors of their images have a common point (`OverlapIffInteriors`, the wording beside `#def-flat-state`). The interior of a closed polygon is the set of points at which every half-plane is strictly positive. The theorem needs no hypothesis on the sheet. |
+| `faceOrderIffPointOrder` | `Equivalence` | Over the real numbers, a solid sheet of finitely many faces is `Good` exactly when the layer order on points that it induces is valid (`#lem-face-points`; Theorem 1 of [akitaya2024flatfolder, §3.3] with `Good` in place of its constraints on faces). |
+| `Sheet.valid_of_good` | `FaceToPoint` | The direction from faces to points: a solid `Good` sheet induces a valid layer order on points. |
+| `Sheet.good_of_valid` | `PointToFace` | The direction from points to faces: a sheet whose induced layer order on points is valid is `Good`. This direction holds for a sheet that is not solid as well. |
+| `pointOrderFromFaceOrder` | `PointToFace` | Every valid layer order on the points of a solid sheet of finitely many faces comes from a layer order on the faces, with the same polygons and isometries. |
+| `Sliver.solid_needed`, `Sliver.solid_needed_from_points` | `Equivalence` | Without `Sheet.Solid` both statements are false. The sheet has the whole plane as one face and the line $x = 0$ as a second face, whose isometry moves it by 1. The second face has no place, so the layer conditions hold, and the points $(0, 0)$ and $(1, 0)$ lie inside the first face and have a common image. |
 
-## What is stated and not proved
+## The layer order on points
 
 `Model/PointOrder.lean` holds definitions and statements alone, over the real
 numbers. It defines the layer order on points as Akitaya, Demaine and Ku state
 it for a flat folded state [akitaya2024flatfolder, §3.1], after Demaine and O'Rourke
 [demaine2007, §11.2]: a function on pairs of different points that lie on no crease with
 the same image, and the four conditions that make it valid. Each statement
-below is a proposition with a name. No theorem proves one of them yet, and
-neither is known to hold in this wording.
+is a proposition with a name, and the theorem of the same name in the table
+above proves it.
 
 | Lean name | Statement | Source |
 |---|---|---|
@@ -99,12 +105,16 @@ neither is known to hold in this wording.
 | `Sheet.Transitive` | If $\lambda(p, q) = -\lambda(r, q)$, then $\lambda(r, p) = \lambda(q, p)$. | condition 2 |
 | `Sheet.Consistent` | Two pairs that a path inside the domain of $\lambda$ joins have the same value. | condition 3 |
 | `Sheet.Noncrossing`, `Sheet.Uncrossed` | On small circles around two points with the same image, the next points on both sides of two points with the same image meet the tortilla-tortilla, taco-tortilla and taco-taco cases. | condition 4, its three cases |
-| `FaceOrderIffPointOrder` | A sheet of finitely many faces is `Good` exactly when the layer order on points that it induces is valid. | Theorem 1 [akitaya2024flatfolder, §3.3], with `Good` in place of their constraints on faces |
-| `PointOrderFromFaceOrder` | Every valid layer order on points comes from a layer order on the faces. | the same theorem, the direction from points to faces |
+| `Sheet.Solid` | Every face that has a point has a point inside it: no face is a segment, a line or a single point. | none; `#def-sheet` takes its faces as polygons |
+| `FaceOrderIffPointOrder` | A solid sheet of finitely many faces is `Good` exactly when the layer order on points that it induces is valid. | Theorem 1 [akitaya2024flatfolder, §3.3], with `Good` in place of their constraints on faces |
+| `PointOrderFromFaceOrder` | Every valid layer order on the points of such a sheet comes from a layer order on the faces. | the same theorem, the direction from points to faces |
 
 Where the wording differs from the source: the source takes the folding map
 $f$ as given on the whole paper, and here a point folds to wherever the
-isometry of a face that contains it takes it (`Sheet.FoldsTo`). The source
+isometry of a face that contains it takes it (`Sheet.FoldsTo`). That is why
+the statements take a solid sheet: a face without a point inside it has no
+place, the layer conditions do not see it, and the folding map would still
+use its isometry. The source
 writes "by symmetry" for the cases of condition 4 with the points exchanged,
 and `Sheet.Uncrossed` lists them. Distances are compared as squares.
 
@@ -142,8 +152,11 @@ version for a `Sheet`, and folds of several blocks are not formalized.
 
 A `Sheet` does not require that a face is bounded or has a place, that the
 faces cover the paper, that they are connected through hinges, or that the
-sheet has no hole (`#def-sheet`, `#cond-connected`). No theorem here needs
-one of these.
+sheet has no hole (`#def-sheet`, `#cond-connected`). The theorems on the
+layer order on points take a solid sheet (`Sheet.Solid`), which every sheet
+whose faces all have a place is (`Sheet.solid_of_has`); they need neither a
+covering of the paper nor a sheet without a hole, and no other theorem here
+needs one of these.
 
 `MODEL.md` defines overlap, hinge and "runs across" by places, as the Lean
 sources do (`#def-place`, `#def-flat-state`). Of what it says beside each

@@ -42,6 +42,11 @@ def Noncrease (p : Pt) : Prop := ∃ A, S.Inside A p
 def Nonboundary (p : Pt) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ x, sqDist x p < ε ^ 2 → ∃ A, S.On A x
 
+/-- Every face that has a point has an inside point: no face is a segment, a line
+or a single point. A face without an inside point has no place, so the layer
+conditions on faces do not see it, but the folding map uses its isometry. -/
+def Solid : Prop := ∀ A p, S.On A p → ∃ q, S.Inside A q
+
 /-- The folding map `f` takes `p` to `y`: a face that contains `p` has an
 isometry that takes it there. -/
 def FoldsTo (p y : Pt) : Prop := ∃ A, S.On A p ∧ (S.iso A).point p.1 p.2 = y
@@ -137,15 +142,17 @@ def Induces (l : Pt → Pt → Bool) : Prop :=
 
 end Sheet
 
-/-- A sheet of finitely many faces satisfies the layer conditions exactly when
-the layer order on points that it induces is valid. -/
+/-- A solid sheet of finitely many faces satisfies the layer conditions exactly
+when the layer order on points that it induces is valid. -/
 def FaceOrderIffPointOrder : Prop :=
   ∀ (F : Type) [Finite F] (S : Sheet ℝ F) (l : Pt → Pt → Bool),
-    S.Induces l → (S.state.Good ↔ S.Valid l)
+    S.Solid → S.Induces l → (S.state.Good ↔ S.Valid l)
 
-/-- Every valid layer order on points comes from a layer order on the faces. -/
+/-- Every valid layer order on the points of a solid sheet of finitely many faces
+comes from a layer order on the faces. -/
 def PointOrderFromFaceOrder : Prop :=
-  ∀ (F : Type) [Finite F] (S : Sheet ℝ F) (l : Pt → Pt → Bool), S.Valid l →
+  ∀ (F : Type) [Finite F] (S : Sheet ℝ F) (l : Pt → Pt → Bool),
+    S.Solid → S.Valid l →
     ∃ S' : Sheet ℝ F, S'.poly = S.poly ∧ S'.iso = S.iso ∧
       ∀ x ∈ S.Dom, ∀ A B, S.Inside A x.1 → S.Inside B x.2 → l x.1 x.2 = S'.lam A B
 

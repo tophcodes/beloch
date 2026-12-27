@@ -10,3 +10,6 @@ import Model.Feasible
 import Model.Decide
 import Model.PointOrder
 import Model.OverlapInteriors
+import Model.PointToFace
+import Model.FaceToPoint
+import Model.Equivalence
