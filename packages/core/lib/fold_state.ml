@@ -1562,7 +1562,8 @@ let subdivide_paper ?crease_id (g : t) (paper_axis : Geom.line)
 
 (* How the paper segment from [a] to [b] cuts face [fi] of [faces]: its two
    parts and the chord, or [None] where it leaves the face whole. *)
-let paper_segment_cut (faces : face array) ((a, b) : Geom.point * Geom.point) (fi : int) =
+let paper_segment_cut (faces : face array) ((a, b) : Geom.point * Geom.point) :
+    int -> (Geom.point array * Geom.point array * (Geom.point * Geom.point)) option =
   let paper_axis = Geom.line_through a b in
   let within (p : Geom.point) =
     let t = Geom.seg_param (a, b) p in
@@ -1588,12 +1589,11 @@ let paper_segment_cut (faces : face array) ((a, b) : Geom.point * Geom.point) (f
     | Some pp, Some pm, Some (p, q) when within p && within q -> Some (pp, pm, (p, q))
     | _ -> None
   in
-  cut_of fi
+  cut_of
 
 let paper_segment_cuts_a_face (g : t) (seg : Geom.point * Geom.point) : bool =
-  let rec go fi =
-    fi < Array.length g.faces && (Option.is_some (paper_segment_cut g.faces seg fi) || go (fi + 1))
-  in
+  let cut_of = paper_segment_cut g.faces seg in
+  let rec go fi = fi < Array.length g.faces && (Option.is_some (cut_of fi) || go (fi + 1)) in
   go 0
 
 let subdivide_paper_segments ?crease_id (g : t)
@@ -1608,6 +1608,54 @@ let subdivide_paper_segments ?crease_id (g : t)
       whole segs
   in
   if cut == whole then g else state_of_sheet g ~prov cut
+
+(* Float boxes around the rectangle that bounds [poly]: its least and
+   greatest x, then its least and greatest y. *)
+let bounds (poly : Geom.point array) : float * float * float * float =
+  let xlo = ref Float.infinity and xhi = ref Float.neg_infinity in
+  let ylo = ref Float.infinity and yhi = ref Float.neg_infinity in
+  Array.iter
+    (fun (v : Geom.point) ->
+      let xl, xh = Num.box v.Geom.x and yl, yh = Num.box v.Geom.y in
+      xlo := Float.min !xlo xl;
+      xhi := Float.max !xhi xh;
+      ylo := Float.min !ylo yl;
+      yhi := Float.max !yhi yh)
+    poly;
+  (!xlo, !xhi, !ylo, !yhi)
+
+(* The two rectangles share no point. *)
+let apart (axl, axh, ayl, ayh) (bxl, bxh, byl, byh) : bool =
+  axh < bxl || bxh < axl || ayh < byl || byh < ayl
+
+(* [subdivide_paper_segments] for several creases at once, each a segment
+   with its crease id and provenance, cut in the order given. The state is
+   built once, after the last cut, where one call per crease builds it after
+   every crease that cuts; and a face is tested exactly against a segment
+   only when their bounding rectangles meet, since a face that holds no point
+   of the segment has no chord within it. The rectangles of the faces are
+   computed once and again after a cut. *)
+let subdivide_paper_creases (g : t)
+    (creases : (int * State.provenance option * (Geom.point * Geom.point)) list) : t =
+  let whole = uncut_sheet g in
+  let rects = lazy (ref (Array.map bounds whole.s_faces)) in
+  let last_prov = ref None in
+  let cut =
+    List.fold_left
+      (fun s (cid, prov, ((a, b) as seg)) ->
+        let rects = Lazy.force rects in
+        let here = bounds [| a; b |] in
+        let exact = paper_segment_cut s.s_faces seg in
+        let cut_of fi = if apart !rects.(fi) here then None else exact fi in
+        match cut_sheet s ~cid ~prov ~cut_of with
+        | None -> s
+        | Some s' ->
+            rects := Array.map bounds s'.s_faces;
+            last_prov := prov;
+            s')
+      whole creases
+  in
+  if cut == whole then g else state_of_sheet g ~prov:!last_prov cut
 
 (* Where a moved block lands after a fold. *)
 type placement = Top | Bottom | Over of int list | Under of int list

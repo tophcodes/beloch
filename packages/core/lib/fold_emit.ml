@@ -96,20 +96,18 @@ let cp_display
         List.partition (Fold_state.mark_graduates st)
           (Array.to_list (Fold_state.marks st))
   in
+  (* a graduated precrease keeps its mark's own crease id, so that it has
+     one identity in `beloch:inspect` and in every folded frame; one call
+     cuts all of them and builds the displayed state once *)
   let disp =
-    List.fold_left
-      (fun s (m : Fold_state.mark) ->
-        match m.Fold_state.mgeom with
-        | Fold_state.MSeg (a, b) ->
-            (* reuse the mark's own [crease_id] so a graduated precrease keeps a
-               stable identity across every [cp_display] call: otherwise each
-               call (beloch:inspect vs each folded frame) allocates a fresh id,
-               and the inspector's data-crease-id on an F/U precrease no longer
-               matches its beloch:inspect key. *)
-            Fold_state.subdivide_paper_segments s [ (a, b) ]
-              ~crease_id:m.Fold_state.mcrease_id ~prov:m.Fold_state.mprov
-        | Fold_state.MPoint _ -> s)
-      st grad
+    Fold_state.subdivide_paper_creases st
+      (List.filter_map
+         (fun (m : Fold_state.mark) ->
+           match m.Fold_state.mgeom with
+           | Fold_state.MSeg (a, b) ->
+               Some (m.Fold_state.mcrease_id, m.Fold_state.mprov, (a, b))
+           | Fold_state.MPoint _ -> None)
+         grad)
   in
   (disp, kept)
 

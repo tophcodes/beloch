@@ -402,6 +402,12 @@ val subdivide_paper_segments :
     line beyond a segment splits nothing. All cuts carry one crease id, and
     the folded state is built once, after the last of them. *)
 
+val subdivide_paper_creases :
+  t -> (int * State.provenance option * (Geom.point * Geom.point)) list -> t
+(** [subdivide_paper_segments] for several creases at once: each a
+    PAPER-space segment with its crease id and its provenance, cut in the
+    order given. The folded state is built once, after the last cut. *)
+
 type placement =
   | Top  (** outside: above every stationary layer in the footprint *)
   | Bottom  (** outside: below every stationary layer *)
