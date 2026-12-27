@@ -189,15 +189,16 @@ EOF
         # The prose lint for the pull request job in .github/workflows/prose.yml:
         # Vale, bun and the compiler and dune for the comment maskers, without
         # FLINT.
-        # Lean 4 and its build tool lake, for the proofs of packages/model
-        # (scripts/check-model.sh). A shell of its own, so that no job and no
-        # contributor who does not touch the proofs downloads Lean. Lake clones
-        # Mathlib with git and downloads its compiled files with curl. The
-        # Lean here has to be the one `packages/model/lean-toolchain` names,
-        # which the script checks.
+        # elan, for the proofs of packages/model (scripts/check-model.sh). elan
+        # downloads the release of Lean that `packages/model/lean-toolchain`
+        # names. The Lean of nixpkgs has another build identity, and Lake
+        # compiles Mathlib again under it in place of using the compiled
+        # files that the script downloads. A shell of its own, so that no job
+        # and no contributor who does not touch the proofs downloads Lean.
+        # Lake clones Mathlib with git and downloads its files with curl.
         devShells.model = pkgs.mkShell {
           name = "beloch-model";
-          packages = [pkgs.lean4 pkgs.git pkgs.curl];
+          packages = [pkgs.elan pkgs.git pkgs.curl];
         };
 
         devShells.prose = pkgs.mkShell {
