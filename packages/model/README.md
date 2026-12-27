@@ -64,7 +64,8 @@ he states on a net in which no face runs across the image of a crease.
 | `State.insert_good_iff_mixed` | `Pocket` | After a reflection of a block into any place of the stack, the result is `Good` exactly when the conditions hold for the instances that involve a moving and a stationary face. The others are inherited from the state the fold reads. |
 | `State.Block.good_iff` | `Pocket` | The result is `Good` exactly when the gap the block enters is clear over its footprint (`Landing`) and at its hinges on the axis (`Joints`). |
 | `State.Pocket.good_iff`, `State.tuck_good_own`, `State.tuck_good_beside` | `Pocket` | For a block placed *under* or *over* a flap that covers its footprint and that no layer is woven through, the hinges on the axis decide. A block that is joined only to faces of the flap is `Good`, and so is one joined by new creases to faces beside the flap on the side it goes to, when no fold on the axis closes the pocket. |
-| `Strip.wrap_crosses`, `Strip.both_cross`, `Strip.closed_pocket`, `Woven.woven_crosses` | `Pocket` | Four folds placed *under* a flap that meet every requirement `MODEL.md` states and whose result is not `Good`. |
+| `Strip.wrap_crosses`, `Strip.closed_pocket`, `Woven.woven_crosses` | `Pocket` | Three folds placed *under* a flap that meet every requirement `MODEL.md` states and whose result is not `Good`. |
+| `Strip.both_cross` | `Pocket` | A fold placed under one face of a flap, with the other face of that flap in the moving set, whose result is not `Good`. A program names a whole flap, and with the whole flap as $T$ that face stays. |
 | `Strip.flap_clause_needed` | `Pocket` | Read word for word, the rule of `#def-reflection` for *under T* puts the block above the faces of `T`. |
 
 ## What the proofs assume

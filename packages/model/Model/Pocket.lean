@@ -1617,7 +1617,9 @@ theorem wrap_crosses : half.Good ∧ Asked half topEnd lower .under (2 ≤ ·.va
 /-- **A tuck of two layers between themselves.** Both ends go under the upper
 layer, since the end of the upper layer lies above the end of the lower one.
 Everything asked beforehand holds. The two new creases interleave: the end of
-the lower layer lies between the two sides of the upper crease. -/
+the lower layer lies between the two sides of the upper crease. `T` is the
+face `[2,3]` alone, which is joined flat to the moving end `[3,4]`; with both
+faces of that layer as `T`, the upper end stays and the tuck is good. -/
 theorem both_cross : half.Good ∧ Asked half bothEnds topRest .under (·.val < 2) ∧
     ¬ (half.tuck mirror bothEnds topRest .under).TacoTacoWith NonInterleaving := by
   refine ⟨half_good, ⟨by decide +kernel, by decide +kernel, ?_, ⟨⟨2, ?_⟩,
