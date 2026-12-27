@@ -7,6 +7,8 @@ moving and a stationary face, and those to conditions on the state before the
 fold.
 -/
 
+namespace Beloch
+
 namespace State
 variable {G : Frame} {F : Type}
 
@@ -2456,3 +2458,5 @@ end Woven
 #print axioms Strip.closed_pocket
 #print axioms Woven.woven_crosses
 #print axioms Woven.pieces_tuck_good
+
+end Beloch

@@ -6,6 +6,8 @@ system is decided by Fourier-Motzkin elimination: `y` is eliminated, then `x`,
 and what remains are signs of numbers.
 -/
 
+namespace Beloch
+
 section
 variable {K : Type} [Lean.Grind.Field K]
 
@@ -249,3 +251,5 @@ theorem feasible?_iff (L : List (Ineq K)) :
 
 end Ineq
 end
+
+end Beloch

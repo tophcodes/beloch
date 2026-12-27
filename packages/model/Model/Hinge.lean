@@ -6,6 +6,8 @@ other after the reflection across the line of the ray. This is the case
 distinction at a hinge: the paper is flat there or folded.
 -/
 
+namespace Beloch
+
 section
 variable {K : Type} [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K]
@@ -114,3 +116,5 @@ theorem AgreeAlong.eq_or_fold {f g : Isometry K} {p : Place K}
 
 end Isometry
 end
+
+end Beloch

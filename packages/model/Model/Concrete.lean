@@ -7,6 +7,8 @@ field. The theorems of `Model/Invariance.lean` hold for them without a
 hypothesis about the geometry.
 -/
 
+namespace Beloch
+
 section
 variable {K : Type} [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K] {F : Type}
@@ -343,3 +345,5 @@ end RatStrip
 #print axioms RatStrip.not_tacoTortilla
 #print axioms RatStrip.cut_not_good
 #print axioms Sheet.hinge_cases
+
+end Beloch

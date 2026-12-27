@@ -8,6 +8,8 @@ places are equal exactly when they have the same point, the same ray and the
 same side.
 -/
 
+namespace Beloch
+
 section
 variable {K : Type} [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K]
@@ -428,3 +430,5 @@ def frame (K : Type) [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   oppP := Place.opp
   oppT := Place.opp
   oppP_oppP := Place.opp_opp
+
+end Beloch

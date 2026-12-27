@@ -8,6 +8,8 @@ in two unknowns or along one boundary line, and every condition of `State.Good`
 reduces to the existence of such places.
 -/
 
+namespace Beloch
+
 section
 variable {K : Type} [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K]
@@ -907,3 +909,5 @@ end RatStrip
 #print axioms Sheet.ofData?_eq_some_iff
 #print axioms RatStrip.built_not_good
 #print axioms RatStrip.torn_rejected
+
+end Beloch
