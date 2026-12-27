@@ -652,25 +652,47 @@ The last statement of this section connects the ordering on faces to the
 ordering on points that the literature defines. It stands here rather than
 in §2 because its proof needs the conditions above.
 
-::: {.lemma #lem-face-points name="face and point orderings agree" uses="def-flat-state def-noncrossing"}
-Let $(\mathcal{F}, f, \lambda)$ be a flat folded state in the sense of
-[#def-flat-state], and let $\lambda'$ be the layer ordering on points that
-Demaine [@demaine2007, §11.4] and Akitaya et al. [@akitaya2016, §2] define.
-Setting $\lambda'(p, q) = \lambda(A_p, A_q)$ for points $p, q$ interior to
-faces $A_p, A_q$ with $f(p) = f(q)$ yields a global layer ordering in
-Demaine's sense, and $-\lambda(A_p, A_q)$ one in Akitaya's, whose sign is
-opposite; every such ordering arises this way from exactly one $\lambda$ up
-to refinement.
+::: {.lemma #lem-face-points name="face and point orderings agree" uses="def-sheet def-flat-state def-non-crossing"}
+Let $K = \mathbb{R}$, and let $\mathcal{F}$, $f$ and $\lambda$ be as in items
+1 to 3 of [#def-flat-state]. A layer ordering on points is a function
+$\lambda'$ with values in $\{+1, -1\}$ on the pairs $(p, q)$ of different
+points, each in the interior of a face, with $f(p) = f(q)$; it is valid when
+it satisfies the four conditions of Akitaya, Demaine and Ku
+[@akitaya2024flatfolder, §3.1]: antisymmetry, transitivity, consistency and
+non-crossing. Set $\lambda'(p, q) = \lambda(A_p, A_q)$ for $p$ in the interior
+of the face $A_p$ and $q$ in the interior of $A_q$. Then
 
-*Proof.* Pending. The forward direction needs the non-crossing conditions of
-[#def-noncrossing]; the backward direction uses that the crease pattern of a
-flat folding is a straight-line graph, so its regions refine to convex faces,
-and that faces are uncreased regions, so $\lambda'$ is constant on pairs of
-faces by the consistency property.
+1. $\lambda$ satisfies the conditions of [#def-non-crossing] exactly when
+   $\lambda'$ is valid, and
+2. every valid layer ordering on points is the $\lambda'$ of a layer ordering
+   on the faces.
+
+*Proof.* Checked by machine: `faceOrderIffPointOrder` and
+`pointOrderFromFaceOrder` in `packages/model`, whose `README.md` sets each
+Lean definition beside the condition of the source. From faces to points,
+antisymmetry is that of $\lambda$, and transitivity is the order condition at
+a place that three faces have in common. Consistency holds because a path of
+pairs that stays among the points interior to faces cannot change the two
+faces it started in. Non-crossing looks at two points with a common image and
+at a small circle around each; where the circles pass through hinges, its
+three cases are the tortilla-tortilla, taco-tortilla and taco-taco conditions
+at these hinges. From points to faces, every condition at a hinge is the
+non-crossing condition at a point of the hinge. For the second statement, the
+pairs of points interior to two given faces with a common image form a convex
+set, on which consistency makes $\lambda'$ constant; that value is
+$\lambda$ of the two faces. The proofs use that a face is a polygon and no
+segment, as [#def-sheet] says: with a face that is a line, both statements
+are false (`Sliver.solid_needed` in `packages/model`).
 :::
 
-Sources: the six properties on points and their names [@akitaya2016, §2],
-with Figure 1 of Hull and Zakharevich showing the two crossing patterns
+Sources: the four conditions on points [@akitaya2024flatfolder, §3.1], which
+restrict Demaine's definition [@demaine2007, §11.2] to flat states; their
+Theorem 1 [@akitaya2024flatfolder, §3.3] is the statement above for their
+constraints on faces, proved on paper. Akitaya et al. state six properties
+on points with the opposite sign, $-1$ for "above", and give the name
+tortilla-tortilla to consistency [@akitaya2016, §2]; here and in
+[@akitaya2024flatfolder] the name stands for the condition across a flat
+hinge. Figure 1 of Hull and Zakharevich shows the two crossing patterns
 [@hullzakharevich2023, §2.1]; Justin's three conditions in Hull's
 statement [@hull2020, sec. 6.5, p. 123].
 
