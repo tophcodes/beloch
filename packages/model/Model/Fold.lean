@@ -5,6 +5,8 @@ The reflection of one block placed on top or at the bottom, and the lemma that
 a fold with an outward-closed moving set keeps the conditions of `Good`.
 -/
 
+namespace Beloch
+
 /-- The reflection of the table across a line, and one side of that line. -/
 structure Reflection (G : Frame) where
   /-- The action on places. -/
@@ -996,3 +998,5 @@ end Strip
 #print axioms Strip.fold_top_good
 #print axioms Strip.outward_needed
 #print axioms Strip.tacoFlat_needed
+
+end Beloch

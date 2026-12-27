@@ -84,13 +84,14 @@ jobs:
   # The Lean proofs of the model, on a pull request that changes them or the
   # flake (spec architecture, "A pull request that changes the model's proofs
   # builds them"). The shell `model` carries Lean and nothing of the kernel,
-  # so the job needs no store cache.
+  # so the job needs no store cache. The script downloads the compiled files
+  # of Mathlib and compiles only the sources of the package.
   model-proofs:
     name: model-proofs
     needs: changes
     if: needs.changes.outputs.model == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: nixbuild/nix-quick-install-action@v35

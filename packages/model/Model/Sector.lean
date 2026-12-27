@@ -4,6 +4,8 @@ every sector on exactly one side, and a line that carries the ray of a sector
 separates the sector from its opposite.
 -/
 
+namespace Beloch
+
 section
 variable {K : Type} [Lean.Grind.Field K] [LE K] [LT K] [Std.LawfulOrderLT K]
   [Std.IsLinearOrder K] [Lean.Grind.OrderedRing K]
@@ -101,3 +103,5 @@ theorem HalfPlane.separates (h : HalfPlane K) (q : Sector K)
     simp only [HalfPlane.Has, Sector.opp, e, sign, Bool.not_true, Bool.not_false] <;> grind
 
 end
+
+end Beloch

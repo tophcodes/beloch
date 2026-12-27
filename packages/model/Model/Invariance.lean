@@ -7,6 +7,8 @@ three conditions on a net in which no face runs across the image of a hinge
 (Hull, Origametry, section 6.5).
 -/
 
+namespace Beloch
+
 namespace State
 variable {G : Frame} {F F' F₁ F₂ : Type}
 
@@ -584,3 +586,5 @@ end Strip
 #print axioms State.Same.good_iff
 #print axioms State.good_iff_some_iff_every
 #print axioms Strip.nonCrossing_not_invariant
+
+end Beloch

@@ -16,4 +16,17 @@ if grep -rnE '^[[:space:]]*(private |protected )?axiom\b' --include='*.lean' \
   exit 1
 fi
 cd packages/model
+
+# Mathlib's compiled files exist for one Lean version only. With another
+# Lean, `lake build` would compile Mathlib from source, which takes hours.
+want=$(sed 's/.*:v//' lean-toolchain)
+have=$(lean --version | sed -E 's/.*version ([^,]+),.*/\1/')
+if [ "$want" != "$have" ]; then
+  echo "the shell carries Lean $have, lean-toolchain and Mathlib ask for $want" >&2
+  exit 1
+fi
+
+# Downloads the compiled files of the pinned Mathlib; a second run finds them
+# in `.lake` and downloads nothing.
+lake exe cache get
 lake build

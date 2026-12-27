@@ -20,6 +20,8 @@ by places; over the real numbers and for closed convex polygons they read:
   through a common place, up to its side.
 -/
 
+namespace Beloch
+
 /-- Places of the paper plane and of the table plane. -/
 structure Frame where
   Paper : Type
@@ -590,3 +592,5 @@ theorem conjunction_rejects_nesting :
 #print axioms Strip.converse_fails
 #print axioms Strip.tacoFlat_rejects
 #print axioms Strip.folded_nonCrossing
+
+end Beloch

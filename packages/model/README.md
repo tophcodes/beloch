@@ -1,15 +1,25 @@
 # Model proofs
 
 Statements of `docs/reference/MODEL.md`, proved in Lean 4. The package is a
-Lake project without dependencies: it uses the library that ships with Lean
-and nothing else.
+Lake project with one dependency, Mathlib, the mathematical library of the
+Lean community, pinned in `lake-manifest.json` to the release for the Lean
+that `lean-toolchain` names. Every source listed below imports only the
+library that ships with Lean. A source imports Mathlib only when it states or
+proves something about the real numbers
+(`openspec/specs/architecture/spec.md`, "Requirement: The model proofs use
+Mathlib and no other library"); no source does yet.
 
 ```sh
 nix develop .#model --command scripts/check-model.sh
 ```
 
-The shell `model` carries Lean; the default shell does not. A `sorry` fails
-the build, and so does a declared axiom. CI runs it on a pull request that
+The shell `model` carries Lean; the default shell does not. The script
+downloads the compiled files of Mathlib into `packages/model/.lake`, about
+7 GiB, on its first run. A `sorry` fails
+the build, and so does a declared axiom. Every declaration is in the
+namespace `Beloch`, because Mathlib defines `Isometry`, `Polygon` and four
+other names of this package with another meaning; the names below leave the
+prefix out. CI runs it on a pull request that
 changes this package or the flake, and on no other
 (`openspec/specs/architecture/spec.md`, "Requirement: A pull request that
 changes the model's proofs builds them").
