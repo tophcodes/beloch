@@ -123,8 +123,8 @@ The checks on the pairs are four conditions of the model:
   the pairs (below), and finds no state where two sides the caller knows
   break it; `with_rank` does not check it.
 - The taco-tortilla condition
-  ([[reference/model#cond-taco-tortilla|cond-taco-tortilla]]), in its form
-  for a face that crosses a folded hinge and in its form for a flat hinge
+  ([[reference/model#cond-taco-tortilla|cond-taco-tortilla]]), in both
+  clauses: for a face that crosses a folded hinge, and for a flat hinge
   collinear with a folded one.
 - The taco-taco condition
   ([[reference/model#cond-taco-taco|cond-taco-taco]]).
