@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "model",
+ "options": {},
+ "name": "Model.Invariance",
+ "isModule": false,
+ "importArts":
+ {"Model.Split":
+  ["/home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/.lake/build/lib/lean/Model/Split.olean"]},
+ "dynlibs": []}

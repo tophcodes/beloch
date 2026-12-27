@@ -1,0 +1,41 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["580f207cdf7de8b1.olean"],
+  "m": false,
+  "i": "28f13b25d8bd6bd2.ilean",
+  "c": "8a5c2b8ad2966f34.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/.lake/build/lib/lean /nix/store/9926168h3f7a2nm5qykd8nc2cvh0f004-lean4-4.30.0/bin/lean -DwarningAsError=true /home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/Model/Invariance.lean -o /home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/.lake/build/lib/lean/Model/Invariance.olean -i /home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/.lake/build/lib/lean/Model/Invariance.ilean -c /home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/.lake/build/ir/Model/Invariance.c --setup /home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/.lake/build/ir/Model/Invariance.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "Model/Invariance.lean:554:0: 'State.Same.good_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "Model/Invariance.lean:555:0: 'State.good_iff_some_iff_every' depends on axioms: [propext, Classical.choice, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "Model/Invariance.lean:556:0: 'Strip.nonCrossing_not_invariant' depends on axioms: [propext, Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["Model.Invariance:deps",
+   [["deps",
+     [["model/Model:extraDep", [["@model:extraDep", "00000000000006bb"]]],
+      ["imports",
+       [["Model.Split transitive imports (legacy)", "00000000000006bb"],
+        ["Model.Split:importAllArts", "3a1f948be093a669"]]]]],
+    ["libs",
+     [["import dynlibs", "00000000000006bb"],
+      ["package external libraries", "00000000000006bb"],
+      ["module dynlibs", "00000000000006bb"],
+      ["module plugins", "00000000000006bb"]]]]],
+  ["Lean 4.30.0, commit v4.30.0", "2189cfaca5af69c2"],
+  ["/home/toph/sessions/compact-fold-output/beloch-compact-fold-output/packages/model/Model/Invariance.lean",
+   "446e470e83a47e7e"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Model.Invariance", "2068113afffc0c0d"],
+  ["Package.id?: (some model)", "d9a572bdede10bc3"],
+  ["Module.leanArgs: #[-DwarningAsError=true]", "3cee143738bc97d9"]],
+ "depHash": "9fe1bf8caa55d9ba"}

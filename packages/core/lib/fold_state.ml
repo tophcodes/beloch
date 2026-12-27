@@ -1005,8 +1005,16 @@ let reattach_hinges ~(faces' : face array) ~(children_of : int -> int list)
 
 (* The state of the faces [faces'] cut from the faces of [g], [parent] giving
    the face each was cut from: two children that overlap lie as their
-   parents do. The children of one face do not overlap, and a cycle among
-   children would be one among their parents. *)
+   parents do. The children of one face do not overlap. The cut state is a
+   refinement of [g] (MODEL def-refinement), and a refinement of a state that
+   meets the conditions on layers meets them, so [build] checks neither the
+   order condition nor the conditions on hinges here: a violation among
+   children would be one among their parents, since a child lies inside its
+   parent and a piece of a hinge on that hinge; the one case with no
+   counterpart among the parents, the flat hinge the cut makes where it runs
+   along a folded crease, is a face of [g] that crosses that crease.
+   `packages/model` proves it in Lean ([State.Refines.nonCrossing],
+   [State.Refines.tacoFlat]). *)
 let inherit_order (g : t) ~(prov : State.provenance option)
     ~(faces' : face array) ~(hinges' : hinge array) ~(root' : int)
     ~(parent : int array) : t =
@@ -1033,7 +1041,7 @@ let inherit_order (g : t) ~(prov : State.provenance option)
            done
        | Error _ -> ());
       try
-        build ~marks:g.marks ~cycles:false geo ~side:(fun i j ->
+        build ~marks:g.marks ~tacos:false ~cycles:false geo ~side:(fun i j ->
             side g parent.(i) parent.(j) > 0)
       with V v -> fail_of_violation prov v)
 
