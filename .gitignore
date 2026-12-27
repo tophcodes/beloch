@@ -15,8 +15,10 @@ spike/
 # OCaml / dune
 _build/
 
-# Lean / lake (packages/model)
+# Lean / lake (packages/model); `.cache` is where Mathlib's download lands
+# in a shell without a home directory
 .lake/
+packages/model/.cache/
 *.install
 .merlin
 

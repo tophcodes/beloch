@@ -191,10 +191,13 @@ EOF
         # FLINT.
         # Lean 4 and its build tool lake, for the proofs of packages/model
         # (scripts/check-model.sh). A shell of its own, so that no job and no
-        # contributor who does not touch the proofs downloads Lean.
+        # contributor who does not touch the proofs downloads Lean. Lake clones
+        # Mathlib with git and downloads its compiled files with curl. The
+        # Lean here has to be the one `packages/model/lean-toolchain` names,
+        # which the script checks.
         devShells.model = pkgs.mkShell {
           name = "beloch-model";
-          packages = [pkgs.lean4];
+          packages = [pkgs.lean4 pkgs.git pkgs.curl];
         };
 
         devShells.prose = pkgs.mkShell {

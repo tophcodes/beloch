@@ -5,3 +5,8 @@ defaultTargets = ["Model"]
 name = "Model"
 # a `sorry` is a warning in Lean; here it fails the build
 moreLeanArgs = ["-DwarningAsError=true"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.30.0"
