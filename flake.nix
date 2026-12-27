@@ -189,6 +189,14 @@ EOF
         # The prose lint for the pull request job in .github/workflows/prose.yml:
         # Vale, bun and the compiler and dune for the comment maskers, without
         # FLINT.
+        # Lean 4 and its build tool lake, for the proofs of packages/model
+        # (scripts/check-model.sh). A shell of its own, so that no job and no
+        # contributor who does not touch the proofs downloads Lean.
+        devShells.model = pkgs.mkShell {
+          name = "beloch-model";
+          packages = [pkgs.lean4];
+        };
+
         devShells.prose = pkgs.mkShell {
           name = "beloch-prose";
           packages = [pkgs.vale pkgs.jq pkgs.bun ocamlPkgs.ocaml ocamlPkgs.dune_3];

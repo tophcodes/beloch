@@ -14,6 +14,9 @@ spike/
 
 # OCaml / dune
 _build/
+
+# Lean / lake (packages/model)
+.lake/
 *.install
 .merlin
 
