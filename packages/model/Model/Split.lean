@@ -2,17 +2,20 @@
 Splits preserve the non-crossing conditions of MODEL.md, section 3.
 Core Lean 4 only.
 
-The geometry enters through half-disc germs. A germ is a point `p` of a
-plane, a line through `p` and one of the two sides of that line; it stands for
-all sufficiently small half-discs at `p` on that side. `opp` keeps the point
-and the line and exchanges the side. A closed polygon "has" a germ when it
-contains one of these half-discs. Dictionary for closed convex polygons:
+The geometry enters through sector germs. A germ is a point `p` of a plane, a
+ray from `p` and one of the two sides of that ray; it stands for all
+sufficiently thin and short sectors at `p` that have the ray as one edge and
+lie on that side. `opp` keeps the point and the ray and exchanges the side. A
+closed polygon "has" a germ when it contains one of these sectors. A line
+through `p` cuts no sufficiently thin sector, so a germ of a polygon that is
+cut along lines is a germ of exactly one piece. Dictionary for closed convex
+polygons:
 
 * two images overlap with positive area  <->  they have a common germ;
-* an image contains a neighborhood of `p`  <->  it has a germ at `p` and the
-  opposite germ;
-* two faces share a boundary segment around `p`  <->  one has a germ whose
-  line is the line of the segment, and the other has the opposite germ;
+* an image contains a neighborhood of an interior point of a segment  <->  it
+  has a germ whose ray runs along the segment, and the opposite germ;
+* two faces share a boundary segment  <->  one has a germ whose ray runs along
+  the segment, and the other has the opposite germ;
 * two crease images overlap in a segment of positive length  <->  they pass
   through a common germ, up to its side.
 -/
@@ -28,7 +31,7 @@ structure Frame where
 
 /-- Faces, isometries and layer order, before any non-crossing condition. -/
 structure State (G : Frame) (F : Type) where
-  /-- `mem A q`: the face `A` contains a half-disc of the paper germ `q`. -/
+  /-- `mem A q`: the face `A` contains a sector of the paper germ `q`. -/
   mem : F → G.Paper → Prop
   /-- The isometry of a face, acting on germs. -/
   iso : F → G.Paper → G.Table
@@ -48,7 +51,7 @@ structure State (G : Frame) (F : Type) where
 namespace State
 variable {G : Frame} {F F' : Type}
 
-/-- The image of `A` contains a half-disc of the table germ `g`. -/
+/-- The image of `A` contains a sector of the table germ `g`. -/
 def Fills (S : State G F) (A : F) (g : G.Table) : Prop :=
   ∃ q, S.mem A q ∧ S.iso A q = g
 

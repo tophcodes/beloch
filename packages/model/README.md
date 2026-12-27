@@ -20,38 +20,58 @@ read by a person, and the sections below list what there is to read.
 
 ## What is proved
 
-| Lean theorem | Statement |
-|---|---|
-| `State.split_nonCrossing` | A split of a state that satisfies the order, tortilla-tortilla, taco-tortilla and taco-taco conditions satisfies them. |
-| `State.Refines.nonCrossing` | The same for a refinement, any number of splits. |
-| `Strip.converse_fails` | The converse is false: there is a state that violates the taco-tortilla condition and has a split that satisfies all four. |
-| `State.Refines.tacoFlat` | A refinement keeps one more condition, for a flat hinge that lies on the crease of a folded hinge. |
-| `Strip.tacoFlat_rejects` | That condition rejects the split state of `Strip.converse_fails`. |
+`Good` is the four conditions of `#def-noncrossing` in `MODEL.md` (order,
+tortilla-tortilla, taco-tortilla, taco-taco) together with one more,
+`TacoFlat`: a flat hinge that lies on the crease of a folded hinge has the
+face beside it on one side of both faces of the fold. `Hull` is the order
+condition with Hull's three conditions [hull2020, sec. 6.5, p. 123], which
+he states on a net in which no face runs across the image of a crease.
 
-`MODEL.md` does not state the first two as a lemma yet, and it does not state
-the condition of the last two. Issue #485 holds the question of how the model
-says both.
+| Lean theorem | File | Statement |
+|---|---|---|
+| `State.Refines.nonCrossing`, `State.split_nonCrossing` | `Split` | A refinement of a state that satisfies the four conditions satisfies them. |
+| `Strip.converse_fails` | `Split` | The converse is false: a state that violates the taco-tortilla condition has a split that satisfies all four. |
+| `State.Subdivides.good_iff` | `Invariance` | A state is `Good` exactly when a refinement of it is. |
+| `State.Same.good_iff` | `Invariance` | Two states with a common refinement are both `Good` or both not. |
+| `Strip.nonCrossing_not_invariant` | `Invariance` | Without `TacoFlat` that fails: two decompositions of one state get different answers. |
+| `State.same_of_refinements`, `State.Same.trans` | `Invariance` | Two refinements of a state have a common refinement, and "has a common refinement" is transitive (`#lem-refinement-overlay`). |
+| `State.Subdivides.good_iff_hull` | `Invariance` | A state is `Good` exactly when a saturated refinement of it is `Hull`. |
+| `State.good_iff_some_iff_every` | `Invariance` | "Some saturated refinement is `Hull`" and "every saturated refinement is `Hull`" say the same, and one exists: cut every face along all lines that carry a hinge image (`State.net_saturated`). |
+| `State.tacoTaco_iff_hull` | `Invariance` | The taco-taco condition, with "likewise with the pairs exchanged" read as "or", is Hull's condition (3). |
+| `HalfPlane.cut_exact`, `HalfPlane.separates` | `Sector` | In coordinates over an ordered field, a line puts every place on exactly one of its sides, and a line through the ray of a place separates the place from its opposite. |
+
+`MODEL.md` does not state `TacoFlat` yet, and so does not state the theorems
+that need it. Issue #485 holds the question of how the model says both.
 
 ## What the proofs assume
 
-Faces, hinges and places are abstract. A place is a point with a line through
-it and one side of that line, and stands for every small enough half-disc at
-the point on that side. The proofs take these facts as fields of `State` and
-`Cut`. Each is true for closed convex polygons and isometries of the plane:
+Faces, hinges and places are abstract. A place is a point, a ray from it and
+one side of that ray, and stands for every thin enough sector at the point
+between the ray and that side. The proofs take these facts as fields of
+`State`, `Cut` and `Subdivides` or as hypotheses of a theorem. Each is true
+for closed convex polygons and isometries of the plane:
 
-- a piece of a face covers only places the face covers;
+- a piece of a face covers only places the face covers, and the pieces of a
+  face together cover every place of it;
 - two faces share no place on the paper;
 - the isometry of a face is one-to-one on places and takes the two sides of
-  a line to the two sides of its image;
-- the other side of the other side of a line is the first side;
-- exchanging two faces that overlap reverses their layer order (antisymmetry).
+  a ray to the two sides of its image;
+- the other side of the other side of a ray is the first side;
+- exchanging two faces that overlap reverses their layer order (antisymmetry);
+- for `good_iff_some_iff_every`, the cells the table is cut into separate the
+  two sides of every hinge image.
 
 The header of `Model/Split.lean` says how "overlap", "neighborhood" and
 "segment of positive length" in `MODEL.md` read in terms of places. Lean
-does not check that reading. The hinge closure and connectivity conditions
-are not formalized.
+does not check that reading, and `Sector` is not joined to `State` as an
+instance of it. A hinge is taken to be flat or folded (`#lem-hinge-cases`);
+the hinge closure and connectivity conditions are not formalized. That a
+layer order which is `Good` can be folded, `#lem-noncrossing-adequate`, is
+not proved here and rests on the source it cites.
 
-## Where the wording differs from `MODEL.md`
+## Where the wording differs
+
+From `MODEL.md`:
 
 - The second clause of the tortilla-tortilla condition requires two different
   hinges. The text allows one hinge taken twice, where it would read the
@@ -59,7 +79,19 @@ are not formalized.
 - The taco-taco condition takes four different faces and reads "and likewise
   with the pairs exchanged" as "or". As a conjunction the condition rejects
   two nested folds (`conjunction_rejects_nesting`), which its last sentence
-  allows. The theorems hold for both readings.
+  allows.
 - The order condition takes three different faces.
 - The layer order is a function on every pair of faces; the conditions read
   it on overlapping pairs alone.
+- `Subdivides` is any refinement whose pieces cover the faces, which every
+  finite sequence of splits is.
+
+From Hull:
+
+- He cuts the sheet along the images of the creases and of its boundary, as
+  segments. `State.net` cuts along the whole lines of all hinge images, so
+  that the pieces stay convex. That his coarser net gives the same answer is
+  not proved here.
+- His compared edges have equal images; here they share a place. He orders
+  each stack of faces with one image totally; here that is antisymmetry and
+  the order condition at each place.
