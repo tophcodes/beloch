@@ -1183,7 +1183,10 @@ let subdivide ?crease_id ?keep_side ?(only = fun _ -> true) (g : t)
    precede the carried ones in the order of their faces, as in
    [split_with_flat_hinges]. A new hinge of crease [cid] carries
    [hinge_prov cid], [prov] when it is absent. When [cut_of] keeps every
-   face whole, the result is [g] itself with each face its own parent. *)
+   face whole, the result is [g] itself with each face its own parent.
+   [cut_of] returns pieces of positive area alone: the theorems that compare
+   the layer order on faces with the one on points take a sheet without a
+   face that is a segment or a point ([Sheet.Solid] in packages/model). *)
 let split_faces ?hinge_prov (g : t) ~(prov : State.provenance option)
     ~(cut_of :
        int ->
