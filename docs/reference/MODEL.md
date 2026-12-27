@@ -1216,11 +1216,23 @@ the union of the blocks' face sets and every other face is *stationary*:
 - two stationary faces keep their relation;
 - a face $F$ of a block $(M, \pi)$ and a stationary face $G$ that overlap
   under $f'$ are ordered by $\pi$: $F$ is above $G$ for *top* and below $G$
-  for *bottom*. For *over $T$*, $F$ is above $G$ unless $G$ lies above every
-  face of $T$ it overlaps, in which case $F$ is below $G$; for *under $T$*,
-  $F$ is below $G$ unless $G$ lies below every face of $T$ it overlaps. Both
-  placements require $T$ to cover the landing footprint: every point of
-  $f'(F)$ lies in the image of some face of $T$;
+  for *bottom*. For *under $T$* and *over $T$* three rules order them, applied
+  until none adds a value:
+  1. $F$ lies directly on $T$: below every face of $T$ it overlaps for
+     *under $T$*, above every such face for *over $T$*;
+  2. a stationary face $G$ outside $T$ that has a table place in common with
+     $F$ and with a face $t$ of $T$ lies on the same side of $F$ as of $t$;
+  3. a face that runs across the image of a hinge lies on the same side of
+     the two faces the hinge joins, and so does a face beside a flat hinge
+     that lies on the image of a folded one ([#cond-tortilla-tortilla],
+     [#cond-taco-tortilla]).
+
+  Where two rules give one pair opposite values, the reflection is not
+  defined. A pair the rules leave open takes the value for which
+  $\lambda'$ satisfies [#def-noncrossing]; where no value or more than one
+  does, the reflection is not defined. Both placements require $T$ to cover
+  the landing footprint: every point of $f'(F)$ lies in the image of some
+  face of $T$;
 - faces of two different blocks are ordered as their placements are ordered
   in the stack: a block placed *bottom* below every other block, a block
   placed *top* above every other, a block placed at $T$ below a block placed
@@ -1289,12 +1301,20 @@ or every candidate where there is no depth, and is closed under
   *top*, and one that lies below a face of $M$ is in $M$ for *bottom*. For
   *under $T$* a candidate outside $T$ that lies above a face of $M$ and
   below every face of $T$ it overlaps is in $M$, and for *over $T$* one that
-  lies below a face of $M$ and above every face of $T$ it overlaps. The
-  faces of $T$ and the layers beyond them stay.
+  lies below a face of $M$ and above every face of $T$ it overlaps. Such a
+  candidate enters $M$ together with every candidate joined to it through
+  hinges off the axis, and it stays when one of those is a face of $T$: a
+  layer that hangs on $T$ stays with $T$. The faces of $T$ and the layers
+  beyond them stay.
 
 The value of the write is the reflection of the single block $(M, \pi)$. It
-is defined when for *over $T$* and *under $T$* the set $T$ is the faces of a
-stationary flap, and when the reflection is a state. The crease the write
+is defined when for *over $T$* and *under $T$* the set $T$ is the faces of
+one flap that are not among the start faces and their closure under hinges
+off the axis, and when the reflection is a state. $T$ is read before the
+outward closure, which then leaves it in place, so $T$ is the stationary
+faces of that flap. The flap may reach across $\ell$: its faces among the
+start faces move with the block, as the corner does that is tucked under its
+own layer ([#fig-fold-tuck]). The crease the write
 scores is the bundle of the hinges of the result that lie on $\ell$ between
 a face of $M$ and a stationary face.
 :::
@@ -1377,6 +1397,22 @@ fold (map .a onto .d)
 .n = free on --ab from .b at 1/2
 .p = free on --ab from .a at 1/4
 fold (through .m .n) (moving .b) (up to .b) (under .p) as --t
+:::
+
+::: {.remark #rem-placed-fold name="a fold into a gap can fail" uses="def-fold def-reflection lem-fold-closed"}
+[#lem-fold-closed] has no counterpart for *over $T$* and *under $T$*: a fold
+into a gap can meet every requirement of [#def-fold] and give no state. The
+new crease can wrap a layer that runs across the axis, a folded hinge on
+the axis can close the gap where the block would enter, and a layer that
+hangs on $T$ and stays can run across the axis between the block and $T$
+(`Strip.wrap_crosses`, `Strip.closed_pocket` and
+`LongStrip.hung_layer_blocks` in `packages/model`). Two
+statements are proved in its place. Whatever the placement, the result
+satisfies the conditions exactly when they hold for the instances with a
+moving and a stationary face (`State.insert_good_iff_mixed`). And a block
+that is joined only to faces of $T$, such as a corner tucked under its own
+layer, gives a state when $T$ covers its footprint and no layer lies above
+$T$ at one place and below it at another (`State.tuck_good_own`).
 :::
 
 ::: {.remark #rem-simple-fold name="simple folds" uses="def-fold lem-noncrossing-adequate"}
