@@ -1,0 +1,6 @@
+@author "Claude (Anthropic)"
+paper square
+mark (map .a onto .b) as --v
+mark (through .b .d) as --bd
+.u = free on --ab from .a at 1/3
+fold (map .a onto --bd and .u onto --v) (staying --da) as --s

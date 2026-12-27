@@ -319,7 +319,7 @@ test("a buried run carries the crease it belongs to", async () => {
 
 // #54. Written with `beloch fold` from
 //   mark (map .a onto .b) as --ef
-//   fold (map .d onto --ef through .a) (toward .c)
+//   fold (map .d onto --ef through .a) (staying .c)
 // The fold lays --ef on two layers, and the reader asks for it by name.
 test("a requested name on two layers is written once", async () => {
   const scene = parseFold(await golden("label-twice.fold"));

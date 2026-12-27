@@ -99,8 +99,7 @@ function objectFrom(o: Record<string, unknown>): TraceObject {
 function spansFrom(s: Record<string, unknown>): TraceSpans {
   return {
     alignments: (s["alignments"] ?? []) as string[],
-    heading: (s["heading"] ?? null) as string | null,
-    toward: (s["toward"] ?? null) as string | null,
+    staying: (s["staying"] ?? null) as string | null,
     moving: (s["moving"] ?? null) as string | null,
   };
 }
@@ -111,15 +110,12 @@ function traceFrom(fold: Record<string, unknown>): TraceEntry[] {
     statement: e["statement"] as number,
     frameIndex: e["frame_index"] as number,
     axiom: e["axiom"] as string,
-    toward: (e["toward"] ?? null) as Vec2 | null,
-    towardSegments: (e["toward_segments"] ?? []) as Segment[],
-    towardName: (e["toward_name"] ?? null) as string | null,
-    subject: (e["subject"] ?? null) as string | null,
+    staying: (e["staying"] ?? null) as Vec2 | null,
+    stayingSegments: (e["staying_segments"] ?? []) as Segment[],
+    stayingName: (e["staying_name"] ?? null) as string | null,
     movingName: (e["moving_name"] ?? null) as string | null,
     movingPoint: (e["moving_point"] ?? null) as Vec2 | null,
     operands: ((e["operands"] ?? []) as Record<string, unknown>[]).map(objectFrom),
-    headingLine: (e["heading_line"] ?? null) as LineCoeffs | null,
-    headingName: (e["heading_name"] ?? null) as string | null,
     alignments: ((e["alignments"] ?? []) as Record<string, unknown>[]).map((a) => ({
       objects: (a["objects"] as Record<string, unknown>[]).map(objectFrom) as [TraceObject, TraceObject],
       span: (a["span"] ?? null) as string | null,
@@ -131,7 +127,6 @@ function traceFrom(fold: Record<string, unknown>): TraceEntry[] {
       removedAt: (c["removed_at"] ?? null) as Stage | null,
       selected: c["selected"] === true,
       landing: (c["landing"] ?? null) as Vec2 | null,
-      angle: (c["angle"] ?? null) as number | null,
       side: (c["side"] ?? null) as number | null,
       sideFrom: (c["side_from"] ?? null) as SideFrom | null,
       attempts: ((c["attempts"] ?? []) as Record<string, unknown>[]).map((a) => ({
@@ -139,10 +134,6 @@ function traceFrom(fold: Record<string, unknown>): TraceEntry[] {
         alignments: a["alignments"] as Meets[],
         motions: ((a["motions"] ?? []) as (Motion | null)[]).map((m) => m ?? null),
       })),
-      subjectFolds: (c["subject_folds"] ?? null) as boolean | null,
-      landed: (c["landed"] ?? null) as Segment[] | null,
-      distance: (c["distance"] ?? null) as number | null,
-      nearest: (c["nearest"] ?? null) as [Vec2, Vec2] | null,
       suggestion: (c["suggestion"] ?? null) as string | null,
     })),
     conics: ((e["conics"] ?? []) as { focus: Vec2; directrix: LineCoeffs }[]).map((c) => ({

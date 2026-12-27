@@ -27,16 +27,15 @@ export interface StagesOptions extends RenderOptions {
   // The program text the trace's spans point into. Without it the figure
   // leaves out the program and the statement lines.
   source?: string | undefined;
-  // Draw this stage alone, 0 to 4, with the program and the legend.
+  // Draw this stage alone, 0 to 2, with the program and the legend.
   stage?: number | undefined;
   // Add the rows that say what each stage checks.
   checks?: boolean | undefined;
 }
 
-export const STAGES: Stage[] = ["paper", "heading", "side", "moved", "landing"];
+export const STAGES: Stage[] = ["paper", "side", "moved"];
 const TITLES: string[] = [
-  "generate candidates", "compare with the heading", "name the folding side",
-  "check what the fold moves", "measure the landing",
+  "generate candidates", "name the folding side", "check what the fold moves",
 ];
 
 // ---- page geometry, in px ----
@@ -81,24 +80,15 @@ function reaches(c: TraceCandidate, s: Stage): boolean {
 
 // Why a stage has no row of its own, or null where it has one.
 export function skipReason(entry: TraceEntry, s: Stage, cs: TraceCandidate[]): string | null {
-  const reached = cs.filter((c) => reaches(c, s)).length;
   const gone = "Skipped, as no candidate is left.";
   switch (s) {
     case "paper": return null;
-    case "heading":
-      if (cs.some((c) => c.angle !== null)) return null;
-      return entry.headingLine ? (reached ? "Skipped, as only one candidate is left." : gone)
-        : "Skipped, as the fold names no heading.";
     case "side":
       // without side items the side is a default of the moved-material stage
-      if (!entry.towardName && !entry.movingName) return "Skipped, as the fold names neither toward nor moving.";
+      if (!entry.stayingName && !entry.movingName) return "Skipped, as the fold names neither staying nor moving.";
       return cs.some((c) => c.sideFrom !== null || c.removedAt === "side") ? null : gone;
     case "moved":
       return cs.some((c) => c.attempts.length > 0 || c.removedAt === "moved") ? null : gone;
-    case "landing":
-      if (cs.some((c) => c.landed !== null || c.subjectFolds !== null || c.removedAt === "landing")) return null;
-      if (!entry.towardName) return "Skipped, as the fold names no toward.";
-      return reached === 1 ? "Skipped, as only one candidate is left." : gone;
   }
 }
 
@@ -427,22 +417,9 @@ function rowsNodes(rows: Row[], x: number, y: number, theme: Theme): { nodes: Sv
 
 // ---- values ----
 
-// Values with as many decimals as it takes to tell two different ones apart,
-// at least two; values that print alike are equal in the exact comparison.
-function valueFormat(values: number[]): (x: number) => string {
-  let d = 2;
-  const differ = (x: number, y: number) => Math.abs(x - y) > 1e-9;
-  while (d < 8 && values.some((x, i) => values.some((y, j) =>
-    j > i && differ(x, y) && x.toFixed(d) === y.toFixed(d)))) d++;
-  return (x: number) => x.toFixed(d);
-}
-
-// Degrees without decimals where every angle is whole.
-function degreeFormat(values: number[]): (x: number) => string {
-  if (values.every((x) => Math.abs(x - Math.round(x)) < 1e-6)) return (x) => `${Math.round(x)}°`;
-  const f = valueFormat(values);
-  return (x) => `${f(x)}°`;
-}
+// An angle in degrees, without decimals where it is whole.
+const degrees = (x: number) =>
+  Math.abs(x - Math.round(x)) < 1e-6 ? `${Math.round(x)}°` : `${x.toFixed(2)}°`;
 
 // ---- the figure ----
 
@@ -554,13 +531,13 @@ function inwardNormal([p, q]: [Vec2, Vec2], faces: Vec2[][]): Vec2 {
   return onPaper(add(mid(p, q), mul(n, 1e-3)), faces) ? n : mul(n, -1);
 }
 
-// The `toward` or `moving` target: a point as a filled diamond, a line as
+// The `staying` or `moving` target: a point as a filled diamond, a line as
 // what the stage reads, both labeled with the item.
-function targetNodes(cx: Ctx, which: "toward" | "moving"): SvgNode[] {
+function targetNodes(cx: Ctx, which: "staying" | "moving"): SvgNode[] {
   const { entry, area, theme } = cx;
-  const name = which === "toward" ? entry.towardName : entry.movingName;
+  const name = which === "staying" ? entry.stayingName : entry.movingName;
   if (!name) return [];
-  const point = which === "toward" ? entry.toward : entry.movingPoint;
+  const point = which === "staying" ? entry.staying : entry.movingPoint;
   if (point) {
     const [x, y] = P(area, point);
     cx.used.add("target");
@@ -573,7 +550,7 @@ function targetNodes(cx: Ctx, which: "toward" | "moving"): SvgNode[] {
         : text(x + 10, y - 9, `${which} ${name}`, theme.ink, theme, { "data-kind": "target-label" }),
     ];
   }
-  const segs = which === "toward" ? entry.towardSegments
+  const segs = which === "staying" ? entry.stayingSegments
     : entry.operands.find((o) => o.name === name)?.segments ?? [];
   return readNodes(cx, { name, point: null, segments: segs }, `${which} ${name}`);
 }
@@ -624,8 +601,7 @@ const area2 = (poly: Vec2[]) => Math.abs(poly.reduce((s, p, i) => {
 const centroid = (poly: Vec2[]): Vec2 => mul(poly.reduce((s, p) => add(s, p), [0, 0] as Vec2), 1 / poly.length);
 
 // An angle between two lines at their meeting point, as an arc in the
-// candidate's color between the two directions nearest `toward`, with its
-// value.
+// candidate's color, with its value.
 function angleArc(cx: Ctx, at: Vec2, u: Vec2, v: Vec2, r: number, k: number, label: string,
   ticks = false): SvgNode[] {
   const { area, theme } = cx;
@@ -703,7 +679,7 @@ function stage0(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
       const dc = upward(c.line);
       const pick = (l: LineCoeffs) => { const d = direction(l); return d[0] * dc[0] + d[1] * dc[1] >= 0 ? d : mul(d, -1); };
       const deg = (Math.acos(Math.min(1, Math.abs(direction(l1)[0] * dc[0] + direction(l1)[1] * dc[1]))) * 180) / Math.PI;
-      const v = degreeFormat([deg])(deg);
+      const v = degrees(deg);
       nodes.push(...angleArc(cx, x, pick(l1), pick(l2), 34 + 12 * k, k, `${v} | ${v}`, true));
     });
   } else if (axiom === "axiom6" && entry.circle) {
@@ -789,41 +765,7 @@ function stage0(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
 function stage1(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
   const { entry, area, cands } = cx;
   const nodes: SvgNode[] = [];
-  const h = entry.headingLine!, name = entry.headingName ?? "";
-  nodes.push(...readNodes(cx, { name, point: null, segments: onFaces(h, area.faces) }, `heading ${name}`));
-  const here = cands.map((c, k) => [c, k] as const).filter(([c]) => reaches(c, "heading"));
-  const fmt = degreeFormat(here.map(([c]) => c.angle ?? 0));
-  const passing = here.filter(([c]) => c.removedAt !== "heading");
-  const lines: Line[] = [];
-  for (const [c, k] of here) {
-    const out = c.removedAt === "heading";
-    const kept = cx.lastStage === 1 && c.selected;
-    nodes.push(...candidateNodes(cx, k, out ? "out" : kept ? "kept" : "on"));
-    const x = meet(c.line, h);
-    if (x && c.angle && c.angle > 1e-6) {
-      const dc = direction(c.line), dh = direction(h);
-      const toward = (d: Vec2) => onPaper(add(x, mul(d, 0.05)), area.faces) ? d : mul(d, -1);
-      nodes.push(...angleArc(cx, x, toward(dh), toward(dc), 24 + 12 * k, k, fmt(c.angle)));
-    }
-    const tie = !out && passing.length > 1 && passing[passing.length - 1]![1] === k ? ", a tie passes on" : "";
-    lines.push({ glyphs: [[k, out ? "out" : "on"]], gray: out,
-      runs: [{ text: out ? "eliminated" : "passes", bold: true },
-        { text: `: ${fmt(c.angle ?? 0)} to ${name}${tie}` }] });
-  }
-  const rows: Row[] = [];
-  if (cx.checks) {
-    rows.push({ label: "Checks", lines: [plain(`Which candidate makes the smallest angle with ${name}? Its position plays no part.`)] });
-  }
-  rows.push({ label: "Result", lines });
-  return { squares: [nodes], rows };
-}
-
-// ---- stage 2 ----
-
-function stage2(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
-  const { entry, area, cands } = cx;
-  const nodes: SvgNode[] = [];
-  const t = entry.towardName, m = entry.movingName;
+  const t = entry.stayingName, m = entry.movingName;
   const here = cands.map((c, k) => [c, k] as const).filter(([c]) => reaches(c, "side"));
   for (const [c, k] of here) {
     if (c.removedAt !== "side" && c.side !== null) nodes.push(...hatchNodes(cx, k, foldingSide(c, area.faces)));
@@ -831,22 +773,22 @@ function stage2(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
   const lines: Line[] = [];
   for (const [c, k] of here) {
     const out = c.removedAt === "side";
-    const kept = cx.lastStage === 2 && c.selected;
+    const kept = cx.lastStage === 1 && c.selected;
     nodes.push(...candidateNodes(cx, k, out ? "out" : kept ? "kept" : "on"));
     let why: string;
     if (!out) why = `${c.sideFrom === "moving" ? m : t} lies on one side`;
-    else if (c.removedBy === "toward") {
-      why = entry.toward ? `${t} lies on it, so it names no side` : `${t} crosses it, so it names no side`;
+    else if (c.removedBy === "staying") {
+      why = entry.staying ? `${t} lies on it, so it names no side` : `${t} crosses it, so it names no side`;
     } else {
       const p = entry.movingPoint;
       const conflict = t && (p ? Math.abs(sideOf(c.line, p)) > 1e-9 : false);
-      why = conflict ? `toward ${t} and moving ${m} name the same side`
+      why = conflict ? `staying ${t} and moving ${m} name the same side`
         : p ? `${m} lies on it, so it names no side` : `${m} crosses it, so it names no side`;
     }
     lines.push({ glyphs: [[k, out ? "out" : "on"]], gray: out,
       runs: [{ text: out ? "eliminated" : "passes", bold: true }, { text: `: ${why}` }] });
   }
-  if (t) nodes.push(...targetNodes(cx, "toward"));
+  if (t) nodes.push(...targetNodes(cx, "staying"));
   if (m) nodes.push(...targetNodes(cx, "moving"));
   const rows: Row[] = [];
   if (cx.checks) {
@@ -859,7 +801,7 @@ function stage2(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
   return { squares: [nodes], rows };
 }
 
-// ---- stage 3 ----
+// ---- stage 2 ----
 
 // The attempt a figure draws for a candidate: the side it folds with, else
 // the first side tried.
@@ -872,8 +814,7 @@ const prime = (name: string) => `${name}′`;
 
 // A motion drawn: a point as a filled dot, an arrow and a ring where it
 // lands; a piece of line as a filled bar, an arrow and an outlined bar.
-function motionNodes(cx: Ctx, k: number, m: Motion, name: string, line: LineCoeffs,
-  labeled = true): SvgNode[] {
+function motionNodes(cx: Ctx, k: number, m: Motion, name: string, line: LineCoeffs): SvgNode[] {
   const { area, theme } = cx;
   const color = stroke(theme, k);
   const nodes: SvgNode[] = [];
@@ -923,19 +864,17 @@ function motionNodes(cx: Ctx, k: number, m: Motion, name: string, line: LineCoef
       "stroke-width": 2.2, "data-kind": "lands" }));
   }
   nodes.push(...glyph(a.at[0], a.at[1], k, "on", theme, 6.5, "tag"));
-  if (labeled) {
-    // a point's image is named beside its ring, a line's at the middle of
-    // its image, off the line
-    const at = zeroLength(src) && name.startsWith(".") ? [x2 + 9, y2 + 16]
-      : (() => {
-        const [p, q] = img.length ? img[0]! : [to, to];
-        const [mx, my] = P(area, mid(p, q));
-        const [ux, uy] = [q[0] - p[0], -(q[1] - p[1])];
-        const l = Math.hypot(ux, uy) || 1;
-        return [mx - (uy / l) * 16 - 8, my + (ux / l) * 16 + 4];
-      })();
-    nodes.push(text(at[0]!, at[1]!, prime(name), textColour(k), theme, { "data-kind": "image-label" }));
-  }
+  // a point's image is named beside its ring, a line's at the middle of
+  // its image, off the line
+  const at = zeroLength(src) && name.startsWith(".") ? [x2 + 9, y2 + 16]
+    : (() => {
+      const [p, q] = img.length ? img[0]! : [to, to];
+      const [mx, my] = P(area, mid(p, q));
+      const [ux, uy] = [q[0] - p[0], -(q[1] - p[1])];
+      const l = Math.hypot(ux, uy) || 1;
+      return [mx - (uy / l) * 16 - 8, my + (ux / l) * 16 + 4];
+    })();
+  nodes.push(text(at[0]!, at[1]!, prime(name), textColour(k), theme, { "data-kind": "image-label" }));
   return nodes;
 }
 
@@ -961,7 +900,7 @@ function missingNodes(cx: Ctx, k: number, from: Vec2, to: Vec2, cross: Vec2, lab
 interface Said { nodes: SvgNode[]; text: string }
 
 // What one candidate's fold does with each alignment, drawn and said.
-function movedOf(cx: Ctx, k: number, stage: "moved" | "landing"): Said {
+function movedOf(cx: Ctx, k: number): Said {
   const { entry, area } = cx;
   const c = cx.cands[k]!;
   const a = attemptOf(c);
@@ -974,18 +913,16 @@ function movedOf(cx: Ctx, k: number, stage: "moved" | "landing"): Said {
     if ((meets === 0 || meets === 1) && m) {
       const mover = meets === 0 ? x : y, target = meets === 0 ? y : x;
       const ml = moverLine(mover);
-      nodes.push(...motionNodes(cx, k, m, mover.name, ml ?? c.line, stage === "moved"));
-      if (stage === "moved") {
-        if (!mover.point && target.point) {
-          nodes.push(...readNodes(cx, target));
-          said.push(entry.alignments.length > 1 ? `${mover.name} lands on ${target.name}`
-            : `${mover.name} folds over, and its paper at the dot lands on ${target.name}`);
-        } else said.push(mover.point ? `${mover.name} lands on ${target.name}`
-          : `${mover.name} folds over onto ${target.name}`);
-      }
+      nodes.push(...motionNodes(cx, k, m, mover.name, ml ?? c.line));
+      if (!mover.point && target.point) {
+        nodes.push(...readNodes(cx, target));
+        said.push(entry.alignments.length > 1 ? `${mover.name} lands on ${target.name}`
+          : `${mover.name} folds over, and its paper at the dot lands on ${target.name}`);
+      } else said.push(mover.point ? `${mover.name} lands on ${target.name}`
+        : `${mover.name} folds over onto ${target.name}`);
     } else if (meets === "already") {
       said.push(`${(x.point ? x : y).name} lies on the crease and on ${(x.point ? y : x).name} already`);
-    } else if (stage === "moved" && c.side !== null) {
+    } else if (c.side !== null) {
       // neither object reaches the other: name the paper that is missing
       const pt = x.point ? x : y.point ? y : null, ln = pt === x ? y : x;
       if (pt?.point && !ln.point) {
@@ -996,7 +933,7 @@ function movedOf(cx: Ctx, k: number, stage: "moved" | "landing"): Said {
         said.push(moves ? `${pt.name} would land where ${ln.name} has no paper`
           : `${pt.name} stays, and the paper of ${ln.name} that would land on it lies beyond the edge`);
       } else said.push(`neither ${x.name} nor ${y.name} folds over onto the other`);
-    } else if (stage === "moved") said.push(`neither side carries out ${x.name} onto ${y.name}`);
+    } else said.push(`neither side carries out ${x.name} onto ${y.name}`);
   });
   void area;
   return { nodes, text: said.join(", ") };
@@ -1029,13 +966,13 @@ function boxOf(nodes: SvgNode[]): [number, number, number, number] {
   return [Math.min(...xs) - 8, Math.min(...ys) - 8, Math.max(...xs) + 8, Math.max(...ys) + 8];
 }
 
-function stage3(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
+function stage2(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
   const { entry, cands } = cx;
   const here = cands.map((c, k) => [c, k] as const).filter(([c]) => reaches(c, "moved"));
   const per = here.map(([c, k]) => {
     const out = c.removedAt === "moved";
-    const kept = cx.lastStage === 3 && c.selected;
-    const said = movedOf(cx, k, "moved");
+    const kept = cx.lastStage === 2 && c.selected;
+    const said = movedOf(cx, k);
     const objs = new Map<string, TraceObject>();
     for (const al of entry.alignments) for (const o of al.objects) if (!o.point) objs.set(o.name, o);
     const reads = [...objs.values()].flatMap((o) => readNodes(cx, o));
@@ -1063,61 +1000,7 @@ function stage3(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
   return { squares, rows };
 }
 
-// ---- stage 4 ----
-
-function stage4(cx: Ctx): { squares: SvgNode[][]; rows: Row[] } {
-  const { entry, area, theme, cands } = cx;
-  const here = cands.map((c, k) => [c, k] as const).filter(([c]) => reaches(c, "landing"));
-  const t = entry.towardName ?? "";
-  const fmt = valueFormat(here.flatMap(([c]) => (c.distance === null ? [] : [c.distance])));
-  const passing = here.filter(([c]) => c.removedAt !== "landing");
-  const squares: SvgNode[][] = [];
-  const lines: Line[] = [];
-  for (const [c, k] of here) {
-    const out = c.removedAt === "landing";
-    const nodes: SvgNode[] = [];
-    nodes.push(...movedOf(cx, k, "landing").nodes);
-    nodes.push(...candidateNodes(cx, k, out ? "out" : c.selected ? "kept" : "on"));
-    if (c.nearest && c.distance !== null) {
-      const [p, q] = c.nearest;
-      const color = stroke(theme, k);
-      const [x1, y1] = P(area, p), [x2, y2] = P(area, q);
-      nodes.push(el("line", { x1, y1, x2, y2, stroke: color, "stroke-width": 1.2, "data-kind": "distance" }),
-        el("circle", { cx: x1, cy: y1, r: 3, fill: color }));
-      const label = fmt(c.distance);
-      const w = label.length * 7 + 26;
-      // the tag beside the middle of the distance, kept inside the drawing
-      const mx = Math.min((x1 + x2) / 2, area.lay.W - w - 10), my = (y1 + y2) / 2 + 14;
-      nodes.push(el("rect", { x: f2(mx + 6), y: f2(my - 10), width: w, height: 20, rx: 3,
-        fill: theme.background, stroke: color, "stroke-width": 1 }),
-        ...glyph(mx + 16, my, k, "on", theme, 6.5, "tag"),
-        text(mx + 26, my + 4.5, label, textColour(k), theme, { "font-weight": 700, "data-kind": "distance-label" }));
-      cx.used.add("distance");
-    }
-    nodes.push(...targetNodes(cx, "toward"));
-    squares.push(nodes);
-    let say: string;
-    if (c.subjectFolds === false) say = `does not fold ${entry.subject} over`;
-    else if (c.landed && c.landed.length === 0) say = "lands nothing";
-    else {
-      const tie = !out && passing.length > 1 && passing[passing.length - 1]![1] === k ? ", a tie" : "";
-      say = `${entry.subject ? `${entry.subject} ` : ""}lands ${fmt(c.distance ?? 0)} from ${t}${tie}`;
-    }
-    lines.push({ glyphs: [[k, out ? "out" : "on"]], gray: out,
-      runs: [{ text: out ? "eliminated" : "passes", bold: true }, { text: `: ${say}` }] });
-  }
-  const rows: Row[] = [];
-  if (cx.checks) {
-    const s = entry.subject;
-    rows.push({ label: "Checks", lines: [plain(s
-      ? `(${s} toward ${t}) measures only ${s}: where does it land, and how far is that from ${t}? The nearest wins.`
-      : `How far from ${t} do the objects of the alignments land? The nearest wins.`)] });
-  }
-  rows.push({ label: "Result", lines });
-  return { squares: squares.length > 1 ? squares : [squares.flat()], rows };
-}
-
-const STAGE_FNS = [stage0, stage1, stage2, stage3, stage4];
+const STAGE_FNS = [stage0, stage1, stage2];
 
 // The part of the statement each stage reads.
 function readSpans(entry: TraceEntry, s: number): string[] {
@@ -1125,10 +1008,8 @@ function readSpans(entry: TraceEntry, s: number): string[] {
   const some = (x: string | null) => (x ? [x] : []);
   switch (s) {
     case 0: return sp.alignments;
-    case 1: return some(sp.heading);
-    case 2: return [...some(sp.toward), ...some(sp.moving)];
-    case 3: return entry.alignments.flatMap((a) => some(a.span));
-    default: return some(sp.toward);
+    case 1: return [...some(sp.staying), ...some(sp.moving)];
+    default: return entry.alignments.flatMap((a) => some(a.span));
   }
 }
 
@@ -1164,10 +1045,10 @@ const LEGEND: [string, string][][] = [
   [["mark", "a mark (drawn, not folded)"], ["reads", "what this stage reads"],
     ["edge", "an edge this stage reads"], ["construction", "how the stage finds its candidates"],
     ["landing-line", "where a point can land, mirrored in the candidate"]],
-  [["hatch", "the side that folds over"], ["target", "the toward or moving point"],
+  [["hatch", "the side that folds over"], ["target", "the staying or moving point"],
     ["moves-point", "a point that moves, and where it lands"],
     ["moves-line", "a piece of line that moves, and where it lands"],
-    ["missing", "a motion the paper cannot make"], ["distance", "distance to the toward point"]],
+    ["missing", "a motion the paper cannot make"]],
 ];
 
 function legendSample(kind: string, x: number, y: number, cx: Ctx): SvgNode[] {
@@ -1207,7 +1088,6 @@ function legendSample(kind: string, x: number, y: number, cx: Ctx): SvgNode[] {
     }
     case "missing": return [...arrowPx(x, y, x + 24, y, c0, 1, 0).nodes,
       el("path", { d: `M ${x + 26} ${y - 5} L ${x + 36} ${y + 5} M ${x + 26} ${y + 5} L ${x + 36} ${y - 5}`, stroke: c0, "stroke-width": 1.8 })];
-    case "distance": return [line({ stroke: c0, "stroke-width": 1.2 }), el("circle", { cx: x, cy: y, r: 3, fill: c0 })];
     default: return [];
   }
 }
@@ -1245,15 +1125,14 @@ export function renderStages(scene: FoldScene, opts: StagesOptions = {}): SvgDoc
   const cands = entry.candidates.filter((c) => c.removedAt !== "paper");
   const skip = STAGES.map((s) => skipReason(entry, s, cands));
   const only = opts.stage;
-  if (only !== undefined && !(only >= 0 && only <= 4)) throw new SceneError(`there is no stage ${only}`);
-  const shown = [0, 1, 2, 3, 4].filter((s) => only === undefined || s === only);
-  const lastStage = Math.max(...[0, 1, 2, 3, 4].filter((s) => skip[s] === null));
+  if (only !== undefined && !(only >= 0 && only <= 2)) throw new SceneError(`there is no stage ${only}`);
+  const shown = [0, 1, 2].filter((s) => only === undefined || s === only);
+  const lastStage = Math.max(...[0, 1, 2].filter((s) => skip[s] === null));
 
   // everything the rows draw past the paper widens the drawing area
   const extra: Vec2[] = [];
   for (const c of cands) {
     if (c.landing) extra.push(c.landing);
-    if (c.nearest) extra.push(...c.nearest);
     for (const a of c.attempts) for (const m of a.motions) if (m) extra.push(...m.source.flat(), ...m.image.flat());
     for (const al of entry.alignments) {
       const pt = al.objects.find((o) => o.point)?.point;
@@ -1264,7 +1143,7 @@ export function renderStages(scene: FoldScene, opts: StagesOptions = {}): SvgDoc
     const r = dist(entry.circle.center, entry.circle.through);
     extra.push(add(entry.circle.center, [r, r]), sub(entry.circle.center, [r, r]));
   }
-  if (entry.toward) extra.push(entry.toward);
+  if (entry.staying) extra.push(entry.staying);
   const area = drawingArea(faces, extra);
   const write = scene.writeTrace.find((w) => w.statement === entry.statement);
   const kind = scene.statements[entry.statement]?.kind;

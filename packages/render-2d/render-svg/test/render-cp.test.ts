@@ -96,7 +96,7 @@ test("CP stamps data-bel-name on named creases and named vertex dots", async () 
 
 // Written with `beloch fold` from
 //   mark (map .a onto .b) as --ef
-//   fold (map .d onto --ef through .a) (toward .c)
+//   fold (map .d onto --ef through .a) (staying .c)
 // The overlay a reader asks for names the crease, which then leaves out its
 // own label.
 test("a crease picked with labels is named once, by the overlay", async () => {

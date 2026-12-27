@@ -21,10 +21,10 @@ const VIEWS: [string, string, (s: FoldScene) => SvgDoc][] = [
   ["the folded state", "fold-quarter", (s) => renderFolded(s)],
   ["the face graphs", "fold-quarter-faces", (s) => renderFaces(s)],
   ["the side view", "side-reverse", (s) => renderSide(s, { along: "k" })],
-  ["the candidates of a construction", "trace-triangle-ambiguous", (s) => renderCandidates(s)],
+  ["the candidates of a construction", "stages-ax6-moving", (s) => renderCandidates(s)],
   ["the candidates of a write", "trace-flatten", (s) => renderCandidates(s)],
   ["the operation", "operation-squash", (s) => renderOperation(s)],
-  ["the stages", "stages-ax5-heading", (s) => renderStages(s)],
+  ["the stages", "stages-ax5-staying-moving", (s) => renderStages(s)],
 ];
 
 for (const [name, fixture, render] of VIEWS) {
