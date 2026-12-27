@@ -459,6 +459,19 @@ theorem Subdivides.good_iff_hull {S' : State G F'} {S : State G F}
     S.Good ↔ S'.Hull :=
   R.good_iff.symm.trans sat.good_iff_hull
 
+/-- Two saturated decompositions of one state satisfy Hull's conditions
+together. Hull's net, cut along the segments that a crease is folded onto, and
+the net cut along whole lines are two such decompositions. -/
+theorem Same.hull_iff {S : State G F₁} {T : State G F₂} (h : Same S T)
+    (s : S.Saturated) (t : T.Saturated) : S.Hull ↔ T.Hull :=
+  s.good_iff_hull.symm.trans (h.good_iff.trans t.good_iff_hull)
+
+/-- The same for a saturated net and a saturated refinement of it. -/
+theorem Subdivides.hull_iff {S' : State G F'} {S : State G F} {par : F' → F}
+    (R : Subdivides S' S par) (s : S.Saturated) (s' : S'.Saturated) :
+    S.Hull ↔ S'.Hull :=
+  s.good_iff_hull.symm.trans (R.good_iff_hull s')
+
 /-! ### A saturated refinement exists
 
 `cell` names, for every germ of the table, the region that holds it in a

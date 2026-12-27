@@ -516,8 +516,9 @@ for a state exactly when the order condition and Hull's three conditions hold
 on the refinement that cuts every face along all lines carrying a hinge
 image (`State.good_iff_some_iff_every` in `packages/model`, by
 [#lem-noncrossing-decomposition]). That refinement cuts along whole lines
-where Hull cuts along segments; that the two nets give one answer is not
-proved here. Necessity: whenever two crease images coincide, the faces on
+where Hull cuts along segments. In both nets no face runs across a hinge
+image, and two such decompositions of one state satisfy Hull's conditions
+together (`State.Same.hull_iff`). Necessity: whenever two crease images coincide, the faces on
 either side are two tacos, a taco and a tortilla, or two tortillas, and any
 self-intersection caused by the ordering falls into one of these three cases
 [@hull2020, sec. 6.5, p. 123]. Sufficiency: lift each face along the third

@@ -38,6 +38,7 @@ he states on a net in which no face runs across the image of a crease.
 | `State.same_of_refinements`, `State.Same.trans` | `Invariance` | Two refinements of a state have a common refinement, and "has a common refinement" is transitive (`#lem-refinement-overlay`). |
 | `State.Subdivides.good_iff_hull` | `Invariance` | A state is `Good` exactly when a saturated refinement of it is `Hull`. |
 | `State.good_iff_some_iff_every` | `Invariance` | "Some saturated refinement is `Hull`" and "every saturated refinement is `Hull`" say the same, and one exists: cut every face along all lines that carry a hinge image (`State.net_saturated`). |
+| `State.Same.hull_iff`, `State.Subdivides.hull_iff` | `Invariance` | Two decompositions of one state in which no face runs across a hinge image are both `Hull` or both not. |
 | `State.tacoTaco_iff_hull` | `Invariance` | The taco-taco condition, with "likewise with the pairs exchanged" read as "or", is Hull's condition (3). |
 | `HalfPlane.cut_exact`, `HalfPlane.separates` | `Sector` | In coordinates over an ordered field, a line puts every place on exactly one of its sides, and a line through the ray of a place separates the place from its opposite. |
 
@@ -84,8 +85,10 @@ From Hull:
 
 - He cuts the sheet along the images of the creases and of its boundary, as
   segments. `State.net` cuts along the whole lines of all hinge images, so
-  that the pieces stay convex. That his coarser net gives the same answer is
-  not proved here.
+  that the pieces stay convex. `State.Same.hull_iff` says that the two nets
+  give one answer, for faces that meet the fields of `State`. The faces of
+  his net need not be convex, and the reading of places in the header of
+  `Model/Split.lean` is argued for convex polygons alone.
 - His compared edges have equal images; here they share a place. He orders
   each stack of faces with one image totally; here that is antisymmetry and
   the order condition at each place.
