@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use Beloch in academic work, please cite it as below."
+message: "If you use beloch in academic work, please cite it as below."
 title: "Beloch: origami folding sequences as programs"
 abstract: >-
-  Beloch evaluates a program, a sequence of Huzita-Justin constructions and
+  The command beloch evaluates a program, a sequence of Huzita-Justin constructions and
   folds, into a FOLD file with the folded state after every step.
   The evaluator works over an exact real-algebraic number kernel, so
   constructed coincidences hold exactly rather than within a tolerance, and

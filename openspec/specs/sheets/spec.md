@@ -47,7 +47,7 @@ A trim whose flap outline has a hole SHALL fail with `the flap has a hole and is
 - **THEN** evaluation fails with `the flap has a hole and is no sheet`
 
 ### Requirement: The standard library provides the common sheets
-Every program SHALL see the shapes of the standard library, Beloch source shipped with the kernel, as if defined before its first line. They SHALL include the rectangle, the silver rectangle and the equilateral triangle, sized by their parameters. A program that defines a shape of one of their names SHALL fail with `shape <name> is already defined`.
+Every program SHALL see the shapes of the standard library, beloch source shipped with the kernel, as if defined before its first line. They SHALL include the rectangle, the silver rectangle and the equilateral triangle, sized by their parameters. A program that defines a shape of one of their names SHALL fail with `shape <name> is already defined`.
 
 #### Scenario: Redefining a library shape
 - **WHEN** a program defines `shape rectangle(w h) { … }`

@@ -14,4 +14,4 @@ Follow-up to #n and `openspec/specs/<capability>/spec.md`, "Requirement: <name>"
 <!-- One line per question, each answerable on its own. -->
 - 
 
-<!-- Whether the answer needs an OpenSpec change, and which capability it changes: `architecture` when it decides how Beloch is built, the capability of its topic when it decides what a program means. -->
+<!-- Whether the answer needs an OpenSpec change, and which capability it changes: `architecture` when it decides how beloch is built, the capability of its topic when it decides what a program means. -->

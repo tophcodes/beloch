@@ -13,13 +13,13 @@
 <a href="https://doi.org/10.5281/zenodo.22884252"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22884252.svg" alt="DOI" align="absmiddle"></a>
 </p>
 
-Origami models are passed on as pictures today: a folding diagram shows each step, and the folder works out what it means. Beloch writes the folding sequence down as a program, so precisely that the computer folds along and knows the paper after every step. Diagrams, crease patterns and other views can be generated from that one description.
+Origami models are passed on as pictures today: a folding diagram shows each step, and the folder works out what it means. The language beloch writes the folding sequence down as a program, so precisely that the computer folds along and knows the paper after every step. Diagrams, crease patterns and other views can be generated from that one description.
 
-Beloch is a programming language for origami. A program writes a folding sequence step by step, the way a diagram shows it: fold this corner onto that line, squash this flap, reverse that point. Beloch folds the paper along with it and computes the (exact) folded state after every step.
+beloch is a programming language for origami. A program writes a folding sequence step by step, the way a diagram shows it: fold this corner onto that line, squash this flap, reverse that point. Along with it, beloch folds the paper and computes the (exact) folded state after every step.
 
-Beloch only folds. It returns the folded paper after each step as a standard [FOLD](https://github.com/edemaine/fold) file that other origami software opens as well. Its own renderer, on the command line and in the browser, draws that file as a crease pattern, as the folded model or as a folding diagram.
+All beloch does is fold. It returns the folded paper after each step as a standard [FOLD](https://github.com/edemaine/fold) file that other origami software opens as well. Its own renderer, on the command line and in the browser, draws that file as a crease pattern, as the folded model or as a folding diagram.
 
-> **Note by the author.** Beloch is a proof of concept for its language design.
+> **Note by the author.** The project beloch is a proof of concept for its language design.
 > The language specification and the implementation still contain
 > inconsistencies, and both may change while I work through them. If you want to
 > help, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -125,7 +125,7 @@ reverse (through .hp .ht) (moving .b) as --head
 
 ## Name
 
-Beloch is named after [Margherita Piazzolla Beloch][mpb], whose 1936 work
+The project is named after [Margherita Piazzolla Beloch][mpb], whose 1936 work
 showed that folding solves general cubic equations. Axiom 7 is the Beloch
 fold.
 

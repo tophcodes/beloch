@@ -1,6 +1,6 @@
 ---
 title: Output format
-description: What `beloch fold` writes. A FOLD file with one frame per state of the program, extended with Beloch's own fields under the `beloch:` prefix.
+description: What `beloch fold` writes. A FOLD file with one frame per state of the program, extended with beloch's own fields under the `beloch:` prefix.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -29,7 +29,7 @@ The first fields say what the file is:
 {
   "file_spec": 1.1,
   "file_creator": "beloch 0.6.0",
-  "file_description": "bfold 1 (beloch-fold): a FOLD file annotated by Beloch …",
+  "file_description": "bfold 1 (beloch-fold): a FOLD file annotated by beloch …",
   "beloch:bfold": { "version": 1, "parts": ["steps", "names", "notes", "editor", "text", "source"] },
 ```
 
@@ -38,12 +38,12 @@ who opens the file. `beloch:bfold` tells a program. Its `version` is an
 integer, the version of the fields under the `beloch:` prefix. It rises when
 a reader of the previous version would misread the file; a new field alone
 leaves it. Its `parts` name what the file holds of these fields. A FOLD
-without `beloch:bfold` comes from another program, from Beloch 0.5.0 or
+without `beloch:bfold` comes from another program, from beloch 0.5.0 or
 older, or was written as `plain`.
 
 ## The parts of a bfold file
 
-Beloch's fields divide into six parts, and `beloch fold --emit` chooses which
+The fields of beloch divide into six parts, and `beloch fold --emit` chooses which
 a file holds ([[reference/cli]]):
 
 | Part | Its fields | What reads it |
@@ -61,7 +61,7 @@ Every part but `source` points at entries of `beloch:statements`, so it brings
 - `full` holds all six parts. It is the default.
 - `diagram` holds `steps`, `names`, `notes` and `text`. Every drawing of
   `beloch render` that reads no trace comes out of it as out of `full`.
-- `plain` holds none. The file is FOLD without Beloch's fields and carries no
+- `plain` holds none. The file is FOLD without beloch's fields and carries no
   `beloch:bfold`.
 
 The credits of a program stay in every bfold file: without `notes`,
@@ -245,7 +245,7 @@ What the language knows about a state and FOLD cannot say:
   and a program without a warning has none.
 
 Everything under `beloch:` is optional to a FOLD reader that does not know
-Beloch; the standard fields alone describe each state completely.
+beloch; the standard fields alone describe each state completely.
 
 ## The program in the file
 

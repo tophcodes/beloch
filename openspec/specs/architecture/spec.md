@@ -1,12 +1,12 @@
 # architecture Specification
 
 ## Purpose
-How Beloch is built and how the project works: the implementation languages and the number kernel, the module boundaries of the kernel, the FOLD as the one data layer, the readers, the documents and the checks the repository runs.
+How beloch is built and how the project works: the implementation languages and the number kernel, the module boundaries of the kernel, the FOLD as the one data layer, the readers, the documents and the checks the repository runs.
 
 ## Requirements
 
 ### Requirement: The OpenSpec specification binds every implementation
-The requirements under `openspec/specs/` SHALL be the binding specification of Beloch. Every implementation of the language SHALL satisfy them, and a rule that no requirement states SHALL bind no implementation. Where a page under `docs/reference/` and a requirement disagree, the requirement SHALL hold and the page SHALL be corrected. Introduced by the change adopt-openspec; its design gives the reason under ADR-0032.
+The requirements under `openspec/specs/` SHALL be the binding specification of beloch. Every implementation of the language SHALL satisfy them, and a rule that no requirement states SHALL bind no implementation. Where a page under `docs/reference/` and a requirement disagree, the requirement SHALL hold and the page SHALL be corrected. Introduced by the change adopt-openspec; its design gives the reason under ADR-0032.
 
 #### Scenario: A page contradicts a requirement
 - **WHEN** a sentence of `MODEL.md` states a rule that a requirement under `openspec/specs/` contradicts
@@ -85,7 +85,7 @@ The site SHALL show one navigation group per kind of page, and a group SHALL app
 - **THEN** `[ -d docs/reference ] && [ -d records/notes ] && [ -d openspec/specs ] && [ ! -e records/adr ] && [ ! -e records/bep ] && [ ! -e docs/decision ] && [ ! -e docs/notes ] && [ ! -e spec ] && [ ! -e decisions ] && [ ! -e notes ]` exits 0
 
 ### Requirement: A decision goes through an OpenSpec change
-A decision about how Beloch is built or what a program means SHALL be proposed as a change under `openspec/changes/`, whose delta specs state the requirements it adds, modifies or removes, and whose design names each rejected alternative with its reason. A change to a capability other than `architecture` SHALL edit the pages under `docs/reference/` that explain the rule, in the same pull request. Introduced by the change adopt-openspec; its design gives the reason under ADR-0062.
+A decision about how beloch is built or what a program means SHALL be proposed as a change under `openspec/changes/`, whose delta specs state the requirements it adds, modifies or removes, and whose design names each rejected alternative with its reason. A change to a capability other than `architecture` SHALL edit the pages under `docs/reference/` that explain the rule, in the same pull request. Introduced by the change adopt-openspec; its design gives the reason under ADR-0062.
 
 #### Scenario: A change to a language rule
 - **WHEN** a pull request changes which layers a fan moves
@@ -184,7 +184,7 @@ Editor highlighting SHALL come from the Tree-sitter grammar in `packages/grammar
 - **THEN** the Tree-sitter grammar still classifies its tokens for highlighting
 
 ### Requirement: A program is a file with the extension .bel
-A Beloch program SHALL be stored in a file whose name ends in `.bel`, and every tool of the repository that looks for programs SHALL select files by that extension. Introduced by the change adopt-openspec; its design gives the reason under ADR-0005.
+A beloch program SHALL be stored in a file whose name ends in `.bel`, and every tool of the repository that looks for programs SHALL select files by that extension. Introduced by the change adopt-openspec; its design gives the reason under ADR-0005.
 
 #### Scenario: The editor extension
 - **WHEN** the editor extension in `packages/vscode` registers the language
@@ -224,7 +224,7 @@ The reference implementation SHALL ship one command, `beloch`, with subcommands 
 - **THEN** it writes nothing to standard output, prints a diagnostic to standard error and exits 1
 
 ### Requirement: The language is total
-Beloch SHALL be a standalone language with no loop, no recursion and no input or output, so that every program terminates. A definition SHALL see only the definitions written before it, so that no definition applies itself, directly or through another. A program that needs computation SHALL be written by a host language that emits `.bel` source. Introduced by the change adopt-openspec; its design gives the reason under ADR-0009.
+The language beloch SHALL be standalone, with no loop, no recursion and no input or output, so that every program terminates. A definition SHALL see only the definitions written before it, so that no definition applies itself, directly or through another. A program that needs computation SHALL be written by a host language that emits `.bel` source. Introduced by the change adopt-openspec; its design gives the reason under ADR-0009.
 
 #### Scenario: A definition applies itself
 - **WHEN** the body of `def corner(.o) { … }` holds `apply corner(.o)`
@@ -369,11 +369,11 @@ The emitter SHALL carry the credits a program declares, who wrote it, who design
 - **THEN** the FOLD file it writes carries none
 
 ### Requirement: Attribution is a capability and never a license duty
-Beloch's code SHALL stay under the MIT license everywhere, with no field-of-use clause and no clause that requires a user to keep or show model credits. Declaring credits SHALL be opt-in for a program. Introduced by the change adopt-openspec; its design gives the reason under ADR-0019.
+The code of beloch SHALL stay under the MIT license everywhere, with no field-of-use clause and no clause that requires a user to keep or show model credits. Declaring credits SHALL be opt-in for a program. Introduced by the change adopt-openspec; its design gives the reason under ADR-0019.
 
 #### Scenario: A user renders a FOLD file elsewhere
 - **WHEN** a user exports a FOLD file and draws it in another viewer without its credits
-- **THEN** no license term of Beloch forbids it
+- **THEN** no license term of beloch forbids it
 
 #### Scenario: The license file
 - **WHEN** a reader opens the license of the repository
@@ -479,7 +479,7 @@ Where an earlier origami language wrote the same model as an example, the websit
 - **THEN** the page shows both programs beside each other with their statement counts, named points and lines and evaluation times
 
 ### Requirement: The FOLD is the only data layer
-The FOLD file SHALL be the only data layer between the evaluator and every output. No page file or second file format SHALL sit beside a program. Its frames, `beloch:statements` and `beloch:annotations` SHALL be everything an output reads, with Beloch's fields under the `beloch:` prefix. Introduced by the change adopt-openspec; its design gives the reason under ADR-0065.
+The FOLD file SHALL be the only data layer between the evaluator and every output. No page file or second file format SHALL sit beside a program. Its frames, `beloch:statements` and `beloch:annotations` SHALL be everything an output reads, with beloch's fields under the `beloch:` prefix. Introduced by the change adopt-openspec; its design gives the reason under ADR-0065.
 
 #### Scenario: An output needs the step groups
 - **WHEN** an output draws a folding diagram with one panel per step group
@@ -669,7 +669,7 @@ The browser evaluator's answer to a program that runs SHALL carry `warnings`, ea
 - **THEN** it reads the answer as a run without warnings
 
 ### Requirement: Declared credits reach every export without loss
-Every SVG and PNG that Beloch writes from a program, through `beloch render` or the export of the playground, SHALL carry the credits the program declares, who wrote it, who designed its model and which sequence it follows, without loss, as text a reader of the file finds without drawing it. A program without credits SHALL export none. Introduced by the change carry-credits-in-every-export; the design of the change adopt-openspec gives the reason under ADR-0019.
+Every SVG and PNG that beloch writes from a program, through `beloch render` or the export of the playground, SHALL carry the credits the program declares, who wrote it, who designed its model and which sequence it follows, without loss, as text a reader of the file finds without drawing it. A program without credits SHALL export none. Introduced by the change carry-credits-in-every-export; the design of the change adopt-openspec gives the reason under ADR-0019.
 
 #### Scenario: An SVG of a credited program
 - **WHEN** `beloch render` draws a program that states `@author "Ann"` and `@design traditional` as SVG

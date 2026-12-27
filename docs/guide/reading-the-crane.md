@@ -1,6 +1,6 @@
 ---
 title: Reading the crane
-description: The traditional crane as a Beloch program, read section by section. Introduces squash folds, fans, joins, mountain folds, perpendiculars, letters on a reverse fold, filters and free points where the crane first needs them.
+description: The traditional crane as a beloch program, read section by section. Introduces squash folds, fans, joins, mountain folds, perpendiculars, letters on a reverse fold, filters and free points where the crane first needs them.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -16,7 +16,7 @@ needs where it first appears. The full program is
 in the repository; the figures below build it up section by section, and
 each shows only the lines it adds.
 
-Beloch describes paper that lies flat. The crane ends where its last flat
+The language beloch describes paper that lies flat. The crane ends where its last flat
 step ends, with the wings still closed; spreading them makes the model
 three-dimensional, which the language does not model.
 
@@ -125,7 +125,7 @@ The two rays meet at one point of the side edge, and `as .e1` gives that
 point a name. The second fan does the same on the left and names `.e2`.
 
 A third crease runs from `.e1` to `.e2`: the one the flap is lifted on.
-Neither fan names it. Beloch works it out, since both vertices have to
+Neither fan names it. Instead, beloch works it out, since both vertices have to
 fold flat, and the `as --pf` at the end of the statement names it.
 
 Each vertex is a point of the paper, and a fan folds the layers that meet

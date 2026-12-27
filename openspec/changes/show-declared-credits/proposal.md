@@ -1,9 +1,9 @@
 ## Why
 
-Beloch makes it cheap to write a model as a program and render it anew, and
+The language beloch makes it cheap to write a model as a program and render it anew, and
 a fresh rendering drops the credit of the model's designer unless something
 carries it. A program declares its credits with `@author`, `@design` and
-`@source`, and the FOLD file carries them, yet none of Beloch's own tools
+`@source`, and the FOLD file carries them, yet none of beloch's own tools
 shows them. When the playground, the document cards and the renderers show
 declared credits by default, crediting the designer is the visible default,
 and the MIT license still asks nothing of anyone.
@@ -22,7 +22,7 @@ None.
 
 ### Modified Capabilities
 
-- `architecture`: Beloch's own tools show declared credits by default.
+- `architecture`: beloch's own tools show declared credits by default.
 
 ## Impact
 

@@ -37,7 +37,7 @@ A construction SHALL be its set of alignments. The prose forms of the seven Huzi
 
 #### Scenario: toward inside a construction
 - **WHEN** a construction contains a `toward`
-- **THEN** evaluation fails with "Beloch has no toward item"
+- **THEN** evaluation fails with "beloch has no toward item"
 
 ### Requirement: moving names the side that folds over
 `(moving …)` SHALL name the side of a candidate that folds over: the side of its anchor point, or of the first point of a `#[…]` selector that lies off the line, or of the bundle of a line. A point on the candidate SHALL name no side of it.
@@ -144,10 +144,10 @@ A program SHALL NOT use `toward` or `heading`. Each SHALL fail at its place in t
 
 #### Scenario: A fold written with toward
 - **WHEN** a program writes `fold (map .a onto .b) (toward .a)`
-- **THEN** it fails with "Beloch has no toward item"
+- **THEN** it fails with "beloch has no toward item"
 - **AND** the hint reads "name what stays with (staying .p), what folds over with (moving .q)"
 
 #### Scenario: A construction with a heading
 - **WHEN** a program writes `mark (align (--v onto --h) (heading --ab))`
-- **THEN** it fails with "Beloch has no heading"
+- **THEN** it fails with "beloch has no heading"
 - **AND** the hint reads "select the crease on the write, with (staying .p) or (moving .q)"
