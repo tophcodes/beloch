@@ -9,7 +9,8 @@ proves something about the real numbers
 (`openspec/specs/architecture/spec.md`, "Requirement: The model proofs use
 Mathlib and no other library"); `Model/PointOrder.lean`,
 `Model/OverlapInteriors.lean`, `Model/PointToFace.lean`,
-`Model/FaceToPoint.lean` and `Model/Equivalence.lean` do.
+`Model/FaceToPoint.lean`, `Model/Equivalence.lean` and `Model/Subfield.lean`
+do.
 
 ```sh
 nix develop .#model --command scripts/check-model.sh
@@ -88,6 +89,10 @@ he states on a net in which no face runs across the image of a crease.
 | `Sheet.good_of_valid` | `PointToFace` | The direction from points to faces: a sheet whose induced layer order on points is valid is `Good`. This direction holds for a sheet that is not solid as well. |
 | `pointOrderFromFaceOrder` | `PointToFace` | Every valid layer order on the points of a solid sheet of finitely many faces comes from a layer order on the faces, with the same polygons and isometries. |
 | `Sliver.solid_needed`, `Sliver.solid_needed_from_points` | `Equivalence` | Without `Sheet.Solid` both statements are false. The sheet has the whole plane as one face and the line $x = 0$ as a second face, whose isometry moves it by 1. The second face has no place, so the layer conditions hold, and the points $(0, 0)$ and $(1, 0)$ lie inside the first face and have a common image. |
+| `Sheet.extend_good_iff`, `Sheet.extend_overlap_iff` | `Extend` | A sheet over an ordered field, read over a larger ordered field, has the same overlapping faces and is `Good` exactly when it was before. The larger field is given by a map that keeps $0$, $1$, sums, products and the order (`FieldEmbedding`), and `Sheet.extend` applies it to every coefficient. The faces may be infinitely many. |
+| `Polygon.extend_exists_has_iff`, `Polygon.extend_exists_opp_iff` | `Extend` | A polygon has a place over the larger field exactly when it has one over the smaller field, and the same holds for a place of one polygon whose opposite a second polygon has. |
+| `Polygon.extend_solid_iff`, `Sheet.extend_solid_iff` | `Extend`, `Subfield` | A polygon has a point and no point inside it over the larger field exactly when that is so over the smaller one, so a sheet extended to the real numbers is solid exactly when each of its polygons is. |
+| `Sheet.good_iff_extend_valid` | `Subfield` | For an ordered field with such a map into the real numbers, a sheet of finitely many solid faces is `Good` exactly when the layer order that it induces on the points of the real plane is valid. This joins `Sheet.extend_good_iff` with `faceOrderIffPointOrder`: the conditions the model checks over its field are the conditions of the source over the real numbers. |
 
 ## The layer order on points
 

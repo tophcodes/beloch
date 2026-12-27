@@ -683,6 +683,15 @@ set, on which consistency makes $\lambda'$ constant; that value is
 $\lambda$ of the two faces. The proofs use that a face is a polygon and no
 segment, as [#def-sheet] says: with a face that is a line, both statements
 are false (`Sliver.solid_needed` in `packages/model`).
+
+For a field $K$ other than $\mathbb{R}$ with a map into $\mathbb{R}$ that
+keeps sums, products and the order, the first statement holds for the faces,
+isometries and ordering read over $\mathbb{R}$
+(`Sheet.good_iff_extend_valid`): the conditions of [#def-noncrossing] hold
+over $K$ exactly when they hold over a larger ordered field
+(`Sheet.extend_good_iff`), because each of them asks whether strict linear
+inequalities with coefficients in $K$ have a solution, and such a system has
+one over the larger field exactly when it has one over $K$.
 :::
 
 Sources: the four conditions on points [@akitaya2024flatfolder, §3.1], which

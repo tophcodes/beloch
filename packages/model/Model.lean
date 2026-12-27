@@ -8,8 +8,10 @@ import Model.Fold
 import Model.Pocket
 import Model.Feasible
 import Model.Decide
+import Model.Extend
 import Model.PointOrder
 import Model.OverlapInteriors
 import Model.PointToFace
 import Model.FaceToPoint
 import Model.Equivalence
+import Model.Subfield
