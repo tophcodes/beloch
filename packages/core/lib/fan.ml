@@ -218,8 +218,7 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
       parted = lazy (parted_faces g ~vertices ~piece ~flips ~moved ~change);
       geometry =
         lazy
-          (Fold_state.geometry ~base:(Fold_state.face_iso g root) ~faces
-             ~hinges:new_hinges ~root ()) }
+          (Fold_state.geometry_at_angles g ~hinges:new_hinges ~root) }
   in
   let fans =
     List.filter_map

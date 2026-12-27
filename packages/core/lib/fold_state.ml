@@ -321,8 +321,9 @@ type geometry = {
 
 (* The placed half of a geometry. Raises the first of connectivity, hinge
    adjacency and cycle closure that fails. *)
-let place ~(faces : face array) ~(hinges : hinge array) ~(root : int)
-    ~(base : I3.t) : placed =
+let place ?(segs : (Geom.point * Geom.point) array option)
+    ~(faces : face array) ~(hinges : hinge array) ~(root : int) ~(base : I3.t)
+    () : placed =
   let motions = Array.map hinge_motion hinges in
   let isos, seen = derive_isos ~faces ~hinges ~motions ~root ~base in
   Array.iteri (fun i s -> if not s then raise (V (Disconnected i))) seen;
@@ -330,12 +331,15 @@ let place ~(faces : face array) ~(hinges : hinge array) ~(root : int)
      boundary segment between its faces (paper space); the segments feed the
      non-crossing checks *)
   let segs =
-    Array.mapi
-      (fun i h ->
-        match hinge_shared_segment faces h with
-        | Some s -> s
-        | None -> raise (V (Hinge_not_shared i)))
-      hinges
+    match segs with
+    | Some segs -> segs
+    | None ->
+        Array.mapi
+          (fun i h ->
+            match hinge_shared_segment faces h with
+            | Some s -> s
+            | None -> raise (V (Hinge_not_shared i)))
+          hinges
   in
   (* cycle closure: the BFS fixed a spanning tree; every hinge must agree
      with the placements: for non-tree (cycle) hinges this is the real
@@ -366,17 +370,20 @@ let place ~(faces : face array) ~(hinges : hinge array) ~(root : int)
     p_overlaps = Array.init m (fun _ -> Array.make m None);
     p_overlap = Array.init n (fun _ -> Array.make n None) }
 
-let geometry ?(base = I3.identity) ~(faces : face array) ~(hinges : hinge array)
-    ~(root : int) () : (geometry, violation) result =
+let geometry_from ?(base = I3.identity) ?segs ~(faces : face array)
+    ~(hinges : hinge array) ~(root : int) () : (geometry, violation) result =
   try
     check_hinges ~faces ~hinges ~root;
     let faces = Array.map Array.copy faces and hinges = Array.copy hinges in
     let g_placed =
-      try Ok (place ~faces ~hinges ~root ~base) with V v -> Error v
+      try Ok (place ?segs ~faces ~hinges ~root ~base ()) with V v -> Error v
     in
     Ok { g_faces = faces; g_hinges = hinges; g_root = root; g_base = base;
          g_placed }
   with V v -> Error v
+
+let geometry ?base ~faces ~hinges ~root () =
+  geometry_from ?base ~faces ~hinges ~root ()
 
 (* [table.(i).(j)], computed by [f] on first read. *)
 let memo (table : bool option array array) (i : int) (j : int) (f : unit -> bool)
@@ -783,6 +790,14 @@ let make ?(base = I3.identity) ?(marks = [||]) ~(faces : face array)
   match geometry ~base ~faces ~hinges ~root () with
   | Error v -> Error v
   | Ok geo -> with_rank ~marks geo ~rank
+
+(* [geometry] of the faces of [g] with its hinges at other angles: [hinges]
+   are the hinges of [g] in their order, each on its line between its faces.
+   The paper segment a hinge shares is then the one [g] holds, and is not
+   searched again. *)
+let geometry_at_angles (g : t) ~(hinges : hinge array) ~(root : int) :
+    (geometry, violation) result =
+  geometry_from ~base:g.isos.(root) ~segs:g.segs ~faces:g.faces ~hinges ~root ()
 
 let faces (g : t) : face array = Array.map Array.copy g.faces
 let hinges (g : t) : hinge array = Array.copy g.hinges

@@ -150,6 +150,13 @@ val geometry :
     connectivity, hinge adjacency or cycle closure stays in the value, and
     [with_rank] and [orders] report it. Input arrays are copied. *)
 
+val geometry_at_angles :
+  t -> hinges:hinge array -> root:int -> (geometry, violation) result
+(** [geometry] of the faces of a state with its hinges at other angles, on
+    the placement of its face [root]: [hinges] are the hinges of the state in
+    their order, each on its line between its faces. The paper segment each
+    hinge shares is the one the state holds. *)
+
 val with_rank :
   ?marks:mark array -> geometry -> rank:int array -> (t, violation) result
 (** The state of a [geometry] stacked by [rank]: checks that [rank] is a

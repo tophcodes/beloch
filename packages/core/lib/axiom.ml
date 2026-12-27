@@ -171,7 +171,24 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
   let t = tag cl in
   let p = Resolve.pstr and l = Resolve.lstr in
   let pt = Resolve.table_of ctx and ln = Resolve.resolve_line ctx in
-  let obj_l lo = let ll = ln lo in Obj_line (ll, line_material ctx lo ll, l lo, Fold_state.line_material_segments !(ctx.state) ll) in
+  (* the table line of a line operand and its material, resolved once: an
+     operand is read as an object of an alignment and again as an operand of
+     the trace *)
+  let resolved =
+    let seen = ref [] in
+    fun lo ->
+      match List.assq_opt lo !seen with
+      | Some r -> r
+      | None ->
+          let ll = ln lo in
+          let r = (ll, line_material ctx lo ll) in
+          seen := (lo, r) :: !seen;
+          r
+  in
+  let obj_l lo =
+    let ll, material = resolved lo in
+    Obj_line (ll, material, l lo, Fold_state.line_material_segments !(ctx.state) ll)
+  in
   let one ?(aligns = []) what line base =
     { tag = t; what; cands = [ line ]; single = true; aligns;
       heading = None; base; conics = []; al_spans = []; onto_spans = []; heading_span = None; operands = [];
@@ -314,7 +331,7 @@ let axis_of ?(trace = true) (ctx : Ctx.ctx) (span : Error.span) (c : Ast.constru
       c.Ast.c_alignments
   in
   let op_p po = { Trace.name = p po; point = Some (pt po); segments = [] } in
-  let op_l lo = { Trace.name = l lo; point = None; segments = line_material ctx lo (ln lo) } in
+  let op_l lo = { Trace.name = l lo; point = None; segments = snd (resolved lo) } in
   let operands =
     match cl with
     | Ax1 (a, b) | Ax2 (a, b) -> [ op_p a; op_p b ]
