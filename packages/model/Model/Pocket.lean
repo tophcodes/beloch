@@ -1039,23 +1039,22 @@ def gap (S : State G F) (T : F → Bool) (π : Side)
 def tuck (S : State G F) (R : Reflection G) (M T : F → Bool) (π : Side)
     [∀ C, Decidable (S.Beyond T π C)] : State G F := S.insert R M (S.gap T π)
 
-/-- The stationary flap of `t₀`: the faces reached from it through flat hinges
-between stationary faces. -/
-inductive Flap (S : State G F) (M : F → Bool) (t₀ : F) : F → Prop where
-  | base : M t₀ = false → Flap S M t₀ t₀
-  | step {t t' q} : Flap S M t₀ t → M t' = false → S.FlatHinge t t' q →
-      Flap S M t₀ t'
+/-- The flap of `t₀`: the faces reached from it through flat hinges, moving or
+stationary. -/
+inductive Flap (S : State G F) (t₀ : F) : F → Prop where
+  | base : Flap S t₀ t₀
+  | step {t t' q} : Flap S t₀ t → S.FlatHinge t t' q → Flap S t₀ t'
 
-theorem Flap.spec {S : State G F} {M : F → Bool} {t₀ t} (h : S.Flap M t₀ t) :
-    M t = false ∧ ∀ r, S.iso t₀ r = S.iso t r := by
+theorem Flap.iso {S : State G F} {t₀ t} (h : S.Flap t₀ t) (r) :
+    S.iso t₀ r = S.iso t r := by
   induction h with
-  | base m => exact ⟨m, fun _ => rfl⟩
-  | step _ m k ih => exact ⟨m, fun r => (ih.2 r).trans (k.2 r)⟩
+  | base => rfl
+  | step _ k ih => exact ih.trans (k.2 r)
 
 /-- The hypotheses on the set `T` a block is placed at. -/
 structure Pocket (S : State G F) (R : Reflection G) (M T : F → Bool) : Prop where
-  /-- `T` is a flap of the paper that stays. -/
-  flap : ∃ t₀, ∀ t, T t = true ↔ S.Flap M t₀ t
+  /-- `T` is the set of stationary faces of one flap. -/
+  flap : ∃ t₀, ∀ t, T t = true ↔ S.Flap t₀ t ∧ M t = false
   /-- `T` covers the landing footprint. -/
   cover : ∀ g, S.Footprint R M g → ∃ t, T t = true ∧ S.Fills t g
   /-- A face the block lands on is not woven through `T`: it lies on one side of
@@ -1069,12 +1068,12 @@ variable {S : State G F} {R : Reflection G} {M T : F → Bool} {π : Side}
 
 theorem stat (P : S.Pocket R M T) {t} (h : T t = true) : M t = false :=
   let ⟨_, f⟩ := P.flap
-  ((f t).1 h).spec.1
+  ((f t).1 h).2
 
 theorem iso (P : S.Pocket R M T) {t t'} (h : T t = true) (h' : T t' = true) (r) :
     S.iso t r = S.iso t' r :=
   let ⟨_, f⟩ := P.flap
-  (((f t).1 h).spec.2 r).symm.trans (((f t').1 h').spec.2 r)
+  (((f t).1 h).1.iso r).symm.trans (((f t').1 h').1.iso r)
 
 /-- The faces of `T` lie side by side: at a table place there is at most one. -/
 theorem unique (P : S.Pocket R M T) {t t' g} (h : T t = true) (h' : T t' = true)
@@ -1266,13 +1265,15 @@ theorem good_own (P : S.Pocket R M T) (b : S.Block R M) (N : S.Good)
 
 /-- **A tuck between the paper it is folded from and `T`.** The faces the block
 is joined to lie on the side of `T` where the block goes, no fold on the axis
-closes the pocket, and the moving set is outward closed. -/
+closes the pocket, and no stationary layer that runs across the axis at a joint
+lies between the block and `T`. -/
 theorem good_beside (P : S.Pocket R M T) (b : S.Block R M) (N : S.Good)
     (beside : ∀ A B q, M A = true → M B = false → S.Hinge A B q →
       S.FlatHinge A B q ∧ T B = false ∧
         ∀ t, T t = true → S.Fills t (G.oppT (S.iso A q)) → S.lam t B = π.flag)
-    (outward : ∀ A C g, M A = true → M C = false → S.Fills A g → S.Fills C g →
-      S.lam C A = π.flag → ¬ S.Beyond T π C)
+    (outward : ∀ A B q, M A = true → M B = false → S.Hinge A B q →
+      ∀ C C' r, M C = false → M C' = false → S.FlatHinge C C' r →
+      S.iso A q = S.iso C r → S.lam C A = π.flag → ¬ S.Beyond T π C)
     (level : ∀ C C' r t t', M C = false → M C' = false → S.FlatHinge C C' r →
       T C = false → T C' = false → T t = true → T t' = true →
       S.Fills t (G.oppT (S.iso C r)) → S.Overlap C t' → S.lam t' C = S.lam t C')
@@ -1331,7 +1332,7 @@ theorem good_beside (P : S.Pocket R M T) (b : S.Block R M) (N : S.Good)
         · exact (x (P.unique y ht fC' ft)).elim
       have be : S.Beyond T π C := ⟨tC, fun t' h' o =>
         (level C C' r t t' mC mC' k tC tC' ht h' (e ▸ ft) o).trans w⟩
-      have o := fun z => outward A C _ a mC fA fC z be
+      have o := fun z => outward A B q a c h C C' r mC mC' k e z be
       rw [S.flip ac fA fC] at o
       rw [w]
       revert o; cases S.lam A C <;> cases π.flag <;> simp
@@ -1350,25 +1351,72 @@ end Pocket
 
 /-! ### The moving set of a fold under or over a flap -/
 
-/-- The moving set of the write `fold` placed at `T`: the least set of candidates
-that contains the candidates of `start` and is closed under hinges off the axis
-and under outward closure up to `T`. -/
+/-- The faces the write `fold` starts from: the least set of candidates that
+contains the candidates of `start` and is closed under hinges off the axis. -/
+inductive Core (S : State G F) (R : Reflection G) (start : F → Prop) : F → Prop where
+  | start {A} : S.Candidate R A → start A → Core S R start A
+  | hinge {A B q} : Core S R start A → S.Candidate R B → S.Hinge A B q →
+      ¬ R.OnAxis (S.iso A q) → Core S R start B
+
+/-- `C` hangs on `B`: a chain of hinges off the axis joins the two through
+candidates. -/
+inductive Hangs (S : State G F) (R : Reflection G) (B : F) : F → Prop where
+  | refl : Hangs S R B B
+  | step {C C' q} : Hangs S R B C → S.Candidate R C' → S.Hinge C C' q →
+      ¬ R.OnAxis (S.iso C q) → Hangs S R B C'
+
+/-- **The moving set of the write `fold` placed at `T`.** It holds the core. A
+candidate `B` on the outer side of a moving face `A` and not past `T` joins it
+together with every face `C` that hangs on `B`, unless one of these faces is a
+face of `T`. For `under`, `B` lies above `A` and below every face of `T` it
+overlaps; for `over`, `B` lies below `A` and above every such face. -/
 inductive MovingAt (S : State G F) (R : Reflection G) (T : F → Bool) (π : Side)
     (start : F → Prop) : F → Prop where
-  | start {A} : S.Candidate R A → start A → MovingAt S R T π start A
-  | hinge {A B q} : MovingAt S R T π start A → S.Candidate R B → S.Hinge A B q →
-      ¬ R.OnAxis (S.iso A q) → MovingAt S R T π start B
-  /-- For `under`, `B` lies above `A` and below every face of `T` it overlaps;
-  for `over`, `B` lies below `A` and above every such face. -/
-  | outward {A B} : MovingAt S R T π start A → S.Candidate R B → S.Overlap A B →
-      S.lam B A = π.flag → S.Beyond T π B → MovingAt S R T π start B
+  | core {A} : S.Core R start A → MovingAt S R T π start A
+  | outward {A B C} : MovingAt S R T π start A → S.Candidate R B → S.Overlap A B →
+      S.lam B A = π.flag → S.Beyond T π B → (∀ t, S.Hangs R B t → T t = false) →
+      S.Hangs R B C → MovingAt S R T π start C
+
+/-- The moving set under a closure that lets every candidate on the outer side
+join, with what is joined to it, even when it hangs on `T`. -/
+inductive MovingAtFree (S : State G F) (R : Reflection G) (T : F → Bool) (π : Side)
+    (start : F → Prop) : F → Prop where
+  | start {A} : S.Candidate R A → start A → MovingAtFree S R T π start A
+  | hinge {A B q} : MovingAtFree S R T π start A → S.Candidate R B → S.Hinge A B q →
+      ¬ R.OnAxis (S.iso A q) → MovingAtFree S R T π start B
+  | outward {A B} : MovingAtFree S R T π start A → S.Candidate R B → S.Overlap A B →
+      S.lam B A = π.flag → S.Beyond T π B → MovingAtFree S R T π start B
 
 section
 variable {S : State G F} {R : Reflection G} {M T : F → Bool} {π : Side}
   {start : F → Prop}
 
-theorem MovingAt.candidate {A} (h : MovingAt S R T π start A) : S.Candidate R A := by
+theorem Core.candidate {A} (h : S.Core R start A) : S.Candidate R A := by
   cases h <;> assumption
+
+theorem Hangs.candidate {B C} (h : S.Hangs R B C) (b : S.Candidate R B) :
+    S.Candidate R C := by
+  cases h <;> assumption
+
+theorem MovingAt.candidate {A} (h : MovingAt S R T π start A) : S.Candidate R A := by
+  cases h with
+  | core c => exact c.candidate
+  | outward _ b _ _ _ _ h => exact h.candidate b
+
+/-- The moving set is closed under hinges off the axis. -/
+theorem MovingAt.hinge {A B q} (h : MovingAt S R T π start A) (b : S.Candidate R B)
+    (j : S.Hinge A B q) (off : ¬ R.OnAxis (S.iso A q)) :
+    MovingAt S R T π start B := by
+  cases h with
+  | core c => exact .core (c.hinge b j off)
+  | outward m c o l y n k => exact .outward m c o l y n (k.step b j off)
+
+/-- Outward closure takes no face of `T` along. -/
+theorem MovingAt.avoids (core : ∀ t, T t = true → ¬ S.Core R start t) {t}
+    (h : MovingAt S R T π start t) : T t = false := by
+  cases h with
+  | core c => cases x : T t; rfl; exact (core t x c).elim
+  | outward _ _ _ _ _ n k => exact n t k
 
 theorem MovingAt.block (closed : S.HingeClosed) (scored : S.Scored R)
     (mem : ∀ A, M A = true ↔ MovingAt S R T π start A) : S.Block R M where
@@ -1389,16 +1437,50 @@ theorem MovingAt.block (closed : S.HingeClosed) (scored : S.Scored R)
       · rw [k.2]; exact i
     exact nB (mA.hinge (fun g fg => scored B _ g fB fg side) h off)
 
-/-- A stationary face on the outer side of the block does not lie beyond `T`. -/
+/-- A stationary face on the outer side of the block that does not lie past `T`
+hangs on `T`. -/
 theorem MovingAt.outer (scored : S.Scored R)
     (mem : ∀ A, M A = true ↔ MovingAt S R T π start A) {A C g} (a : M A = true)
     (c : M C = false) (fA : S.Fills A g) (fC : S.Fills C g)
-    (l : S.lam C A = π.flag) : ¬ S.Beyond T π C := fun b => by
+    (l : S.lam C A = π.flag) (b : S.Beyond T π C) :
+    ∃ t, T t = true ∧ S.Hangs R C t := by
+  apply Classical.byContradiction
+  intro n
   have mA := (mem A).1 a
   have : M C = true := (mem C).2 (mA.outward
     (fun g' f => scored C g g' fC f (mA.candidate g fA))
-    ⟨(fun x => by rw [x, c] at a; cases a), g, fA, fC⟩ l b)
+    ⟨(fun x => by rw [x, c] at a; cases a), g, fA, fC⟩ l b
+    (fun t h => by
+      cases x : T t
+      · rfl
+      · exact (n ⟨t, x, h⟩).elim) .refl)
   rw [this] at c; cases c
+
+/-- When no stationary face on the outer side of the block lies short of `T`, the
+hypothesis `loose` of `tuck_good_beside` holds. -/
+theorem loose_of_none (scored : S.Scored R) (inside : ∀ A, M A = true → S.Candidate R A)
+    (none : ∀ A B, M A = true → S.Candidate R B → S.Overlap A B →
+      S.lam B A = π.flag → ¬ S.Beyond T π B) :
+    ∀ A B q, M A = true → M B = false → S.Hinge A B q →
+      ∀ C C' r, M C = false → M C' = false → S.FlatHinge C C' r →
+      S.iso A q = S.iso C r → S.lam C A = π.flag → S.Beyond T π C →
+      ∀ t, S.Hangs R C t → T t = false := by
+  intro A B q a _ h C C' r c _ k e l b
+  have fA : S.Fills A (S.iso A q) := ⟨q, h.2.1, rfl⟩
+  have fC : S.Fills C (S.iso A q) := e ▸ flat_fills k
+  exact (none A C a (fun g f => scored C _ g fC f (inside A a _ fA))
+    ⟨(fun x => by rw [x, c] at a; cases a), _, fA, fC⟩ l b).elim
+
+/-- A set is the core when it is generated by the rules and closed under them. -/
+theorem Core.mem_iff (gen : ∀ A, M A = true → S.Core R start A)
+    (first : ∀ A, S.Candidate R A → start A → M A = true)
+    (hinge : ∀ A B q, M A = true → S.Candidate R B → S.Hinge A B q →
+      ¬ R.OnAxis (S.iso A q) → M B = true) :
+    ∀ A, M A = true ↔ S.Core R start A := fun A => by
+  refine ⟨gen A, fun h => ?_⟩
+  induction h with
+  | start c s => exact first _ c s
+  | hinge _ c h o ih => exact hinge _ _ _ ih c h o
 
 /-- A set is the moving set when it is generated by the rules and closed under
 them. -/
@@ -1407,24 +1489,89 @@ theorem MovingAt.mem_iff (gen : ∀ A, M A = true → MovingAt S R T π start A)
     (hinge : ∀ A B q, M A = true → S.Candidate R B → S.Hinge A B q →
       ¬ R.OnAxis (S.iso A q) → M B = true)
     (outward : ∀ A B, M A = true → S.Candidate R B → S.Overlap A B →
-      S.lam B A = π.flag → S.Beyond T π B → M B = true) :
+      S.lam B A = π.flag → S.Beyond T π B →
+      M B = true ∨ ∃ t, T t = true ∧ S.Hangs R B t) :
     ∀ A, M A = true ↔ MovingAt S R T π start A := fun A => by
   refine ⟨gen A, fun h => ?_⟩
   induction h with
-  | start c s => exact first _ c s
-  | hinge _ c h o ih => exact hinge _ _ _ ih c h o
-  | outward _ c o l b ih => exact outward _ _ ih c o l b
+  | core c =>
+    induction c with
+    | start c s => exact first _ c s
+    | hinge _ c h o ih => exact hinge _ _ _ ih c h o
+  | outward _ c o l b n k ih =>
+    have m := (outward _ _ ih c o l b).resolve_right fun ⟨t, x, y⟩ => by
+      rw [n t y] at x; cases x
+    induction k with
+    | refl => exact m
+    | step _ c h o ih => exact hinge _ _ _ ih c h o
 
 /-- A set is the flap of `t₀` when it is generated by the flat hinges and closed
 under them. -/
-theorem Flap.mem_iff {t₀} (gen : ∀ t, T t = true → S.Flap M t₀ t)
-    (first : T t₀ = true)
-    (step : ∀ t t' q, T t = true → M t' = false → S.FlatHinge t t' q → T t' = true) :
-    ∀ t, T t = true ↔ S.Flap M t₀ t := fun t => by
+theorem Flap.mem_iff {U : F → Bool} {t₀} (gen : ∀ t, U t = true → S.Flap t₀ t)
+    (first : U t₀ = true)
+    (step : ∀ t t' q, U t = true → S.FlatHinge t t' q → U t' = true) :
+    ∀ t, U t = true ↔ S.Flap t₀ t := fun t => by
   refine ⟨gen t, fun h => ?_⟩
   induction h with
-  | base _ => exact first
-  | step _ m k ih => exact step _ _ _ ih m k
+  | base => exact first
+  | step _ k ih => exact step _ _ _ ih k
+
+/-- What the write `fold` asks of a placement at `T` before it looks at the
+result, and that `T` is not woven. `T` is read before outward closure: it is one
+flap without the faces of the core. -/
+structure Asked (S : State G F) (R : Reflection G) (M T : F → Bool) (π : Side)
+    (start : F → Prop) : Prop where
+  /-- The state is not torn and lies flat. -/
+  closed : S.HingeClosed
+  /-- Every layer is creased along the axis. -/
+  scored : S.Scored R
+  /-- `T` is a flap without the faces the fold starts from. -/
+  target : ∃ t₀, ∀ t, T t = true ↔ S.Flap t₀ t ∧ ¬ S.Core R start t
+  /-- `M` is the moving set. -/
+  mem : ∀ A, M A = true ↔ MovingAt S R T π start A
+  /-- `T` covers the landing footprint. -/
+  cover : ∀ g, S.Footprint R M g → ∃ t, T t = true ∧ S.Fills t g
+  /-- No face the block lands on is woven through `T`. -/
+  level : ∀ C g t t', M C = false → T C = false → T t = true → T t' = true →
+    S.Footprint R M g → S.Fills C g → S.Fills t g → S.Overlap C t' →
+    S.lam t C = S.lam t' C
+
+/-- **The set `T` of the write is the set of stationary faces of its flap.** -/
+theorem stationary_target (target : ∃ t₀, ∀ t, T t = true ↔ S.Flap t₀ t ∧
+      ¬ S.Core R start t) (mem : ∀ A, M A = true ↔ MovingAt S R T π start A) :
+    ∃ t₀, ∀ t, T t = true ↔ S.Flap t₀ t ∧ M t = false := by
+  obtain ⟨t₀, f⟩ := target
+  refine ⟨t₀, fun t => ⟨fun h => ⟨((f t).1 h).1, ?_⟩, fun ⟨h, m⟩ => (f t).2 ⟨h, fun c => ?_⟩⟩⟩
+  · cases x : M t
+    · rfl
+    · rw [((mem t).1 x).avoids fun t h => ((f t).1 h).2] at h; cases h
+  · rw [(mem t).2 (.core c)] at m; cases m
+
+theorem Asked.pocket (a : S.Asked R M T π start) : S.Pocket R M T :=
+  ⟨stationary_target a.target a.mem, a.cover, a.level⟩
+
+/-- A fold in which outward closure adds no face: every candidate it would reach
+hangs on `T`. `U` is the whole flap. -/
+theorem Asked.of_core {U : F → Bool} {t₀} (closed : S.HingeClosed)
+    (scored : S.Scored R) (flap : ∀ t, U t = true ↔ S.Flap t₀ t)
+    (core : ∀ A, M A = true ↔ S.Core R start A)
+    (target : ∀ t, T t = (U t && !M t))
+    (outward : ∀ A B, M A = true → S.Candidate R B → S.Overlap A B →
+      S.lam B A = π.flag → S.Beyond T π B → ∃ t, T t = true ∧ S.Hangs R B t)
+    (cover : ∀ g, S.Footprint R M g → ∃ t, T t = true ∧ S.Fills t g)
+    (level : ∀ C g t t', M C = false → T C = false → T t = true → T t' = true →
+      S.Footprint R M g → S.Fills C g → S.Fills t g → S.Overlap C t' →
+      S.lam t C = S.lam t' C) : S.Asked R M T π start where
+  closed := closed
+  scored := scored
+  target := ⟨t₀, fun t => by
+    rw [target, ← flap, ← core]; cases U t <;> cases M t <;> simp⟩
+  mem := MovingAt.mem_iff (fun A a => .core ((core A).1 a))
+    (fun A c s => (core A).2 (.start c s))
+    (fun A B _ a c h o => (core B).2 (((core A).1 a).hinge c h o))
+    (fun A B a c o l b => .inr (outward A B a c o l b))
+  cover := cover
+  level := level
 
 variable [∀ C, Decidable (S.Beyond T π C)]
 
@@ -1437,7 +1584,9 @@ theorem tuck_good_own (closed : S.HingeClosed) (scored : S.Scored R)
     (N : S.Good) : (S.tuck R M T π).Good :=
   P.good_own (MovingAt.block closed scored mem) N own
 
-/-- **The write `fold` between its own paper and a flap.** -/
+/-- **The write `fold` between its own paper and a flap.** `loose` says that a
+layer on the outer side of the block that runs across the axis at a joint does
+not hang on `T`; outward closure takes such a layer along. -/
 theorem tuck_good_beside (closed : S.HingeClosed) (scored : S.Scored R)
     (mem : ∀ A, M A = true ↔ MovingAt S R T π start A) (P : S.Pocket R M T)
     (beside : ∀ A B q, M A = true → M B = false → S.Hinge A B q →
@@ -1449,9 +1598,16 @@ theorem tuck_good_beside (closed : S.HingeClosed) (scored : S.Scored R)
     (mouth : ∀ A B q, M A = true → M B = false → S.Hinge A B q →
       ∀ C C' r, M C = false → M C' = false → S.FoldedHinge C C' r →
       S.iso C r = G.oppT (S.iso A q) → S.gap T π C = S.gap T π C')
+    (loose : ∀ A B q, M A = true → M B = false → S.Hinge A B q →
+      ∀ C C' r, M C = false → M C' = false → S.FlatHinge C C' r →
+      S.iso A q = S.iso C r → S.lam C A = π.flag → S.Beyond T π C →
+      ∀ t, S.Hangs R C t → T t = false)
     (N : S.Good) : (S.tuck R M T π).Good :=
   P.good_beside (MovingAt.block closed scored mem) N beside
-    (fun _ _ _ a c fA fC l => MovingAt.outer scored mem a c fA fC l) level mouth
+    (fun A B q a c h C C' r mC mC' k e l b => by
+      obtain ⟨t, x, y⟩ := MovingAt.outer scored mem a mC ⟨q, h.2.1, rfl⟩
+        (e ▸ flat_fills k) l b
+      rw [loose A B q a c h C C' r mC mC' k e l b t y] at x; cases x) level mouth
 
 end
 
@@ -1535,14 +1691,6 @@ theorem zigzag_good : zigzag.Good :=
   ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
     by decide +kernel⟩, by decide +kernel⟩
 
-/-- What the write `fold` asks of a placement at `T` before it looks at the
-result: the state is not torn and scored, `M` is the moving set of `start`, and
-`T` is a stationary flap that covers the footprint and is not woven. -/
-def Asked {n : Nat} (S : State frame (Fin n)) (M T : Fin n → Bool)
-    (π : State.Side) (start : Fin n → Prop) : Prop :=
-  S.HingeClosed ∧ S.Scored mirror ∧
-    (∀ A, M A = true ↔ S.MovingAt mirror T π start A) ∧ S.Pocket mirror M T
-
 instance {n : Nat} (S : State frame (Fin n)) [∀ A q, Decidable (S.mem A q)] :
     Decidable S.HingeClosed := by unfold State.HingeClosed; infer_instance
 instance {n : Nat} (S : State frame (Fin n)) [∀ A q, Decidable (S.mem A q)] :
@@ -1556,28 +1704,65 @@ def topRest (A : Fin 4) : Bool := A == 2
 def lower (A : Fin 4) : Bool := A.val < 2
 /-- Both ends. -/
 def bothEnds (A : Fin 4) : Bool := A == 0 || A == 3
+/-- The upper layer. -/
+def upper (A : Fin 4) : Bool := 2 ≤ A.val
 /-- `[0,1]`, the end of the lowest layer. -/
 def lowEnd (A : Fin 4) : Bool := A == 0
 
+/-- The whole upper layer is the flap of `[2,3]`. -/
+theorem upper_flap : ∀ t, upper t = true ↔ half.Flap 2 t := by
+  refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
+  intro t h
+  have : t = 2 ∨ t = 3 := by revert t; decide
+  rcases this with rfl | rfl
+  · exact .base
+  · exact State.Flap.base.step (q := (3, false)) (by decide +kernel)
+
+/-- The whole lower layer is the flap of `[0,1]`. -/
+theorem lower_flap : ∀ t, lower t = true ↔ half.Flap 0 t := by
+  refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
+  intro t h
+  have : t = 0 ∨ t = 1 := by revert t; decide
+  rcases this with rfl | rfl
+  · exact .base
+  · exact State.Flap.base.step (q := (1, false)) (by decide +kernel)
+
+/-- A fold that starts from the upper layer moves its end. -/
+theorem top_core : ∀ A, topEnd A = true ↔ half.Core mirror (2 ≤ ·.val) A := by
+  refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
+  intro A a
+  have : A = 3 := by simpa [topEnd] using a
+  subst this
+  exact .start (by decide +kernel) (by decide)
+
+/-- A fold that starts from the lower layer moves its end. -/
+theorem low_core : ∀ A, lowEnd A = true ↔ half.Core mirror (·.val < 2) A := by
+  refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
+  intro A a
+  have : A = 0 := by simpa [lowEnd] using a
+  subst this
+  exact .start (by decide +kernel) (by decide)
+
+/-- No candidate on the outer side of the block lies short of `T`. -/
+def NoneOutside {n : Nat} (S : State frame (Fin n)) (M T : Fin n → Bool)
+    (π : State.Side) : Prop :=
+  ∀ A B, M A = true → S.Candidate mirror B → S.Overlap A B →
+    S.lam B A = π.flag → ¬ S.Beyond T π B
+
+instance {n : Nat} (S : State frame (Fin n)) [∀ A q, Decidable (S.mem A q)] (M T π) :
+    Decidable (NoneOutside S M T π) := by unfold NoneOutside; infer_instance
+
 /-- The pocket tuck: the end of the upper layer goes under the upper layer. -/
-theorem tuck_asked : Asked half topEnd topRest .under (2 ≤ ·.val) := by
-  refine ⟨by decide +kernel, by decide +kernel, ?_, ⟨⟨2, ?_⟩, by decide +kernel,
-    by decide +kernel⟩⟩
-  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
-    intro A a
-    have : A = 3 := by simpa [topEnd] using a
-    subst this
-    exact .start (by decide +kernel) (by decide)
-  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-    intro t h
-    have : t = 2 := by simpa [topRest] using h
-    subst this; exact .base (by decide)
+theorem tuck_asked : half.Asked mirror topEnd topRest .under (2 ≤ ·.val) :=
+  have n : NoneOutside half topEnd topRest .under := by decide +kernel
+  .of_core (by decide +kernel) (by decide +kernel) upper_flap top_core
+    (by decide) (fun A B a c o l b => (n A B a c o l b).elim)
+    (by decide +kernel) (by decide +kernel)
 
 /-- **The pocket tuck is good.** -/
 theorem tuck_good : (half.tuck mirror topEnd topRest .under).Good :=
-  have ⟨closed, scored, mem, P⟩ := tuck_asked
-  State.tuck_good_own closed scored mem P (by decide +kernel) half_good
+  have a := tuck_asked
+  State.tuck_good_own a.closed a.scored a.mem a.pocket (by decide +kernel) half_good
 
 /-- The end lies between the two layers. -/
 theorem tuck_between : (half.tuck mirror topEnd topRest .under).lam 2 3 = true ∧
@@ -1596,68 +1781,94 @@ theorem flap_clause_needed :
 the lower layer, which runs across the axis. Everything asked beforehand
 holds. The new crease wraps around the lower layer, which violates the second
 clause of the taco-tortilla condition. -/
-theorem wrap_crosses : half.Good ∧ Asked half topEnd lower .under (2 ≤ ·.val) ∧
-    ¬ (half.tuck mirror topEnd lower .under).TacoFlat := by
-  refine ⟨half_good, ⟨by decide +kernel, by decide +kernel, ?_, ⟨⟨0, ?_⟩,
-    by decide +kernel, by decide +kernel⟩⟩, by decide +kernel⟩
-  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
-    intro A a
-    have : A = 3 := by simpa [topEnd] using a
-    subst this
-    exact .start (by decide +kernel) (by decide)
-  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-    have z : half.Flap topEnd 0 0 := .base (by decide)
-    intro t h
-    have : t = 0 ∨ t = 1 := by revert t; decide
-    rcases this with rfl | rfl
-    · exact z
-    · exact z.step (q := (1, false)) (by decide) (by decide +kernel)
+theorem wrap_crosses : half.Good ∧
+    half.Asked mirror topEnd lower .under (2 ≤ ·.val) ∧
+    ¬ (half.tuck mirror topEnd lower .under).TacoFlat :=
+  have n : NoneOutside half topEnd lower .under := by decide +kernel
+  ⟨half_good, .of_core (by decide +kernel) (by decide +kernel) lower_flap top_core
+    (by decide) (fun A B a c o l b => (n A B a c o l b).elim)
+    (by decide +kernel) (by decide +kernel), by decide +kernel⟩
 
-/-- **A tuck of two layers between themselves.** Both ends go under the upper
-layer, since the end of the upper layer lies above the end of the lower one.
-Everything asked beforehand holds. The two new creases interleave: the end of
-the lower layer lies between the two sides of the upper crease. `T` is the
-face `[2,3]` alone, which is joined flat to the moving end `[3,4]`; with both
-faces of that layer as `T`, the upper end stays and the tuck is good. -/
-theorem both_cross : half.Good ∧ Asked half bothEnds topRest .under (·.val < 2) ∧
+/-- **A reflection of two layers between themselves.** Both ends go under the face
+`[2,3]` of the upper layer. The two new creases interleave: the end of the lower
+layer lies between the two sides of the upper crease.
+
+The block and `T` fit each other: `T` holds the stationary faces of the upper
+layer, and outward closure up to this `T` takes the upper end along. So the
+stationary faces of a flap have to be read before outward closure, as `Asked`
+does, and the write does not ask for this block (`both_not_asked`). -/
+theorem both_cross : half.Good ∧
+    (∀ A, bothEnds A = true ↔ half.MovingAt mirror topRest .under (·.val < 2) A) ∧
+    half.Pocket mirror bothEnds topRest ∧
     ¬ (half.tuck mirror bothEnds topRest .under).TacoTacoWith NonInterleaving := by
-  refine ⟨half_good, ⟨by decide +kernel, by decide +kernel, ?_, ⟨⟨2, ?_⟩,
-    by decide +kernel, by decide +kernel⟩⟩, by decide +kernel⟩
-  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
-    have z : half.MovingAt mirror topRest .under (·.val < 2) 0 :=
-      .start (by decide +kernel) (by decide)
-    intro A a
-    have : A = 0 ∨ A = 3 := by revert A; decide
-    rcases this with rfl | rfl
-    · exact z
-    · exact z.outward (by decide +kernel) (by decide +kernel) (by decide +kernel)
-        (by decide +kernel)
-  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-    intro t h
-    have : t = 2 := by simpa [topRest] using h
-    subst this; exact .base (by decide)
+  refine ⟨half_good, ?_, ⟨⟨2, fun t => ?_⟩, by decide +kernel, by decide +kernel⟩,
+    by decide +kernel⟩
+  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel) ?_
+    · have z : half.MovingAt mirror topRest .under (·.val < 2) 0 :=
+        .core ((low_core 0).1 (by decide))
+      intro A a
+      have : A = 0 ∨ A = 3 := by revert A; decide
+      rcases this with rfl | rfl
+      · exact z
+      · refine z.outward (B := 3) (by decide +kernel) (by decide +kernel)
+          (by decide +kernel) (by decide +kernel) (fun t h => ?_) .refl
+        have c : half.Candidate mirror 3 := by decide +kernel
+        have : ∀ t, half.Candidate mirror t → topRest t = false := by decide +kernel
+        exact this t (h.candidate c)
+    · have : ∀ A B, bothEnds A = true → half.Candidate mirror B →
+          bothEnds B = true := by decide +kernel
+      exact fun A B a c _ _ _ => .inl (this A B a c)
+  · rw [← upper_flap]; revert t; decide
+
+/-- The write does not ask for the block of `both_cross` under `[2,3]`: the upper
+end is a face of the same flap, and the fold does not start from it, so it
+belongs to `T`. -/
+theorem both_not_asked :
+    ¬ half.Asked mirror bothEnds topRest .under (·.val < 2) := fun a => by
+  obtain ⟨t₀, f⟩ := a.target
+  have h := ((f 2).1 (by decide)).1.step (t' := 3) (q := (3, false)) (by decide +kernel)
+  have c : ¬ half.Core mirror (·.val < 2) 3 := fun c => by
+    have := (low_core 3).2 c; revert this; decide
+  have := (f 3).2 ⟨h, c⟩
+  revert this; decide
+
+/-- What the write asks for in place of `both_cross`: the end of the lower layer
+goes under the upper layer, and both faces of the upper layer stay. -/
+theorem low_asked : half.Asked mirror lowEnd upper .under (·.val < 2) :=
+  have n : NoneOutside half lowEnd upper .under := by decide +kernel
+  .of_core (by decide +kernel) (by decide +kernel) upper_flap low_core
+    (by decide) (fun A B a c o l b => (n A B a c o l b).elim)
+    (by decide +kernel) (by decide +kernel)
+
+/-- **The lower end alone goes between the two layers.** -/
+theorem low_good : (half.tuck mirror lowEnd upper .under).Good :=
+  have a := low_asked
+  have n : NoneOutside half lowEnd upper .under := by decide +kernel
+  State.tuck_good_beside a.closed a.scored a.mem a.pocket (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
+    (State.loose_of_none a.scored (fun A x => ((a.mem A).1 x).candidate) n) half_good
 
 /-- **A pocket that is closed at the axis.** The end of the lowest layer goes
 under the uppermost layer, which is folded to the middle layer on the axis.
 Everything asked beforehand holds, and the block starts and ends below `T`. The
 new crease interleaves with the fold that closes the pocket. -/
 theorem closed_pocket : zigzag.Good ∧
-    Asked zigzag lowEnd topEnd .under (·.val < 2) ∧
+    zigzag.Asked mirror lowEnd topEnd .under (·.val < 2) ∧
     ¬ (zigzag.tuck mirror lowEnd topEnd .under).TacoTacoWith NonInterleaving := by
-  refine ⟨zigzag_good, ⟨by decide +kernel, by decide +kernel, ?_, ⟨⟨3, ?_⟩,
-    by decide +kernel, by decide +kernel⟩⟩, by decide +kernel⟩
-  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+  have n : NoneOutside zigzag lowEnd topEnd .under := by decide +kernel
+  refine ⟨zigzag_good, .of_core (U := topEnd) (t₀ := 3) (by decide +kernel)
+    (by decide +kernel) ?_ ?_ (by decide)
+    (fun A B a c o l b => (n A B a c o l b).elim)
+    (by decide +kernel) (by decide +kernel), by decide +kernel⟩
+  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
+    intro t h
+    have : t = 3 := by simpa [topEnd] using h
+    subst this; exact .base
+  · refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
     intro A a
     have : A = 0 := by simpa [lowEnd] using a
     subst this
     exact .start (by decide +kernel) (by decide)
-  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-    intro t h
-    have : t = 3 := by simpa [topEnd] using h
-    subst this; exact .base (by decide)
 
 /-- The strip `[0, 3]` folded at 2: `[2,3]` lies over `[1,2]`, and `[0,1]` is
 uncovered. -/
@@ -1680,28 +1891,276 @@ theorem flapped_good : flapped.Good :=
   ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
     by decide +kernel⟩, by decide +kernel⟩
 
-theorem beside_asked : Asked flapped (· == 0) (· == 2) .under (·.val < 2) := by
-  refine ⟨by decide +kernel, by decide +kernel, ?_, ⟨⟨2, ?_⟩, by decide +kernel,
-    by decide +kernel⟩⟩
-  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+theorem beside_asked :
+    flapped.Asked mirror (· == 0) (· == 2) .under (·.val < 2) := by
+  have n : NoneOutside flapped (· == 0) (· == 2) .under := by decide +kernel
+  refine .of_core (U := (· == 2)) (t₀ := 2) (by decide +kernel) (by decide +kernel)
+    ?_ ?_ (by decide) (fun A B a c o l b => (n A B a c o l b).elim)
+    (by decide +kernel) (by decide +kernel)
+  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
+    intro t h
+    have : t = 2 := by simpa using h
+    subst this; exact .base
+  · refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
     intro A a
     have : A = 0 := by simpa using a
     subst this
     exact .start (by decide +kernel) (by decide)
-  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-    intro t h
-    have : t = 2 := by simpa using h
-    subst this; exact .base (by decide)
 
 /-- **A tuck into an open pocket is good.** The end `[0,1]` goes over `[1,2]` and
 under `[2,3]`. -/
 theorem beside_good : (flapped.tuck mirror (· == 0) (· == 2) .under).Good :=
-  have ⟨closed, scored, mem, P⟩ := beside_asked
-  State.tuck_good_beside closed scored mem P (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) flapped_good
+  have a := beside_asked
+  have n : NoneOutside flapped (· == 0) (· == 2) .under := by decide +kernel
+  State.tuck_good_beside a.closed a.scored a.mem a.pocket (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
+    (State.loose_of_none a.scored (fun A x => ((a.mem A).1 x).candidate) n)
+    flapped_good
 
 end Strip
+
+/-! ### Layers that hang on the flap
+
+Longer strips, cut at every integer, whose faces all lie on the table over
+`[0,1]` or `[1,2]`. The axis is the table point 1, and the side `x < 1` moves. -/
+namespace LongStrip
+
+/-- An integer point with a side, `true` for the right. Coordinates are cyclic
+modulo 7, which changes no point a face contains. -/
+abbrev Spot := Fin 7 × Bool
+
+instance {p : Spot → Prop} [DecidablePred p] : Decidable (∀ q, p q) :=
+  decidable_of_iff (∀ x s, p (x, s)) ⟨fun h q => h q.1 q.2, fun h x s => h (x, s)⟩
+instance {p : Spot → Prop} [DecidablePred p] : Decidable (∃ q, p q) :=
+  decidable_of_iff (∃ x, p (x, true) ∨ p (x, false))
+    ⟨fun ⟨x, h⟩ => h.elim (⟨_, ·⟩) (⟨_, ·⟩),
+     fun ⟨⟨x, s⟩, h⟩ => ⟨x, by cases s; exact .inr h; exact .inl h⟩⟩
+
+@[reducible] def frame : Frame where
+  Paper := Spot
+  Table := Spot
+  oppP q := (q.1, !q.2)
+  oppT q := (q.1, !q.2)
+  oppP_oppP := by intro ⟨x, s⟩; cases s <;> rfl
+
+/-- The reflection `x ↦ 2 - x`. The coordinates 3 to 6, which no image reaches,
+are divided between the two sides. -/
+def mirror : Reflection frame where
+  map q := (2 - q.1, !q.2)
+  H q := q.1 = 0 ∨ 5 ≤ q.1.val ∨ q = (1, false)
+  map_map := by show ∀ q : Spot, _; decide +kernel
+  map_opp := by show ∀ q : Spot, _; decide +kernel
+  side := by show ∀ q : Spot, _; decide +kernel
+  axis := by show ∀ q : Spot, _; decide +kernel
+
+/-- The interval `[A, A + 1]` contains the one-sided neighborhood `q`. -/
+def Has (A : Nat) (q : Spot) : Prop := q.1.val = if q.2 then A else A + 1
+
+instance (A q) : Decidable (Has A q) := by unfold Has; infer_instance
+
+/-- `x ↦ x - c` for `true` and `x ↦ c - x` for `false`. -/
+def move (up : Bool) (c : Fin 7) (q : Spot) : Spot :=
+  if up then (q.1 - c, q.2) else (c - q.1, !q.2)
+
+/-- The strip of the faces `[A, A + 1]` with an isometry and a height for each of
+them. -/
+def build {n : Nat} (f : Fin n → Bool × Fin 7 × Nat)
+    (heights : ∀ A B (q r : Spot), A ≠ B → Has A.val q → Has B.val r →
+      move (f A).1 (f A).2.1 q = move (f B).1 (f B).2.1 r → (f A).2.2 ≠ (f B).2.2) :
+    State frame (Fin n) where
+  mem A := Has A.val
+  iso A := move (f A).1 (f A).2.1
+  lam A B := decide ((f B).2.2 < (f A).2.2)
+  disjoint A B q a b := by
+    simp only [Has] at a b
+    refine Fin.ext ?_
+    cases h : q.2 <;> rw [h] at a b <;> simp at a b <;> omega
+  iso_inj A := by
+    have : ∀ up c (q r : Spot), move up c q = move up c r → q = r := by decide +kernel
+    exact this _ _
+  iso_opp A := by
+    have : ∀ up c (q : Spot),
+        move up c (q.1, !q.2) = ((move up c q).1, !(move up c q).2) := by decide +kernel
+    exact this _ _
+  antisymm A B q r ne a b e := by
+    have := heights A B q r ne a b e
+    rw [Bool.eq_iff_iff]
+    simp only [Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not]
+    omega
+
+section Decide
+variable {n : Nat} (S : State frame (Fin n)) [∀ A q, Decidable (S.mem A q)]
+
+instance (A g) : Decidable (S.Fills A g) := by unfold State.Fills; infer_instance
+instance (A g) : Decidable (S.FillsNbhd A g) := by
+  unfold State.FillsNbhd; infer_instance
+instance (A B q) : Decidable (S.Hinge A B q) := by unfold State.Hinge; infer_instance
+instance (A B q) : Decidable (S.FlatHinge A B q) := by
+  unfold State.FlatHinge; infer_instance
+instance (A B q) : Decidable (S.FoldedHinge A B q) := by
+  unfold State.FoldedHinge; infer_instance
+instance : Decidable S.Order := by unfold State.Order; infer_instance
+instance : Decidable S.TortillaThrough := by
+  unfold State.TortillaThrough; infer_instance
+instance : Decidable S.TortillaPair := by unfold State.TortillaPair; infer_instance
+instance : Decidable S.TacoTortilla := by unfold State.TacoTortilla; infer_instance
+instance : Decidable (S.TacoTacoWith NonInterleaving) := by
+  unfold State.TacoTacoWith; infer_instance
+instance : Decidable S.TacoFlat := by unfold State.TacoFlat; infer_instance
+instance : Decidable S.HingeClosed := by unfold State.HingeClosed; infer_instance
+instance (q : Spot) : Decidable (mirror.H q) :=
+  inferInstanceAs (Decidable (q.1 = 0 ∨ 5 ≤ q.1.val ∨ q = (1, false)))
+instance (q : Spot) : Decidable (mirror.OnAxis q) :=
+  inferInstanceAs (Decidable ((2 - q.1, !q.2) = (q.1, !q.2)))
+instance : Decidable (S.Scored mirror) := by unfold State.Scored; infer_instance
+instance (A B) : Decidable (S.Overlap A B) := by unfold State.Overlap; infer_instance
+instance (T : Fin n → Bool) (π C) : Decidable (S.Beyond T π C) := by
+  unfold State.Beyond; infer_instance
+instance (M : Fin n → Bool) (g) : Decidable (S.Footprint mirror M g) := by
+  unfold State.Footprint; infer_instance
+instance (A) : Decidable (S.Candidate mirror A) := by
+  unfold State.Candidate; infer_instance
+instance (M T : Fin n → Bool) (π A q) :
+    Decidable ((S.tuck mirror M T π).mem A q) := inferInstanceAs (Decidable (S.mem A q))
+
+end Decide
+
+instance {n : Nat} (f : Fin n → Bool × Fin 7 × Nat) (h A q) :
+    Decidable ((build f h).mem A q) := inferInstanceAs (Decidable (Has A.val q))
+
+/-- The faces `0` to `4`. From the top, `3`, `4`, `0` lie over `[0,1]` and `2`, `1`
+over `[1,2]`. The flaps are `0`, `1`, then `2`, `3`, then `4`, which is folded in
+under `3`. -/
+def five : State frame (Fin 5) :=
+  build (fun A => [(true, 0, 0), (true, 0, 0), (false, 4, 2), (false, 4, 2),
+    (true, 4, 1)][A]) (by decide +kernel)
+
+instance (A q) : Decidable (five.mem A q) := inferInstanceAs (Decidable (Has A.val q))
+
+theorem five_good : five.Good :=
+  ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel⟩, by decide +kernel⟩
+
+/-- The flap of `2` and `3`. -/
+def roof (A : Fin 5) : Bool := A == 2 || A == 3
+
+theorem roof_flap : ∀ t, roof t = true ↔ five.Flap 2 t := by
+  refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
+  intro t h
+  have : t = 2 ∨ t = 3 := by revert t; decide
+  rcases this with rfl | rfl
+  · exact .base
+  · exact State.Flap.base.step (q := (3, false)) (by decide +kernel)
+
+/-- `4` lies above `0` and below the flap, and it stays, since it hangs on `3`. -/
+theorem five_asked : five.Asked mirror (· == 0) roof .under (·.val < 2) := by
+  refine .of_core (by decide +kernel) (by decide +kernel) roof_flap ?_ (by decide)
+    ?_ (by decide +kernel) (by decide +kernel)
+  · refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
+    intro A a
+    have : A = 0 := by simpa using a
+    subst this
+    exact .start (by decide +kernel) (by decide)
+  · intro A B a c o l b
+    have : ∀ A B, (A == 0) = true → five.Candidate mirror B → five.Overlap A B →
+        five.lam B A = true → five.Beyond roof .under B → B = 4 := by decide +kernel
+    have := this A B a c o l b
+    subst this
+    exact ⟨3, by decide, State.Hangs.refl.step (q := (4, true)) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)⟩
+
+/-- **The end `0` goes under the flap alone.** -/
+theorem five_tuck_good : (five.tuck mirror (· == 0) roof .under).Good :=
+  ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel⟩, by decide +kernel⟩
+
+/-- The block that outward closure gives when `4` joins although it hangs on `3`. -/
+def dragged (A : Fin 5) : Bool := A == 0 || A == 3 || A == 4
+
+/-- **A layer that hangs on the flap has to stay.** Without that clause `4` joins
+the block and takes `3` along, a face of the flap the block goes under. The new
+creases of `0` and `3` interleave then, for the flap as `T` and for its
+stationary face `2` as `T`. -/
+theorem hung_layer_stays :
+    (∀ A, dragged A = true ↔ five.MovingAtFree mirror roof .under (·.val < 2) A) ∧
+    ¬ (five.tuck mirror dragged roof .under).TacoTacoWith NonInterleaving ∧
+    ¬ (five.tuck mirror dragged (· == 2) .under).TacoTacoWith NonInterleaving := by
+  refine ⟨fun A => ⟨fun a => ?_, fun h => ?_⟩, by decide +kernel, by decide +kernel⟩
+  · have z : five.MovingAtFree mirror roof .under (·.val < 2) 0 :=
+      .start (by decide +kernel) (by decide)
+    have y : five.MovingAtFree mirror roof .under (·.val < 2) 4 :=
+      z.outward (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
+    have x : five.MovingAtFree mirror roof .under (·.val < 2) 3 :=
+      y.hinge (q := (4, true)) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
+    have : A = 0 ∨ A = 3 ∨ A = 4 := by revert A; decide
+    rcases this with rfl | rfl | rfl
+    · exact z
+    · exact x
+    · exact y
+  · have : ∀ A, five.Candidate mirror A → dragged A = true := by decide +kernel
+    exact this A (by cases h <;> assumption)
+
+/-- The faces `0` to `5` in three layers: from the top, `4`, `3`, `0` over `[0,1]`
+and `5`, `2`, `1` over `[1,2]`. The flaps are `0`, `1`, then `2`, `3`, then `4`,
+`5`. -/
+def six : State frame (Fin 6) :=
+  build (fun A => [(true, 0, 0), (true, 0, 0), (false, 4, 1), (false, 4, 1),
+    (true, 4, 2), (true, 4, 2)][A]) (by decide +kernel)
+
+instance (A q) : Decidable (six.mem A q) := inferInstanceAs (Decidable (Has A.val q))
+
+theorem six_good : six.Good :=
+  ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel⟩, by decide +kernel⟩
+
+/-- The uppermost layer. -/
+def cover (A : Fin 6) : Bool := 4 ≤ A.val
+
+/-- **A layer that hangs on the flap can block the way.** The end `0` goes under
+the uppermost layer. The middle layer runs across the axis between the two and
+hangs on the uppermost layer, so it stays, and the new crease wraps around it.
+The fold meets everything the write asks and every hypothesis of
+`tuck_good_beside` except `loose`. -/
+theorem hung_layer_blocks : six.Good ∧
+    six.Asked mirror (· == 0) cover .under (·.val < 2) ∧
+    (∀ A B q, (A == 0) = true → (B == 0) = false → six.Hinge A B q →
+      six.FlatHinge A B q ∧ cover B = false ∧
+        ∀ t, cover t = true → six.Fills t (frame.oppT (six.iso A q)) →
+          six.lam t B = true) ∧
+    (∀ C C' r t t', (C == 0) = false → (C' == 0) = false → six.FlatHinge C C' r →
+      cover C = false → cover C' = false → cover t = true → cover t' = true →
+      six.Fills t (frame.oppT (six.iso C r)) → six.Overlap C t' →
+      six.lam t' C = six.lam t C') ∧
+    (∀ A B q, (A == 0) = true → (B == 0) = false → six.Hinge A B q →
+      ∀ C C' r, (C == 0) = false → (C' == 0) = false → six.FoldedHinge C C' r →
+      six.iso C r = frame.oppT (six.iso A q) →
+      six.gap cover .under C = six.gap cover .under C') ∧
+    ¬ (six.tuck mirror (· == 0) cover .under).TacoFlat := by
+  refine ⟨six_good, .of_core (U := cover) (t₀ := 4) (by decide +kernel)
+    (by decide +kernel) ?_ ?_ (by decide) ?_ (by decide +kernel) (by decide +kernel),
+    by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
+  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
+    intro t h
+    have : t = 4 ∨ t = 5 := by revert t; decide
+    rcases this with rfl | rfl
+    · exact .base
+    · exact State.Flap.base.step (q := (5, false)) (by decide +kernel)
+  · refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
+    intro A a
+    have : A = 0 := by simpa using a
+    subst this
+    exact .start (by decide +kernel) (by decide)
+  · intro A B a c o l b
+    have : ∀ A B, (A == 0) = true → six.Candidate mirror B → six.Overlap A B →
+        six.lam B A = true → six.Beyond cover .under B → B = 3 := by decide +kernel
+    have := this A B a c o l b
+    subst this
+    exact ⟨4, by decide, State.Hangs.refl.step (q := (4, false)) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)⟩
+
+end LongStrip
 
 /-! ### A layer woven through the flap
 
@@ -1893,6 +2352,8 @@ theorem whole_good : whole.Good :=
 def corner {n : Nat} (A : Fin n) : Bool := A.val == 0
 /-- The two arms and the base. -/
 def arms {n : Nat} (A : Fin n) : Bool := decide (1 ≤ A.val ∧ A.val ≤ 3)
+/-- The corner, the two arms and the base: one flap. -/
+def sheet {n : Nat} (A : Fin n) : Bool := decide (A.val ≤ 3)
 
 /-- The two states are decompositions of one state. -/
 theorem pieces_subdivide : State.Subdivides pieces whole
@@ -1919,29 +2380,33 @@ arm, so the rule puts the corner below the strip, and above the end of the strip
 which lies over the strip: the order condition fails. -/
 theorem woven_crosses : whole.Good ∧ whole.HingeClosed ∧ whole.Scored mirror ∧
     (∀ A, corner A = true ↔ whole.MovingAt mirror arms .under (·.val < 4) A) ∧
-    (∃ t₀, ∀ t, arms t = true ↔ whole.Flap corner t₀ t) ∧
+    (∃ t₀, ∀ t, arms t = true ↔ whole.Flap t₀ t ∧ ¬ whole.Core mirror (·.val < 4) t) ∧
     (∀ g, whole.Footprint mirror corner g → ∃ t, arms t = true ∧ whole.Fills t g) ∧
     ¬ (whole.tuck mirror corner arms .under).Order := by
-  refine ⟨whole_good, by decide +kernel, by decide +kernel, ?_, ⟨1, ?_⟩,
-    by decide +kernel, ?_⟩
-  · refine State.MovingAt.mem_iff ?_ (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+  have core : ∀ A, corner A = true ↔ whole.Core mirror (·.val < 4) A := by
+    refine State.Core.mem_iff ?_ (by decide +kernel) (by decide +kernel)
     intro A a
     have : A = 0 := by revert A; decide
     subst this
     exact .start (by decide +kernel) (by decide)
-  · refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-    have z : whole.Flap corner 1 1 := .base (by decide)
-    have y : whole.Flap corner 1 2 :=
-      z.step (q := (1, 0, 1)) (by decide) (by decide +kernel)
-    have x : whole.Flap corner 1 3 :=
-      y.step (q := (3, 1, 3)) (by decide) (by decide +kernel)
-    intro t h
-    have : t = 1 ∨ t = 2 ∨ t = 3 := by revert t; decide
-    rcases this with rfl | rfl | rfl
-    · exact z
-    · exact y
-    · exact x
+  refine ⟨whole_good, by decide +kernel, by decide +kernel, ?_, ⟨1, fun t => ?_⟩,
+    by decide +kernel, ?_⟩
+  · refine State.MovingAt.mem_iff (fun A a => .core ((core A).1 a)) (by decide +kernel)
+      (by decide +kernel) ?_
+    have : ∀ A B : Fin 6, corner A = true → whole.Candidate mirror B → corner B = true := by
+      decide +kernel
+    exact fun A B a c _ _ _ => .inl (this A B a c)
+  · rw [← core, ← State.Flap.mem_iff (U := sheet) (fun t h => ?_) (by decide)
+      (by decide +kernel)]
+    · revert t; decide
+    · have z : whole.Flap 1 1 := .base
+      have y : whole.Flap 1 2 := z.step (q := (1, 0, 1)) (by decide +kernel)
+      have : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 := by revert t; decide
+      rcases this with rfl | rfl | rfl | rfl
+      · exact z.step (q := (1, 0, 2)) (by decide +kernel)
+      · exact z
+      · exact y
+      · exact y.step (q := (3, 1, 3)) (by decide +kernel)
   · intro o
     have := o 0 4 5 (1, 0, 0) (by decide) (by decide) (by decide)
       ⟨(0, 0, 2), by decide +kernel, by decide +kernel⟩
@@ -1956,20 +2421,19 @@ left arm overlaps no other face of the U. -/
 theorem pieces_tuck_good : (pieces.tuck mirror corner arms .under).Good := by
   have b : pieces.Block mirror corner :=
     ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
-  refine State.Pocket.good_own (T := arms) ⟨⟨1, ?_⟩, by decide +kernel,
+  refine State.Pocket.good_own (T := arms) ⟨⟨1, fun t => ?_⟩, by decide +kernel,
     by decide +kernel⟩ b pieces_good (by decide +kernel)
-  refine State.Flap.mem_iff ?_ (by decide) (by decide +kernel)
-  have z : pieces.Flap corner 1 1 := .base (by decide)
-  have y : pieces.Flap corner 1 2 :=
-    z.step (q := (1, 0, 1)) (by decide) (by decide +kernel)
-  have x : pieces.Flap corner 1 3 :=
-    y.step (q := (3, 1, 3)) (by decide) (by decide +kernel)
-  intro t h
-  have : t = 1 ∨ t = 2 ∨ t = 3 := by revert t; decide
-  rcases this with rfl | rfl | rfl
-  · exact z
-  · exact y
-  · exact x
+  rw [← State.Flap.mem_iff (U := sheet) (fun t h => ?_) (by decide)
+    (by decide +kernel)]
+  · revert t; decide
+  · have z : pieces.Flap 1 1 := .base
+    have y : pieces.Flap 1 2 := z.step (q := (1, 0, 1)) (by decide +kernel)
+    have : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 := by revert t; decide
+    rcases this with rfl | rfl | rfl | rfl
+    · exact z.step (q := (1, 0, 2)) (by decide +kernel)
+    · exact z
+    · exact y
+    · exact y.step (q := (3, 1, 3)) (by decide +kernel)
 
 end Woven
 
@@ -1983,6 +2447,12 @@ end Woven
 #print axioms Strip.beside_good
 #print axioms Strip.wrap_crosses
 #print axioms Strip.both_cross
+#print axioms Strip.both_not_asked
+#print axioms Strip.low_good
+#print axioms LongStrip.five_asked
+#print axioms LongStrip.five_tuck_good
+#print axioms LongStrip.hung_layer_stays
+#print axioms LongStrip.hung_layer_blocks
 #print axioms Strip.closed_pocket
 #print axioms Woven.woven_crosses
 #print axioms Woven.pieces_tuck_good
