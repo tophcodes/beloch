@@ -1,16 +1,23 @@
 # AGENTS.md: Beloch
 
-Beloch writes origami folding sequences as programs over the Huzita-Justin
+The project beloch writes origami folding sequences as programs over the Huzita-Justin
 axioms. It evaluates `.bel` source into one FOLD file with the folded state after
 every step; crease patterns and YR-style folding diagrams are renderings of it.
 The specification is `openspec/specs/`, kept with OpenSpec: the capability
-`architecture` decides how Beloch is built, every other capability decides
+`architecture` decides how beloch is built, every other capability decides
 part of what a program means. Read the requirements of the capabilities a
 change touches before proposing anything structural. `records/` holds the
 design journal, `records/notes/` (`records/README.md`). `docs/reference/` holds the contracts: `MODEL.md` what a
 program means, `BELOCH.md` the language, `FOLD.md` the output. Beside them,
 binding no other implementation: `KERNEL.md` what `packages/core` realizes,
 `CLI.md` the `beloch` command.
+
+The project, its language, its model and its command are written `beloch`,
+lower case. `Beloch`, upper case, is Margherita Piazzolla Beloch, after whom it
+is named. A sentence is worded so that it does not start with the lower-case
+word; where that costs meaning, it starts with it. Proper names keep their
+spelling: the project board "Beloch", titles and headings, file names such as
+`BELOCH.md`, and identifiers in code.
 
 ## Where work goes
 
@@ -52,7 +59,7 @@ the pull request description or the GitHub issue.
 
 Issues live on GitHub: `gh issue … -R tophcodes/beloch`. They are tracked on
 the project board "Beloch" (`gh project … 3 --owner tophcodes`), whose fields
-Status and Topic say where an issue stands and what part of Beloch it belongs
+Status and Topic say where an issue stands and what part of beloch it belongs
 to.
 
 - Before starting on an issue, look it up on the board. If it is closed or its
