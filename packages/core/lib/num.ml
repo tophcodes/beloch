@@ -665,7 +665,19 @@ let div_by (y : t) : t -> t =
 let costly_division = true
 
 let compare (x : t) (y : t) : int = sign (sub x y)
-let equal (x : t) (y : t) : bool = sign (sub x y) = 0
+(* A value has one form ([mk_int]), so two rationals, or two elements over
+   one generator, are equal iff their forms are, and a rational never equals
+   a field element, which is irrational. Only values over two generators, or
+   a qqbar value, need the difference. *)
+let equal (x : t) (y : t) : bool =
+  match (x, y) with
+  | Rat a, Rat b -> Q.equal a b
+  | Field a, Field b when same_gen a.gen b.gen ->
+      Z.equal a.den b.den
+      && Array.length a.num = Array.length b.num
+      && Array.for_all2 Z.equal a.num b.num
+  | Rat _, Field _ | Field _, Rat _ -> false
+  | _ -> sign (sub x y) = 0
 
 (* real roots, ascending, of Σ coeffs.(i)·zⁱ. Rational-coefficient fast path
    keeps axioms 1–6 cheap. For algebraic (Qq) coefficients: manufacture a
