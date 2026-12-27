@@ -61,6 +61,11 @@ he states on a net in which no face runs across the image of a crease.
 | `Sheet.fold_good` | `Fold` | A fold of a sheet that is `Good`, placed *top* or *bottom*, is a sheet (`Sheet.reflect`) and is `Good`. |
 | `Strip.outward_needed` | `Fold` | Without outward closure of the moving set the lemma is false: a `Good` strip has a reflection that violates the tortilla-tortilla condition. |
 | `Strip.tacoFlat_needed` | `Fold` | Without `TacoFlat` the lemma is false: a fold of a strip that satisfies `NonCrossing` violates the tortilla-tortilla condition. |
+| `State.insert_good_iff_mixed` | `Pocket` | After a reflection of a block into any place of the stack, the result is `Good` exactly when the conditions hold for the instances that involve a moving and a stationary face. The others are inherited from the state the fold reads. |
+| `State.Block.good_iff` | `Pocket` | The result is `Good` exactly when the gap the block enters is clear over its footprint (`Landing`) and at its hinges on the axis (`Joints`). |
+| `State.Pocket.good_iff`, `State.tuck_good_own`, `State.tuck_good_beside` | `Pocket` | For a block placed *under* or *over* a flap that covers its footprint and that no layer is woven through, the hinges on the axis decide. A block that is joined only to faces of the flap is `Good`, and so is one joined by new creases to faces beside the flap on the side it goes to, when no fold on the axis closes the pocket. |
+| `Strip.wrap_crosses`, `Strip.both_cross`, `Strip.closed_pocket`, `Woven.woven_crosses` | `Pocket` | Four folds placed *under* a flap that meet every requirement `MODEL.md` states and whose result is not `Good`. |
+| `Strip.flap_clause_needed` | `Pocket` | Read word for word, the rule of `#def-reflection` for *under T* puts the block above the faces of `T`. |
 
 ## What the proofs assume
 
@@ -90,8 +95,9 @@ every hinge of the state is flat or folded, which `Sheet.hinge_cases` proves
 for a sheet, and the properties of a reflection, which are the fields of
 `Reflection`. `State.Fold.closed_after` assumes that two faces whose
 isometries agree at one place have equal isometries, which
-`Isometry.place_rigid` proves in coordinates. The placements *over $T$* and
-*under $T$* and folds of several blocks are not formalized.
+`Isometry.place_rigid` proves in coordinates. The theorems on the
+placements *over $T$* and *under $T$* hold for abstract states; they have no
+version for a `Sheet`, and folds of several blocks are not formalized.
 
 A `Sheet` does not require that a face is bounded or has a place, that the
 faces cover the paper, that they are connected through hinges, or that the
