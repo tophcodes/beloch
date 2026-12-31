@@ -27,7 +27,7 @@ crane folds the same base the way Randlett teaches it
 [@randlett1961art, p. 69]: the square is folded in half twice, and each of
 the two flaps is opened and pressed flat. That move is a *squash fold*.
 
-::: {.figure #fig-crane-base caption="The preliminary base. `--mid` runs from the loose corners at `.c` to the closed tip `.o`." views="cp folded" highlight=".o --mid"}
+::: {.figure #fig-crane-base caption="The preliminary base. `--mid` runs from the loose corners at `.c` to the closed tip `.o`." views="cp folded" labels=".o .c --mid --s1 --s2" highlight=".o --mid"}
 paper square
 fold (map .d onto .b) as --ac
 fold (map .a onto .c) as --bd
@@ -67,7 +67,7 @@ is two layers thick, one on the front of the base and one on the back, so
 there are four: `.sr` and `.sl` on the front, right and left, `.br` and
 `.bl` on the back.
 
-::: {.figure #fig-crane-sides caption="The four side corners. On the sheet each is the middle of an edge." views="cp folded" highlight=".sr .sl .br .bl" after="fig-crane-base"}
+::: {.figure #fig-crane-sides caption="The four side corners. On the sheet each is the middle of an edge." views="cp folded" labels=".sr .sl .br .bl .o" highlight=".sr .sl .br .bl" after="fig-crane-base"}
 .sr = --ab * --s1
 .sl = --da * --s1
 .br = --bc * --s2
@@ -99,7 +99,7 @@ in three flat steps [@lang2011secrets, ch. 2, Fig. 2.34]. The program
 writes the petal fold as the one move it is: one `flatten` that folds both
 points together.
 
-::: {.figure #fig-crane-bird caption="The bird base. `--pf` is the crease the front flap is lifted on, `--pb` the one on the back." views="cp folded" highlight="--pf --pb .e1 .e2" after="fig-crane-sides"}
+::: {.figure #fig-crane-bird caption="The bird base. `--pf` is the crease the front flap is lifted on, `--pb` the one on the back." views="cp folded" labels=".b .d .o .e1 .e2 .e3 .e4 --pf --pb --mid" highlight="--pf --pb .e1 .e2" after="fig-crane-sides"}
 flatten (fan (--s1 & .sr) (map .sr onto --mid through .a valley) as .e1)
         (fan (--s1 & .sl) (map .sl onto --mid through .a valley) as .e2)
         (staying .o) as --pf
@@ -142,7 +142,7 @@ Each of the two long points gets narrower by folding its outer edges onto
 the center line, on the front and on the back. That is four folds, and each
 has to move exactly one layer.
 
-::: {.figure #fig-crane-legs caption="The legs narrowed. The front edges fold as valleys (`--n1`, `--n2`), the back edges as mountains. `.ht` waits for the head." views="cp folded" highlight="--n1 --n2 .ht" after="fig-crane-bird"}
+::: {.figure #fig-crane-legs caption="The legs narrowed. The front edges fold as valleys (`--n1`, `--n2`), the back edges as mountains. `.ht` waits for the head." views="cp folded" labels=".b .d .ht --n1 --n2 --n3 --n4" highlight="--n1 --n2 .ht" after="fig-crane-bird"}
 .ht = free on --[.e2 .a] from .a at 1/3
 fold (map --[.e1 .b] onto --mid) (moving .e1) (up to #[.e1 .b .o]) as --n1
 fold (map --[.e2 .d] onto --mid) (moving .e2) (up to #[.e2 .d .o]) as --n2
@@ -176,7 +176,7 @@ pieces, so the program reads the point while the edge is whole.
 Each narrowed leg is inside reverse-folded, so that it turns up between the
 layers of the body: one becomes the neck, the other the tail.
 
-::: {.figure #fig-crane-neck caption="The neck and the tail, each reversed about a line square to its narrowed edge." views="cp folded" highlight="--neck --tail" after="fig-crane-legs"}
+::: {.figure #fig-crane-neck caption="The neck and the tail, each reversed about a line square to its narrowed edge." views="cp folded" labels=".b .d .sr --neck --tail" highlight="--neck --tail" after="fig-crane-legs"}
 .pn = free on --n1 & .b & #[.sr .b] from .b at 1/4
 .pn3 = free on --n3 & .b & #[.br .b] from .b at 1/4
 reverse (perp --n1 through .sr) (moving .b) (--n1 & .pn mountain) (--n3 & .pn3 mountain) as --neck
@@ -191,7 +191,14 @@ to another line. A perpendicular moves nothing by itself, so unlike a
 `(moving .b)`: the tip of the leg that becomes the neck.
 
 A narrowed leg is eight layers thick, and a reverse fold has to open it
-somewhere. This leg opens at three places: in the middle, with four layers
+somewhere.
+
+::: {.figure #fig-crane-leg-section caption="A cut across the two legs, halfway along. The leg of `.b` is on the left of the dotted line, the leg of `.d` on the right. In each, the crease `--bd` joins the two middle layers, and `--n1` to `--n4` hold the narrowed edges." views="side" along="--cut" table="hidden" labels=".b .d --bd --n1 --n2 --n3 --n4" after="fig-crane-legs"}
+.k = free on --bd & .b from .b at 1/2
+mark (perp --mid through .k) as --cut
+:::
+
+The section shows the choice. This leg opens at three places: in the middle, with four layers
 on each side, which is where a folder opens it, and between its two outer
 layers and the six beside them, once on each side of the leg. Without more
 items the statement stops with `the tip opens at 3 places`.
@@ -211,7 +218,7 @@ together keep the one in the middle. The tail is chosen the same way, with
 The last fold bends the tip of the neck into a head. Where exactly it bends
 is a choice the folder makes by eye, and the program says so.
 
-::: {.figure #fig-crane-head caption="The finished crane. `.hp` is where the head bends, `.ht` sets its angle." views="cp folded" highlight=".hp .ht --head" after="fig-crane-neck"}
+::: {.figure #fig-crane-head caption="The finished crane. `.hp` is where the head bends, `.ht` sets its angle." views="cp folded" labels=".b .d .hp .ht --head" highlight=".hp .ht --head" after="fig-crane-neck"}
 .hp = free on --bd & .b from .b at 1/4
 reverse (through .hp .ht) (moving .b) as --head
 :::
