@@ -143,7 +143,7 @@ export interface Inspect {
 // frame the construction read (`frameIndex`; for a fold the state before it),
 // with the rule that removed it.
 export type Removal = "paper" | "staying" | "moving" | "moved";
-// The stage of the selection that removed a candidate (docs/reference/MODEL.md, def-selection).
+// The stage of the selection that removed a candidate (docs/reference/MODEL-PROGRAMS.md, def-selection).
 export type Stage = "paper" | "side" | "moved";
 // Where the side that folds over came from; "alone" and "first" are the default
 // of a write without side items.

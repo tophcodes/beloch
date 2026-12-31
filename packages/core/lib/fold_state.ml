@@ -2551,7 +2551,7 @@ let segment_flaps (clusters : int array) (s : crease_segment) : int * int =
 
 (* The pieces of [segs], the segments of one crease or one paper edge: the
    segments that meet end to end on one paper line between the same flaps
-   are one piece (docs/reference/MODEL.md, def-bundle). *)
+   are one piece (docs/reference/MODEL-PROGRAMS.md, def-bundle). *)
 let pieces_of (g : t) (segs : crease_segment list) : piece list =
   match segs with
   | [] | [ _ ] -> List.map (fun s -> { whole = s; parts = [ s ] }) segs

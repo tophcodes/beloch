@@ -10,9 +10,12 @@ binds every implementation").
 Three documents divide the text by role ("Requirement: The reference pages divide
 by role"). Each has one job and refers to the others by statement id or section:
 
-- **`MODEL.md`**: what a program means. States, values, reads and writes as
-  numbered definitions and lemmas with citations. Under each lemma stands
-  what establishes it: a Lean theorem, a proof on paper or a source.
+- **`MODEL.md`** and the pages beside it: what a program means, as numbered
+  definitions and lemmas with citations. `MODEL.md` defines the flat folded state
+  and the non-crossing conditions, `MODEL-PROGRAMS.md` the values and the run of a
+  program, `MODEL-WRITES.md` each write. The numbers run through the three pages.
+  Under each lemma stands what establishes it: a Lean theorem, a proof on paper or
+  a source.
 - **`BELOCH.md`**: how a program is written. The language as the signature
   of the model: one section per sort and per write, with the model
   statement it realizes, operand resolution, errors and a worked example.

@@ -1,7 +1,7 @@
 ## 1. Model
 
-- [ ] 1.1 Split the definition of construction in `MODEL.md` into a definition of construction and one of candidate, each defining its own term; verify that the glossary entry of candidate links to the definition of candidate
-- [ ] 1.2 Give every `.term` block of `MODEL.md` its kind, and its signature where the term has one; verify by reading the glossary of the built site
+- [ ] 1.1 Split the definition of construction in `MODEL-PROGRAMS.md` into a definition of construction and one of candidate, each defining its own term; verify that the glossary entry of candidate links to the definition of candidate
+- [ ] 1.2 Give every `.term` block of the model its kind, and its signature where the term has one; verify by reading the glossary of the built site
 
 ## 2. Site
 

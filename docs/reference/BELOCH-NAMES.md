@@ -216,7 +216,7 @@ export { --c as --cb } $b
   letter parameter of the body it stands in is an error (`` `k` is no
   letter ``).
 - A crease named as an argument passes the crease itself, its material
-  ([[reference/model#def-bundle|def-bundle]]): the body can meet it and fold
+  ([[reference/model-programs#def-bundle|def-bundle]]): the body can meet it and fold
   along it as later folds bend it. A selection or a filter
   (`--[…]`, `&`, `\`, `[…]`) passes the line it resolves to at the
   application.

@@ -12,7 +12,7 @@ Every glossary entry SHALL carry the kind of object its term is, as an RDF class
 - **THEN** material reads as total from a state and a table line to a bundle, and line as partial from a state and a bundle to a table line
 
 ### Requirement: The four terms of selection stand as definitions of their own
-Alignment, construction, candidate and selection SHALL each stand as a definition of its own in `MODEL.md`, and the glossary entry of each SHALL link to its own definition. Introduced by the change glossary-term-kinds; its design gives the reason.
+Alignment, construction, candidate and selection SHALL each stand as a definition of its own on a page of the model, and the glossary entry of each SHALL link to its own definition. Introduced by the change glossary-term-kinds; its design gives the reason.
 
 #### Scenario: The entry of candidate
 - **WHEN** a reader follows the link of the glossary entry of candidate

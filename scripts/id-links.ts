@@ -13,7 +13,7 @@
 // packages/www/src/lib/remark-id-links.ts builds the index in process.
 // `bun scripts/id-links.ts --check` reports every link under docs/ and records/ that
 // names no document or no anchor, every `[#id]` and `uses` that names no block
-// of its document, every `lean` that names no declaration of packages/model and
+// of its document (the pages MODEL.md and MODEL-*.md are one document), every `lean` that names no declaration of packages/model and
 // every lemma or corollary that says nothing of what establishes it, with file
 // and line, and exits 1 if there is one.
 
@@ -281,6 +281,21 @@ export function leanNames(source: string): string[] {
 	return out;
 }
 
+// Whether a file is a page of the model, which stands on several pages:
+// MODEL.md and each MODEL-*.md beside it.
+export function isModelPage(path: string): boolean {
+	return /(?:^|\/)docs\/reference\/MODEL(?:-[A-Z]+)*\.md$/.test(path);
+}
+
+// The anchors `[#id]` and `uses` can name on a page: its own, and on a page of
+// the model those of its other pages.
+export function reachableAnchors(index: Index, path: string): Record<string, string> {
+	const own = index.documents[idOf(path)]!.anchors;
+	if (!isModelPage(path)) return own;
+	const pages = Object.values(index.documents).filter((d) => isModelPage(d.path));
+	return Object.assign({}, ...pages.map((d) => d.anchors), own);
+}
+
 // What the fenced blocks of one document name: the ids of `uses` and of
 // `[#id]`, which stand in the same document, the Lean theorems of `lean`, and
 // what establishes a lemma or a corollary.
@@ -322,7 +337,7 @@ export function checkDocuments(root: string, index = buildIndex(root)): Finding[
 		if (UNCHECKED.has(path)) continue;
 		const source = readFileSync(abs, "utf8");
 		if (path.startsWith(DOCS)) {
-			findings.push(...checkBlocks(source, path, index.documents[idOf(path)]!.anchors, lean));
+			findings.push(...checkBlocks(source, path, reachableAnchors(index, path), lean));
 		}
 		for (const link of findLinks(source)) {
 			const r = resolve(index, link);

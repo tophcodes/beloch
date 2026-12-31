@@ -1,6 +1,6 @@
 // Operation view: one write drawn from its trace entry, as two panels. The
 // first is the state the write read with the terms of the write's definition
-// on it (docs/reference/MODEL.md, §5): the axis, the moving set and the target of a
+// on it (docs/reference/MODEL-WRITES.md): the axis, the moving set and the target of a
 // fold; the axis, the tip, the spine, the halves and the bodies of a reverse
 // fold; the vertex, the rays and the stayer of a flatten; the axis and the sunk
 // point of a sink. The second is the state the write yields. Reads

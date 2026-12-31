@@ -8,7 +8,7 @@ The specification is `openspec/specs/`, kept with OpenSpec: the capability
 part of what a program means. Read the requirements of the capabilities a
 change touches before proposing anything structural. `records/` holds the
 design journal, `records/notes/` (`records/README.md`). `docs/reference/` states the same as connected
-text: `MODEL.md` what a program means, `BELOCH.md` the language, `FOLD.md` the
+text: `MODEL.md` and `MODEL-*.md` what a program means, `BELOCH.md` the language, `FOLD.md` the
 output; where a page and a requirement disagree, the requirement holds. Beside them,
 binding no other implementation: `KERNEL.md` what `packages/core` realizes,
 `CLI.md` the `beloch` command.

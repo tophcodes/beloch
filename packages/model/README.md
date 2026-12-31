@@ -1,6 +1,7 @@
 # Model proofs
 
-Statements of `docs/reference/MODEL.md`, proved in Lean 4. The package is a
+Statements of the model (`docs/reference/MODEL.md` and `MODEL-WRITES.md`), proved
+in Lean 4. The package is a
 Lake project with one dependency, Mathlib, the mathematical library of the
 Lean community, pinned in `lake-manifest.json` to the release for the Lean
 that `lean-toolchain` names. Every source listed below imports only the

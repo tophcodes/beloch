@@ -285,9 +285,9 @@ none of this appears, and every other field is the same with and without it.
   `staying` line leaves it null), and `candidates`: every line that satisfies
   the construction's alignments, each with its `line` (the table line's
   `coeffs` in that state) and `removed_by`, the stage of the selection
-  ([[reference/model#def-selection|def-selection]]) that removed it: `"paper"` for a
+  ([[reference/model-programs#def-selection|def-selection]]) that removed it: `"paper"` for a
   line that creases no face, which the model does not count as a candidate
-  at all ([[reference/model#def-construction|def-construction]]); `"staying"` for
+  at all ([[reference/model-programs#def-construction|def-construction]]); `"staying"` for
   one whose side the `staying` names no fold of; `"moving"` for one whose side
   the anchor of `moving` names no fold of; `"moved"` for one along which no
   fold carries out every alignment; and null for one no stage
@@ -305,7 +305,7 @@ none of this appears, and every other field is the same with and without it.
   entry carries `alignments`, the `onto` alignments in the order the
   candidates' `attempts` index them, each with its `span` and its two
   `objects`: a `name`, and a `point` or the table `segments` of a line's
-  material ([[reference/model#def-material|def-material]]). `spans` holds the source
+  material ([[reference/model-programs#def-material|def-material]]). `spans` holds the source
   spans of every alignment (`alignments`, `onto` or not) and of the
   `staying` and `moving` items, each span covering the item
   inside its parentheses, or null where the program has no such item.
@@ -352,7 +352,7 @@ none of this appears, and every other field is the same with and without it.
   `selected`, true on the state the write yields. Where several candidates
   keep `removed_by` null and none is `selected`, the write was ambiguous and
   the program failed.
-- `fold` ([[reference/model#def-fold|def-fold]]): the `terms` are the `axis` as a
+- `fold` ([[reference/model-writes#def-fold|def-fold]]): the `terms` are the `axis` as a
   table line's `coeffs`, the `side` that moves as the sign, $1$ or $-1$, of
   $ax + by - c$ there, the `moving` set, and the `placement`: `"top"`,
   `"bottom"`, `"over"` or `"under"`, the last two with the `target` region
@@ -360,9 +360,9 @@ none of this appears, and every other field is the same with and without it.
   before the fold. A fold chooses no state, so its `candidates` are empty and
   the state after it is the statement's own frame. A fold that would tear the
   paper still has its entry, and the file then ends before the fold.
-  An `unfold` ([[reference/model#def-unfold|def-unfold]]) reflects one block as a
+  An `unfold` ([[reference/model-writes#def-unfold|def-unfold]]) reflects one block as a
   fold does, and its entry has the same shape, with `write` `"fold"`.
-- `reverse` ([[reference/model#def-reverse|def-reverse]]): the `terms` are the
+- `reverse` ([[reference/model-writes#def-reverse|def-reverse]]): the `terms` are the
   `axis`, the `side`, the `kind`, `"inside"` or `"outside"`, and the `tip`.
   The entry has one candidate per opening of the tip, from the bottom of the tip
   up, each with `spine`, a hinge across the opening, as a segment, its
@@ -372,7 +372,7 @@ none of this appears, and every other field is the same with and without it.
   has no body, and `"crossing"` when the reflection is no state. `bodies` is
   null on a candidate removed before it exists, and `frame` is null on every
   removed candidate.
-- `flatten` ([[reference/model#def-flatten|def-flatten]]): the `terms` are the
+- `flatten` ([[reference/model-writes#def-flatten|def-flatten]]): the `terms` are the
   vertex `point`. The entry has one candidate per candidate state, each with the
   `rays` of its fan that the program gave, its `emergent` ray or null, and
   its `stayer` as the ends of the two rays that bound the stayer sector,
@@ -386,7 +386,7 @@ none of this appears, and every other field is the same with and without it.
   items of a flatten are conditions, and a state they rule out is no
   candidate (spec `multifold`, "Every item of a flatten is a condition on its
   states").
-- `sink` ([[reference/model#def-sink|def-sink]]): the `terms` are the `axis`,
+- `sink` ([[reference/model-writes#def-sink|def-sink]]): the `terms` are the `axis`,
   the `side` of the point and the `tip`, the paper that goes in, as it lies
   before the write. The entry has one candidate per layer order the items
   leave.

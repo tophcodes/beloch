@@ -89,7 +89,7 @@ export default defineConfig({
 		'/tutorials/paper-and-values/': '/language/',
 		'/tutorials/naming/': '/language/',
 		'/tutorials/mark-vs-fold/': '/language/',
-		'/tutorials/reflecting/': '/model/',
+		'/tutorials/reflecting/': '/model/programs/',
 		'/tutorials/layers/': '/kernel/',
 	},
 	markdown: {
@@ -100,7 +100,7 @@ export default defineConfig({
 		// Highlight ```beloch fences with the tree-sitter highlighter before
 		// Expressive Code sees them.
 		// remark-model-blocks turns the `::: {.definition #id …}` fenced divs of
-		// docs/reference/MODEL.md into numbered, cross-referenced sections; it runs before
+		// the model's pages into numbered, cross-referenced sections; it runs before
 		// remarkMath so the math inside a block body is still tokenized.
 		// remark-grammar turns the ```grammar fragments of docs/reference/BELOCH.md into
 		// linked rules and generates the collected grammar under `## Grammar`.
@@ -153,7 +153,14 @@ export default defineConfig({
 						{
 							label: "Specification",
 							items: [
-						{ label: "Model", link: "/model/" },
+						{
+							label: "Model",
+							items: [
+								{ label: "Flat folded states", link: "/model/" },
+								{ label: "Values and programs", link: "/model/programs/" },
+								{ label: "Writes", link: "/model/writes/" },
+							],
+						},
 						{
 							label: "Language",
 							items: [

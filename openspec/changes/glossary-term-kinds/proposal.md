@@ -14,7 +14,7 @@ definition of another term.
   `bm:Term`, and states the term's signature where it has one, with
   partiality marked.
 - Alignment, construction, candidate and selection each stand as a
-  definition of its own in `MODEL.md`.
+  definition of its own in `MODEL-PROGRAMS.md`.
 
 ## Capabilities
 
@@ -29,6 +29,6 @@ None.
 
 ## Impact
 
-`docs/reference/MODEL.md`, whose `.term` blocks gain their kind and
+The pages of the model, whose `.term` blocks gain their kind and
 signature and whose construction definition splits in two; the remark plugin
 in `packages/www` that turns the blocks into the glossary and its RDFa.

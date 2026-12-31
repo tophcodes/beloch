@@ -142,7 +142,7 @@ let face_of_points (ctx : Ctx.ctx) (pts : Geom.point list) :
   Array.iteri (fun i _ -> if contains i then hits := i :: !hits) faces_arr;
   match !hits with [ i ] -> `Face i | [] -> `Zero | _ -> `Ambiguous
 
-(* A meet operand as a set of paper points (docs/reference/MODEL.md, def-meet): closed
+(* A meet operand as a set of paper points (docs/reference/MODEL-PROGRAMS.md, def-meet): closed
    segments for anything with material, a whole line for a boundary operand
    (a paper edge, a markless `--[…]` selection, a crease that cut no face).
    [Pt] arises only while intersecting. *)
@@ -461,7 +461,7 @@ and select_point (ctx : Ctx.ctx) (los : Ast.line_operand list) (span : Error.spa
   | [] | [ _ ] -> Error.fail span ".[…] needs at least two lines to meet"
   | _ -> (
       (* the meet is the intersection of the operands as sets of paper
-         points, defined when it is exactly one point (docs/reference/MODEL.md,
+         points, defined when it is exactly one point (docs/reference/MODEL-PROGRAMS.md,
          def-meet) *)
       let sets = List.map (meet_pieces ctx) los in
       let names = and_list (List.map lstr los) in

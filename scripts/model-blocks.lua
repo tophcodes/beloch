@@ -1,4 +1,5 @@
--- Typed cross-references for docs/reference/MODEL.md, pandoc side.
+-- Typed cross-references for the model, docs/reference/MODEL.md and the pages
+-- MODEL-*.md beside it, pandoc side.
 --
 -- Pandoc reads `::: {.definition #def-sheet name="sheet" uses="…"}` as a Div,
 -- so this filter only has to number the statements, render the head and links
@@ -7,7 +8,8 @@
 -- the same wording and the same links; the RDFa attributes are web-only.
 --
 -- Numbers are `<section>.<n>`, counted per level-2 header and shared by all
--- statement classes. `[#some-id]` in prose becomes a link whose text is the
+-- statement classes. A section takes the number its header starts with, or its
+-- place in the document when it starts with none. `[#some-id]` in prose becomes a link whose text is the
 -- computed label.
 --
 -- `::: {.figure #fig-point caption="…" views="cp folded"}` becomes the figure's
@@ -37,7 +39,7 @@
 -- register an `.include` block renders a placeholder and no statement gets that
 -- line.
 --
--- Labels for links into the model come from docs/reference/MODEL.md, which this filter
+-- Labels for links into the model come from its pages, which this filter
 -- scans line by line when the document it is rendering is not the model itself;
 -- an id it cannot number is written as the id.
 
@@ -61,7 +63,7 @@ local root = (PANDOC_SCRIPT_FILE or ""):match("^(.*)/scripts/[^/]+$") or "."
 -- The per-document default for a figure's program text: hidden in the model,
 -- shown everywhere else.
 local function is_model()
-  return ((PANDOC_STATE.input_files or {})[1] or ""):match("MODEL%.md$") ~= nil
+  return ((PANDOC_STATE.input_files or {})[1] or ""):match("MODEL[%u%-]*%.md$") ~= nil
 end
 
 -- The API register, indexed the three ways this filter asks about it.
@@ -91,18 +93,21 @@ local function register()
   return api
 end
 
--- docs/reference/MODEL.md's numbering, read from the source. The same counting rule as
--- `collect` below, over the fenced divs as they are written.
-local modelLabels = nil
-local function model_labels()
-  if modelLabels then return modelLabels end
-  modelLabels = {}
-  local file = io.open(root .. "/docs/reference/MODEL.md", "r")
-  if not file then return modelLabels end
+-- The section a header opens: the number it starts with, "4. Values and reads",
+-- or the next one.
+local function section_after(text, section)
+  return tonumber(text:match("^(%d+)%.%s")) or section + 1
+end
+
+-- The numbering of one page of the model, read from the source into `labels`. The
+-- same counting rule as `collect` below, over the fenced divs as they are written.
+local function read_labels(path, labels)
+  local file = io.open(path, "r")
+  if not file then return end
   local section, counters, figureCounters = 0, {}, {}
   for line in file:lines() do
     if line:match("^## ") then
-      section = section + 1
+      section = section_after(line:sub(4), section)
     else
       local attrs = line:match("^:::+%s*{(.-)}%s*$")
       if attrs then
@@ -115,24 +120,31 @@ local function model_labels()
         if id and (kind or isFigure) then
           local counter = kind and counters or figureCounters
           counter[section] = (counter[section] or 0) + 1
-          modelLabels[id] = (kind and LABELS[kind] or "Figure") .. " " ..
+          labels[id] = (kind and LABELS[kind] or "Figure") .. " " ..
             (section > 0 and (section .. "." .. counter[section]) or tostring(counter[section]))
         end
       end
     end
   end
   file:close()
+end
+
+local modelLabels = nil
+local function model_labels()
+  if modelLabels then return modelLabels end
+  modelLabels = {}
+  local dir = root .. "/docs/reference"
+  for _, name in ipairs(pandoc.system.list_directory(dir)) do
+    if name:match("^MODEL[%u%-]*%.md$") then read_labels(dir .. "/" .. name, modelLabels) end
+  end
   return modelLabels
 end
 
 -- The body of each `.figure` block of the document being rendered, verbatim.
 local figurePrograms = nil
-local function figure_programs()
-  if figurePrograms then return figurePrograms end
-  figurePrograms = {}
-  local path = (PANDOC_STATE.input_files or {})[1]
-  local file = path and io.open(path, "r")
-  if not file then return figurePrograms end
+local function read_programs(path)
+  local file = io.open(path, "r")
+  if not file then return end
   local id, lines = nil, nil
   for line in file:lines() do
     if id then
@@ -151,6 +163,12 @@ local function figure_programs()
     end
   end
   file:close()
+end
+
+local function figure_programs()
+  if figurePrograms then return figurePrograms end
+  figurePrograms = {}
+  for _, path in ipairs(PANDOC_STATE.input_files or {}) do read_programs(path) end
   return figurePrograms
 end
 
@@ -214,7 +232,7 @@ local function collect(blocks)
   local figureCounters = {}
   for _, block in ipairs(blocks) do
     if block.t == "Header" and block.level == 2 then
-      section = section + 1
+      section = section_after(pandoc.utils.stringify(block.content), section)
     elseif block.t == "Div" then
       local kind = class_of(block)
       if kind == "figure" then

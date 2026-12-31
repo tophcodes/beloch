@@ -21,7 +21,7 @@ item: its items are conditions on its states (spec `multifold`, "Every item of a
 flatten is a condition on its states"). A fan
 of `flatten` folds at a point of the paper, its vertex, and the layers
 that meet there; the other layers under the vertex stay where they lie and
-need no rays ([[reference/model#def-flatten|def-flatten]]). `flatten`
+need no rays ([[reference/model-writes#def-flatten|def-flatten]]). `flatten`
 takes no `on` item. `on` names the flap a `mark` scores, by incidence.
 
 A head that does not belong to the verb is an error naming the verb and
@@ -42,7 +42,7 @@ fold (map .a onto .c) (moving .a) (moving .c)
 `mark` scores its line and moves nothing. The crease reads `F` in the
 output, and a `(mountain)` or `(valley)` item records the intent the crease
 pattern draws, which is no part of the state
-([[reference/model#def-mark|def-mark]], [[reference/fold]]). Without `on`, a
+([[reference/model-writes#def-mark|def-mark]], [[reference/fold]]). Without `on`, a
 `mark` scores every layer under its line or its extent, one piece per
 layer; `(on …)` confines it to one flap (spec `folds`, "A mark without on
 scores every layer its line crosses" and "A mark with on scores the named flap
@@ -109,7 +109,7 @@ mark (perp --bc through .r) (at .r) (on #[.m .c])   ; the layer that holds .c
 
 ## `fold`
 
-A `fold` has four parts ([[reference/model#def-fold|def-fold]]):
+A `fold` has four parts ([[reference/model-writes#def-fold|def-fold]]):
 
 | part | item | what it is |
 |---|---|---|
@@ -160,7 +160,7 @@ fold    (map .c onto .b) (up to .d)                ; the depth needs no moving
 placed fold. `(up to …)` narrows it to the flap it names, the layers
 outward of that flap, and every layer joined to those by a crease away
 from the fold line, which the paper could not leave behind without tearing
-([[reference/model#def-fold|def-fold]]). For a fold placed `over` or `under` a flap,
+([[reference/model-writes#def-fold|def-fold]]). For a fold placed `over` or `under` a flap,
 the layers outward of the `up to` flap end at that flap: the fold takes
 every layer between the two, hinged to the `up to` flap or not, and the
 target and the layers beyond it stay. The depth is a flap, so its point
@@ -196,7 +196,7 @@ where the moved material lands ``), and a block that would have to pass
 through a layer on its way is refused (`` placing the moved material
 under .p would pierce another layer ``). The letter of the crease a fold
 scores follows from the state it leaves
-([[reference/model#def-letter|def-letter]]): a fold through a stack reads
+([[reference/model-writes#def-letter|def-letter]]): a fold through a stack reads
 valley on a face-up layer and mountain on a face-down one, and `flip`
 changes no letter.
 
@@ -230,7 +230,7 @@ fold (--x) (moving .b)
 
 `unfold` turns layers back over a crease that every one of them lies
 beside, and opens the folded hinges on it between the layers that turn and
-the layers that stay ([[reference/model#def-unfold|def-unfold]]). Its axis is a crease
+the layers that stay ([[reference/model-writes#def-unfold|def-unfold]]). Its axis is a crease
 the program has scored, and it scores none, so it takes no `as` or `into`.
 `(moving …)` names the flap the turning layers grow from, and a word after
 the flap says which layers turn with it: `(moving .b up)` the layers above
@@ -284,7 +284,7 @@ fold (--q) (moving .b)
 
 `reverse` runs an inside or an outside reverse fold: the tip a line cuts
 off a folded edge turns through its spine, as two placed folds over one
-line ([[reference/model#def-reverse|def-reverse]],
+line ([[reference/model-writes#def-reverse|def-reverse]],
 spec `reverse-fold`, "A reverse fold opens its tip at one opening"). It reads
 its axis from a construction the way `fold` does, the tip the axis cuts off
 implies the side, and `(outside)` asks for the outside reverse fold.
@@ -306,7 +306,7 @@ reverse (map .a onto .d) (outside)
 ```
 
 A tip of several layers can open in more than one place
-([[reference/model#def-reverse|def-reverse]]). The reverse then fails, and its error
+([[reference/model-writes#def-reverse|def-reverse]]). The reverse then fails, and its error
 offers one letter item per opening: a letter on a hinge of the spine, named
 by its crease and a point on it the way a ray of `flatten` is. On a square
 folded in half twice, `(--e & .q valley)` keeps the opening between the two
@@ -336,7 +336,7 @@ reverse (map .a onto .d) (--e & .q valley)
 
 `squash` opens a flap of two layers hinged at a folded edge, its *spine*,
 and presses it flat so that the spine lands on a target
-([[reference/model#def-squash|def-squash]],
+([[reference/model-writes#def-squash|def-squash]],
 spec `squash`, "squash takes a bare alignment of its spine"). It is a fan at
 the *vertex*, the end of the spine inside the paper: the spine opens, each
 layer of the flap folds along its piece of the axis, and the layer of the
@@ -443,7 +443,7 @@ squash (--bd & --bc onto --ac) as --s
 ## `sink`
 
 `sink` pushes a closed point of the model in between its layers
-([[reference/model#def-sink|def-sink]], spec `sink`, "sink pushes a closed
+([[reference/model-writes#def-sink|def-sink]], spec `sink`, "sink pushes a closed
 point in along one line"). It takes the *sink line*, a construction or a
 crease, and the point that goes in, `(moving .o)`. The line cuts every layer
 of the point, and the paper beyond it turns over and goes in. The crease the
@@ -514,7 +514,7 @@ sink (perp --mid through .m) (moving .o) (over .a)
 ## `flatten` and `flip`
 
 `flatten` folds the rays around one vertex in one move
-([[reference/model#def-flatten|def-flatten]]). Some flat states are out of
+([[reference/model-writes#def-flatten|def-flatten]]). Some flat states are out of
 reach of one simple fold at a time: the three angle bisectors of a
 triangle with the altitude from their meeting point fold flat, the rabbit
 ear [@hull2020, Thm. 8.5], and no sequence of single folds reaches that
@@ -565,7 +565,7 @@ inside the sector that stays ``).
 
 **Resolution.** The vertex of a flatten of ray items is the paper point
 where the bundles of its rays meet
-([[reference/model#def-meet|def-meet]]), and rays that meet at no paper
+([[reference/model-programs#def-meet|def-meet]]), and rays that meet at no paper
 point or at several are an error. A ray item resolves to every piece of
 its crease through the vertex: a crease an earlier fold split at the vertex carries two, and
 both are tried, with the states that keep the stayer still deciding
@@ -609,7 +609,7 @@ candidates hold different sectors still ``, hint `` add (staying .p) with
 is the bundle of the rays the program gave; with an odd number it is the emergent
 ray, the one crease no construction names, so a meet against the bound
 name finds where it reaches the edge. The letters in the output are those
-of the state ([[reference/model#def-letter|def-letter]]).
+of the state ([[reference/model-writes#def-letter|def-letter]]).
 
 ```{.bel .prelude name=ear}
 paper square
@@ -720,10 +720,10 @@ flatten (fan (--h & .sr) (map .sr onto --mid through .a valley) as .r)
 ```
 
 `flip` turns the whole sheet over and takes no item
-([[reference/model#def-flip|def-flip]]): every face changes between face up
+([[reference/model-writes#def-flip|def-flip]]): every face changes between face up
 and face down, and the stack reverses, so the layer at the bottom of a
 pile is on top afterwards. Every hinge keeps its angle and its letter
-([[reference/model#lem-flip|lem-flip]]); a fold that follows lands on what was
+([[reference/model-writes#lem-flip|lem-flip]]); a fold that follows lands on what was
 the back, and its crease reads mountain against the front where the same
 fold before the flip would read valley. `flip` takes no axis: where the
 sheet comes to lie on the table is settled up to a motion of the table,
@@ -811,10 +811,10 @@ mark (map --ab onto --cd) (on #[.c]) (between .m .o) (mountain) as --h
 :::
 
 The other verbs are drawn beside their definitions in the model: `fold` with and
-without `up to` ([[reference/model#fig-fold-default]],
-[[reference/model#fig-fold-depth]]), a tuck in section
-([[reference/model#fig-fold-tuck]]), `unfold` ([[reference/model#fig-unfold]]),
-`flip` ([[reference/model#fig-flip]]), `reverse`
-([[reference/model#fig-reverse]]), `flatten` ([[reference/model#fig-flatten-op]]),
-`squash` ([[reference/model#fig-squash]]) and `sink`
-([[reference/model#fig-sink]]).
+without `up to` ([[reference/model-writes#fig-fold-default]],
+[[reference/model-writes#fig-fold-depth]]), a tuck in section
+([[reference/model-writes#fig-fold-tuck]]), `unfold` ([[reference/model-writes#fig-unfold]]),
+`flip` ([[reference/model-writes#fig-flip]]), `reverse`
+([[reference/model-writes#fig-reverse]]), `flatten` ([[reference/model-writes#fig-flatten-op]]),
+`squash` ([[reference/model-writes#fig-squash]]) and `sink`
+([[reference/model-writes#fig-sink]]).

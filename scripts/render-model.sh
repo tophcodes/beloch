@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render the four docs/reference/ documents (MODEL, KERNEL, the language, FOLD) to PDFs with resolved citations.
+# Render the four docs/reference/ documents (the model, KERNEL, the language, FOLD) to PDFs with resolved citations.
 #
 # Statements and terms are pandoc fenced divs, `::: {.definition #id …}`;
 # scripts/model-blocks.lua numbers them and generates the cross-reference lines
@@ -36,28 +36,34 @@ bun "$root/scripts/grammar-register.ts"
 # _build/id-links.json through scripts/id-links.lua.
 bun "$root/scripts/id-links.ts" >/dev/null
 
-# The language is one PDF of its pages, in the order of the site's sidebar.
-# The pages go to pandoc as copies under $out/language/docs/reference/, where
+# The model and the language are one PDF each, of their pages in the order of the
+# site's sidebar.
+# The pages go to pandoc as copies under $out/<name>/docs/reference/, where
 # grammar-blocks.lua still finds the grammar page's register entry by its
 # path. A page after the first loses its front matter, since pandoc keeps the
 # title of the last one, and opens with its title as a level-1 heading
 # instead. The References headings leave the pages and one ends the last page,
-# where citeproc puts the bibliography.
-lang="$out/language"
-rm -rf "$lang"
-mkdir -p "$lang/docs/reference"
+# where citeproc puts the bibliography. The Terms section that ends a page of the
+# model leaves it too: model-blocks.lua puts one glossary before the references.
 pages=()
-for page in docs/reference/BELOCH.md docs/reference/BELOCH-NAMES.md docs/reference/BELOCH-OPERANDS.md docs/reference/BELOCH-WRITES.md docs/reference/BELOCH-CONSTRUCTIONS.md docs/reference/BELOCH-ANNOTATIONS.md docs/reference/BELOCH-ERRORS.md docs/reference/BELOCH-GRAMMAR.md; do
-  copy="$lang/$page"
-  if [ ${#pages[@]} -eq 0 ]; then
-    grep -vx '## References' "$page" > "$copy"
-  else
-    title=$(sed -n '2,/^---$/s/^title: //p' "$page")
-    { printf '# %s\n' "$title"; awk 'NR == 1 && /^---$/ { skip = 1; next } skip && /^---$/ { skip = 0; next } !skip' "$page" | grep -vx '## References'; } > "$copy"
-  fi
-  pages+=("$copy")
-done
-printf '\n## References\n' >> "${pages[-1]}"
+collect_pages() {
+  local dir=$out/$1 page copy title
+  shift
+  rm -rf "$dir"
+  mkdir -p "$dir/docs/reference"
+  pages=()
+  for page in "$@"; do
+    copy="$dir/$page"
+    if [ ${#pages[@]} -eq 0 ]; then
+      sed '/^## Terms$/,$d; /^## References$/d' "$page" > "$copy"
+    else
+      title=$(sed -n '2,/^---$/s/^title: //p' "$page")
+      { printf '# %s\n' "$title"; awk 'NR == 1 && /^---$/ { skip = 1; next } skip && /^---$/ { skip = 0; next } !skip' "$page" | sed '/^## Terms$/,$d; /^## References$/d'; } > "$copy"
+    fi
+    pages+=("$copy")
+  done
+  printf '\n## References\n' >> "${pages[-1]}"
+}
 
 render() {
   local name=$1
@@ -78,7 +84,9 @@ render() {
   echo "$out/$name.pdf"
 }
 
-render model "$root/docs/reference/MODEL.md"
+collect_pages model docs/reference/MODEL.md docs/reference/MODEL-PROGRAMS.md docs/reference/MODEL-WRITES.md
+render model "${pages[@]}" --metadata title=Model
 render kernel "$root/docs/reference/KERNEL.md"
+collect_pages language docs/reference/BELOCH.md docs/reference/BELOCH-NAMES.md docs/reference/BELOCH-OPERANDS.md docs/reference/BELOCH-WRITES.md docs/reference/BELOCH-CONSTRUCTIONS.md docs/reference/BELOCH-ANNOTATIONS.md docs/reference/BELOCH-ERRORS.md docs/reference/BELOCH-GRAMMAR.md
 render beloch "${pages[@]}"
 render fold "$root/docs/reference/FOLD.md"

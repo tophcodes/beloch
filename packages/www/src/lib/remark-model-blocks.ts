@@ -1,4 +1,5 @@
-// Typed cross-references for docs/reference/MODEL.md. Pandoc fenced divs
+// Typed cross-references for the model, docs/reference/MODEL.md and the pages
+// MODEL-*.md beside it. Pandoc fenced divs
 //
 //   ::: {.definition #def-flat-state name="flat folded state" defines="term-table"}
 //   body
@@ -44,9 +45,11 @@
 // Statement classes: definition, condition, lemma, corollary, remark,
 // example, open. Numbers are
 // `<section>.<n>`, counted per `##` heading and shared by all statement
-// classes, so ids are what the source refers to and numbers only ever appear
+// classes. A section takes the number its heading starts with, "4. Values and
+// reads", so the numbers run through the pages of the model; a heading without
+// one counts from the top of its page. Ids are what the source refers to and numbers only ever appear
 // in the output. `[#some-id]` in prose becomes a link whose text is the
-// computed label.
+// computed label; on a page of the model it also reaches the other pages.
 //
 // A block's fences must stand on their own lines with a blank line on either
 // side; a paragraph that straddles a fence is an error rather than silently
@@ -56,9 +59,9 @@
 //
 // Astro caches rendered content entries in node_modules/.astro; after changing
 // this file, delete that directory (and .astro/) or the old output is served.
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { highlightBel, highlightBelInline } from "./highlight-bel.ts";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { visit } from "unist-util-visit";
 import { getIndex, linkIds } from "./remark-id-links.ts";
 
@@ -144,7 +147,7 @@ interface Register {
 // One read per path per process: the plugin runs once per file, and every file
 // of a build asks the same two questions.
 const registers = new Map<string, Register | null>();
-const labelMaps = new Map<string, Map<string, string>>();
+const modelRefs = new Map<string, Map<string, Ref>>();
 
 function register(path: string): Register | null {
 	if (registers.has(path)) return registers.get(path) as Register | null;
@@ -170,39 +173,77 @@ function push(map: Map<string, ApiItem[]>, key: string, item: ApiItem) {
 	else map.set(key, [item]);
 }
 
-// The labels a link to a model statement carries. The plugin runs per file, so
-// a document that is not the model has to number the model's statements itself,
-// with the same counting rule.
-function labelMap(path: string): Map<string, string> {
-	const cached = labelMaps.get(path);
+// Where a statement, term or figure of the model stands: the text a link to it
+// carries, and the link.
+interface Ref {
+	label: string;
+	href: string;
+}
+
+// The pages of the model: `modelPath` and the files beside it whose names extend
+// its stem with a hyphen, MODEL.md and MODEL-WRITES.md.
+function modelPages(modelPath: string): string[] {
+	if (!existsSync(modelPath)) return [];
+	const stem = basename(modelPath, ".md");
+	const more = readdirSync(dirname(modelPath))
+		.filter((name) => name.startsWith(`${stem}-`) && name.endsWith(".md"))
+		.sort();
+	return [modelPath, ...more.map((name) => join(dirname(modelPath), name))];
+}
+
+function pageUrl(page: string, modelPath: string): string {
+	if (page === modelPath) return "/model/";
+	const document = Object.values(getIndex().documents).find((d) => samePath(page, join(repoRoot(), d.path)));
+	if (!document?.site) throw new Error(`${page} is a page of the model and the site serves no page for it`);
+	return document.site;
+}
+
+// Every id of the model. The plugin runs per file, so a page numbers the
+// statements of the other pages itself, with the same counting rule.
+function modelMap(modelPath: string): Map<string, Ref> {
+	const cached = modelRefs.get(modelPath);
 	if (cached) return cached;
-	let labels = new Map<string, string>();
-	try {
-		const source = readFileSync(path, "utf8");
-		const lines = source.split("\n");
-		const sectionStarts: number[] = [];
-		lines.forEach((line, i) => {
-			if (/^## /.test(line)) sectionStarts.push(i + 1);
+	const refs = new Map<string, Ref>();
+	for (const page of modelPages(modelPath)) {
+		const source = readFileSync(page, "utf8");
+		const url = pageUrl(page, modelPath);
+		const sections: Section[] = [];
+		source.split("\n").forEach((line, i) => {
+			const heading = /^## (.*)$/.exec(line);
+			if (heading) sections.push(section(heading[1]!, i + 1, sections.length + 1));
 		});
-		labels = number(scanBlocks(source), sectionStarts);
-	} catch {
-		labels = new Map();
+		const blocks = scanBlocks(source);
+		for (const [id, label] of number(blocks, sections)) refs.set(id, { label, href: `${url}#${id}` });
+		for (const block of blocks) {
+			if (!block.classes.includes("term")) continue;
+			refs.set(block.id, { label: block.attrs.name ?? block.id, href: `${url}#${block.id}` });
+		}
 	}
-	labelMaps.set(path, labels);
-	return labels;
+	modelRefs.set(modelPath, refs);
+	return refs;
+}
+
+interface Section {
+	line: number;
+	number: number;
+}
+
+function section(heading: string, line: number, ordinal: number): Section {
+	const written = /^(\d+)\.\s/.exec(heading)?.[1];
+	return { line, number: written ? Number(written) : ordinal };
 }
 
 // `<section>.<n>`, counted per `##` heading and shared by all statement classes.
 // Figures run on a counter of their own, so Figure 4.1 can sit under
 // Definition 4.1.
-function number(blocks: RawBlock[], sectionStarts: number[]): Map<string, string> {
+function number(blocks: RawBlock[], sections: Section[]): Map<string, string> {
 	const labels = new Map<string, string>();
 	const counters: number[] = [];
 	const figures: number[] = [];
 	for (const block of blocks) {
 		const kind = block.classes.find((c) => c in LABELS);
 		if (!kind && !block.classes.includes("figure")) continue;
-		const section = sectionStarts.filter((line) => line < block.openLine).length;
+		const section = sections.findLast((s) => s.line < block.openLine)?.number ?? 0;
 		const counter = kind ? counters : figures;
 		counter[section] = (counter[section] ?? 0) + 1;
 		const n = section > 0 ? `${section}.${counter[section]}` : `${counter[section]}`;
@@ -271,20 +312,23 @@ export default function remarkModelBlocks(
 		);
 		if (raw.length === 0) return;
 
-		const sectionStarts: number[] = [];
+		const sections: Section[] = [];
 		visit(tree, "heading", (node: any) => {
-			if (node.depth === 2 && node.position) sectionStarts.push(node.position.start.line);
+			if (node.depth !== 2 || !node.position) return;
+			sections.push(section(plain(node), node.position.start.line, sections.length + 1));
 		});
-		sectionStarts.sort((a, b) => a - b);
 
 		const api = register(registerPath);
-		const labels = number(raw, sectionStarts);
-		// A link to a model statement is labeled from this document when this is
-		// the model, and from the model document otherwise.
-		const labelOf = (id: string) => labels.get(id) ?? labelMap(modelPath).get(id) ?? id;
+		const labels = number(raw, sections);
+		// Where an id of the model leads, for a link that says it names the model.
+		const modelRef = (id: string): Ref =>
+			modelMap(modelPath).get(id) ?? { label: labels.get(id) ?? id, href: `/model/#${id}` };
 		// The per-document default for a figure's program text: hidden in the
 		// model, shown everywhere else.
-		const isModel = samePath(file?.path ?? file?.history?.[0], modelPath);
+		const isModel = modelPages(modelPath).some((page) => samePath(file?.path ?? file?.history?.[0], page));
+		// Where `[#id]` and `uses` lead when the id is not on this page: to
+		// another page of the model, from a page of the model alone.
+		const elsewhere = (id: string): Ref | undefined => (isModel ? modelMap(modelPath).get(id) : undefined);
 
 		const statements = new Map<string, Statement>();
 		const terms = new Map<string, Term>();
@@ -352,7 +396,7 @@ export default function remarkModelBlocks(
 
 		const nodes = new Map<string, any>();
 		for (const s of statements.values()) {
-			nodes.set(s.id, statementNode(s, terms, statements, api?.realizedBy.get(s.id) ?? []));
+			nodes.set(s.id, statementNode(s, terms, statements, api?.realizedBy.get(s.id) ?? [], elsewhere));
 		}
 		for (const t of terms.values()) nodes.set(t.id, termNode(t, statements));
 		for (const f of figures.values()) nodes.set(f.id, await figureNode(f, figuresPath));
@@ -364,7 +408,7 @@ export default function remarkModelBlocks(
 				entry.kind === "term"
 					? []
 					: entry.kind === "include"
-						? [includeNode(processor, api, entry.block.attrs.api ?? "", labelOf)]
+						? [includeNode(processor, api, entry.block.attrs.api ?? "", modelRef)]
 						: [nodes.get(entry.id)];
 			replaceRange(tree, entry.block, replacement);
 		}
@@ -376,7 +420,7 @@ export default function remarkModelBlocks(
 				.map((t) => nodes.get(t.id)),
 		);
 
-		expandSugar(tree, statements, terms, figures);
+		expandSugar(tree, statements, terms, figures, elsewhere);
 	};
 }
 
@@ -484,6 +528,7 @@ function statementNode(
 	terms: Map<string, Term>,
 	statements: Map<string, Statement>,
 	realizedBy: ApiItem[],
+	elsewhere: (id: string) => Ref | undefined,
 ): any {
 	const head: any[] = [el("span", { className: ["stmt-label"], property: "bm:label" }, [text(s.label)])];
 	if (s.name) {
@@ -508,9 +553,14 @@ function statementNode(
 	if (support.length) groups.push([text("Established by: "), ...series(support)]);
 	// `uses` and `usedBy` stay in the RDFa graph but are not shown: the uses are
 	// already links in the statement text, and the reverse direction is noise
-	// to a reader.
+	// to a reader. A use on another page of the model is stated here and not in
+	// the reverse direction there.
 	const hiddenRels: any[] = [
-		...s.uses.map((id) => anchor("bm:uses", id, statements.get(id)?.label ?? id)),
+		...s.uses.map((id) => {
+			const other = statements.has(id) ? undefined : elsewhere(id);
+			if (other) return el("a", { rel: "bm:uses", href: other.href }, [text(other.label)]);
+			return anchor("bm:uses", id, statements.get(id)?.label ?? id);
+		}),
 		...s.usedBy.map((id) => anchor("bm:usedBy", id, statements.get(id)?.label ?? id)),
 	];
 	if (realizedBy.length) {
@@ -621,6 +671,7 @@ function expandSugar(
 	statements: Map<string, Statement>,
 	terms: Map<string, Term>,
 	figures: Map<string, Figure>,
+	elsewhere: (id: string) => Ref | undefined,
 ) {
 	visit(tree, "text", (node: any, index: number | undefined, parent: any) => {
 		if (!parent || index === undefined || !node.value.includes("[#")) return;
@@ -629,11 +680,12 @@ function expandSugar(
 		let m: RegExpExecArray | null;
 		SUGAR.lastIndex = 0;
 		while ((m = SUGAR.exec(node.value))) {
-			const label =
+			const own =
 				statements.get(m[1])?.label ?? terms.get(m[1])?.name ?? figures.get(m[1])?.label;
-			if (!label) continue;
+			const target = own ? { label: own, href: `#${m[1]}` } : elsewhere(m[1]!);
+			if (!target) continue;
 			if (m.index > last) parts.push(text(node.value.slice(last, m.index)));
-			parts.push(el("a", { href: `#${m[1]}` }, [text(label)]));
+			parts.push(el("a", { href: target.href }, [text(target.label)]));
 			last = m.index + m[0].length;
 		}
 		if (parts.length === 0) return;
@@ -712,7 +764,7 @@ function includeNode(
 	processor: any,
 	api: Register | null,
 	path: string,
-	labelOf: (id: string) => string,
+	modelRef: (id: string) => Ref,
 ): any {
 	const item = api?.byPath.get(path);
 	if (!item) {
@@ -726,10 +778,10 @@ function includeNode(
 		{ type: "code", lang: "ocaml", value: item.signature },
 		...processor.parse(item.doc).children,
 	];
-	const realizes = realizesLine(item, labelOf);
+	const realizes = realizesLine(item, modelRef);
 	if (realizes) children.push(realizes);
 	for (const member of api?.children.get(path) ?? []) {
-		children.push(memberNode(processor, member, labelOf));
+		children.push(memberNode(processor, member, modelRef));
 	}
 	return el(
 		"div",
@@ -738,12 +790,12 @@ function includeNode(
 	);
 }
 
-function memberNode(processor: any, item: ApiItem, labelOf: (id: string) => string): any {
+function memberNode(processor: any, item: ApiItem, modelRef: (id: string) => Ref): any {
 	const children = [
 		para("api-member-head", [el("code", {}, [text(item.signature)])]),
 		...processor.parse(item.doc).children,
 	];
-	const realizes = realizesLine(item, labelOf);
+	const realizes = realizesLine(item, modelRef);
 	if (realizes) children.push(realizes);
 	return el(
 		"div",
@@ -752,14 +804,15 @@ function memberNode(processor: any, item: ApiItem, labelOf: (id: string) => stri
 	);
 }
 
-function realizesLine(item: ApiItem, labelOf: (id: string) => string): any | null {
+function realizesLine(item: ApiItem, modelRef: (id: string) => Ref): any | null {
 	if (item.realizes.length === 0) return null;
 	return para("api-realizes", [
 		text("Realizes: "),
 		...series(
-			item.realizes.map((r) =>
-				el("a", { rel: "bm:realizes", href: `/model/#${r.id}` }, [text(labelOf(r.id))]),
-			),
+			item.realizes.map((r) => {
+				const { label, href } = modelRef(r.id);
+				return el("a", { rel: "bm:realizes", href }, [text(label)]);
+			}),
 		),
 	]);
 }
