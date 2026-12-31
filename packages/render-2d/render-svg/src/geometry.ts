@@ -395,6 +395,14 @@ export function namedSegments(scene: FoldScene, name: string): [Vec2, Vec2][] {
   if (crease) return crease.segments.map((s): [Vec2, Vec2] => [s.a, s.b]);
   const line = scene.namedLines.find((l) => l.name === name);
   if (!line) return [];
+  // A mark that ends inside the paper is no edge of the pattern; its extent
+  // stands in the marks the scoring statement left.
+  const scored = line.statement === null ? null : scene.statements[line.statement]?.mark ?? null;
+  if (scored) {
+    const extent = scene.marks.flatMap((m): [Vec2, Vec2][] =>
+      m.kind === "seg" && m.creaseId === scored.creaseId ? [[m.a, m.b]] : []);
+    if (extent.length > 0) return extent;
+  }
   const frame = scene.steps[line.step]?.frame ?? (line.step === 0 ? scene.cp : undefined);
   if (!frame) return [];
   const [a, b, c] = line.coeffs;
