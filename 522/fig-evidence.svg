@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="572" height="412" viewBox="0 0 572 412" font-family="ui-sans-serif, system-ui, sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><text x="16" y="25" font-size="16" font-weight="600" fill="#1f2937">fig-evidence, drawing</text><g transform="translate(0 36)"><svg width="485.00" height="376.00"
+ viewBox="7.00 7.00 485.00 376.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="d0-graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.2 372.25)">
+<title>evidence</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-365.05 473.61,-365.05 473.61,4 -4,4"/>
+<!-- page -->
+<g id="d0-node1" class="node">
+<title>page</title>
+<polygon fill="#cfe4f5" stroke="#334155" points="298.41,-361.05 104.37,-361.05 104.37,-312.15 298.41,-312.15 298.41,-361.05"/>
+<text xml:space="preserve" text-anchor="middle" x="201.39" y="-340.55" font-family="Helvetica,sans-Serif" font-size="14.00">the model</text>
+<text xml:space="preserve" text-anchor="middle" x="201.39" y="-323.3" font-family="Helvetica,sans-Serif" font-size="14.00">(definitions on the page)</text>
+</g>
+<!-- lean -->
+<g id="d0-node2" class="node">
+<title>lean</title>
+<polygon fill="#eef2f7" stroke="#334155" points="164.79,-243.65 0,-243.65 0,-194.75 164.79,-194.75 164.79,-243.65"/>
+<text xml:space="preserve" text-anchor="middle" x="82.39" y="-223.15" font-family="Helvetica,sans-Serif" font-size="14.00">the same definitions</text>
+<text xml:space="preserve" text-anchor="middle" x="82.39" y="-205.9" font-family="Helvetica,sans-Serif" font-size="14.00">in Lean</text>
+</g>
+<!-- page&#45;&gt;lean -->
+<g id="d0-edge1" class="edge">
+<title>page&#45;&gt;lean</title>
+<path fill="none" stroke="#334155" stroke-dasharray="5,2" d="M157.48,-311.68C148.69,-305.89 139.87,-299.29 132.39,-292.15 120.65,-280.93 110.01,-266.55 101.59,-253.6"/>
+<polygon fill="#334155" stroke="#334155" points="104.68,-251.95 96.4,-245.33 98.75,-255.67 104.68,-251.95"/>
+<text xml:space="preserve" text-anchor="middle" x="166.89" y="-280.75" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">compared</text>
+<text xml:space="preserve" text-anchor="middle" x="166.89" y="-266.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">by a reader</text>
+</g>
+<!-- check -->
+<g id="d0-node3" class="node">
+<title>check</title>
+<polygon fill="#eef2f7" stroke="#334155" points="418.29,-243.65 262.5,-243.65 262.5,-194.75 418.29,-194.75 418.29,-243.65"/>
+<text xml:space="preserve" text-anchor="middle" x="340.39" y="-223.15" font-family="Helvetica,sans-Serif" font-size="14.00">independent check</text>
+<text xml:space="preserve" text-anchor="middle" x="340.39" y="-205.9" font-family="Helvetica,sans-Serif" font-size="14.00">of the states</text>
+</g>
+<!-- page&#45;&gt;check -->
+<g id="d0-edge3" class="edge">
+<title>page&#45;&gt;check</title>
+<path fill="none" stroke="#334155" stroke-dasharray="5,2" d="M230.2,-311.69C251.26,-294.2 280.01,-270.33 302.87,-251.35"/>
+<polygon fill="#334155" stroke="#334155" points="305.01,-254.13 310.47,-245.05 300.54,-248.74 305.01,-254.13"/>
+<text xml:space="preserve" text-anchor="middle" x="330.18" y="-280.75" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">written</text>
+<text xml:space="preserve" text-anchor="middle" x="330.18" y="-266.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">from the page</text>
+</g>
+<!-- thm -->
+<g id="d0-node4" class="node">
+<title>thm</title>
+<polygon fill="#eef2f7" stroke="#334155" points="88.54,-126.25 0.25,-126.25 0.25,-90.25 88.54,-90.25 88.54,-126.25"/>
+<text xml:space="preserve" text-anchor="middle" x="44.39" y="-103.58" font-family="Helvetica,sans-Serif" font-size="14.00">theorems</text>
+</g>
+<!-- lean&#45;&gt;thm -->
+<g id="d0-edge2" class="edge">
+<title>lean&#45;&gt;thm</title>
+<path fill="none" stroke="#334155" d="M45.81,-194.48C39.76,-188.79 34.35,-182.18 30.89,-174.75 25.48,-163.1 27.27,-149.29 31.04,-137.35"/>
+<polygon fill="#334155" stroke="#334155" points="34.3,-138.63 34.57,-128.04 27.76,-136.15 34.3,-138.63"/>
+<text xml:space="preserve" text-anchor="middle" x="76.64" y="-163.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">proofs checked</text>
+<text xml:space="preserve" text-anchor="middle" x="76.64" y="-149.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">by Lean</text>
+</g>
+<!-- exact -->
+<g id="d0-node5" class="node">
+<title>exact</title>
+<polygon fill="#f5dfc8" stroke="#334155" points="413.91,-126.25 306.88,-126.25 306.88,-90.25 413.91,-90.25 413.91,-126.25"/>
+<text xml:space="preserve" text-anchor="middle" x="360.39" y="-103.58" font-family="Helvetica,sans-Serif" font-size="14.00">exact kernel</text>
+</g>
+<!-- lean&#45;&gt;exact -->
+<g id="d0-edge6" class="edge">
+<title>lean&#45;&gt;exact</title>
+<path fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="1,5" d="M143.4,-194.29C191.34,-175.51 257.56,-149.55 304.21,-131.27"/>
+<polygon fill="#334155" stroke="#334155" stroke-width="1.8" points="305.35,-134.58 313.38,-127.67 302.8,-128.06 305.35,-134.58"/>
+<text xml:space="preserve" text-anchor="middle" x="290.29" y="-156.22" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">planned &#160;</text>
+</g>
+<!-- check&#45;&gt;exact -->
+<g id="d0-edge4" class="edge">
+<title>check&#45;&gt;exact</title>
+<path fill="none" stroke="#334155" d="M344.78,-194.29C347.83,-177.7 351.9,-155.51 355.12,-137.96"/>
+<polygon fill="#334155" stroke="#334155" points="358.56,-138.64 356.92,-128.17 351.67,-137.37 358.56,-138.64"/>
+<text xml:space="preserve" text-anchor="middle" x="411.48" y="-156.22" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155"> &#160;random programs</text>
+</g>
+<!-- float -->
+<g id="d0-node6" class="node">
+<title>float</title>
+<polygon fill="#f5dfc8" stroke="#334155" points="441.66,-36 279.12,-36 279.12,0 441.66,0 441.66,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="360.39" y="-13.32" font-family="Helvetica,sans-Serif" font-size="14.00">floating&#45;point kernel</text>
+</g>
+<!-- exact&#45;&gt;float -->
+<g id="d0-edge5" class="edge">
+<title>exact&#45;&gt;float</title>
+<path fill="none" stroke="#334155" d="M360.39,-78.38C360.39,-68.52 360.39,-57.51 360.39,-47.67"/>
+<polygon fill="#334155" stroke="#334155" points="356.9,-78.3 360.4,-88.3 363.9,-78.3 356.9,-78.3"/>
+<polygon fill="#334155" stroke="#334155" points="363.9,-47.91 360.4,-37.91 356.9,-47.91 363.9,-47.91"/>
+<text xml:space="preserve" text-anchor="middle" x="408.77" y="-58.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155"> &#160;every example</text>
+</g>
+</g>
+</svg>
+</g></svg>
