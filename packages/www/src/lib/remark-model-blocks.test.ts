@@ -262,7 +262,7 @@ test("an id link inside a statement body resolves", async () => {
       .process({ path: join(fixtures, "other.md"), value: source }),
   );
   expect(out).toContain('<a href="https://github.com/tophcodes/beloch/blob/main/records/notes/2026-06-29-axiom3.md">2026-06-29: axiom 3 landed (v0.2)</a>');
-  expect(out).toContain('<a href="/kernel/">The OCaml kernel</a>');
+  expect(out).toContain('<a href="https://github.com/tophcodes/beloch/blob/main/docs/reference/KERNEL.md">The OCaml kernel</a>');
 });
 
 test("a statement prints what establishes it", () => {
