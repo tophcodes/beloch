@@ -5,6 +5,7 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
+import { visit } from "unist-util-visit";
 import remarkBel from "./remark-bel.ts";
 
 const fixtures = join(import.meta.dir, "fixtures");
@@ -166,4 +167,22 @@ test("inline code that is not beloch stays plain", async () => {
   expect(rendered).not.toContain("bel-inline");
   expect(rendered).toContain("<code>examples/crane.bel</code>");
   expect(rendered).toContain("<code>Fold_state.t</code>");
+});
+
+// Astro takes a heading's anchor from the text of its elements, and raw HTML has
+// none.
+test("code in a heading is highlighted as elements, not as raw HTML", async () => {
+  const processor = unified().use(remarkParse).use(remarkBel, { doc: "none" }).use(remarkRehype, { allowDangerousHtml: true });
+  const tree: any = await processor.run(processor.parse("## `flatten` and `flip`\n"));
+  const heading = tree.children.find((node: any) => node.tagName === "h2");
+  const types: string[] = [];
+  let read = "";
+  visit(heading, (node: any) => {
+    types.push(node.type);
+    if (node.type === "text") read += node.value;
+  });
+  expect(types).not.toContain("raw");
+  expect(read).toBe("flatten and flip");
+  const out = unified().use(rehypeStringify).stringify(tree);
+  expect(out).toContain('<code class="bel-inline"><span class="bel-keyword">flip</span></code>');
 });

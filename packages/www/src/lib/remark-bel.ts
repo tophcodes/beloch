@@ -144,6 +144,20 @@ function withoutAssertions(src: string): string {
   return lines.join("\n");
 }
 
+// The highlighter's output, a run of flat spans and the blanks between them, as
+// nodes of the HTML tree.
+function tokenNodes(html: string): any[] {
+  const text = (value: string) => ({
+    type: "text",
+    value: value.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"),
+  });
+  return [...html.matchAll(/<span class="([^"]*)"[^>]*>([^<]*)<\/span>|[^<]+/g)].map((m) =>
+    m[1] === undefined
+      ? text(m[0])
+      : { type: "element", tagName: "span", properties: { className: [m[1]] }, children: [text(m[2]!)] },
+  );
+}
+
 export default function remarkBel(options: { blocks?: string; doc?: string } = {}) {
   return async (tree: any, file: any) => {
     const blocksPath = options.blocks ?? join(repoRoot(), "_build", "reference", "blocks.json");
@@ -169,6 +183,12 @@ export default function remarkBel(options: { blocks?: string; doc?: string } = {
       targets.push({ node, blockIndex });
     });
 
+    const inHeading = new Set<any>();
+    visit(tree, "heading", (heading: any) => {
+      visit(heading, "inlineCode", (node: any) => {
+        inHeading.add(node);
+      });
+    });
     const inline: any[] = [];
     visit(tree, "inlineCode", (node: any) => {
       inline.push(node);
@@ -177,6 +197,12 @@ export default function remarkBel(options: { blocks?: string; doc?: string } = {
       inline.map(async (node) => {
         const html = await highlightBelInline(String(node.value ?? ""));
         if (html === null) return;
+        if (inHeading.has(node)) {
+          // Astro reads a heading's anchor and its entry in the table of
+          // contents from its elements and skips raw HTML.
+          node.data = { hProperties: { className: ["bel-inline"] }, hChildren: tokenNodes(html) };
+          return;
+        }
         node.type = "html";
         node.value = `<code class="bel-inline">${html}</code>`;
       })
