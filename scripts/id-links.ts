@@ -12,10 +12,12 @@
 // scripts/id-links.lua, which resolves the links in the PDFs;
 // packages/www/src/lib/remark-id-links.ts builds the index in process.
 // `bun scripts/id-links.ts --check` reports every link under docs/ and records/ that
-// names no document or no anchor, with file and line, and exits 1 on the
-// first.
+// names no document or no anchor, every `[#id]` and `uses` that names no block
+// of its document, every `lean` that names no declaration of packages/model and
+// every lemma or corollary that says nothing of what establishes it, with file
+// and line, and exits 1 if there is one.
 
-import { lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 
 export const SITE = "https://belochlang.org";
@@ -65,6 +67,12 @@ function walk(dir: string): string[] {
 // Every Markdown file of both trees: the pages under docs/, the journal entries under records/.
 function sources(root: string): string[] {
 	return [DOCS, RECORDS].flatMap((tree) => walk(join(root, tree)));
+}
+
+function leanSources(root: string): string[] {
+	const dir = join(root, "packages", "model", "Model");
+	if (!existsSync(dir)) return [];
+	return readdirSync(dir).filter((name) => name.endsWith(".lean")).map((name) => join(dir, name));
 }
 
 // The slug Astro gives a heading (github-slugger): lower case, punctuation
@@ -258,14 +266,65 @@ export function resolve(index: Index, link: Pick<Link, "target" | "text">): Reso
 	return { url, text: link.text ?? defaultText(document, parsed.anchor), document, anchor: parsed.anchor };
 }
 
+// The names packages/model declares, without the namespace Beloch.
+export function leanNames(source: string): string[] {
+	const out: string[] = [];
+	const open: string[] = [];
+	for (const line of source.split("\n")) {
+		const ns = /^namespace\s+(\S+)/.exec(line);
+		if (ns) open.push(ns[1]!);
+		const end = /^end\s+(\S+)/.exec(line);
+		if (end && open.at(-1) === end[1]) open.pop();
+		const decl = /^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma|def|structure)\s+([^\s:({[]+)/.exec(line);
+		if (decl) out.push([...open, decl[1]!].join(".").replace(/^Beloch\./, ""));
+	}
+	return out;
+}
+
+// What the fenced blocks of one document name: the ids of `uses` and of
+// `[#id]`, which stand in the same document, the Lean theorems of `lean`, and
+// what establishes a lemma or a corollary.
+export function checkBlocks(source: string, path: string, anchors: Record<string, string>, lean: Set<string>): Finding[] {
+	const findings: Finding[] = [];
+	let fence: string | null = null;
+	source.split("\n").forEach((line, i) => {
+		const add = (raw: string, error: string) => findings.push({ path, line: i + 1, raw, error });
+		const f = /^(`{3,}|~{3,})/.exec(line);
+		if (f) {
+			if (fence === null) fence = f[1]!;
+			else if (line.startsWith(fence)) fence = null;
+			return;
+		}
+		if (fence !== null) return;
+		for (const m of maskCode(line).matchAll(/\[#([A-Za-z][A-Za-z0-9_]*-[A-Za-z0-9_-]+)\]/g)) {
+			if (!(m[1]! in anchors)) add(m[0], `${m[0]} names no block of this document`);
+		}
+		const open = /^:{3,}\s*\{(.*)\}\s*$/.exec(line);
+		if (!open) return;
+		const attr = (name: string) =>
+			(new RegExp(`\\b${name}="([^"]*)"`).exec(open[1]!)?.[1] ?? "").split(/\s+/).filter(Boolean);
+		for (const id of attr("uses")) if (!(id in anchors)) add(id, `uses names ${id}, which is no block of this document`);
+		for (const name of attr("lean")) if (!lean.has(name)) add(name, `lean names ${name}, which packages/model does not declare`);
+		if (/\.(lemma|corollary)\b/.test(open[1]!) && attr("lean").length + attr("proof").length === 0) {
+			add(open[1]!, "a lemma or corollary names what establishes it, in lean or in proof");
+		}
+	});
+	return findings;
+}
+
 export type Finding = { path: string; line: number; raw: string; error: string };
 
 export function checkDocuments(root: string, index = buildIndex(root)): Finding[] {
 	const findings: Finding[] = [];
+	const lean = new Set(leanSources(root).flatMap((path) => leanNames(readFileSync(path, "utf8"))));
 	for (const abs of sources(root)) {
 		const path = relative(root, abs);
 		if (UNCHECKED.has(path)) continue;
-		for (const link of findLinks(readFileSync(abs, "utf8"))) {
+		const source = readFileSync(abs, "utf8");
+		if (path.startsWith(DOCS)) {
+			findings.push(...checkBlocks(source, path, index.documents[idOf(path)]!.anchors, lean));
+		}
+		for (const link of findLinks(source)) {
 			const r = resolve(index, link);
 			if ("error" in r) findings.push({ path, line: link.line, raw: link.raw, error: r.error });
 		}

@@ -16,6 +16,10 @@
 // packages/www/src/lib/remark-model-blocks.ts on the site,
 // scripts/model-blocks.lua for the PDF.
 //
+// A figure with `drawing="drawings/x.svg"` carries no program: it shows that
+// file, relative to its document, for a state no program can reach, such as a
+// layer order the paper forbids. The gnuplot source stands beside the file.
+//
 // The SVGs carry the literal colors of DEFAULT_THEME, because typst places the
 // same file into the PDF and resolves no var(); the site's live cards keep
 // their CSS-variable theme.
@@ -24,14 +28,14 @@
 // packages/render-2d workspace the imports below resolve through:
 //   nix develop -c bun scripts/render-figures.ts [--out <dir>]
 
-import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { parseFold } from "../packages/render-2d/scene/src/index.ts";
-import { renderCandidates, renderCP, renderFaces, renderFolded, renderOperation, renderSide, renderStages } from "../packages/render-2d/render-svg/src/index.ts";
+import { createDoc, el, renderCandidates, renderCP, renderFaces, renderFolded, renderOperation, renderSide, renderStages, type SvgDoc } from "../packages/render-2d/render-svg/src/index.ts";
 import { renderYr } from "../packages/render-2d/yr/src/index.ts";
 import { evalBelToFold } from "../packages/www/src/lib/eval-bel.ts";
 
-const VIEWS = ["cp", "folded", "candidates", "op", "stages", "side", "faces", "yr"] as const;
+const VIEWS = ["cp", "folded", "candidates", "op", "stages", "side", "faces", "yr", "drawing"] as const;
 type View = (typeof VIEWS)[number];
 // What a figure that names no views gets.
 const DEFAULT_VIEWS: View[] = ["cp", "folded"];
@@ -64,6 +68,14 @@ export interface FigureBlock {
 	along?: string | undefined;
 	/** The folded state the `folded`, `side` and `faces` views show, as in `--step`: 0 is the flat sheet, a mark adds none; the last by default. */
 	step?: string | undefined;
+	/** A state, as in `step`, that the `folded` and `side` views draw first, to the left of the one they show. */
+	before?: string | undefined;
+	/** The points and lines whose names the drawing writes out; every name by default. */
+	labels?: string[] | undefined;
+	/** The SVG file a figure without a program shows, relative to its document. */
+	drawing?: string | undefined;
+	/** `hidden` leaves the folded state out of a side view, so the section gets its room. */
+	table?: string | undefined;
 	/** An earlier figure of the same document whose program runs before this one's. */
 	after?: string | undefined;
 	program: string;
@@ -96,6 +108,10 @@ export function scanFigures(source: string): FigureBlock[] {
 				at: attrs.at,
 				along: attrs.along?.replace(/^--/, ""),
 				step: attrs.step,
+				before: attrs.before,
+				labels: attrs.labels === undefined ? undefined : words(attrs.labels),
+				drawing: attrs.drawing,
+				table: attrs.table,
 				after: attrs.after,
 				program: lines.slice(i + 1, j).join("\n").trim(),
 			});
@@ -167,6 +183,16 @@ export function renderFigure(block: FigureBlock, outDir: string, source: string)
 		files: {},
 		error: null,
 	};
+	if (block.drawing !== undefined) {
+		const from = join(import.meta.dir, "..", dirname(source), block.drawing);
+		const file = `${block.id}-drawing.svg`;
+		entry.views = ["drawing"];
+		if (existsSync(from)) {
+			copyFileSync(from, join(outDir, file));
+			entry.files.drawing = file;
+		} else entry.error = `figure ${block.id} shows ${block.drawing}, which does not exist`;
+		return entry;
+	}
 	let fold: Record<string, unknown>;
 	let scene: ReturnType<typeof parseFold>;
 	try {
@@ -195,16 +221,25 @@ export function renderFigure(block: FigureBlock, outDir: string, source: string)
 	for (const view of views) {
 		const file = `${block.id}-${view}.svg`;
 		try {
-			const opts = { highlight: block.highlight };
+			const opts = {
+				highlight: block.highlight,
+				// a reader of a figure sees no line numbers
+				sourceMarks: false,
+				...(block.labels ? { annotate: [...block.labels, ...block.highlight], dots: "annotated" as const } : {}),
+			};
+			const side = (step: string | undefined) => renderSide(scene, { ...opts, along: block.along ?? "", step, tableView: block.before === undefined && block.table !== "hidden" });
+			const folded = (step: string | undefined) => renderFolded(scene, { ...opts, step });
+			const twice = (draw: (step: string | undefined) => SvgDoc) =>
+				block.before === undefined ? draw(block.step) : beside(draw(block.before), draw(block.step));
 			const doc =
 				view === "cp" ? renderCP(scene, opts)
 				: view === "candidates" ? renderCandidates(scene, { ...opts, statement })
-				: view === "op" ? renderOperation(scene, { ...opts, statement })
+				: view === "op" ? renderOperation(scene, { ...opts, statement, caption: "before" })
 				: view === "stages" ? renderStages(scene, { ...opts, statement, source: block.program, checks: true })
-				: view === "side" ? renderSide(scene, { ...opts, along: block.along ?? "", step: block.step })
+				: view === "side" ? twice(side)
 				: view === "faces" ? renderFaces(scene, { ...opts, step: block.step })
 				: view === "yr" ? renderYr(scene).doc
-				: renderFolded(scene, { ...opts, step: block.step });
+				: twice(folded);
 			writeFileSync(join(outDir, file), doc.toString());
 			entry.files[view] = file;
 		} catch (err) {
@@ -214,8 +249,30 @@ export function renderFigure(block: FigureBlock, outDir: string, source: string)
 	return entry;
 }
 
+// Two drawings named before and after: side by side, or one below the other when
+// each is so wide that a row would shrink both beyond reading.
+function beside(before: SvgDoc, after: SvgDoc): SvgDoc {
+	const strip = 28;
+	const stacked = before.width > 1.5 * before.height;
+	const doc = stacked
+		? createDoc(Math.max(before.width, after.width), before.height + after.height + 2 * strip)
+		: createDoc(before.width + after.width, Math.max(before.height, after.height) + strip);
+	let x = 0;
+	let y = 0;
+	for (const [drawing, name] of [[before, "before"], [after, "after"]] as const) {
+		const node = drawing.node();
+		doc.root.children.push(
+			el("svg", { ...node.attrs, x, y: y + strip }, node.children),
+			el("text", { x: x + drawing.width / 2, y: y + 20, "text-anchor": "middle", "font-size": 15, fill: "#334155" }, [], name),
+		);
+		if (stacked) y += drawing.height + strip;
+		else x += drawing.width;
+	}
+	return doc;
+}
+
 // The directories whose Markdown files carry figures, relative to the repo root.
-const DOCUMENT_DIRS = ["docs/reference", "packages/www/src/content/docs/guide"];
+const DOCUMENT_DIRS = ["docs/reference", "docs/explanation", "packages/www/src/content/docs/guide"];
 
 export function documentFiles(root: string): string[] {
 	return DOCUMENT_DIRS.flatMap((dir) =>

@@ -196,7 +196,7 @@ export function sheetSvg(rows: Cell[][]): string {
 		let x = 0, height = 0;
 		for (const { label, drawing } of row) {
 			const prefix = `d${n++}-`;
-			const svg = (drawing.svg ?? errorBox(drawing.error ?? "no drawing"))
+			const svg = sized(drawing.svg ?? errorBox(drawing.error ?? "no drawing"))
 				.replace(/ id="/g, ` id="${prefix}`)
 				.replace(/url\(#/g, `url(#${prefix}`)
 				.replace(/ href="#/g, ` href="#${prefix}`);
@@ -211,6 +211,18 @@ export function sheetSvg(rows: Cell[][]): string {
 	}
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${y}" viewBox="0 0 ${width} ${y}" ` +
 		`font-family="ui-sans-serif, system-ui, sans-serif"><rect width="100%" height="100%" fill="#ffffff"/>${body}</svg>`;
+}
+
+// The root of an SVG with its size in user units. The renderer writes it that
+// way; other drawing tools put an XML header before the root and give the size
+// as a view box, or in points.
+export function sized(svg: string): string {
+	const root = svg.slice(svg.indexOf("<svg"));
+	if (/^<svg[^>]* width="[\d.]+" height="[\d.]+"/.test(root)) return root;
+	const tag = /^<svg[^>]*>/.exec(root)![0];
+	const [, w, h] = /viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(tag)!;
+	const bare = tag.replace(/\s(?:width|height)="[^"]*"/g, "");
+	return bare.replace("<svg", `<svg width="${w}" height="${h}"`) + root.slice(tag.length);
 }
 
 export interface Image { file: string; title: string; sources: string[] }

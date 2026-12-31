@@ -2,9 +2,11 @@ import { test, expect } from "bun:test";
 import { join } from "node:path";
 import {
 	buildIndex,
+	checkBlocks,
 	checkDocuments,
 	findLinks,
 	indexDocument,
+	leanNames,
 	parseTarget,
 	resolve,
 	slug,
@@ -145,4 +147,27 @@ test("the repository's index serves the reference pages and lists the journal", 
 
 test("every id link under docs/ and records/ resolves", () => {
 	expect(checkDocuments(root)).toEqual([]);
+});
+
+test("leanNames qualifies a declaration by its open namespaces, without Beloch", () => {
+	const source = ["namespace Beloch", "theorem top : True := trivial", "namespace State", "theorem Same.good_iff : True := trivial", "end State", "def last := 0", "end Beloch"].join("\n");
+	expect(leanNames(source)).toEqual(["top", "State.Same.good_iff", "last"]);
+});
+
+test("a statement's references, Lean names and support are checked", () => {
+	const source = [
+		'::: {.lemma #lem-good name="good" uses="def-sheet" lean="State.Same.good_iff"}',
+		"By [#def-sheet].",
+		":::",
+		'::: {.lemma #lem-refs name="refs" uses="def-gone" proof="text"}',
+		"By [#def-missing].",
+		":::",
+		'::: {.corollary #cor-lean name="lean" lean="State.renamed"}',
+		":::",
+		'::: {.lemma #lem-bare name="bare"}',
+		":::",
+	].join("\n");
+	const anchors = { "def-sheet": "sheet", "lem-good": "", "lem-refs": "", "cor-lean": "", "lem-bare": "" };
+	const findings = checkBlocks(source, "docs/reference/MODEL.md", anchors, new Set(["State.Same.good_iff"]));
+	expect(findings.map((f) => f.line)).toEqual([4, 5, 7, 9]);
 });

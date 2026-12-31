@@ -225,13 +225,14 @@ local function collect(blocks)
           views[#views + 1] = word
         end
         if #views == 0 then views = { "cp", "folded" } end
+        if block.attributes.drawing then views = { "drawing" } end
         local program = block.attributes.program or (is_model() and "hidden" or "shown")
         figures[block.identifier] = {
           label = "Figure " .. (section > 0 and (section .. "." .. n) or tostring(n)),
           views = views,
           caption = block.attributes.caption or "",
           highlight = highlight_names(block.attributes.highlight),
-          showProgram = program ~= "hidden",
+          showProgram = program ~= "hidden" and not block.attributes.drawing,
         }
       elseif kind == "term" then
         local name = block.attributes.name or block.identifier
@@ -254,6 +255,8 @@ local function collect(blocks)
           defines = ids(block.attributes.defines),
           uses = ids(block.attributes.uses),
           usedBy = {},
+          lean = ids(block.attributes.lean),
+          proof = ids(block.attributes.proof),
         }
       end
     end
@@ -331,6 +334,13 @@ local function links_line(id, s)
   end
   -- `uses` and `usedBy` are not printed: the uses are links in the statement
   -- text already, and the reverse direction is noise to a reader.
+  local support = {}
+  for _, name in ipairs(s.lean) do
+    support[#support + 1] = pandoc.Span({ pandoc.Str("Lean"), pandoc.Space(), pandoc.Code(name) })
+  end
+  if contains(s.proof, "text") then support[#support + 1] = pandoc.Str("the proof above") end
+  if contains(s.proof, "cited") then support[#support + 1] = pandoc.Str("the cited source") end
+  if #support > 0 then groups[#groups + 1] = group("Established by", support) end
   local realizedBy = register().realizedBy[id]
   if realizedBy then
     local items = {}

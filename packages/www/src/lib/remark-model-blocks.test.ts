@@ -264,3 +264,10 @@ test("an id link inside a statement body resolves", async () => {
   expect(out).toContain('<a href="https://github.com/tophcodes/beloch/blob/main/records/notes/2026-06-29-axiom3.md">2026-06-29: axiom 3 landed (v0.2)</a>');
   expect(out).toContain('<a href="/kernel/">The OCaml kernel</a>');
 });
+
+test("a statement prints what establishes it", () => {
+  expect(links("lem-face-points")).toContain("Established by: ");
+  expect(links("lem-face-points")).toContain("<code>State.fold_good</code>");
+  expect(links("lem-face-points")).toContain("the cited source");
+  expect(links("def-sheet")).not.toContain("Established by");
+});
