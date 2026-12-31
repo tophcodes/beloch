@@ -59,7 +59,7 @@ export const colorLineStyle: LineStyleFn = (assignment, theme) => {
 export const yrLineStyle: LineStyleFn = (assignment, theme) => {
   switch (assignment) {
     case "B": return { stroke: theme.boundary, strokeWidth: 3 };
-    case "M": return { stroke: theme.ink, strokeWidth: 2, dasharray: "8 2 1 2" };
+    case "M": return { stroke: theme.ink, strokeWidth: 2, dasharray: "10 5 1 5" };
     case "V": return { stroke: theme.ink, strokeWidth: 2, dasharray: "6 4" };
     case "F": return { stroke: theme.ink, strokeWidth: 1.5, dasharray: "1 3", opacity: 0.45 };
     default: return { stroke: theme.unassigned, strokeWidth: 1.5, dasharray: "2 3", opacity: 0.55 };
