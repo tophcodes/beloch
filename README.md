@@ -13,11 +13,42 @@
 <a href="https://doi.org/10.5281/zenodo.22884252"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22884252.svg" alt="DOI" align="absmiddle"></a>
 </p>
 
-Origami models are passed on as pictures today: a folding diagram shows each step, and the folder works out what it means. The language beloch writes the folding sequence down as a program, so precisely that the computer folds along and knows the paper after every step. Diagrams, crease patterns and other views can be generated from that one description.
+A folding sequence is usually published as drawings, and the folder works out what each one means. The language beloch writes the sequence down. A program names points and creases of a sheet and folds along them, step by step as a diagram does: fold this corner onto that one, squash this flap, reverse that point.
 
-beloch is a programming language for origami. A program writes a folding sequence step by step, the way a diagram shows it: fold this corner onto that line, squash this flap, reverse that point. Along with it, beloch folds the paper and computes the (exact) folded state after every step.
+<table>
+<tr>
+<td width="55%">
 
-All beloch does is fold. It returns the folded paper after each step as a standard [FOLD](https://github.com/edemaine/fold) file that other origami software opens as well. Its own renderer, on the command line and in the browser, draws that file as a crease pattern, as the folded model or as a folding diagram.
+```
+paper square
+fold (map .a onto .c) as --bd
+reverse (map .b onto .c) as --h
+reverse (map .d onto .c) as --v
+```
+
+Corner `.a` goes onto corner `.c`, which makes a triangle with the crease `--bd`. Then the two sharp corners `.b` and `.d` are pushed in between its layers. The diagram beside it is drawn from the program. The result is the preliminary base, from which the crane and many other models start. The [first page of the guide](https://belochlang.org/guide/first-folds/) builds it up line by line.
+
+</td>
+<td width="45%">
+
+<img src="packages/core/tests/cases/bases/preliminary-reverse-yr.svg" alt="The folding diagram beloch draws for this program: one diagonal fold, two inside reverse folds, and the finished preliminary base" width="160">
+
+</td>
+</tr>
+</table>
+
+What a program means is the sequence of flat folded states it passes through: where each piece of paper lies, and which layer is above which. When a description fits several different states, the program stops with an error. One convention: `map .a onto .c` moves `.a`, the point named first, unless the statement says otherwise.
+
+The states are written to a standard [FOLD](https://github.com/edemaine/fold) file, which other origami software opens as well. The renderer, on the command line and in the browser, draws that file as a crease pattern, as the folded model or as a folding diagram.
+
+## What is behind it
+
+- **A definition.** The [model](https://belochlang.org/model/) states what a folded state is and what each step does to it.
+- **Proofs about the definition.** Lean 4 checks that the conditions on layers do not depend on how the paper is cut into faces, that they agree with the published ones, and that a simple fold keeps them ([`packages/model`](packages/model/README.md)). **For researchers:** [the model and its proofs](https://belochlang.org/explanation/model-and-proofs/) lists what is proved, cited or only tested, and how beloch relates to Eos, Flat-Folder and other work.
+- **An implementation that is tested and not verified.** The kernel computes coordinates as real algebraic numbers, without rounding. The playground runs a faster kernel in floating-point numbers, which the test suite compares with the exact one.
+- **Documentation that runs.** The test suite evaluates every program in the guide and the language reference.
+
+States are flat. Open, curved or partly folded paper is outside the model, so the crane below ends with its wings closed.
 
 > **Note by the author.** The project beloch is a proof of concept for its language design.
 > The language specification and the implementation still contain
