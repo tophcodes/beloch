@@ -1,13 +1,15 @@
 ---
 title: Constructions
-description: The reads of sort line that a write's axis comes from, the seven axioms as names of alignment sets, and how a statement selects one of several candidate lines.
+description: The constructions a write's axis comes from, the seven axioms as names of alignment sets, and how a statement selects one of several candidate lines.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
 ---
 
-A construction is the read of sort line that a write's axis comes from: a
-set of *alignments* that together determine one fold line, or several. An
+A construction computes the fold line a write's axis comes from. It is a
+set of *alignments* that together determine one fold line, or several, and
+([[reference/model#def-construction|def-construction]]) its line serves only the
+statement it stands in. An
 alignment is an incidence between two objects, each a point, a line, or the
 folded image of one: a point onto a point, a point onto a line, a line onto
 a line, the fold line through a point, the fold line perpendicular to a

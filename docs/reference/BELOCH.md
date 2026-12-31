@@ -175,20 +175,23 @@ is needed. Finding where two creases cross and describing a line cost the
 folder nothing; making a crease costs a fold, and the notation keeps the
 two apart.
 
-In the terms of the model, the writes are the partial functions from states
-to states ([[reference/model#def-write|def-write]]), and the reads are functions from
-a state into the value sorts ([[reference/model#def-read|def-read]]). A read never
+In the terms of the model, the writes are partial functions from a state to the
+next state and the crease it scored ([[reference/model#def-write|def-write]]),
+and the reads are partial functions from a state to a value
+([[reference/model#def-read|def-read]]). A read never
 fails silently: where the state has no answer, such as a point that lies on
 no face or a construction with two solutions and no way to pick one, the
 read is an error.
 
-**Sorts.** Point, line, flap, and bundle (a set of crease segments), the
-value sorts of the model's section on values; each a value computed in the
-current state and carried in paper coordinates, so it survives later folds.
-A point is named with `.`, a line or a crease with `--`
+**Sorts.** The model has three sorts of values: point, bundle (a set of
+segments on the paper) and flap. Each is a set of paper points, so it survives
+later folds. A crease and a paper edge are bundles. A *line* is no value: it is
+a line of the table, which a construction computes or a straight crease lies on
+in the current state ([[reference/model#def-line|def-line]]), and it serves only
+inside the statement that asks for it. That is why no name holds one.
+A point is named with `.`, a crease or an edge with `--`
 ([[reference/beloch-names#names]]): the corners of the sheet are points, and
-so is every meet and every free point; a construction yields a line, and a
-write yields a crease. Every value is exact, whatever construction made it
+so is every meet and every free point, and a write yields a crease. Every value is exact, whatever construction made it
 (Exactness, below).
 
 **Writes.** The operations of the model's section on operations, named by
@@ -255,8 +258,9 @@ a renderer can offer a slider over the range; no renderer reads it yet.
 
 ## Parameter types
 
-A statement takes typed arguments. Four of the types are value sorts of the
-model and are supplied by a read; a number is written in the source; the
+A statement takes typed arguments. Point, crease (a bundle) and flap are the value
+sorts of the model, and a line is computed for the one statement that uses it; a
+read supplies all four. A number is written in the source. The
 others are enumerations that occur only as an argument of a write. The type of a slot is what a graphical
 editor binds to: a slot of type flap gets a flap picker, a slot of type
 placement a menu of four entries.
@@ -278,14 +282,14 @@ placement a menu of four entries.
 | order | the face that holds one point over the face that holds another | `flatten` |
 | selection | `staying` a point or a line, the side that stays; `moving` a flap, the side that folds over ([[reference/model#def-selection\|def-selection]]) | `mark`, `fold` and `reverse`; `staying` a point and `moving` a flap with `up` or `down`, the layers that stay and the layers that turn: `unfold` |
 
-Line and crease are two sorts, and the source tells them apart: a
+Line and crease are two parameter types, and the source tells them apart: a
 construction is a line, and a name with `--` holds a crease or a paper
 edge, since `=` binds no construction. A crease stands where a line is
 wanted by projection to its table line, which exists while its segments
 are collinear (spec `operands`, "A crease serves as a line only while it is
 straight") and is an error once a fold has bent it. A
 construction stands nowhere a crease is wanted: it has no material until a
-write scores it. The check needs no geometry, so a program's sorts can be
+write scores it. The check needs no geometry, so a program's types can be
 verified before it is evaluated.
 
 ## Exactness

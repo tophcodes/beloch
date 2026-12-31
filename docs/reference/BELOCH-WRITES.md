@@ -802,21 +802,6 @@ its own, so that highlighting colors an anchor, a placement and a
 construction differently, and a malformed item is contained by its
 parentheses instead of swallowing the rest of the statement.
 
-::: {.figure #fig-lang-fold caption="The first `fold` carries a single item, the construction `(map .b onto .a)`, and reads its anchor from the corner that alignment moves. The second carries two: `(through .p .q)` is the line the paper turns about, `(moving .b)` the side that folds over, whose layers all travel. With no placement item the block lands on top of the paper it was folded from, and `as --f` gives the crease a name later statements can select." views="cp folded" highlight="--f"}
-paper square
-fold (map .b onto .a)
-.p = free on --bc from .b at 1/4
-.q = free on --ab from .b at 1/4
-fold (through .p .q) (moving .b) as --f
-:::
-
-::: {.figure #fig-lang-reverse caption="Two reverse folds turn the triangle into the preliminary base. `reverse` reads its axis from a construction the way `fold` does, and the anchor is implied by the tip the axis cuts off, so neither write needs a `(moving …)` item." views="cp folded" highlight="--h --v"}
-paper square
-fold (map .a onto .c) as --bd
-reverse (map .b onto .c) as --h
-reverse (map .d onto .c) as --v
-:::
-
 ::: {.figure #fig-lang-mark caption="`mark` scores paper without moving it. `(between .m .o)` cuts the score back to the stretch between two points, `(on #[.c])` names the flap it runs on, and `(mountain)` records the intent the crease pattern draws." views="cp" highlight="--h --ac"}
 paper square
 mark (through .a .c) as --ac
@@ -825,17 +810,11 @@ mark (through .a .c) as --ac
 mark (map --ab onto --cd) (on #[.c]) (between .m .o) (mountain) as --h
 :::
 
-::: {.figure #fig-lang-flatten caption="One `flatten` collapses six of the eight rays at the paper center into the preliminary base, and the diagonal through `.a` and `.c` stays flat. Each ray item picks a piece of a marked crease with `&`, and the letters on three of them leave one of the flat states the rays allow." views="cp folded" highlight=".a .c"}
-paper square
-mark (through .a .c) as --ac
-mark (through .b .d) as --bd
-mark (map --ab onto --cd) as --h
-mark (map --da onto --bc) as --v
-flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)
-:::
-
-::: {.figure #fig-lang-flip caption="`flip` takes no item at all. It turns the sheet over, so the fold that follows is placed on what was the back, and `--g` comes out mountain where the same fold on an unflipped sheet would read valley." views="cp folded" highlight="--g"}
-paper square
-flip
-fold (map .a onto .c) as --g
-:::
+The other verbs are drawn beside their definitions in the model: `fold` with and
+without `up to` ([[reference/model#fig-fold-default]],
+[[reference/model#fig-fold-depth]]), a tuck in section
+([[reference/model#fig-fold-tuck]]), `unfold` ([[reference/model#fig-unfold]]),
+`flip` ([[reference/model#fig-flip]]), `reverse`
+([[reference/model#fig-reverse]]), `flatten` ([[reference/model#fig-flatten-op]]),
+`squash` ([[reference/model#fig-squash]]) and `sink`
+([[reference/model#fig-sink]]).
