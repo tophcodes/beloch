@@ -18,7 +18,7 @@ The requirements under `openspec/specs/` SHALL be the binding specification of b
 - **THEN** a second implementation that does it differently still satisfies the specification
 
 ### Requirement: The kernel and command pages describe one implementation
-`KERNEL.md`, `CLI.md` and `CLI-STAGES.md` SHALL describe the reference implementation, the kernel in `packages/core` and the `beloch` command, and SHALL bind no other implementation. They MAY name modules, functions and data structures. A statement in them that contradicts a requirement SHALL count as a bug in the implementation or a gap in the specification. Introduced by the change adopt-openspec; its design gives the reason under ADR-0032.
+`KERNEL.md`, `CLI.md` and `CLI-STAGES.md` SHALL describe the reference implementation, the kernel in `packages/core` and the `beloch` command, and SHALL bind no other implementation. They MAY name modules, functions and data structures. A statement in them that contradicts a requirement SHALL count as a bug in the implementation or a gap in the specification. The site SHALL serve `CLI.md`; `KERNEL.md` and `CLI-STAGES.md` SHALL be read in the repository. Introduced by the change adopt-openspec, whose design gives the reason under ADR-0032; modified by the change split-the-site-into-guide-and-reference.
 
 #### Scenario: A ceiling of the kernel
 - **WHEN** `KERNEL.md` states a ceiling of the OCaml kernel
@@ -26,8 +26,12 @@ The requirements under `openspec/specs/` SHALL be the binding specification of b
 
 #### Scenario: The site keeps the two groups apart
 - **WHEN** a reader opens the reference on the site
-- **THEN** the kernel and command pages stand in the group "Reference implementation"
-- **AND** the model, language and output pages stand in a group of their own
+- **THEN** the page of the `beloch` command stands in an entry of its own, apart from the language, the model and the output format
+- **AND** the sidebar lists neither the page about the kernel nor the one about the stages view
+
+#### Scenario: A link to the kernel's page
+- **WHEN** a page of the site links to `KERNEL.md`
+- **THEN** the link leads to the file in the repository
 
 ### Requirement: The reference pages divide by role
 The pages under `docs/reference/` SHALL divide by role: `MODEL.md` and the `MODEL-*.md` pages beside it state the meaning, the `BELOCH*.md` pages the language, `FOLD.md` the output format. The model SHALL divide into `MODEL.md` for the flat folded state and its conditions, `MODEL-PROGRAMS.md` for the values and the run of a program, and `MODEL-WRITES.md` for the writes, and SHALL number its sections through the three pages. The language pages SHALL divide by sort and by write, with errors and grammar on pages of their own, never by layer into vocabulary, syntax and semantics. A change SHALL edit the page whose role it touches and add no page per increment. Introduced by the change adopt-openspec; its design gives the reason under ADR-0032. Changed by the change divide-the-model-into-pages.
@@ -69,17 +73,6 @@ A guide page SHALL teach by doing with programs the site build evaluates. A manu
 #### Scenario: An explanation page after a language change
 - **WHEN** a change alters the syntax of a write statement
 - **THEN** no explanation page needs an edit, because none carries syntax
-
-### Requirement: The site shows one navigation group per kind with a page
-The site SHALL show one navigation group per kind of page, and a group SHALL appear with the first page of its kind. No group SHALL stand empty. Within a kind, an area with a reader of its own, such as the language or the rendering libraries, SHALL be a subgroup. Introduced by the change adopt-openspec; its design gives the reason under ADR-0054.
-
-#### Scenario: No manual page yet
-- **WHEN** `docs/` holds no manual page
-- **THEN** the site's navigation shows no group for manuals
-
-#### Scenario: The first explanation page
-- **WHEN** a change adds the first page under `docs/explanation/`
-- **THEN** the site's navigation gains a group for explanations holding that page
 
 ### Requirement: The records directory holds only the design journal
 `records/` SHALL hold the design journal in `records/notes/`, dated entries of thinking in progress such as a failing example, a spike or a half-formed idea, and its README. It SHALL hold no decision records; the OpenSpec specification and its changes record every decision. A journal entry SHALL be no page of the site. Introduced by the change adopt-openspec; its design gives the reason under ADR-0062.
@@ -821,3 +814,19 @@ A figure of the documents SHALL be drawn from a program by the repository's rend
 #### Scenario: A figure of a fold
 - **WHEN** a figure shows the state a write leads to
 - **THEN** it carries the program, and the build draws the figure from it
+
+### Requirement: The site divides its pages into a guide and a reference
+The site SHALL divide its pages into a guide, which teaches folding with beloch, and a reference. Each SHALL have a navigation that lists its own pages only. The reference SHALL hold the programming language, the mathematical model, the output format and the command line as separate entries. An explanation page SHALL stand beside the reference pages on its subject. No group SHALL stand empty. Introduced by the change split-the-site-into-guide-and-reference.
+
+#### Scenario: A page of the guide
+- **WHEN** a reader opens a page of the guide
+- **THEN** the sidebar lists the pages of the guide and none of the reference
+- **AND** the links to the previous and the next page stay in the guide
+
+#### Scenario: The explanation of the model
+- **WHEN** a reader opens the reference on the site
+- **THEN** the page that explains the model and its proofs is the first entry under the mathematical model
+
+#### Scenario: The output format
+- **WHEN** a reader looks for the FOLD file in the reference
+- **THEN** the output format is an entry of its own, apart from the command line
