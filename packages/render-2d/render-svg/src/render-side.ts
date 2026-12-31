@@ -35,6 +35,9 @@ export interface SideOptions extends RenderOptions {
   step?: string | undefined; // frame index; undefined → final state
   // See the section from the other side of the cut than the default one.
   farSide?: boolean | undefined;
+  // false leaves out the folded state the cut is drawn on, for a drawing that
+  // has to stay narrow.
+  tableView?: boolean | undefined;
 }
 
 const EPS = 1e-9;
@@ -314,7 +317,8 @@ export function renderSide(scene: FoldScene, opts: SideOptions): SvgDoc {
   };
   // the crease names of the turns at one place on one side, one per crease,
   // and the room they take
-  const namesAt = (us: Turn[]) => [...new Set(us.map((v) => v.crease).filter((c): c is string => c !== null))];
+  const namesAt = (us: Turn[]) => [...new Set(us.map((v) => v.crease)
+    .filter((c): c is string => c !== null && !(opts.sourceMarks === false && c.startsWith("@"))))];
   const nameW = (c: string) => c.length * CHAR;
   const named = (us: Turn[]) => Math.max(0, ...namesAt(us).map((c) => nameW(c) + 4));
   type Group = { t: number; o: 1 | -1; us: Turn[] };
@@ -524,7 +528,8 @@ export function renderSide(scene: FoldScene, opts: SideOptions): SvgDoc {
       creases: true, marks: true, points: true, lines: true, faces: "outline",
     },
     markOverlay: { marks: write ? write.keptMarks : [] },
-    labels: opts.labels, highlight: opts.highlight,
+    labels: opts.labels, highlight: opts.highlight, sourceMarks: opts.sourceMarks,
+    annotate: opts.annotate, dots: opts.dots,
     theme: { lineStyle: colorLineStyle, ...opts.theme },
   }).node();
   const marks: SvgNode[] = [];
@@ -563,6 +568,7 @@ export function renderSide(scene: FoldScene, opts: SideOptions): SvgDoc {
   // looks
   const folded = renderFolded(scene, {
     step: opts.step, labels: opts.labels, theme: opts.theme, highlight: opts.highlight, layout: lay,
+    sourceMarks: opts.sourceMarks, annotate: opts.annotate, dots: opts.dots,
   }).node();
   const [[e0x, e0y], [e1x, e1y]] = ends;
   const over = 0.06 * lay.span / Math.hypot(e1x - e0x, e1y - e0y);
@@ -590,12 +596,14 @@ export function renderSide(scene: FoldScene, opts: SideOptions): SvgDoc {
   }
 
   const H = Math.max(lay.H, sideH);
-  const doc = createDoc(2 * lay.W + sideW, H, creditText(scene));
+  const table = opts.tableView === false ? 0 : lay.W;
+  const W = table + lay.W + sideW;
+  const doc = createDoc(W, H, creditText(scene));
   doc.root.children.push(
-    el("rect", { width: 2 * lay.W + sideW, height: H, fill: theme.background }),
-    el("svg", { ...folded.attrs, x: 0, y: 0 }, [...folded.children, ...cut]),
-    el("svg", { ...cp.attrs, x: lay.W, y: 0 }, [...cp.children, ...marks]),
-    el("g", { transform: `translate(${2 * lay.W} ${(H - sideH) / 2})` }, nodes),
+    el("rect", { width: W, height: H, fill: theme.background }),
+    ...(table ? [el("svg", { ...folded.attrs, x: 0, y: 0 }, [...folded.children, ...cut])] : []),
+    el("svg", { ...cp.attrs, x: table, y: 0 }, [...cp.children, ...marks]),
+    el("g", { transform: `translate(${table + lay.W} ${(H - sideH) / 2})` }, nodes),
   );
   return doc;
 }

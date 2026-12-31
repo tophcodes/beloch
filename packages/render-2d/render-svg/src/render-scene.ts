@@ -54,6 +54,9 @@ export interface SceneOptions {
   // Entities to emphasize: ".p" / "--l" join the construction overlay, "#[.p]"
   // fills the faces of the flap carrying every listed point.
   highlight?: string[] | undefined;
+  // false leaves out the source line written beside a crease the program
+  // never named, for a drawing whose reader sees no line numbers.
+  sourceMarks?: boolean | undefined;
   legend?: boolean | undefined;
   theme?: Partial<Theme> | undefined;
   view?: "top" | "bottom" | undefined; // folded only
@@ -433,7 +436,7 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
           creases.children.push(el("line", attrs));
           const writes = name
             ? labeled(`--${name}`)
-            : cid !== null && labeled(`#${cid}`);
+            : cid !== null && opts.sourceMarks !== false && labeled(`#${cid}`);
           if (writes) {
             const key = name ?? `#${cid}`;
             const pa: Vec2 = [mx(p0[0]), ty(p0[1])], pb: Vec2 = [mx(p1[0]), ty(p1[1])];
@@ -861,6 +864,7 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
       // as the line that scored it.
       const key = nm ?? (cid === null ? null : `#${cid}`);
       if (key === null) return;
+      if (!nm && opts.sourceMarks === false) return;
       if (!creaseGroups.has(key)) {
         creaseGroups.set(key, {
           vs: new Set(),

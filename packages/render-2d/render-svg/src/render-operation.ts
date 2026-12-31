@@ -21,6 +21,8 @@ export interface OperationOptions extends RenderOptions {
   // Index into scene.statements. Undefined: the statement a traced run failed
   // at, else the last write.
   statement?: number | undefined;
+  // The words under the first drawing; by default the write and its placement.
+  caption?: string | undefined;
 }
 
 export function writeEntry(scene: FoldScene, statement?: number): WriteEntry {
@@ -240,12 +242,13 @@ export function renderOperation(scene: FoldScene, opts: OperationOptions = {}): 
   const panel = (step: number, nodes: SvgNode[], i: number, title?: string) => {
     const base = renderFolded(ext, {
       step: String(step), title, labels: opts.labels, theme: opts.theme, highlight: opts.highlight,
+      sourceMarks: opts.sourceMarks,
     }).node();
     return el("svg", { ...base.attrs, x: i * lay.W, y: 0 }, [...base.children, ...nodes]);
   };
   const doc = createDoc(lay.W * 2, lay.H, creditText(scene));
   doc.root.children.push(panel(entry.frameIndex,
-    [...termNodes(entry, faces, lay, theme), caption(termCaption(entry), lay, theme)], 0, opts.title));
+    [...termNodes(entry, faces, lay, theme), caption(opts.caption ?? termCaption(entry), lay, theme)], 0, opts.title));
   if (after >= 0) {
     doc.root.children.push(panel(after, [caption("after", lay, theme)], 1));
   } else {
