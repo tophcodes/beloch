@@ -1,6 +1,6 @@
 ---
 // "Learn it one fold at a time": the pages of the docs a visitor reads next,
-// in three columns.
+// in four columns.
 import Band from "../Band.astro";
 import { REPO_LINK } from "../../lib/nav-links";
 
@@ -23,6 +23,15 @@ const COLUMNS = [
     ],
   },
   {
+    title: "Foundations",
+    links: [
+      { label: "The model and its proofs", href: "/explanation/model-and-proofs/" },
+      { label: "Mathematical model", href: "/model/" },
+      { label: "Lean sources", href: `${REPO_LINK.href}/tree/main/packages/model` },
+    ],
+    note: "Lean checks proofs about the model. The kernel is tested and not verified.",
+  },
+  {
     title: "Tools",
     links: [
       { label: "Playground", href: "/playground/" },
@@ -42,6 +51,7 @@ const COLUMNS = [
         <nav class="learn-col" aria-label={c.title}>
           <h3>{c.title}</h3>
           {c.links.map((l) => <a href={l.href}>{l.label}</a>)}
+          {c.note && <p>{c.note}</p>}
         </nav>
       ))}
     </div>
@@ -73,6 +83,11 @@ const COLUMNS = [
   }
   .learn-col a {
     font-size: 17px;
+  }
+  .learn-col p {
+    margin: 0;
+    font-size: var(--bel-text-base);
+    color: var(--bel-ui-text-muted);
   }
   @media (max-width: 720px), (pointer: coarse) {
     .learn-col {
