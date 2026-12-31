@@ -9,7 +9,7 @@ const pandoc = Bun.which("pandoc");
 // inside `#link(…)`, to name the target of a link.
 test.skipIf(!pandoc)("every label of the model document occurs once and every link finds one", () => {
 	const run = Bun.spawnSync(
-		[pandoc as string, "docs/reference/MODEL.md",
+		[pandoc as string, "docs/reference/MODEL.md", "docs/reference/MODEL-PROGRAMS.md", "docs/reference/MODEL-WRITES.md",
 		 "--from", "markdown+wikilinks_title_after_pipe", "--to", "typst",
 		 "--lua-filter", join(root, "scripts", "model-blocks.lua")],
 		{ cwd: root },

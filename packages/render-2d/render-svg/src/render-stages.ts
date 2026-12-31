@@ -1,4 +1,4 @@
-// Stages view: how the selection of one construction went (docs/reference/MODEL.md,
+// Stages view: how the selection of one construction went (docs/reference/MODEL-PROGRAMS.md,
 // def-selection), drawn as docs/reference/CLI-STAGES.md states it. One column: the
 // program, one row per stage with the paper on the left and on the right the
 // title, the statement with the part the stage reads underlined, and the

@@ -51,7 +51,7 @@ type chosen = {
 
 val select :
   ?trace:bool -> Ctx.ctx -> Error.span -> pending -> fold:bool -> Ast.sides -> chosen
-(** Keep one candidate (docs/reference/MODEL.md, def-selection): those that cross the
+(** Keep one candidate (docs/reference/MODEL-PROGRAMS.md, def-selection): those that cross the
     paper, and whose fold carries out every alignment with the side that
     stays named by `staying` or the side that folds over named by `moving`.
     Fails naming the stage that left none, where several remain, with the

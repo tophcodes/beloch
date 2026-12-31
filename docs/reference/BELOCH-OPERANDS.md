@@ -10,7 +10,7 @@ A statement takes its arguments as operands, each of the sort its slot
 takes ([[reference/beloch#parameter-types]]). A name is one operand. The
 others are reads: they select geometry that is already there, by
 incidence in paper coordinates, and score nothing
-([[reference/model#def-selector|def-selector]]). A read stands wherever
+([[reference/model-programs#def-selector|def-selector]]). A read stands wherever
 its sort is wanted, nests in another read, and binds to a name with `=`;
 the grammar of the forms stands under [[reference/beloch-grammar#operands]].
 The constructions, the reads that compute a new line from points and
@@ -31,7 +31,7 @@ mark (through .b .d) as --bd
 A point operand is a name, a meet or a free point. The *meet* of two or
 more creases, `--l * --m` and `.[--l --m …]`, is the one paper point they
 have in common as sets of paper points
-([[reference/model#def-meet|def-meet]]). The two spellings are one read,
+([[reference/model-programs#def-meet|def-meet]]). The two spellings are one read,
 and the bracket takes any number of operands from 2 up:
 
 ```{.bel .frag prelude=diagonals}
@@ -102,11 +102,11 @@ it (`` a --[…] result is a single line, not a segment bundle ``, hint
 ## Filters
 
 A crease is a bundle: the paper it scored, in pieces, one straight stretch
-per flap ([[reference/model#def-bundle|def-bundle]]). Its pieces lie on one
+per flap ([[reference/model-programs#def-bundle|def-bundle]]). Its pieces lie on one
 table line in the state that scored it; a fold across the crease bends
 it, and on the crease pattern they point every which way. The filters are
 the reads that pick pieces out of a bundle by incidence
-([[reference/model#def-filter|def-filter]]):
+([[reference/model-programs#def-filter|def-filter]]):
 
 | form | keeps |
 |---|---|
@@ -176,7 +176,7 @@ mark (perp --bc through .m) as --h     ; through both layers
 A flap operand names a flap by what lies on it: a point, the flap that
 carries it; a line, the flap hinged on it; `#[.p .q …]`, the one flap
 whose faces hold every listed point
-([[reference/model#def-selector|def-selector]]). It stands at the slots of
+([[reference/model-programs#def-selector|def-selector]]). It stands at the slots of
 type flap, `moving`, `up to`, `on` and the target of `over` and `under`,
 and in the filter `--l & #[…]`. The point and the line form, and their
 errors, stand with the depth of a fold ([[reference/beloch-writes#fold]]). `#[…]` is an error when its points lie on different flaps

@@ -1,6 +1,8 @@
 import { test, expect } from "bun:test";
 import { join } from "node:path";
 import {
+	isModelPage,
+	reachableAnchors,
 	buildIndex,
 	checkBlocks,
 	checkDocuments,
@@ -170,4 +172,19 @@ test("a statement's references, Lean names and support are checked", () => {
 	const anchors = { "def-sheet": "sheet", "lem-good": "", "lem-refs": "", "cor-lean": "", "lem-bare": "" };
 	const findings = checkBlocks(source, "docs/reference/MODEL.md", anchors, new Set(["State.Same.good_iff"]));
 	expect(findings.map((f) => f.line)).toEqual([4, 5, 7, 9]);
+});
+
+test("a page of the model reaches the ids of the other pages, no other document does", () => {
+	const page = (path: string, id: string) =>
+		indexDocument(`## 1. A\n\n::: {.definition #${id} name="x"}\ntext\n:::`, path, null);
+	const docs = [
+		page("docs/reference/MODEL.md", "def-sheet"),
+		page("docs/reference/MODEL-WRITES.md", "def-fold"),
+		page("docs/reference/KERNEL.md", "def-rank"),
+	];
+	const all: Index = { site: "", repository: "", documents: Object.fromEntries(docs.map((d) => [d.id, d])) };
+	expect(reachableAnchors(all, "docs/reference/MODEL-WRITES.md")).toMatchObject({ "def-sheet": "x", "def-fold": "x" });
+	expect(reachableAnchors(all, "docs/reference/MODEL-WRITES.md")).not.toHaveProperty("def-rank");
+	expect(reachableAnchors(all, "docs/reference/KERNEL.md")).not.toHaveProperty("def-sheet");
+	expect(isModelPage("docs/reference/BELOCH-WRITES.md")).toBe(false);
 });

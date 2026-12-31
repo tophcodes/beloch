@@ -271,3 +271,23 @@ test("a statement prints what establishes it", () => {
   expect(links("lem-face-points")).toContain("the cited source");
   expect(links("def-sheet")).not.toContain("Established by");
 });
+
+// The model stands on several pages. Its numbers follow the headings, and a
+// reference leads to the page that holds the statement.
+test("a page of the model links to statements of the other pages", async () => {
+  const root = join(import.meta.dir, "..", "..", "..", "..");
+  const before = process.env.BELOCH_REPO_ROOT;
+  process.env.BELOCH_REPO_ROOT = root;
+  try {
+    const reference = join(root, "docs", "reference");
+    const writes = await render(join(reference, "MODEL-WRITES.md"), { model: join(reference, "MODEL.md"), figures });
+    expect(writes).toMatch(/<a href="\/model\/#def-noncrossing">Definition 3\.\d+<\/a>/);
+    expect(writes).toMatch(/<a href="\/model\/programs\/#def-write">Definition 5\.\d+<\/a>/);
+    expect(writes).toMatch(/<a rel="bm:uses" href="\/model\/#def-flat-state">Definition 3\.\d+<\/a>/);
+    expect(writes).toContain('property="bm:label">Definition 6.1</span>');
+    expect(writes).not.toMatch(/\[#[a-z]+-[a-z-]+\]/);
+  } finally {
+    if (before === undefined) delete process.env.BELOCH_REPO_ROOT;
+    else process.env.BELOCH_REPO_ROOT = before;
+  }
+});

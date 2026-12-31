@@ -59,6 +59,10 @@ is pushed.
 - The reference names for every lemma and corollary what establishes it: a proof
   on the page, a theorem checked in Lean or a citation. The new page "The model
   and its proofs" collects the main results and related work.
+- The model stands on three pages: the flat folded state and its conditions, the
+  values and the run of a program, and the writes. A link to `/model/` with the id
+  of a statement that moved opens the first page; the statements are now under
+  `/model/programs/` and `/model/writes/`.
 
 ## [0.6.0] - 2026-12-26
 

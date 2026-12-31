@@ -6,7 +6,7 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-`MODEL.md` says what a beloch program talks about. This document says how the
+`MODEL.md` and the pages beside it say what a beloch program talks about. This document says how the
 kernel in `packages/core` holds that in memory and which of the model's
 statements each part realizes. It refers to the model by the ids of its
 statements; the model does not refer back. When the two disagree, the model
@@ -21,9 +21,9 @@ what the project claims about it needs the table alone.
 | [[reference/model#def-flat-state\|def-flat-state]] | `Fold_state.make` | `test_fold_state`, `test_prop_state` | `with_rank` leaves the tortilla-tortilla condition to its caller |
 | [[reference/model#def-noncrossing\|def-noncrossing]] | `Fold_state.orders` | `test_prop_state`, which decides the conditions a second time and compares | one sheet, faces are convex polygons |
 | [[reference/model#def-refinement\|def-refinement]] | none | the comparison of two routes to one base in `test_e2e` | two decompositions of one state are two values |
-| [[reference/model#def-selection\|def-selection]], the constructions | `Axiom`, `Resolve` | `test_prop_axiom` | one sought line per construction |
-| [[reference/model#def-fold\|def-fold]], [[reference/model#def-unfold\|def-unfold]], [[reference/model#def-reverse\|def-reverse]] | `Fold_state.reverse_fan`, `Fan.stackings` | `test_fold_state`, `test_eval`, `test_e2e` | flat states only |
-| [[reference/model#def-flatten\|def-flatten]], [[reference/model#def-squash\|def-squash]], [[reference/model#def-sink\|def-sink]] | `Fan`, `Sink` | `test_flatten`, `test_e2e` | flat states only |
+| [[reference/model-programs#def-selection\|def-selection]], the constructions | `Axiom`, `Resolve` | `test_prop_axiom` | one sought line per construction |
+| [[reference/model-writes#def-fold\|def-fold]], [[reference/model-writes#def-unfold\|def-unfold]], [[reference/model-writes#def-reverse\|def-reverse]] | `Fold_state.reverse_fan`, `Fan.stackings` | `test_fold_state`, `test_eval`, `test_e2e` | flat states only |
+| [[reference/model-writes#def-flatten\|def-flatten]], [[reference/model-writes#def-squash\|def-squash]], [[reference/model-writes#def-sink\|def-sink]] | `Fan`, `Sink` | `test_flatten`, `test_e2e` | flat states only |
 
 The tests compare the kernel with examples and properties. No proof covers it, and
 no test compares it with the Lean development of the model
@@ -192,14 +192,14 @@ history for output: the FOLD file carries one frame per statement in
 
 `Axiom.axis_of` recognizes a construction and solves it into its candidates
 and the objects it moves; `Axiom.select` runs the stages of
-[[reference/model#def-selection|def-selection]] on them with the side items of the
+[[reference/model-programs#def-selection|def-selection]] on them with the side items of the
 statement that reads it, and `Axiom.fold_side_of_line` gives `staying` its
 meaning on a fold along an existing crease. The tests are exact, in `Num`.
 `Axiom.suggestions` finds the side items the ambiguity error names. The side the selection fixes reaches the write as the
 moving side. `Resolve.placed_fold_plan` takes every layer on that side as
 the block unless `up to` names a flap, then closes the block under hinges
 off the axis and outward up to the target, as
-[[reference/model#def-fold|def-fold]] states; where the write has no anchor
+[[reference/model-writes#def-fold|def-fold]] states; where the write has no anchor
 `Resolve.tip_faces` takes every layer on that side as the tip. An implied
 anchor on the side that stays is dropped, because the
 alignment it belongs to is carried out by the other object.
@@ -252,7 +252,7 @@ roles below.
 hands them to `Flatten_solve.solve`, which folds them at a point of the
 paper (spec `multifold`, "A fan folds at a point of the paper"); `Collapse`
 folds the tip of
-[[reference/model#def-flatten|def-flatten]] on the scored state. The vertex
+[[reference/model-writes#def-flatten|def-flatten]] on the scored state. The vertex
 is the one paper point over the table vertex that a piece of every
 element passes through (`Fan_paper.vertex`). Where several paper points
 qualify, the anchor of a squash picks the one on it, and a flatten fails
@@ -415,7 +415,7 @@ in both fans.
 ### Squash
 
 `Squash.eval` folds a `squash` through the same solver
-([[reference/model#def-squash|def-squash]]). It reads the folded hinges on the
+([[reference/model-writes#def-squash|def-squash]]). It reads the folded hinges on the
 spine's crease with `Resolve.hinge_segments`, keeps the one whose one paper
 end lies on no raw edge (`Fold_state.on_raw_edge`) and whose target lies on
 the flap's side of the spine's line, and takes the flap of the upper face at
@@ -561,7 +561,7 @@ composition close.
 
 **Admissible stayer sectors.** Every candidate ray set is tried against the
 one fan sector whose closed wedge holds the table images of the staying
-points ([[reference/model#def-flatten|def-flatten]], checks 17 to 19). The
+points ([[reference/model-writes#def-flatten|def-flatten]], checks 17 to 19). The
 evaluator rotates the ray labeling so the sector under test becomes sector 0
 before the fan construction runs, which is what anchors `T_0 = identity` on
 the stayer (Sectors, below).
@@ -662,7 +662,7 @@ same hint.
 
 ### Reverse
 
-`Action.eval_reverse` realizes [[reference/model#def-reverse|def-reverse]] with
+`Action.eval_reverse` realizes [[reference/model-writes#def-reverse|def-reverse]] with
 `Reverse.attempts`, the state as it stands, and no scoring of its own
 beyond the axis.
 
@@ -746,7 +746,7 @@ the failure, the violation its fold met.
 
 ### Sink
 
-`Sink.eval` realizes [[reference/model#def-sink|def-sink]] with the fan of the
+`Sink.eval` realizes [[reference/model-writes#def-sink|def-sink]] with the fan of the
 axis, as `reverse` does: `Resolve.tip_faces` gives the paper that hangs on the
 point beyond the line, and `Axis_fan.make` cuts it along the line and moves it
 by one reflection. It passes the ends of the cut hinges to `Fan.make` as
@@ -793,7 +793,7 @@ the work does not grow with the letter patterns of the ring.
 
 ## Unfold
 
-`Action.eval_unfold` realizes [[reference/model#def-unfold|def-unfold]] on the state
+`Action.eval_unfold` realizes [[reference/model-writes#def-unfold|def-unfold]] on the state
 as it stands; its axis is the current table line of the crease it names. The
 moving set with a depth is `Fold_state.select_scope`, the selection a fold
 with `up to` uses, from the flap `up to` names or else the flap `moving`
@@ -821,11 +821,11 @@ vertex of every face lies on the line or on one side of it.
 
 ## Flip
 
-`Fold_state.flip` realizes [[reference/model#def-flip|def-flip]] with the
+`Fold_state.flip` realizes [[reference/model-writes#def-flip|def-flip]] with the
 reflection across the vertical line through the middle of the footprint,
 the table polygons of all faces taken together, reverses the face array
 and turns every pair of the layer order over. Which line it reflects across is immaterial
-for the state up to a motion of the table ([[reference/model#lem-flip|lem-flip]]);
+for the state up to a motion of the table ([[reference/model-writes#lem-flip|lem-flip]]);
 the output enumerates faces by index, so the reversed array is what a
 reader of the file sees.
 

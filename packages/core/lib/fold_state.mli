@@ -581,7 +581,7 @@ type piece = {
   whole : crease_segment;  (** the piece from end to end; [faces] of one part *)
   parts : crease_segment list;  (** the segments it consists of *)
 }
-(** A piece of a crease or a paper edge (docs/reference/MODEL.md,
+(** A piece of a crease or a paper edge (docs/reference/MODEL-PROGRAMS.md,
     def-bundle): a maximal straight stretch between the same flaps. A flat
     crease that crosses it cuts it into several segments and leaves it one
     piece. *)

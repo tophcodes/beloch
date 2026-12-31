@@ -14,7 +14,7 @@ type removal =
 
 type segment = Geom.point * Geom.point
 
-(** The stage of the selection that removed a candidate (docs/reference/MODEL.md,
+(** The stage of the selection that removed a candidate (docs/reference/MODEL-PROGRAMS.md,
     def-selection); [removal] says which item or rule did it. *)
 type stage = Paper | Side | Moved
 

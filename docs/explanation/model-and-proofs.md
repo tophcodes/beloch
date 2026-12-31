@@ -8,7 +8,7 @@ tableOfContents:
 
 A folding diagram leaves part of its meaning to the reader. A program in the
 language beloch does not, so somebody has to say what it means. The mathematical
-model does that ([[reference/model]]). This page introduces its central notion,
+model does that ([[reference/model|Model]]). This page introduces its central notion,
 lists what is established about it and by what means, and names the work it
 builds on. It is written for readers who know some mathematics or programming
 language theory and have no time to read the whole model first.
@@ -31,7 +31,7 @@ Not every layer order is possible, because paper cannot pass through itself. Fou
 *non-crossing conditions* rule out the impossible ones, and a flat folded state is
 a folding whose order meets all four ([[reference/model#def-flat-state]]). A
 program means the sequence of states its steps pass through
-([[reference/model#def-run]]). Where a description fits several states, or none,
+([[reference/model-programs#def-run]]). Where a description fits several states, or none,
 the step has no meaning and the program stops with an error
 (`openspec/specs/folded-state/spec.md`, "Requirement: A program is a sequence of
 folded states").
@@ -48,9 +48,9 @@ counterexample.
 |---|---|
 | Whether a folding meets the non-crossing conditions does not depend on how the paper is cut into faces ([[reference/model#lem-noncrossing-decomposition]]). | Lean |
 | The conditions on faces agree with the published conditions on points, over the real numbers and for finitely many faces with interior ([[reference/model#lem-face-points]]). | Lean |
-| A simple fold on top or at the bottom of the stack takes a possible state to a possible state ([[reference/model#lem-fold-closed]]). The Lean theorem starts after the paper is creased along the fold line. | Lean |
-| A layer can be tucked under or over itself, when the flap covers the place it lands on and no layer is woven through the flap ([[reference/model#lem-own-tuck]]). | Lean, for abstract faces |
-| The letters mountain and valley follow from the state, for each kind of fold ([[reference/model#cor-fold-letters]], [[reference/model#cor-reverse-letters]]). | proof on paper |
+| A simple fold on top or at the bottom of the stack takes a possible state to a possible state ([[reference/model-writes#lem-fold-closed]]). The Lean theorem starts after the paper is creased along the fold line. | Lean |
+| A layer can be tucked under or over itself, when the flap covers the place it lands on and no layer is woven through the flap ([[reference/model-writes#lem-own-tuck]]). | Lean, for abstract faces |
+| The letters mountain and valley follow from the state, for each kind of fold ([[reference/model-writes#cor-fold-letters]], [[reference/model-writes#cor-reverse-letters]]). | proof on paper |
 | Every possible state can be reached from the flat sheet by a continuous motion ([[reference/model#lem-noncrossing-adequate]]). | cited, for ideal paper without thickness or stiffness |
 | Reverse folds, collapses, squashes and sinks always lead to possible states. | by definition: the step is undefined otherwise |
 | The kernel, the program that evaluates folding sequences, computes what the model defines. | tested, as described [below](#what-the-tests-cover) |
@@ -158,7 +158,7 @@ they are functions the kernel computes.
   of it.
 - One question about the model itself is open and affects every program: whether a
   step gives the same result for every way of cutting the paper into faces
-  ([[reference/model#open-writes-on-the-quotient]]). The theorem above answers it for
+  ([[reference/model-writes#open-writes-on-the-quotient]]). The theorem above answers it for
   the conditions, and no theorem answers it for the steps.
 
 ## References

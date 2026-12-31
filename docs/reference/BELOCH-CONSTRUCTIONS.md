@@ -8,7 +8,7 @@ tableOfContents:
 
 A construction computes the fold line a write's axis comes from. It is a
 set of *alignments* that together determine one fold line, or several, and
-([[reference/model#def-construction|def-construction]]) its line serves only the
+([[reference/model-programs#def-construction|def-construction]]) its line serves only the
 statement it stands in. An
 alignment is an incidence between two objects, each a point, a line, or the
 folded image of one: a point onto a point, a point onto a line, a line onto
@@ -113,7 +113,7 @@ other; the table maps them.
 
 Axioms 5, 6 and 7 leave finitely many candidate lines, usually more than
 one, and the statement that reads the construction keeps one of them
-([[reference/model#def-selection|def-selection]]). A candidate creases a face of
+([[reference/model-programs#def-selection|def-selection]]). A candidate creases a face of
 the current state; a line off the paper, or one grazing an edge or a
 corner, creases nothing and is no candidate. An `onto` alignment is an
 incidence: after the fold, one of its two objects lies on the other, and
@@ -335,7 +335,7 @@ the outward one meets the folded base only at `.c`
 (`packages/core/tests/cases/bases/bird-base.bel`). In the largest equilateral
 triangle in the square both candidates cross the paper, and under one of
 them `.p` would land beyond the edge, so stage 2 keeps the other
-([[reference/model#fig-candidates|fig-candidates]]).
+([[reference/model-programs#fig-candidates|fig-candidates]]).
 
 Without `through .q` the crease is not determined, and
 `(map .p onto --d)` is an error, "a point folds onto a line in many ways".

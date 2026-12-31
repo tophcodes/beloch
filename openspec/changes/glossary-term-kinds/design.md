@@ -1,6 +1,6 @@
 ## Context
 
-Every term a definition of `MODEL.md` introduces has a `.term` block, which
+Every term a definition of the model introduces has a `.term` block, which
 the site turns into a glossary entry with the RDFa type `bm:Term` and a link
 to the definition that owns it. Alignment and selection have definitions of
 their own; construction and candidate share one.
