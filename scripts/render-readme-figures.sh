@@ -32,15 +32,20 @@ if [[ "${1:-}" == "--check" ]]; then
 fi
 
 stale=0
+render() {
+  local bel=$1 view=$2 svg="${1%.bel}-$2.svg"
+  mkdir -p "$out/$(dirname "$svg")"
+  beloch fold "$bel" | bun "$fold2svg" - "$out/$svg" --view "$view" --plain
+  if [[ "$out" != . ]] && ! cmp -s "$out/$svg" "$svg"; then
+    echo "stale: $svg (run scripts/render-readme-figures.sh)" >&2
+    stale=1
+  fi
+}
+
+render packages/core/tests/cases/bases/preliminary-reverse.bel yr
 for bel in "${programs[@]}"; do
   for view in cp folded; do
-    svg="${bel%.bel}-$view.svg"
-    mkdir -p "$out/$(dirname "$svg")"
-    beloch fold "$bel" | bun "$fold2svg" - "$out/$svg" --view "$view" --plain
-    if [[ "$out" != . ]] && ! cmp -s "$out/$svg" "$svg"; then
-      echo "stale: $svg (run scripts/render-readme-figures.sh)" >&2
-      stale=1
-    fi
+    render "$bel" "$view"
   done
 done
 exit "$stale"

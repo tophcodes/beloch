@@ -90,7 +90,7 @@ test("an op figure draws the write of the labeled statement", () => {
 	expect(entry.error).toBeNull();
 	const svg = readFileSync(join(outDir, "fig-rev-op.svg"), "utf8");
 	expect(svg).toContain('data-kind="spine"');
-	expect(svg).toContain("reverse · inside");
+	expect(svg).toContain(">before<");
 });
 
 test("a figure that shows an unlabelled statement is an error", () => {
@@ -202,4 +202,27 @@ test("a highlight may name a crease that a later fold bends", () => {
 	);
 	expect(entry.error).toBeNull();
 	expect(readFileSync(join(outDir, "fig-bent-cp.svg"), "utf8")).toContain('data-construction="bd"');
+});
+
+test("a drawing is copied from beside its document and needs no program", () => {
+	const out = mkdtempSync(join(tmpdir(), "beloch-figures-"));
+	const draw = (id: string, drawing: string) =>
+		renderFigure({ id, views: [], highlight: [], program: "", drawing }, out, "docs/reference/MODEL.md");
+	expect(draw("fig-drawn", "drawings/place.svg")).toMatchObject({ error: null, files: { drawing: "fig-drawn-drawing.svg" } });
+	expect(readdirSync(out)).toEqual(["fig-drawn-drawing.svg"]);
+	expect(draw("fig-gone", "drawings/gone.svg").error).toContain("gone.svg");
+});
+
+test("a figure with before draws the earlier state beside the last one", () => {
+	const root = scratchDocs({
+		"doc.md": '::: {.figure #fig-pair views="folded" before="1" labels=".a" caption="c"}\npaper square\nfold (map .a onto .c)\nfold (map .b onto .d)\n:::\n',
+	});
+	const out = mkdtempSync(join(tmpdir(), "beloch-figures-"));
+	const entry = renderDocuments(root, ["doc.md"], out)["fig-pair"]!;
+	expect(entry.error).toBeNull();
+	const svg = readFileSync(join(out, entry.files.folded!), "utf8");
+	expect(svg).toContain(">before<");
+	expect(svg).toContain(">after<");
+	expect(svg).toContain(".a");
+	expect(svg).not.toContain(">.c<");
 });

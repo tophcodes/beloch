@@ -1,0 +1,17 @@
+// What connects the page, the Lean sources and the kernels.
+// Render: cd docs/explanation/drawings && dot -Tsvg evidence.dot -o evidence.svg
+digraph evidence {
+  rankdir=TB; bgcolor="white"; nodesep=1.1; ranksep=0.55; margin=0.1;
+  node [shape=box, style="filled", fillcolor="#eef2f7", color="#334155", fontname="Helvetica", fontsize=14, margin="0.16,0.1"];
+  edge [color="#334155", fontname="Helvetica", fontsize=12, fontcolor="#334155"];
+  { rank=same; page [label="the model\n(definitions on the page)", fillcolor="#cfe4f5"]; }
+  { rank=same; lean [label="the same definitions\nin Lean"]; check [label="independent check\nof the states"]; }
+  { rank=same; thm [label="theorems"]; exact [label="exact kernel", fillcolor="#f5dfc8"]; }
+  float [label="floating-point kernel", fillcolor="#f5dfc8"];
+  page -> lean [style=dashed, label="compared\nby a reader"];
+  lean -> thm [label="proofs checked\nby Lean"];
+  page -> check [style=dashed, label="written\nfrom the page"];
+  check -> exact [label="  random programs"];
+  exact -> float [dir=both, label="  every example"];
+  lean -> exact [style=dotted, penwidth=1.8, label="planned  ", constraint=false];
+}

@@ -6,7 +6,7 @@ import { test, expect } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { affectedFigures, drawAll, markdown, parseArgs, sheetRows, sheetSvg, yrPanels, type Side } from "./pr-figures.ts";
+import { affectedFigures, drawAll, markdown, parseArgs, sheetRows, sheetSvg, sized, yrPanels, type Side } from "./pr-figures.ts";
 
 const svg = (body: string, width = 572) =>
 	`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="572" viewBox="0 0 ${width} 572">${body}</svg>`;
@@ -140,3 +140,13 @@ test("the tools of a checkout draw the figures and the examples of a directory",
 	expect(drawn["fig-bad"]!.drawings.cp!.error).toContain("snippet.bel:2");
 	expect(drawn["fig-bad"]!.drawings.cp!.error).not.toContain(tmpdir());
 }, 60_000);
+
+test("sized gives a gnuplot or Graphviz drawing its size in user units", () => {
+	const gnuplot = '<?xml version="1.0"?>\n<svg \n viewBox="0 0 900 250"\n xmlns="http://www.w3.org/2000/svg">x</svg>';
+	const graphviz = '<!DOCTYPE svg>\n<svg width="492pt" height="383pt"\n viewBox="7.00 7.00 485.00 376.00">x</svg>';
+	expect(sized(gnuplot)).toStartWith('<svg width="900" height="250"');
+	expect(sized(graphviz)).toStartWith('<svg width="485.00" height="376.00"');
+	expect(sized(graphviz)).not.toContain("pt");
+	const own = '<svg xmlns="a" width="10" height="20">x</svg>';
+	expect(sized(own)).toBe(own);
+});

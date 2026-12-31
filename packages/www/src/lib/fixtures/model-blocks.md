@@ -36,7 +36,7 @@ An edge shared by two faces.
 
 ## 2. Consequences
 
-::: {.lemma #lem-face-points name="face and point orderings agree" uses="def-sheet def-flat-state"}
+::: {.lemma #lem-face-points name="face and point orderings agree" uses="def-sheet def-flat-state" lean="State.fold_good" proof="cited"}
 The two orderings agree whenever the faces are uncreased regions.
 :::
 

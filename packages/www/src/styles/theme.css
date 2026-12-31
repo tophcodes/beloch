@@ -367,6 +367,10 @@ h3:target + p { box-shadow: none; }
 .sl-markdown-content .figure {
   margin-block: 1.5rem;
 }
+/* a source's URL is one long word */
+.csl-entry {
+  overflow-wrap: anywhere;
+}
 .figure-views {
   display: flex;
   flex-wrap: wrap;

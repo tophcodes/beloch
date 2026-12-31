@@ -13,6 +13,22 @@ statements; the model does not refer back. When the two disagree, the model
 wins and the kernel has a bug, or the model has a gap and gets a new
 statement.
 
+This page is for people who read or change the kernel. A reader who wants to know
+what the project claims about it needs the table alone.
+
+| model statement | kernel | tested by | where it stops short |
+|---|---|---|---|
+| [[reference/model#def-flat-state\|def-flat-state]] | `Fold_state.make` | `test_fold_state`, `test_prop_state` | `with_rank` leaves the tortilla-tortilla condition to its caller |
+| [[reference/model#def-noncrossing\|def-noncrossing]] | `Fold_state.orders` | `test_prop_state`, which decides the conditions a second time and compares | one sheet, faces are convex polygons |
+| [[reference/model#def-refinement\|def-refinement]] | none | the comparison of two routes to one base in `test_e2e` | two decompositions of one state are two values |
+| [[reference/model#def-selection\|def-selection]], the constructions | `Axiom`, `Resolve` | `test_prop_axiom` | one sought line per construction |
+| [[reference/model#def-fold\|def-fold]], [[reference/model#def-unfold\|def-unfold]], [[reference/model#def-reverse\|def-reverse]] | `Fold_state.reverse_fan`, `Fan.stackings` | `test_fold_state`, `test_eval`, `test_e2e` | flat states only |
+| [[reference/model#def-flatten\|def-flatten]], [[reference/model#def-squash\|def-squash]], [[reference/model#def-sink\|def-sink]] | `Fan`, `Sink` | `test_flatten`, `test_e2e` | flat states only |
+
+The tests compare the kernel with examples and properties. No proof covers it, and
+no test compares it with the Lean development of the model
+([[explanation/model-and-proofs]]).
+
 Entries name OCaml modules and functions as they exist today and are updated
 with the code. Anything the kernel cannot represent is stated as a ceiling
 with the issue that tracks it.
@@ -46,8 +62,11 @@ the outline.
 ## State
 
 `Fold_state.t` is abstract and `Fold_state.make` is its constructor, so
-every operation builds a candidate and passes it through `make`: no value of
-type `Fold_state.t` exists that is not a legal state. `make` is two steps,
+every operation builds a candidate and passes it through `make` or through the
+search `Fold_state.orders` (below). A state from the search meets all four
+non-crossing conditions. A state from `make` meets all but the
+tortilla-tortilla condition, which it does not check; a caller that states a
+stacking answers for that one. `make` is two steps,
 `Fold_state.geometry` and `Fold_state.with_rank`; a caller that validates
 many layer orders of one set of faces and hinges takes the steps apart and
 derives the placements once. `make` returns

@@ -54,6 +54,11 @@ is pushed.
   a name bound with `=` is reported where the program uses the name. A ray that
   misses the vertex of its fan, a free point that starts inside a piece and a
   letter on a crease that a fold did not reuse say what to write instead.
+- Drawings show the mountain dash with visible gaps, and a highlight on a mark
+  covers only the part of the line that is marked.
+- The reference names for every lemma and corollary what establishes it: a proof
+  on the page, a theorem checked in Lean or a citation. The new page "The model
+  and its proofs" collects the main results and related work.
 
 ## [0.6.0] - 2026-12-26
 

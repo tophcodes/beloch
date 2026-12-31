@@ -35,6 +35,12 @@
 // at it. Without the register, an `.include` block renders a placeholder and no
 // statement gets a "Realized by" line.
 //
+// `lean="State.Same.good_iff"` names the Lean theorems of packages/model that
+// prove a statement, `proof="text"` and `proof="cited"` say that the proof in
+// its body or a source does. The links line writes them out as "Established
+// by"; `scripts/id-links.ts --check` asks for one of the two on every lemma and
+// corollary and looks each Lean name up.
+//
 // Statement classes: definition, condition, lemma, corollary, remark,
 // example, open. Numbers are
 // `<section>.<n>`, counted per `##` heading and shared by all statement
@@ -74,8 +80,11 @@ const LABELS: Record<string, string> = {
 // resources on the page (`/model/#def-…`), so the two fragment spaces stay apart.
 const PREFIX = "bm: https://belochlang.org/ns/model#";
 
+// Where a reader finds a Lean theorem by its name: the table of the package.
+const LEAN_INDEX = "https://github.com/tophcodes/beloch/blob/main/packages/model/README.md";
+
 // The views a figure may ask for, and the ones it gets when it names none.
-const FIGURE_VIEWS = ["cp", "folded", "candidates", "op", "stages", "side", "faces", "yr"];
+const FIGURE_VIEWS = ["cp", "folded", "candidates", "op", "stages", "side", "faces", "yr", "drawing"];
 const DEFAULT_VIEWS = ["cp", "folded"];
 
 // `.p --l #[.p .q]`, the same reading scripts/render-figures.ts does: a flap
@@ -219,6 +228,10 @@ interface Statement {
 	defines: string[];
 	uses: string[];
 	usedBy: string[];
+	/** The Lean theorems that prove it, by name in the namespace Beloch. */
+	lean: string[];
+	/** What else establishes it: "text" for the proof it carries, "cited" for a source. */
+	proof: string[];
 	body: any[];
 }
 
@@ -288,7 +301,9 @@ export default function remarkModelBlocks(
 				continue;
 			}
 			if (block.classes.includes("figure")) {
-				const views = ids(block.attrs.views).filter((v) => FIGURE_VIEWS.includes(v));
+				const views = block.attrs.drawing
+					? ["drawing"]
+					: ids(block.attrs.views).filter((v) => FIGURE_VIEWS.includes(v));
 				const caption = processor.parse(block.attrs.caption ?? "").children;
 				linkIds({ type: "root", children: caption }, getIndex, file?.path);
 				colorCaption(caption, highlightNames(block.attrs.highlight));
@@ -297,7 +312,7 @@ export default function remarkModelBlocks(
 					label: labels.get(block.id) as string,
 					views: views.length ? views : DEFAULT_VIEWS,
 					program: block.body.trim(),
-					showProgram: (block.attrs.program ?? (isModel ? "hidden" : "shown")) !== "hidden",
+					showProgram: !block.attrs.drawing && (block.attrs.program ?? (isModel ? "hidden" : "shown")) !== "hidden",
 					caption,
 				});
 				order.push({ block, id: block.id, kind: "figure" });
@@ -326,6 +341,8 @@ export default function remarkModelBlocks(
 				defines: ids(block.attrs.defines),
 				uses: ids(block.attrs.uses),
 				usedBy: [],
+				lean: ids(block.attrs.lean),
+				proof: ids(block.attrs.proof),
 				body,
 			});
 			order.push({ block, id: block.id, kind: "statement" });
@@ -481,6 +498,14 @@ function statementNode(
 			...series(s.defines.map((id) => anchor("bm:defines", id, (terms.get(id) as Term).name))),
 		]);
 	}
+	const support = [
+		...s.lean.map((name) => el("a", { rel: "bm:provedBy", href: LEAN_INDEX }, [
+			text("Lean "), el("code", {}, [text(name)]),
+		])),
+		...(s.proof.includes("text") ? [text("the proof above")] : []),
+		...(s.proof.includes("cited") ? [text("the cited source")] : []),
+	];
+	if (support.length) groups.push([text("Established by: "), ...series(support)]);
 	// `uses` and `usedBy` stay in the RDFa graph but are not shown: the uses are
 	// already links in the statement text, and the reverse direction is noise
 	// to a reader.

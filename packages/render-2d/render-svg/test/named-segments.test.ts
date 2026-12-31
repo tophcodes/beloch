@@ -15,6 +15,7 @@ const load = async (name: string) =>
 
 const scar = await load("reverse-scar.fold");
 const chord = await load("folded-chord.fold");
+const clipped = await load("clipped-mark.fold");
 
 const round = ([[x1, y1], [x2, y2]]: [Vec2, Vec2]) => {
   const r = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -33,6 +34,19 @@ test("a line bound on folded paper is the paper under it, in every layer", () =>
   expect(sorted(namedSegments(chord, "m"))).toEqual(
     sorted([[[1, 0], [1, 1]], [[0, 0], [0, 1]]]),
   );
+});
+
+// clipped-mark.fold marks `--h` from the left edge to the center and no
+// further, so the pattern has no edge of that name.
+test("a mark that ends inside the paper is its extent, not its whole line", () => {
+  expect(sorted(namedSegments(clipped, "h"))).toEqual(sorted([[[0, 0.5], [0.5, 0.5]]]));
+});
+
+test("sourceMarks false leaves out the line number of an unnamed crease", () => {
+  const unnamed = />@\d+<\/text>/;
+  expect(renderCP(chord).toString()).toMatch(unnamed);
+  expect(renderCP(chord, { sourceMarks: false }).toString()).not.toMatch(unnamed);
+  expect(renderFolded(chord, { sourceMarks: false }).toString()).not.toMatch(unnamed);
 });
 
 test("a name that is neither a crease nor a line has no pieces", () => {

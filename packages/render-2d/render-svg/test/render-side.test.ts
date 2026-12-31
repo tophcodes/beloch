@@ -355,3 +355,19 @@ test.each(["side-preliminary-1", "side-preliminary-2", "side-preliminary-3", "si
       expect(Math.min(l.x[1]!, b) - Math.max(l.x[0]!, a)).toBeLessThanOrEqual(1e-6);
     }
   });
+
+test("tableView false leaves the folded state out and narrows the drawing", async () => {
+  const scene = await fixture(1);
+  const whole = renderSide(scene, { along: "s" }), narrow = renderSide(scene, { along: "s", tableView: false });
+  expect(narrow.width).toBe(whole.width - sceneLayout(scene).W);
+  expect(whole.toString()).toContain('data-kind="cut"');
+  expect(narrow.toString()).not.toContain('data-kind="cut"');
+});
+
+test("sourceMarks false writes no source line at a turn", async () => {
+  const scene = await fixture(1);
+  const unnamed = { ...scene, steps: scene.steps.map((s) => ({ ...s, frame: { ...s.frame,
+    edgesProvenance: s.frame.edgesProvenance.map((p) => p && { ...p, name: null }) } })) };
+  expect(renderSide(unnamed, { along: "s" }).toString()).toMatch(/>@\d+</);
+  expect(renderSide(unnamed, { along: "s", sourceMarks: false }).toString()).not.toMatch(/>@\d+</);
+});

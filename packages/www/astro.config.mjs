@@ -142,6 +142,12 @@ export default defineConfig({
 					],
 				},
 				{
+					label: "Explanation",
+					items: [
+						{ label: "The model and its proofs", link: "/explanation/model-and-proofs/" },
+					],
+				},
+				{
 					label: "Reference",
 					items: [
 						{

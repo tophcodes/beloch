@@ -15,7 +15,7 @@ lines.
 
 This page builds one program up to the preliminary base. A *base* is a
 standard folded shape that many models start from; the preliminary base is
-one of the most common, and the crane starts from it. Every figure shows two
+one of the most common, and the crane starts from it. Most figures show two
 drawings of the same moment. On the left is the *crease pattern*: the sheet
 unfolded flat again, with every crease the folds have made so far. On the
 right is the *folded form*: the paper as it lies on the table, each
@@ -49,9 +49,9 @@ the bottom edge, `--bc` the right one, `--cd` the top, `--da` the left.
 
 Folding the square corner to corner is one line.
 
-::: {.figure #fig-guide-triangle caption="`.a` folded onto `.c`. The crease runs along the other diagonal, from `.b` to `.d`, and the triangle covers the upper right half of where the square was." views="cp folded" highlight=".a .c"}
+::: {.figure #fig-guide-named caption="`.a` folded onto `.c`. The crease runs along the other diagonal, from `.b` to `.d`, and the triangle covers the upper right half of where the square was." views="cp folded" highlight=".a .c --bd"}
 paper square
-fold (map .a onto .c)
+fold (map .a onto .c) as --bd
 :::
 
 A statement starts with a verb, here `fold`, followed by *items* in round
@@ -73,13 +73,8 @@ fold, which is what a folder means by "fold" unless they say otherwise.
 
 ## Naming a crease
 
-A statement that makes a crease can give it a name with `as`:
-
-::: {.figure #fig-guide-named caption="The same fold, with its crease named `--bd` after the two corners it runs between." views="cp folded" highlight="--bd"}
-paper square
-fold (map .a onto .c) as --bd
-:::
-
+A statement that makes a crease can give it a name with `as`. The fold above
+ends in `as --bd`, which names the crease after the two corners it runs between.
 Later statements can refer to `--bd` the way they refer to a corner. A name
 is bound once; binding the same name again is an error, so a name always
 means the thing it was first given.
@@ -89,7 +84,7 @@ means the thing it was first given.
 Folders often crease a line and unfold it again, to have a reference for a
 later step. That is `mark`: it scores the paper and moves nothing.
 
-::: {.figure #fig-guide-mark caption="`mark` scores the diagonal from `.a` to `.c`. The paper stays flat, so the folded form is the square itself." views="cp folded" highlight="--ac"}
+::: {.figure #fig-guide-mark caption="`mark` scores the diagonal from `.a` to `.c`. The paper stays flat." views="cp" highlight="--ac"}
 paper square
 mark (through .a .c) as --ac
 :::
@@ -149,11 +144,8 @@ them, and the reference explains how under
 
 A crease that is already there can be the fold line itself. The crease goes
 in round brackets like a construction, and it needs a side for the same
-reason:
-
-::: {.figure #fig-guide-along caption="The marked diagonal `--ac` folded, with the half holding `.b` moving." views="cp folded" highlight="--ac .b" after="fig-guide-mark"}
-fold (--ac) (moving .b)
-:::
+reason. On the square with the marked diagonal `--ac`, the statement
+`fold (--ac) (moving .b)` makes the same triangle.
 
 Every error works this way. A program that asks for something the paper
 cannot do, or that leaves a choice open, stops at the statement where that
@@ -214,7 +206,7 @@ corner `.b` is folded down between the two layers of the triangle, so that
 it ends up inside. Along the old crease `--bd` the direction of the fold
 flips where the corner turns in.
 
-::: {.figure #fig-guide-reverse caption="The corner `.b` reverse-folded inside, onto `.c`." views="cp folded" highlight="--h" after="fig-guide-named"}
+::: {.figure #fig-guide-reverse caption="The corner `.b` reverse-folded inside, onto `.c`. In the folded form `.a`, `.b` and `.c` lie on one point, and only the top one is labelled." views="cp folded" highlight="--h" after="fig-guide-named"}
 reverse (map .b onto .c) as --h
 :::
 
@@ -228,7 +220,7 @@ around the outside of the layers instead of tucking it between them.
 
 One more reverse fold for the corner `.d` finishes the base.
 
-::: {.figure #fig-guide-prelim caption="The preliminary base. The paper is a square a quarter the size of the sheet, all four corners lie together at `.c`, and the creases `--h` and `--v` cross at the paper's center." views="cp folded" highlight="--v" after="fig-guide-reverse"}
+::: {.figure #fig-guide-prelim caption="The preliminary base. The paper is a square a quarter the size of the sheet, all four corners lie together at the upper right, where only the top one is labelled, and the creases `--h` and `--v` cross at the paper's center." views="cp folded" highlight="--v" after="fig-guide-reverse"}
 reverse (map .d onto .c) as --v
 :::
 

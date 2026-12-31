@@ -32,7 +32,42 @@ Lean checks that a theorem follows from its definitions and hypotheses. It
 does not check that the definitions say what `MODEL.md` says. That part is
 read by a person, and the sections below list what there is to read.
 
-## What is proved
+## The main results
+
+1. **The answer does not depend on how the paper is cut.** Two decompositions of
+   one folding both satisfy the four non-crossing conditions or both violate
+   them (`State.Same.good_iff`, `#lem-noncrossing-decomposition`).
+2. **The conditions on faces are the published conditions on points**, over the
+   real numbers, for finitely many faces that have interior
+   (`faceOrderIffPointOrder` and `pointOrderFromFaceOrder`, `#lem-face-points`).
+3. **A fold placed on top or at the bottom crosses nothing**, for an axis that is
+   scored already (`Sheet.fold_good` for polygons in coordinates,
+   `State.fold_good` for abstract faces, `#lem-fold-closed`).
+4. **When a tuck is possible.** For one block placed under or over a flap, the
+   hinges on the axis decide whether the result crosses itself
+   (`State.Pocket.good_iff`, for abstract faces), when the flap covers the landing
+   area and no layer is woven through it. The case of a layer tucked under itself is
+   `#lem-own-tuck`.
+
+Counterexamples show that the hypotheses are needed. Lean checks each of them on a
+strip of a few faces:
+
+- `Strip.nonCrossing_not_invariant`: without the clause on flat hinges, result 1
+  fails.
+- `Strip.outward_needed`: when the moving set leaves out a layer outside it,
+  result 3 fails.
+- `Strip.tacoFlat_needed`: when the state before the fold violates the clause on
+  flat hinges, result 3 fails.
+- `Strip.wrap_crosses`, `Strip.closed_pocket`, `LongStrip.hung_layer_blocks`: three
+  tucks that meet every requirement of the write `fold` and cross themselves.
+
+Not proved here: that the scoring of a fold line leads to a scored state, the writes
+`unfold`, `flip`, `reverse`, `flatten`, `squash` and `sink`, and anything about the
+OCaml kernel. The kernel has tests of its own
+(`docs/explanation/model-and-proofs.md`, "What the tests cover"), and none of them
+uses these Lean definitions.
+
+## All theorems
 
 `Good` is the four conditions of `#def-noncrossing` in `MODEL.md` (order,
 tortilla-tortilla, taco-tortilla, taco-taco). `NonCrossing` holds them
@@ -83,7 +118,7 @@ he states on a net in which no face runs across the image of a crease.
 | `Strip.both_cross`, `Strip.both_not_asked`, `Strip.low_good` | `Pocket` | A reflection of two layers between themselves whose result is not `Good`. The block fits a set $T$ that leaves out the moving face of the upper flap. The write `fold` does not ask for it, because it reads $T$ before outward closure: both faces of the upper flap stay, the end of the lower layer moves alone, and the result is `Good`. |
 | `LongStrip.five_asked`, `LongStrip.five_tuck_good`, `LongStrip.hung_layer_stays` | `Pocket` | In a strip of five faces a layer between the block and the flap hangs on the flap. By `#def-fold` it stays, and the result is `Good`. With a closure that takes it along (`State.MovingAtFree`), it takes a face of the flap along as well, and the result is not `Good`. |
 | `Strip.flap_clause_needed` | `Pocket` | Read word for word, the rule of `#def-reflection` for *under T* puts the block above the faces of `T`. |
-| `overlapIffInteriors`, `Polygon.interior_closedSet` | `OverlapInteriors` | Over the real numbers, two faces have a common place on the table exactly when the interiors of their images have a common point (`OverlapIffInteriors`, the wording beside `#def-flat-state`). The interior of a closed polygon is the set of points at which every half-plane is strictly positive. The theorem needs no hypothesis on the sheet. |
+| `overlapIffInteriors`, `Polygon.interior_closedSet` | `OverlapInteriors` | Over the real numbers, two faces have a common place on the table exactly when the interiors of their images have a common point (`OverlapIffInteriors`, the wording beside `#def-layered-folding`). The interior of a closed polygon is the set of points at which every half-plane is strictly positive. The theorem needs no hypothesis on the sheet. |
 | `faceOrderIffPointOrder` | `Equivalence` | Over the real numbers, a solid sheet of finitely many faces is `Good` exactly when the layer order on points that it induces is valid (`#lem-face-points`; Theorem 1 of [akitaya2024flatfolder, §3.3] with `Good` in place of its constraints on faces). |
 | `Sheet.valid_of_good` | `FaceToPoint` | The direction from faces to points: a solid `Good` sheet induces a valid layer order on points. |
 | `Sheet.good_of_valid` | `PointToFace` | The direction from points to faces: a sheet whose induced layer order on points is valid is `Good`. This direction holds for a sheet that is not solid as well. |
@@ -139,7 +174,7 @@ into separate the two sides of every hinge image.
 intersections of finitely many half-planes over an ordered field, each with
 a plane isometry. A theorem about a `Sheet` assumes about geometry only the
 three facts a sheet carries as data, `Sheet.disjoint`, `Sheet.closed` (item 2
-of `#def-flat-state`) and `Sheet.antisymm`, and Lean decides all three for
+of `#def-layered-folding`) and `Sheet.antisymm`, and Lean decides all three for
 finitely many listed faces over a field with decidable order
 (`disjoint?_iff`, `closed?_iff`, `antisymm?_iff`). The net and the functions
 that decide a condition also take the faces as a finite list.
@@ -164,7 +199,7 @@ covering of the paper nor a sheet without a hole, and no other theorem here
 needs one of these.
 
 `MODEL.md` defines overlap, hinge and "runs across" by places, as the Lean
-sources do (`#def-place`, `#def-flat-state`). Of what it says beside each
+sources do (`#def-place`, `#def-layered-folding`). Of what it says beside each
 definition about the real numbers, the sentence on overlap is proved
 (`overlapIffInteriors`); the sentences on hinges and on a face that runs
 across a hinge image are not. That a layer order which is

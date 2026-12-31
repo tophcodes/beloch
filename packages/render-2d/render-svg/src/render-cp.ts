@@ -13,6 +13,7 @@ export interface RenderOptions {
   theme?: Partial<Theme> | undefined;
   legend?: boolean | undefined; // default false
   dots?: "annotated" | undefined; // see SceneOptions.dots
+  sourceMarks?: boolean | undefined; // see SceneOptions.sourceMarks
 }
 
 export function renderCP(scene: FoldScene, opts: RenderOptions = {}): SvgDoc {
@@ -30,6 +31,7 @@ export function renderCP(scene: FoldScene, opts: RenderOptions = {}): SvgDoc {
     labels: opts.labels,
     annotate: opts.annotate,
     dots: opts.dots,
+    sourceMarks: opts.sourceMarks,
     highlight: opts.highlight,
     legend: opts.legend,
     theme: opts.theme,

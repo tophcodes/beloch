@@ -64,6 +64,7 @@ export function renderFolded(scene: FoldScene, opts: FoldedOptions = {}): SvgDoc
     labels: opts.labels,
     annotate: opts.annotate,
     dots: opts.dots,
+    sourceMarks: opts.sourceMarks,
     quiet: opts.quiet,
     highlight: opts.highlight,
     theme: opts.theme,
