@@ -103,7 +103,7 @@ fold across it and straight again when that fold is undone. The material of
 the line of a straight bundle contains $b$ and may be larger, where other
 flaps cross the same line.
 
-A line is needed at two places only: as the axis of a write (§5), and as an
+A line is needed at two places only: as the axis of a write (§6), and as an
 argument of an alignment ([#def-alignment]). Both take a bundle and use its
 line, so a line off the paper never arises, and a bundle that is not
 straight cannot serve. Nothing in the language holds a table line across
@@ -121,7 +121,7 @@ A bundle whose table image lies on one table line in the current state.
 :::
 
 ::: {.definition #def-crease name="crease" uses="def-bundle def-line def-material" defines="term-crease"}
-A *crease* is a bundle that a write of §5 scored, under a name or not. Its
+A *crease* is a bundle that a write of §6 scored, under a name or not. Its
 hinges in a state are the hinges of the state that lie in it. A write scores
 the material of a line, so a crease is straight when scored; a later fold
 across it bends it, and it stays the same bundle.
