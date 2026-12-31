@@ -338,7 +338,7 @@ fold (map .b onto .a) as --h
 
 ::: {.remark #rem-fold-and-hinge name="folds and hinges are one reflection seen twice" uses="def-layered-folding lem-hinge-cases"}
 The hinge relation composes the reflection on the paper side of $\phi_A$.
-The fold operation of §5 composes on the table side: a fold along a table
+The fold operation of §6 composes on the table side: a fold along a table
 line $\ell$ replaces $\phi_F$ by $\rho_\ell \circ \phi_F$ on every moving face
 $F$, so a state reached by folding has $\phi_F = \rho_n \circ \dots \circ
 \rho_1$, the reflections that moved $F$, in order. The two views agree
@@ -414,7 +414,7 @@ A maximal set of faces joined by hinges of angle $0$; a piece of paper that
 lies flat as one, and the unit a program addresses.
 :::
 
-Two things follow. A `mark` (§5) splits a face along a flat hinge and nothing
+Two things follow. A `mark` (§6) splits a face along a flat hinge and nothing
 else, so it leads to an equivalent layered folding. And when two programs are
 said to reach the same folded state, this is the equality meant: the two routes
 cut the sheet differently, and they agree up to refinement.
@@ -490,7 +490,7 @@ places, and a machine has checked two results about them: that they do not
 depend on the chosen faces ([#lem-noncrossing-decomposition]) and that they
 agree with the conditions on points ([#lem-face-points]).
 
-::: {.figure #fig-noncrossing drawing="drawings/non-crossing.svg" caption="The conditions at a hinge, as sections across the dotted line the hinge lies on. A tick is a flat hinge, a half circle a folded one. Upper row: an order the condition allows. Lower row: one it forbids, with the place where the paper would pass through itself circled. The names are those of the conditions below."}
+::: {.figure #fig-noncrossing drawing="drawings/non-crossing.svg" caption="The conditions at a hinge, as sections across the dotted line the hinge lies on. A tick is a flat hinge, a half circle a folded one. The circle marks where the paper would pass through itself. *Uncut* and *cut* are the first and the second clause of a condition: the sheet $C$ in one face, and the same sheet as two faces $C$ and $D$."}
 :::
 
 Two of the six properties in the literature need no condition here.
@@ -527,6 +527,14 @@ Two hinges whose images have a ray in common, each with one of its sides.
 For faces $A$, $B$, $C$ whose images have a place of the table in common: if $A$
 is above $B$ and $B$ is above $C$, then $A$ is above $C$.
 :::
+
+The next two conditions have two clauses each, because the model allows any
+decomposition into faces. A sheet that lies flat across the image of a hinge is one
+face there or, when the decomposition cuts it along that line, two faces joined by a
+flat hinge. The first clause is about the uncut sheet, the second about the cut one.
+For the paper they are one rule, and [#lem-noncrossing-decomposition] says that the
+cut never changes the answer. The taco-taco condition is about two folds. A fold is a
+hinge in every decomposition, so one clause is enough.
 
 ::: {.condition #cond-tortilla-tortilla name="tortilla-tortilla condition" uses="def-layered-folding cond-order"}
 Let $A$ and $B$ be joined by a hinge $h$ of angle $0$.
