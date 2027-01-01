@@ -1,0 +1,21 @@
+@author "Claude (Anthropic)"
+
+; Exporting the whole instance brings a selection along as the list does.
+
+paper square
+
+.u = free on --da from .a at 1/4
+.w = free on --cd from .c at 1/4
+fold (map .c onto .a)
+mark (perp --da through .u) as --d
+
+def hold(--l .p) {
+  .m = free on --l from .p at 1/2
+}
+$i = apply hold(--d & .u .u)
+export { .p as .q } $i
+$j = apply hold(--d & .q .q)
+export $j
+.x = free on --l from .p at 1/2
+
+; assert .x = (3/8, 1/4)

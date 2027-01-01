@@ -1,0 +1,28 @@
+@author "Claude (Anthropic)"
+
+; The parameter --l holds the piece of --d that the application selected. The
+; caller gets that piece under every name it exports the parameter by.
+; The piece at .w lies on the flap, so on the table .z meets .x.
+
+paper square
+
+.u = free on --da from .a at 1/4
+.w = free on --cd from .c at 1/4
+fold (map .c onto .a)
+mark (perp --da through .u) as --d
+
+def hold(--l .p) {
+  .m = free on --l from .p at 1/2
+}
+$i = apply hold(--d & .u .u)
+export { .m --l --l as --k } $i
+$j = apply hold(--d & .w .w)
+export { --l as --n } $j
+.x = free on --l from .u at 1/2
+.y = free on --k from .u at 1/2
+.z = free on --n from .w at 1/2
+
+; assert .m = (3/8, 1/4)
+; assert .x = (3/8, 1/4)
+; assert .y = (3/8, 1/4)
+; assert .z = (3/8, 1/4)

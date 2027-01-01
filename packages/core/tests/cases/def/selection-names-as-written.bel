@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; A message about an argument shows the selection as the program wrote it.
+
+paper square
+
+.u = free on --da from .a at 1/4
+.w = free on --cd from .c at 1/4
+fold (map .c onto .a)
+mark (perp --da through .u) as --d
+
+def cross(--l --k) {
+  .x = --l * --k
+}
+apply cross(--d & .b --ab)
+
+; expect error "no segment of --d & .b matches, read for --l of line 15"

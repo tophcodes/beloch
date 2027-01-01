@@ -1,0 +1,27 @@
+@author "Claude (Anthropic)"
+
+; A named selection passes through two bodies that use the same names, and
+; out again.
+
+paper square
+
+.u = free on --da from .a at 1/4
+.w = free on --cd from .c at 1/4
+fold (map .c onto .a)
+mark (perp --da through .u) as --d
+
+def inner(--l .p) {
+  --k = --l & .p
+  .m = free on --k from .p at 1/2
+}
+def outer(--l .p) {
+  $i = apply inner(--l & .p .p)
+  export { --k .m } $i
+}
+--k = --d & .u
+$o = apply outer(--k .u)
+export { --k as --half .m } $o
+.x = free on --half from .u at 1/2
+
+; assert .m = (3/8, 1/4)
+; assert .x = (3/8, 1/4)

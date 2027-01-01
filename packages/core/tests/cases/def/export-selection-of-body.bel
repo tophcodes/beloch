@@ -1,0 +1,22 @@
+@author "Claude (Anthropic)"
+
+; The body selects from its own names. The caller has a --l and a .p of its
+; own, which the exported --half does not read.
+
+paper square
+
+.u = free on --da from .a at 1/4
+.w = free on --cd from .c at 1/4
+fold (map .c onto .a)
+mark (perp --da through .u) as --d
+
+def half(--l .p) {
+  --half = --l & .p
+}
+$i = apply half(--d .u)
+--l = --bc & .b
+.p = --ab * --bc
+export { --half } $i
+.x = free on --half from .u at 1/2
+
+; assert .x = (3/8, 1/4)

@@ -723,8 +723,10 @@ let eval_reverse (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable)
       | Ast.LNamed cr -> (
           match lookup_crease ctx cr with
           | Bundle expr -> crease expr
-          | Material (_, l) | Mark (_, l) -> Some (cr.Ast.cname, l)
-          | Edge _ -> None)
+          (* the scope has no name for a captured crease to write `into` *)
+          | (Material (_, l) | Mark (_, l)) when not (is_captured cr.Ast.cname) ->
+              Some (cr.Ast.cname, l)
+          | Material _ | Mark _ | Edge _ -> None)
       | Ast.LFilter (b, _, _) -> crease b
       | _ -> None
     in

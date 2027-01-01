@@ -68,7 +68,7 @@ let resolve_elems (ctx : Ctx.ctx) ~(elems : Ast.collapse_elem list)
         match Fold_state.crease_segments !(ctx.state) cid with
         | [] ->
             Error.fail span
-              (Printf.sprintf "--%s has no material segment" cr.Ast.cname)
+              (Printf.sprintf "--%s has no material segment" (Ctx.written cr.Ast.cname))
         | segs -> make cid segs (halves lo))
     | (Ast.LFilter _ | Ast.LUnion _) as lo -> (
         let cid, pieces = Resolve.bundle_segments ctx lo in

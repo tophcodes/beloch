@@ -222,7 +222,8 @@ let eval_export (ctx : Ctx.ctx) (entries_opt : Ast.export_entry list option)
         in
         match Hashtbl.find_opt inst.ilines src with
         | Some v ->
-            Hashtbl.replace cur.lines target v;
+            let body = { ctx with scopes = [ inst.ibody ] } in
+            Hashtbl.replace cur.lines target (capture_value body v);
             Hashtbl.replace cur.line_steps target step
         | None ->
             Error.fail espan
@@ -243,52 +244,6 @@ let eval_export (ctx : Ctx.ctx) (entries_opt : Ast.export_entry list option)
       Hashtbl.iter
         (fun k _ -> land_name ~kind:`Line ~shadow:false ~espan:span k k)
         inst.ilines)
-
-(* A selection passed to a line parameter holds the selected material in the
-   body (spec names,
-   "A selection passed to a line parameter holds its material"), and the
-   body's closed scope cannot see the caller's names.
-   [capture_line] copies every crease and point the selection names into the
-   body scope under fresh temp names ([_#0], [_#1], …: the lexer reads no [#]
-   in a name, and a temp is never exported) and returns the selection over
-   those names, so the parameter resolves as a [Bundle] exactly as the
-   selection did in the caller. *)
-let capture_line (ctx : Ctx.ctx) (body : Ctx.scope) (lo : Ast.line_operand) :
-    Ast.line_operand =
-  let fresh =
-    let n = ref 0 in
-    fun () ->
-      let k = Printf.sprintf "_#%d" !n in
-      incr n;
-      k
-  in
-  let crease (cr : Ast.crease_ref) =
-    let k = fresh () in
-    Hashtbl.replace body.lines k (lookup_crease ctx cr);
-    { cr with Ast.cname = k }
-  in
-  let point (po : Ast.point_operand) (sp : Error.span) =
-    let k = fresh () in
-    Hashtbl.replace body.points k (Resolve.resolve_point ctx po);
-    Ast.PNamed { Ast.name = k; span = sp }
-  in
-  let point_span = function
-    | Ast.PNamed r -> r.Ast.span
-    | Ast.PSelect (_, sp) -> sp
-  in
-  let rec line = function
-    | Ast.LNamed cr -> Ast.LNamed (crease cr)
-    | Ast.LFilter (b, Ast.Keep s, sp) -> Ast.LFilter (line b, Ast.Keep (sel s), sp)
-    | Ast.LFilter (b, Ast.Drop s, sp) -> Ast.LFilter (line b, Ast.Drop (sel s), sp)
-    | Ast.LUnion (bs, sp) -> Ast.LUnion (List.map line bs, sp)
-    | Ast.LSelect (ss, sp) -> Ast.LSelect (List.map sel ss, sp)
-  and sel = function
-    | Ast.SelPoint po -> Ast.SelPoint (point po (point_span po))
-    | Ast.SelLine l -> Ast.SelLine (line l)
-    | Ast.SelFlap (Ast.FByPoints (pos, sp)) ->
-        Ast.SelFlap (Ast.FByPoints (List.map (fun po -> point po (point_span po)) pos, sp))
-  in
-  line lo
 
 let rec eval_stmt (ctx : Ctx.ctx) (stmt : Ast.stmt) : unit =
   (* an application has replaced the letter parameters of its body already, so
@@ -371,9 +326,8 @@ and eval_apply (ctx : Ctx.ctx) (bind_opt : string option) (defname : string)
              "A selection passed to a line parameter holds its material") *)
           let cv =
             match lo with
-            | Ast.LNamed cr -> lookup_crease ctx cr
-            | Ast.LFilter _ | Ast.LUnion _ | Ast.LSelect _ ->
-                Bundle (capture_line ctx body_scope lo)
+            | Ast.LNamed cr -> capture_value ctx (lookup_crease ctx cr)
+            | Ast.LFilter _ | Ast.LUnion _ | Ast.LSelect _ -> Bundle (capture ctx lo)
           in
           Hashtbl.replace body_scope.lines p.Ast.pname cv
       | `Letter, Ast.ALetter (mv, _) -> letters := (p.Ast.pname, mv) :: !letters
@@ -424,7 +378,8 @@ and eval_apply (ctx : Ctx.ctx) (bind_opt : string option) (defname : string)
              iname);
       let inst =
         { ipoints = Hashtbl.create 8; ilines = Hashtbl.create 8;
-          ipoint_steps = Hashtbl.create 8; iline_steps = Hashtbl.create 8 }
+          ipoint_steps = Hashtbl.create 8; iline_steps = Hashtbl.create 8;
+          ibody = body_scope }
       in
       Hashtbl.iter
         (fun k v -> if not (is_temp k) then Hashtbl.replace inst.ipoints k v)
