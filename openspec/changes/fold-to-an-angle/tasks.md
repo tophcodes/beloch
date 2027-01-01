@@ -12,6 +12,7 @@
 
 - [ ] 2.1 Compute sine and cosine of a rational multiple of π exactly, in the exact and the float kernel; verify with unit tests for 1/2, 1/3, 1/4, 1/6 and 1/180
 - [ ] 2.2 Turn about a line in space by an angle given as cosine and sine; verify with property tests that distances stay and that a turn by 1 equals the half turn
+- [ ] 2.3 Compute the angles at which a turning point lies on a point or on a plane; verify with unit tests for none, one and two landings, a point on the axis and a point that slides in the plane
 
 ## 3. The state
 
@@ -22,12 +23,13 @@
 
 ## 4. The language
 
-- [ ] 4.1 Parse and format `(by r)` and `(facing .p)`, and add them to the tree-sitter and VS Code grammars; verify with parser, formatter and highlighting tests
+- [ ] 4.1 Parse and format `(by r)`, `(until .p on T)` with `first` and `second`, and `(facing .p)`, and add them to the tree-sitter and VS Code grammars; verify with parser, formatter and highlighting tests
 - [ ] 4.2 Find the plane and the upper side of a write, and evaluate constructions in that plane; verify with the scenarios on planes and `facing`
 - [ ] 4.3 Turn the moving set with the paper that hangs on it and decide its landing side; verify with the tube, the tear and the sliding tab as cases under `packages/core/tests/cases/`, whose assertions accept three coordinates
 - [ ] 4.4 Open angled hinges with `unfold`, and carry `mark`, `flip` and the verbs of one plane over; verify with their scenarios
 - [ ] 4.5 Write the crane with both wings at `1/2` and a folded wing tip as a case; verify that `.a` and `.c` lie at opposite heights before the tip is folded
-- [ ] 4.6 Document the items and the new errors in the language pages; verify that every example on them evaluates
+- [ ] 4.6 Turn a fold to its landing; verify with the triangle, the wall and the ceiling as cases under `packages/core/tests/cases/`
+- [ ] 4.7 Document the items and the new errors in the language pages; verify that every example on them evaluates
 
 ## 5. Output and readers
 

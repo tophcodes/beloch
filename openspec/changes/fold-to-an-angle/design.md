@@ -37,13 +37,27 @@ this unit on 2026-07-09.
 - Radians: rejected, the cosine of a rational number of radians is transcendental.
 - Degrees: rejected, 180 in every denominator says nothing more.
 
-**A state holds the cosine and sine of an angle.** A later change lets a program fold until
-a point lands on a plane or on another point. Such an angle is in general not a rational
+**A state holds the cosine and sine of an angle.** A fold with `until` stops
+where a point lands. Such an angle is in general not a rational
 part of a half turn, but its cosine and sine are algebraic. Two angles at one hinge add
 up by multiplying the pairs.
 
 - The rational number itself: rejected, a state could not hold an angle that follows from
   a landing, and the model and the kernel would have to change again.
+
+**A landing is a point on a circle.** The moving point turns on a circle around the fold
+line. Its places on a plane are the roots of one quadratic equation, and a point target
+only has to be checked. Each landing therefore costs at most one square root.
+
+- A line as target: left out, a turning point rarely meets a line in space.
+
+**Two landings are two answers.** The model judges the state a fold leads to and not the
+way there. The place behind the first one can be reached when the folder opens the paper
+a little, so both are valid and the program names one.
+
+- The first landing without a word: rejected, it would hide a second valid state.
+- Only landings whose state is valid: rejected, a change elsewhere in the model could then
+  switch the fold to the other place without a word.
 
 **A write acts in a plane and not on a connected block.** In the tube, the paper that
 comes back is joined to the sheet only through the walls, and a fold must still take

@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: An angled fold takes its line from the flat fold
-A construction of a fold with `(by r)` SHALL select its line as if the fold were flat: an alignment SHALL state where an object would land after a whole turn. The angle SHALL NOT add, remove or change a candidate.
+A construction of a fold with `by` or `until` SHALL select its line as if the fold were flat: an alignment SHALL state where an object would land after a whole turn. The angle SHALL NOT add, remove or change a candidate.
 
 #### Scenario: The line of a fold that stops at a right angle
 - **WHEN** a program writes `fold (map .a onto .b) (by 1/2)` on a square

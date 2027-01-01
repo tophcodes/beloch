@@ -12,6 +12,9 @@ folds take that paper along, so the states in between have to belong to the mode
 
 - `fold` takes `(by r)`, a rational number with `0 < r <= 1`. One is a flat fold and
   `1/2` is a right angle. Without `by` a fold is flat, as before.
+- `fold` takes `(until .p on T)` in place of `by` and turns until the point lies on another
+  point or on the paper of a flap. Where the point lands twice, the program says `first` or
+  `second`.
 - A state places each face in space. A flat state is the case in which all faces lie
   in one plane.
 - Any write may follow an angled fold. `fold` and `unfold` act in one plane of the
@@ -24,15 +27,14 @@ folds take that paper along, so the states in between have to belong to the mode
 - **BREAKING** for readers of the FOLD file: a frame whose state is not flat has
   vertex coordinates with three entries. Files of flat programs do not change.
 
-Out of scope: paper that bends or is inflated (#450), a fold whose angle follows from
-where a point lands (the next change, for which a state can already hold the angle), and
-the look of a 3D view.
+Out of scope: paper that bends or is inflated (#450), several angles that depend
+on each other, a landing on a line, and the look of a 3D view.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `fold-angles`: folding by an angle, the plane a write acts in, its upper side, and
+- `fold-angles`: folding by an angle or until a point lands, the plane a write acts in, its upper side, and
   where turned paper lands.
 
 ### Modified Capabilities

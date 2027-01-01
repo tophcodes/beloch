@@ -6,7 +6,7 @@ Folding by an angle: how a program states the angle, which plane of a state a wr
 ## ADDED Requirements
 
 ### Requirement: by states how far a fold turns
-`fold` SHALL take at most one item `(by r)`, with a number `r` where `0 < r <= 1`. The moving layers SHALL turn about the fold line by `r` times a half turn, so `1` is a flat fold and `1/2` a right angle. A fold without `by` SHALL mean `(by 1)`. Any other number SHALL be an error.
+`fold` SHALL take at most one item `(by r)`, with a number `r` where `0 < r <= 1`. The moving layers SHALL turn about the fold line by `r` times a half turn, so `1` is a flat fold and `1/2` a right angle. A fold without `by` and `until` SHALL mean `(by 1)`. Any other number SHALL be an error.
 
 #### Scenario: A right angle
 - **WHEN** a program opens `paper square`, marks `mark (map .a onto .b) as --m` and writes `fold (--m) (moving .a) (by 1/2)`
@@ -23,6 +23,52 @@ Folding by an angle: how a program states the angle, which plane of a state a wr
 #### Scenario: An irrational cosine stays exact
 - **WHEN** the first program writes `(by 1/6)` in place of `(by 1/2)`
 - **THEN** `.a` has the height 1/4 exactly
+
+### Requirement: until turns a fold to a landing
+`fold` SHALL take `(until .p on T)` in place of `by`, where `T` is a point or a flap. The moving layers SHALL turn to an angle at which `.p` lies on `T`, more than 0 and at most a half turn. `.p` SHALL move with the fold, and `T` SHALL be paper that stays. The angle SHALL be exact. A fold with both `by` and `until` SHALL be an error.
+
+#### Scenario: A strip closes to a triangle
+- **GIVEN** `paper square 12` with `--l5` and `--l9` marked perpendicular to `--ab` at the distances 5 and 9 from `.a`, and `fold (--l9) (moving .b) (by 1/2)`
+- **WHEN** the program writes `fold (--l5) (moving .a) (until .a on .b)`
+- **THEN** `.a` and `.b` both lie at (9, 0, 3)
+- **AND** the angle of the new hinge has the cosine -4/5 and the sine 3/5
+
+#### Scenario: A flap leans on a wall
+- **GIVEN** `paper square 13` with `--l5` and `--l8` marked perpendicular to `--ab` at the distances 5 and 8 from `.a`, `.p8` the point of `--ab` on `--l8`, and `fold (--l8) (moving .b) (by 1/2)`
+- **WHEN** the program writes `fold (--l5) (moving .a) (until .a on #[.b .p8])`
+- **THEN** `.a` lies at (8, 0, 4)
+
+#### Scenario: A target that moves
+- **WHEN** `until` names a target that turns with the moving layers
+- **THEN** evaluation fails and states that the target moves
+
+### Requirement: A landing lies on the paper
+Only a place on the paper of the target SHALL count as a landing. A place in the plane of a flap beside its paper SHALL NOT count. Where `.p` has no landing, the write SHALL fail and say so. Where `.p` lies on the fold line, or slides along the target during the whole turn, the write SHALL fail, since no single angle is the landing.
+
+#### Scenario: A wall that is too low
+- **WHEN** the leaning flap is folded from `paper square 11` with the same lines, so that the wall is 3 high and `.a` would meet its plane at the height 4
+- **THEN** evaluation fails and states that `.a` does not land on the flap
+
+#### Scenario: A point out of reach
+- **GIVEN** the strip of the triangle with its end raised, and `.p9` the point of `--ab` on `--l9`
+- **WHEN** the program writes `fold (--l5) (moving .a) (until .a on .p9)`
+- **THEN** evaluation fails, since `.a` is 5 and `.p9` is 4 away from the fold line
+
+### Requirement: Two landings need first or second
+A point that turns meets a flap at most twice. Where it lands twice, the write SHALL fail unless `until` ends with `first` or `second`, counted in the order of the turn. The error SHALL state both places and suggest the two words. `second` with one landing SHALL be an error. Either landing SHALL be allowed whether or not `.p` would meet paper on the way.
+
+#### Scenario: A flap under a ceiling
+- **GIVEN** `paper square 23` with `--l5`, `--l10` and `--l13` marked perpendicular to `--ab` at the distances 5, 10 and 13 from `.a`, `.p13` the point of `--ab` on `--l13`, and the folds `fold (--l13) (staying .a) (by 1/2)` and `fold (--l10) (staying .a) (by 1/2)`
+- **WHEN** the program writes `fold (--l5) (moving .a) (until .a on #[.b .p13])`
+- **THEN** evaluation fails and names the places (1, 0, 3) and (9, 0, 3)
+
+#### Scenario: The second landing
+- **WHEN** the same fold writes `(until .a on #[.b .p13] second)`
+- **THEN** `.a` lies at (9, 0, 3)
+
+#### Scenario: The first landing
+- **WHEN** the same fold writes `(until .a on #[.b .p13] first)`
+- **THEN** `.a` lies at (1, 0, 3)
 
 ### Requirement: Any write may follow an angled fold
 A program SHALL be able to continue after an angled fold with every read and every write, under the requirements of this capability. A later fold SHALL act on the state as it stands in space.
@@ -127,7 +173,7 @@ A write SHALL fail when two faces of its result cross, in one plane or in two. T
 - **THEN** the state is valid
 
 ### Requirement: unfold opens an angled hinge to flat
-`unfold` SHALL turn its layers back by the angle of the hinges it opens, so that these hinges lie flat. Where the hinges between moving and staying layers on the line have different angles, the write SHALL fail. `unfold` SHALL refuse `by`.
+`unfold` SHALL turn its layers back by the angle of the hinges it opens, so that these hinges lie flat. Where the hinges between moving and staying layers on the line have different angles, the write SHALL fail. `unfold` SHALL refuse `by` and `until`.
 
 #### Scenario: A raised half goes back
 - **GIVEN** the square folded by `1/2` along `--m` with `.a` moving
