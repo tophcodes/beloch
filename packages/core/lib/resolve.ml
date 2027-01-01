@@ -6,12 +6,12 @@ open Ctx
 (* render an operand back to source text for [provenance] + error messages *)
 let rec pstr (po : Ast.point_operand) : string =
   match po with
-  | Ast.PNamed pr -> "." ^ pr.Ast.name
+  | Ast.PNamed pr -> "." ^ written pr.Ast.name
   | Ast.PSelect (los, _) ->
       Printf.sprintf ".[%s]" (String.concat " " (List.map lstr los))
 and lstr (lo : Ast.line_operand) : string =
   match lo with
-  | Ast.LNamed cr -> "--" ^ cr.Ast.cname
+  | Ast.LNamed cr -> "--" ^ written cr.Ast.cname
   | Ast.LFilter (b, Ast.Keep s, _) -> Printf.sprintf "%s & %s" (lstr b) (selstr [ s ])
   | Ast.LFilter (b, Ast.Drop s, _) -> Printf.sprintf "%s \\ %s" (lstr b) (selstr [ s ])
   | Ast.LUnion (bs, _) -> Printf.sprintf "[%s]" (String.concat " " (List.map lstr bs))
@@ -242,7 +242,7 @@ let at_use (cr : Ast.crease_ref) (expr : Ast.line_operand)
   with Error.Beloch_error (_, msg, hint) ->
     let start, _ = span_of_line expr in
     Error.fail ?hint cr.Ast.cspan
-      (Printf.sprintf "%s, read for --%s of line %d" msg cr.Ast.cname
+      (Printf.sprintf "%s, read for --%s of line %d" msg (written cr.Ast.cname)
          start.Lexing.pos_lnum)
 
 (* resolve a point operand to its material PAPER coordinate, a line operand to
@@ -259,7 +259,7 @@ and resolve_line (ctx : Ctx.ctx) (lo : Ast.line_operand) : Geom.line =
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
       | Bundle expr -> at_use cr expr (resolve_line ctx)
-      | cv -> materialize_crease ctx ~name:cr.Ast.cname cr.Ast.cspan cv)
+      | cv -> materialize_crease ctx ~name:(written cr.Ast.cname) cr.Ast.cspan cv)
   | (Ast.LFilter _ | Ast.LUnion _) as b ->
       let s = coerce_one_segment ctx b in
       Geom.line_through s.Fold_state.ta s.Fold_state.tb
@@ -270,7 +270,7 @@ and resolve_paper_line (ctx : Ctx.ctx) (lo : Ast.line_operand) :
   | Ast.LNamed cr -> (
       match lookup_crease ctx cr with
       | Bundle expr -> at_use cr expr (resolve_paper_line ctx)
-      | cv -> paper_line_of_crease ctx ~name:cr.Ast.cname cr.Ast.cspan cv)
+      | cv -> paper_line_of_crease ctx ~name:(written cr.Ast.cname) cr.Ast.cspan cv)
   | (Ast.LFilter _ | Ast.LUnion _) as b ->
       let s = coerce_one_segment ctx b in
       ( Geom.line_through s.Fold_state.pa s.Fold_state.pb,
@@ -311,7 +311,7 @@ and material_cid (ctx : Ctx.ctx) (cr : Ast.crease_ref) : int =
         match mark_prov with
         | Some pr -> Some { pr with State.stmt = Ctx.stmt_index ctx }
         | None ->
-            Some { State.axiom = "mark"; sources = [ "--" ^ cr.Ast.cname ];
+            Some { State.axiom = "mark"; sources = [ "--" ^ written cr.Ast.cname ];
                    span = cr.Ast.cspan; name = None; stmt = Ctx.stmt_index ctx }
       in
       (* the paper is cut along each record's extent, those `into` added
@@ -328,11 +328,11 @@ and material_cid (ctx : Ctx.ctx) (cr : Ast.crease_ref) : int =
       cid
   | Bundle _ ->
       Error.fail ~hint:"restrict it with & or \\" cr.Ast.cspan
-        (Printf.sprintf "--%s is a bundle, not a single crease" cr.Ast.cname)
+        (Printf.sprintf "--%s is a bundle, not a single crease" (written cr.Ast.cname))
   | Edge _ ->
       Error.fail cr.Ast.cspan
         (Printf.sprintf "--%s is a paper edge, not a crease with segments"
-           cr.Ast.cname)
+           (written cr.Ast.cname))
 (* Incidence is a MATERIAL question, so it is checked in PAPER space, never
    table space: all points are material (paper) identities, so a point
    selector always names the one segment whose paper preimage it lies on:

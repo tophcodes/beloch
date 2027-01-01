@@ -161,15 +161,19 @@ let read_only (ctx : Ctx.ctx) (f : unit -> 'a) : 'a =
   let state = !(ctx.Ctx.state) in
   let next_id = Fold_state.next_id_value () in
   let references = ctx.Ctx.references_rev in
-  let lines = List.map (fun (s : Ctx.scope) -> (s, Hashtbl.copy s.Ctx.lines)) ctx.Ctx.scopes in
+  let lines =
+    List.map
+      (fun tbl -> (tbl, Hashtbl.copy tbl))
+      (ctx.Ctx.captured_lines :: List.map (fun (s : Ctx.scope) -> s.Ctx.lines) ctx.Ctx.scopes)
+  in
   Fun.protect f ~finally:(fun () ->
       ctx.Ctx.state := state;
       Fold_state.set_next_id next_id;
       ctx.Ctx.references_rev <- references;
       List.iter
-        (fun ((s : Ctx.scope), saved) ->
-          Hashtbl.reset s.Ctx.lines;
-          Hashtbl.iter (Hashtbl.replace s.Ctx.lines) saved)
+        (fun (tbl, saved) ->
+          Hashtbl.reset tbl;
+          Hashtbl.iter (Hashtbl.replace tbl) saved)
         lines)
 
 let crease_id (ctx : Ctx.ctx) (lo : Ast.line_operand) : int option =

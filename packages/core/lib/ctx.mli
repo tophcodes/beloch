@@ -95,11 +95,14 @@ type instance = {
   ilines : (string, crease_val) Hashtbl.t;
   ipoint_steps : (string, int * int option) Hashtbl.t;
   iline_steps : (string, int * int option) Hashtbl.t;
+  ibody : scope;
+      (** The closed scope of the body, which the expression of a [Bundle]
+          member reads; see {!capture_value}. *)
 }
 (** A landed [apply] instance's member tables, copied from the def body's own
     scope at apply-time. *)
 
-type scope = {
+and scope = {
   points : (string, Geom.point) Hashtbl.t;
   lines : (string, crease_val) Hashtbl.t;
   instances : (string, instance) Hashtbl.t;
@@ -137,6 +140,10 @@ type name_ctx = Root | InInstance of string | Anon
 
 type ctx = {
   mutable scopes : scope list;  (** head = innermost *)
+  captured_points : (string, Geom.point) Hashtbl.t;
+  captured_lines : (string, crease_val) Hashtbl.t;
+      (** What the names in a captured expression stand for, in every scope;
+          see {!capture}. *)
   mutable name_ctx : name_ctx;
   mutable cur_def_idx : int option;  (** [Some k] while running def [k]'s body *)
   mutable next_def_idx : int;
@@ -197,6 +204,22 @@ val find_crease_by_name : ctx -> string -> crease_val option
     The scope walk {!lookup_crease} and the output clause's `into` share. *)
 
 val lookup_crease : ctx -> Ast.crease_ref -> crease_val
+
+val capture : ctx -> Ast.line_operand -> Ast.line_operand
+(** The selection over captured names: names of their own for the creases and
+    points it reads in the scopes of the context, which mean the same in every
+    scope. *)
+
+val capture_value : ctx -> crease_val -> crease_val
+(** What a name bound to this value in the scopes of the context is bound to in
+    another scope: a [Bundle] takes the names of its expression along. *)
+
+val is_captured : string -> bool
+(** Whether a name was made by {!capture}; a program cannot write it. *)
+
+val written : string -> string
+(** A name as the program writes it, for messages and provenance. *)
+
 val lookup_instance : ctx -> string -> Error.span -> instance
 
 val is_temp : string -> bool

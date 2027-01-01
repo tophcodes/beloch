@@ -83,9 +83,12 @@ type instance = {
          so a point and a line may share a stem: kept in separate tables
          rather than one shared-key table so they can't clobber each
          other's step. *)
+  ibody : scope;
+      (* the closed scope of the body, which the expression of a [Bundle]
+         member reads; see [capture] *)
 }
 
-type scope = {
+and scope = {
   points    : (string, Geom.point) Hashtbl.t;
   lines     : (string, crease_val) Hashtbl.t;
   instances : (string, instance) Hashtbl.t;
@@ -136,6 +139,10 @@ type name_ctx = Root | InInstance of string | Anon
 
 type ctx = {
   mutable scopes : scope list;  (* head = innermost *)
+  captured_points : (string, Geom.point) Hashtbl.t;
+  captured_lines : (string, crease_val) Hashtbl.t;
+      (* what the names in a captured expression stand for, in every scope;
+         see [capture] *)
   mutable name_ctx : name_ctx;
   mutable cur_def_idx : int option; (* Some k while running def [k]'s body *)
   mutable next_def_idx : int;
@@ -209,8 +216,19 @@ let scope_names (tbl : scope -> (string, 'a) Hashtbl.t) (ctx : ctx) : string lis
     (fun s -> Hashtbl.fold (fun k _ acc -> k :: acc) (tbl s) [])
     ctx.scopes
 
+(* A captured name is the name as written and a number, [d#3]: the lexer reads
+   no [#] in a name. *)
+let is_captured (n : string) : bool = String.contains n '#'
+
+let written (n : string) : string =
+  match String.index_opt n '#' with Some i -> String.sub n 0 i | None -> n
+
 let lookup_point (ctx : ctx) (pr : Ast.point_ref) : Geom.point =
-  match List.find_map (fun s -> Hashtbl.find_opt s.points pr.Ast.name) ctx.scopes with
+  let found =
+    if is_captured pr.Ast.name then Hashtbl.find_opt ctx.captured_points pr.Ast.name
+    else List.find_map (fun s -> Hashtbl.find_opt s.points pr.Ast.name) ctx.scopes
+  in
+  match found with
   | Some p -> p
   | None ->
       Error.fail
@@ -219,7 +237,8 @@ let lookup_point (ctx : ctx) (pr : Ast.point_ref) : Geom.point =
         (Printf.sprintf "undefined point .%s" pr.Ast.name)
 
 let find_crease_by_name (ctx : ctx) (name : string) : crease_val option =
-  List.find_map (fun s -> Hashtbl.find_opt s.lines name) ctx.scopes
+  if is_captured name then Hashtbl.find_opt ctx.captured_lines name
+  else List.find_map (fun s -> Hashtbl.find_opt s.lines name) ctx.scopes
 
 (* Every lookup of a crease name is a reference the sourcemap records. A
    name standing for a bundle expression or a bare line has no single
@@ -241,6 +260,51 @@ let lookup_crease (ctx : ctx) (cr : Ast.crease_ref) : crease_val =
         ?hint:(in_scope_hint "--" (scope_names (fun s -> s.lines) ctx))
         cr.Ast.cspan
         (Printf.sprintf "undefined crease --%s" cr.Ast.cname)
+
+(* The expression of a bundle reads names of the scope it was written in. A
+   bundle that passes into another scope, as an argument or as an exported
+   member, takes them along (spec names,
+   "A selection passed to a line parameter holds its material"): [capture]
+   gives every crease and point that [lo] names in the scopes of [ctx] a
+   captured name of its own, and returns [lo] over those names. *)
+let rec capture (ctx : ctx) (lo : Ast.line_operand) : Ast.line_operand =
+  let fresh tbl name = Printf.sprintf "%s#%d" name (Hashtbl.length tbl) in
+  let crease (cr : Ast.crease_ref) =
+    if is_captured cr.Ast.cname then cr
+    else
+      let cv = capture_value ctx (lookup_crease ctx cr) in
+      let k = fresh ctx.captured_lines cr.Ast.cname in
+      Hashtbl.replace ctx.captured_lines k cv;
+      { cr with Ast.cname = k }
+  in
+  let rec point = function
+    | Ast.PNamed pr when is_captured pr.Ast.name -> Ast.PNamed pr
+    | Ast.PNamed pr ->
+        let p = lookup_point ctx pr in
+        let k = fresh ctx.captured_points pr.Ast.name in
+        Hashtbl.replace ctx.captured_points k p;
+        Ast.PNamed { pr with Ast.name = k }
+    | Ast.PSelect (los, sp) -> Ast.PSelect (List.map line los, sp)
+  and line = function
+    | Ast.LNamed cr -> Ast.LNamed (crease cr)
+    | Ast.LFilter (b, Ast.Keep s, sp) -> Ast.LFilter (line b, Ast.Keep (sel s), sp)
+    | Ast.LFilter (b, Ast.Drop s, sp) -> Ast.LFilter (line b, Ast.Drop (sel s), sp)
+    | Ast.LUnion (bs, sp) -> Ast.LUnion (List.map line bs, sp)
+    | Ast.LSelect (ss, sp) -> Ast.LSelect (List.map sel ss, sp)
+  and sel = function
+    | Ast.SelPoint po -> Ast.SelPoint (point po)
+    | Ast.SelLine l -> Ast.SelLine (line l)
+    | Ast.SelFlap (Ast.FByPoints (pos, sp)) ->
+        Ast.SelFlap (Ast.FByPoints (List.map point pos, sp))
+  in
+  line lo
+
+(* What a name bound to [cv] in the scopes of [ctx] is bound to in another
+   scope. *)
+and capture_value (ctx : ctx) (cv : crease_val) : crease_val =
+  match cv with
+  | Bundle expr -> Bundle (capture ctx expr)
+  | Material _ | Mark _ | Edge _ -> cv
 
 let lookup_instance (ctx : ctx) (name : string) (span : Error.span) : instance =
   match
@@ -318,6 +382,8 @@ let bind_output (ctx : ctx) (name : string) ~(rebind : bool)
    later `fold --d` can find it. Not a user-facing rebind (no dup check): the
    name already resolved to [lo], we're just upgrading what it points to. *)
 let promote_crease (ctx : ctx) (name : string) (cv : crease_val) =
+  if is_captured name then Hashtbl.replace ctx.captured_lines name cv
+  else
   match List.find_opt (fun s -> Hashtbl.mem s.lines name) ctx.scopes with
   | Some s -> Hashtbl.replace s.lines name cv
   | None -> ()
@@ -328,6 +394,8 @@ let promote_crease (ctx : ctx) (name : string) (cv : crease_val) =
 (* ---- Incremental checkpoint: snapshot / restore of the whole [ctx] ---- *)
 
 type snapshot = {
+  s_captured_points : (string, Geom.point) Hashtbl.t;
+  s_captured_lines : (string, crease_val) Hashtbl.t;
   s_points : (string, Geom.point) Hashtbl.t;
   s_lines : (string, crease_val) Hashtbl.t;
   s_instances : (string, instance) Hashtbl.t;
@@ -360,6 +428,7 @@ let copy_instance (i : instance) : instance = {
   ilines = Hashtbl.copy i.ilines;
   ipoint_steps = Hashtbl.copy i.ipoint_steps;
   iline_steps = Hashtbl.copy i.iline_steps;
+  ibody = i.ibody;
 }
 
 let copy_instances (tbl : (string, instance) Hashtbl.t) =
@@ -375,6 +444,8 @@ let snapshot (ctx : ctx) : snapshot =
   match ctx.scopes with
   | [ root ] ->
       {
+        s_captured_points = Hashtbl.copy ctx.captured_points;
+        s_captured_lines = Hashtbl.copy ctx.captured_lines;
         s_points = Hashtbl.copy root.points;
         s_lines = Hashtbl.copy root.lines;
         s_instances = copy_instances root.instances;
@@ -418,6 +489,8 @@ let restore_tbl dst src =
 let restore (ctx : ctx) (s : snapshot) : unit =
   match ctx.scopes with
   | [ root ] ->
+      restore_tbl ctx.captured_points s.s_captured_points;
+      restore_tbl ctx.captured_lines s.s_captured_lines;
       restore_tbl root.points s.s_points;
       restore_tbl root.lines s.s_lines;
       Hashtbl.reset root.instances;
@@ -518,6 +591,8 @@ let create () : ctx =
     sheet.Sheet.outline;
   {
     scopes = [ root ];
+    captured_points = Hashtbl.create 8;
+    captured_lines = Hashtbl.create 8;
     name_ctx = Root;
     cur_def_idx = None;
     next_def_idx = 0;
