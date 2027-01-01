@@ -54,7 +54,12 @@ only has to be checked. Each landing therefore costs at most one square root.
 **Two landings are two answers.** The model judges the state a fold leads to and not the
 way there. The place behind the first one can be reached when the folder opens the paper
 a little, so both are valid and the program names one.
+The two places are mirror images in the plane through the fold line that stands upright on
+the target, so a point beside that plane names one of them, as `moving` names a side of a
+fold line.
 
+- `first` and `second`, counted in the order of the turn: rejected, a number says nothing
+  about the paper.
 - The first landing without a word: rejected, it would hide a second valid state.
 - Only landings whose state is valid: rejected, a change elsewhere in the model could then
   switch the fold to the other place without a word.

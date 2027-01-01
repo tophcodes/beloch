@@ -13,8 +13,8 @@ folds take that paper along, so the states in between have to belong to the mode
 - `fold` takes `(by r)`, a rational number with `0 < r <= 1`. One is a flat fold and
   `1/2` is a right angle. Without `by` a fold is flat, as before.
 - `fold` takes `(until .p on T)` in place of `by` and turns until the point lies on another
-  point or on the paper of a flap. Where the point lands twice, the program says `first` or
-  `second`.
+  point or on the paper of a flap. Where the point lands twice, `near .q` selects
+  the landing on the side of the point `.q`.
 - A state places each face in space. A flat state is the case in which all faces lie
   in one plane.
 - Any write may follow an angled fold. `fold` and `unfold` act in one plane of the

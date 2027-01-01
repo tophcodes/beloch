@@ -23,7 +23,7 @@
 
 ## 4. The language
 
-- [ ] 4.1 Parse and format `(by r)`, `(until .p on T)` with `first` and `second`, and `(facing .p)`, and add them to the tree-sitter and VS Code grammars; verify with parser, formatter and highlighting tests
+- [ ] 4.1 Parse and format `(by r)`, `(until .p on T)` with `near .q`, and `(facing .p)`, and add them to the tree-sitter and VS Code grammars; verify with parser, formatter and highlighting tests
 - [ ] 4.2 Find the plane and the upper side of a write, and evaluate constructions in that plane; verify with the scenarios on planes and `facing`
 - [ ] 4.3 Turn the moving set with the paper that hangs on it and decide its landing side; verify with the tube, the tear and the sliding tab as cases under `packages/core/tests/cases/`, whose assertions accept three coordinates
 - [ ] 4.4 Open angled hinges with `unfold`, and carry `mark`, `flip` and the verbs of one plane over; verify with their scenarios

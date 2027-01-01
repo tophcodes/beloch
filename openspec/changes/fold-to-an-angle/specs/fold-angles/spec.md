@@ -54,21 +54,29 @@ Only a place on the paper of the target SHALL count as a landing. A place in the
 - **WHEN** the program writes `fold (--l5) (moving .a) (until .a on .p9)`
 - **THEN** evaluation fails, since `.a` is 5 and `.p9` is 4 away from the fold line
 
-### Requirement: Two landings need first or second
-A point that turns meets a flap at most twice. Where it lands twice, the write SHALL fail unless `until` ends with `first` or `second`, counted in the order of the turn. The error SHALL state both places and suggest the two words. `second` with one landing SHALL be an error. Either landing SHALL be allowed whether or not `.p` would meet paper on the way.
+### Requirement: Two landings are an error without near
+A point that turns meets a flap at most twice. Where it lands twice, the write SHALL fail unless `until` ends with `near .q`. The error SHALL state both places and suggest a `near` for each place that has a named point of the target on its side. Either landing SHALL be allowed whether or not `.p` would meet paper on the way.
 
 #### Scenario: A flap under a ceiling
 - **GIVEN** `paper square 23` with `--l5`, `--l10` and `--l13` marked perpendicular to `--ab` at the distances 5, 10 and 13 from `.a`, `.p13` the point of `--ab` on `--l13`, and the folds `fold (--l13) (staying .a) (by 1/2)` and `fold (--l10) (staying .a) (by 1/2)`
 - **WHEN** the program writes `fold (--l5) (moving .a) (until .a on #[.b .p13])`
 - **THEN** evaluation fails and names the places (1, 0, 3) and (9, 0, 3)
 
-#### Scenario: The second landing
-- **WHEN** the same fold writes `(until .a on #[.b .p13] second)`
+### Requirement: near names the side of a landing
+`near .q` SHALL select the landing on the side of `.q`, where the sides are those of the plane that contains the fold line and stands upright on the target flap. `.q` SHALL be a point that stays. A `.q` on that upright plane, or on a side where `.p` does not land, SHALL be an error, also where `.p` lands only once. `near` with a point as the target SHALL be an error.
+
+#### Scenario: The landing on the side of the end
+- **WHEN** the same fold writes `(until .a on #[.b .p13] near .b)`
+- **THEN** `.a` lies at (1, 0, 3)
+
+#### Scenario: The landing on the side of the wall
+- **WHEN** the same fold writes `(until .a on #[.b .p13] near .p13)`
 - **THEN** `.a` lies at (9, 0, 3)
 
-#### Scenario: The first landing
-- **WHEN** the same fold writes `(until .a on #[.b .p13] first)`
-- **THEN** `.a` lies at (1, 0, 3)
+#### Scenario: A point that names no side
+- **GIVEN** `.p18` on `--ab` at the distance 18 from `.a`, so that it lies at (5, 0, 3), straight above the fold line
+- **WHEN** the same fold writes `(until .a on #[.b .p13] near .p18)`
+- **THEN** evaluation fails and states that `.p18` names no side
 
 ### Requirement: Any write may follow an angled fold
 A program SHALL be able to continue after an angled fold with every read and every write, under the requirements of this capability. A later fold SHALL act on the state as it stands in space.
