@@ -373,15 +373,32 @@ let moving_side (ctx : Ctx.ctx) (c : Geom.line) (fa : Ast.flap_arg)
       | _ -> ());
       side_of_segs c (line_material ctx lo (Resolve.resolve_line ctx lo))
 
+(* The part of a line's material in the closed side [s] of [c]: what a fold
+   with that folding side moves, or leaves in place on [c]. *)
+let part_on (c : Geom.line) (s : int) (segs : Geom.segment list) : Geom.segment list =
+  List.filter_map
+    (fun (u, v) ->
+      let su = Geom.side_of_line c u and sv = Geom.side_of_line c v in
+      if su <> s && sv <> s then (if su = 0 && sv = 0 then Some (u, v) else None)
+      else if su <> -s && sv <> -s then Some (u, v)
+      else
+        (* one end on each side: cut where the segment crosses [c] *)
+        match Geom.intersection c (Geom.line_through u v) with
+        | Some x -> Some ((if su = s then u else v), x)
+        | None -> None)
+    segs
+
 (* a point of the material strictly on side [s] of [c] *)
 let on_side (c : Geom.line) (s : int) (segs : Geom.segment list) : bool =
   List.exists (fun (u, v) -> Geom.side_of_line c u = s || Geom.side_of_line c v = s) segs
 
 (* A fold along [c] with folding side [s] makes [x] meet [y] by moving [x]:
-   a point on that side, or a line's bundle there. Whoever moves lands on
-   the paper of the other: a point lands on the paper of its target line's
-   table line, and a line that carries the point [y] has to have its own
-   bundle at the one place that lands on it (spec operands,
+   a point on that side, or a line's bundle there. The object that moves has
+   to land on the paper of the other one (spec selection,
+   "A candidate remains only when its fold carries out every alignment"): a
+   point, or a stretch of a line's bundle, lands on the paper of its target
+   line's table line, and a line that carries the point [y] has to have its
+   own bundle at the one place that lands on it (spec operands,
    "A moved mark aligns only with marked paper"). *)
 let carries (c : Geom.line) (s : int) (x : obj) (y : obj) : bool =
   match (x, y) with
@@ -393,7 +410,13 @@ let carries (c : Geom.line) (s : int) (x : obj) (y : obj) : bool =
   | Obj_line (_, segs, _, _), Obj_point (q, _) ->
       let r = Geom.reflect_point c q in
       Geom.side_of_line c r = s && List.exists (fun sg -> Geom.on_segment sg r) segs
-  | Obj_line (_, segs, _, _), Obj_line _ -> on_side c s segs
+  | Obj_line (_, segs, _, _), Obj_line (_, _, _, paper) ->
+      let r = Geom.reflect_point c in
+      List.exists
+        (fun (u, v) ->
+          on_side c s [ (u, v) ]
+          && List.exists (Geom.segments_overlap_collinear (r u, r v)) paper)
+        (part_on c s segs)
 
 (* a point on [c] and on its target line meets it without moving *)
 let already (c : Geom.line) (x : obj) (y : obj) : bool =
@@ -438,21 +461,6 @@ let falls_short (c : Geom.line) (s : int) (aligns : (obj * obj) list)
 let point_str (r : Geom.point) : string =
   let n x = try Num.to_rational_string x with Invalid_argument _ -> Printf.sprintf "%.4g" (Num.to_float x) in
   Printf.sprintf "(%s, %s)" (n (Scale.coord r.Geom.x)) (n (Scale.coord r.Geom.y))
-
-(* The part of a line's material in the closed side [s] of [c]: what a fold
-   with that folding side moves, or leaves in place on [c]. *)
-let part_on (c : Geom.line) (s : int) (segs : Geom.segment list) : Geom.segment list =
-  List.filter_map
-    (fun (u, v) ->
-      let su = Geom.side_of_line c u and sv = Geom.side_of_line c v in
-      if su <> s && sv <> s then (if su = 0 && sv = 0 then Some (u, v) else None)
-      else if su <> -s && sv <> -s then Some (u, v)
-      else
-        (* one end on each side: cut where the segment crosses [c] *)
-        match Geom.intersection c (Geom.line_through u v) with
-        | Some x -> Some ((if su = s then u else v), x)
-        | None -> None)
-    segs
 
 (* How the fold along [c] with folding side [s] moves [m] onto [target], for
    the trace: a point and its image; for a line onto a point, the place of

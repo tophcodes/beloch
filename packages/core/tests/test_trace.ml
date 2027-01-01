@@ -122,10 +122,12 @@ let test_axiom5_bind () =
       "paper square\nmark (map --ab onto --cd) as --h\n.m = --h * --da\n\
        mark (through .m .c) as --mc\nmark (map --h onto --mc) as --k\n"
   in
-  Alcotest.(check bool) "ambiguous without side items" true failed;
+  Alcotest.(check bool) "selects without side items" false failed;
   let e = List.nth (entries json) 2 in
   Alcotest.(check string) "axiom" "axiom5" (e |> member "axiom" |> to_string);
-  Alcotest.(check int) "both bisectors kept open" 2
+  (* the fold along the other bisector lands each line beside the paper *)
+  Alcotest.(check int) "both bisectors listed" 2 (List.length (candidates e));
+  Alcotest.(check int) "one bisector left" 1
     (count (fun c -> removed c = None) (candidates e))
 
 (* ---- what each stage of the selection found ---- *)

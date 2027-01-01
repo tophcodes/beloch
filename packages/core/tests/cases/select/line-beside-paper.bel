@@ -1,0 +1,17 @@
+@author "Claude (Anthropic)"
+
+; Two lines bisect the angles between --l and --m. The fold along one of them
+; carries each line beside the paper of the other, so only the other fold
+; remains.
+
+paper square
+
+.u = free on --ab from .a at 5/8
+.v = free on --bc from .b at 3/20
+mark (through .u .v) as --l
+.w = free on --ab from .a at 51/100
+.x = free on --cd from .d at 71/100
+mark (through .w .x) as --m
+fold (map --l onto --m) (moving --l)
+
+; assert steps = 1
