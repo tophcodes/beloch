@@ -6,15 +6,15 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-A statement refers to what earlier statements made by name, and nothing
-else carries a value from one statement to the next. This page states what
-a name is, how a statement binds one, and the three constructs that give a
-program structure beyond a list of statements: a *definition* records a
-sequence of statements under a name, an *application* runs it on operands
-of the caller's choosing, and an *export* brings the names the application
-made into the scope of the caller. The three share one evaluation path. A
-definition runs nothing, an application is the only form that runs a body,
-and an export reads from the result of an application and runs nothing.
+Statements refer by name to what earlier statements made, and nothing else
+carries a value from one statement to the next. This page states what a name
+is, how a statement binds one, and the three constructs that give a program
+structure beyond a list of statements: a *definition* records a sequence of
+statements under a name, an *application* runs it on operands of the
+caller's choosing, and an *export* brings the names the application made
+into the scope of the caller. The three share one evaluation path: only an
+application runs a body, a definition runs nothing, and an export runs
+nothing either but reads from the result of an application.
 
 ## Names
 
@@ -29,18 +29,18 @@ sigil says what the name stands for:
 | `$` | an instance, the result of an application | `$i = apply …` |
 | none | a definition, a shape, or a parameter of a shape | `def`, `shape` |
 
-Points, lines and instances are three namespaces: `.m`, `--m` and `$m` may
-stand side by side. Definitions and shapes share one namespace for the
-whole file, so a `def` of a shape's name is an error
-(`` <name> is already defined as a shape ``) and a second `def` of a name is
-one too (`` def <name> is already defined ``). A `;` starts a comment that
-runs to the end of the line.
+Points, lines and instances have separate namespaces, so `.m`, `--m` and
+`$m` may exist side by side. Definitions and shapes share one namespace for
+the whole file, so a `def` under the name of a shape is an error (`` <name>
+is already defined as a shape ``) and so is a second `def` of the same name
+(`` def <name> is already defined ``). A `;` starts a comment that runs to
+the end of the line.
 
-A program runs top to bottom, and a name is bound before it is used. A
-reference to a name no statement bound is an error that names the kind and
-lists the names of that kind in scope, at most twelve before an ellipsis
-(`` undefined point .m ``, `` undefined crease --m ``,
-`` undefined instance $m ``).
+A program runs top to bottom, and a name has to be bound before it is used.
+A reference to a name that no statement has bound is an error that names the
+kind and lists the names of that kind in scope, at most twelve before an
+ellipsis (`` undefined point .m ``, `` undefined crease --m ``, `` undefined
+instance $m ``).
 
 **Bindings.** `=` binds a point to a read, and a name with `--` to a
 selection from the creases already there:
@@ -62,29 +62,29 @@ mark (through .b .d) as --bd
 
 A point is bound by a meet ([[reference/beloch#reads-and-writes]]) or by
 `free on` ([[reference/beloch#free-points]]), and by nothing else: there is
-no way to give a second name to a point that has one. A name with `--`
-holds a crease or a paper edge. A crease is bound by the output clause of
-a write, `as --c` ([[reference/beloch-writes]]), and `=` binds a selection
-from the creases and edges already there ([[reference/beloch-operands]]).
-A construction computes a line and scores nothing, so it stands only inside
-a write: `--l = (map .a onto .c)` is an error (`` --l = (…) binds no
+no way to give a second name to a point that has one. A name with `--` holds
+a crease or a paper edge. A crease is bound by the output clause of a write,
+`as --c` ([[reference/beloch-writes]]), and `=` binds a selection from the
+creases and edges already there ([[reference/beloch-operands]]). A
+construction computes a line and scores nothing, so it can be used only
+inside a write: `--l = (map .a onto .c)` is an error (`` --l = (…) binds no
 crease ``, hint `` score it with mark (…) as --l ``). An instance is bound
 by an application (below).
 
-**One binding per name.** Within one scope a name without the `_` prefix
-is bound at most once. A second binding is an error
-(`` point .m is already bound; only _-prefixed temps rebind ``, and the same
-for a crease and an instance), and the corners `.a` to `.d` and the edges
-of the sheet count as bound by `paper`. The one exception is the output
-clause of a write: `as --c!` rebinds `--c` on purpose, and the `!` is the
-mark that the reader sees it ([[reference/beloch-writes]]).
+**One binding per name.** Within one scope a name without the `_` prefix is
+bound at most once. A second binding is an error (`` point .m is already
+bound; only _-prefixed temps rebind ``, and the same for a crease and an
+instance), and the corners `.a` to `.d` and the edges of the sheet count as
+bound by `paper`. The one exception is the output clause of a write:
+`as --c!` rebinds `--c` on purpose, and the `!` shows this to the reader
+([[reference/beloch-writes]]).
 
-**Temps.** A name whose identifier starts with `_` (`._m`, `--_h`, `$_i`)
-is a *temp*. A temp may be bound again in the same scope, and the `_`
-shows at every use that it may have changed since the last one. A temp is
-invisible from outside its scope: it is no member of an instance, an
-export cannot name it, and the output does not list it. A write bound to a
-temp crease still scores and folds; its crease is unnamed in the output.
+**Temps.** A name whose identifier starts with `_` (`._m`, `--_h`, `$_i`) is
+a *temp*. A temp may be bound again in the same scope, and the `_` shows at
+every use that it may have changed since the last one. A temp is invisible
+from outside its scope: it is not a member of an instance, an export cannot
+name it, and the output does not list it. A write bound to a temp crease
+still scores and folds; its crease is unnamed in the output.
 
 ```{.bel .frag prelude=lines}
 ._x = --ac * --ab        ; the corner .a
@@ -96,10 +96,10 @@ mark (map .a onto ._x) as --_fold
 
 ## Definitions
 
-A definition records a sequence of statements under a name, with the
-points, lines and letters the statements need as parameters. The syntax of
-parameters and arguments is subject to change: which other types a parameter
-takes is not decided, and they may need another form.
+A definition records a sequence of statements under a name, with the points,
+lines and letters the statements need as parameters. The syntax of
+parameters and arguments is subject to change: it is not decided which other
+types a parameter can take, and those types may need another form.
 
 ```{.bel .prelude name=center}
 paper square
@@ -123,37 +123,38 @@ apply corner(.d .o)
 ; assert .a = .o
 ```
 
-- A definition stands at the top level of a file. Its name is a bare
-  identifier, so it is never an operand and needs no sigil. The
-  grammar admits no `def` inside a body, and a shape body holds none
-  (`` a shape body holds no def ``).
-- A parameter is a point (`.p`), a line (`--l`) or a letter (`k`), a bare
-  name without a sigil. A letter parameter stands in the body where
-  `mountain` or `valley` stands beside a ray of `flatten` or a hinge of
-  `reverse`, `(--l k)`, or as an argument of another application (spec
-  `names`, "A definition takes a letter as a bare name"). A parameter of
-  another type is not in the language. Two
-  parameters of one name are an error (`` duplicate parameter <name> ``), and
-  a definition without parameters is written with empty parentheses,
+- A definition is written at the top level of a file. Its name is a bare
+  identifier: it is never an operand, so it needs no sigil. The grammar
+  allows no `def` inside the body of a definition, and a `def` inside the
+  body of a shape is an error (`` a shape body holds no def ``).
+- A parameter is a point (`.p`), a line (`--l`) or a letter, which is
+  `mountain` or `valley`. A letter parameter is a bare name without a sigil
+  (`k`). The body can use it in place of `mountain` or `valley` beside a ray
+  of `flatten` or a hinge of `reverse`, `(--l k)`, or as an argument of
+  another application (spec `names`, "A definition takes a letter as a bare
+  name"). The language has no parameters of other types. Two parameters with
+  the same name are an error (`` duplicate parameter <name> ``), and a
+  definition without parameters is written with empty parentheses,
   `def name() { … }`.
 - The body holds the statements of a program: writes, bindings,
   applications, exports and annotations ([[reference/beloch-annotations]]).
   It holds no `paper`, no `shape` and no `def`.
 - **The scope of a body is closed.** A statement in the body sees the
-  parameters, the names the body itself bound before it, and the
-  definitions written earlier in the file. It sees nothing of the scope
-  the application stands in: not the corners and edges of the sheet, whose
-  places depend on the folds before the application, and not the names the
+  parameters, the names the body itself bound before it, and the definitions
+  written earlier in the file. It sees nothing of the scope in which the
+  application is written: neither the corners and edges of the sheet, whose
+  places depend on the folds before the application, nor the names the
   program bound at the top level. A body that needs a corner takes it as a
   parameter, as `corner` takes `.o`. Because a body sees only earlier
-  definitions, a definition cannot apply itself, directly or through
-  another (`` def <name> is not defined before this body ``).
+  definitions, a definition cannot apply itself, directly or through another
+  (`` def <name> is not defined before this body ``).
 - **A definition runs nothing.** The body is parsed when the file is read
-  and evaluated at each application. A body no program applies is never
-  evaluated, so its errors of evaluation are never reported.
+  and evaluated at each application. A body that no program applies is never
+  evaluated, so its evaluation errors are never reported.
 
-One definition folds a zigzag across a pleat as a mountain and as a valley,
-the two kinds of row of a Miura-ori:
+In the next program, one definition folds a zigzag across a pleat, once as a
+mountain and once as a valley. These are the two kinds of row in a
+Miura-ori:
 
 ```{.bel .frag}
 def zigzag(--h --v --l --r .s k) {
@@ -202,28 +203,25 @@ export { --c as --cb } $b
   `apply def(args)` runs the body and keeps nothing. Both run the body at
   once, so the program's state after the statement is the state the body
   left.
-- `apply` is the only right side a `$`-binding takes, and `$name` is bound
-  once like every other name
-  (`` instance $i is already bound; only _-prefixed temps rebind ``). A
-  temp instance, `$_i`, rebinds.
+- The right side of a `$`-binding can only be an `apply`, and `$name` is
+  bound once like every other name (`` instance $i is already bound; only
+  _-prefixed temps rebind ``). A temp instance, `$_i`, can be bound again.
 - The arguments are operands or letters, written as in any statement, and
-  resolved in the scope of the application before the body runs. They match the
-  parameters by position, and the sigil of each argument has to agree with
-  its parameter (`` def <name> takes 2 argument(s), got 1 ``,
-  `` parameter .p of <name> needs a point argument ``,
-  `` parameter --l of <name> needs a line argument ``,
-  `` parameter k of <name> needs mountain or valley ``). A bare name that is no
-  letter parameter of the body it stands in is an error (`` `k` is no
-  letter ``).
-- A crease named as an argument passes the crease itself, its material
-  ([[reference/model-programs#def-bundle|def-bundle]]): the body can meet it and fold
-  along it as later folds bend it. A selection or a filter
-  (`--[…]`, `&`, `\`, `[…]`) passes the line it resolves to at the
-  application.
-- The instance holds the parameters and every point and line the body
-  bound, except the temps. An instance the body bound is no member: a
-  nested application reaches the caller only through what the body
-  exports from it.
+  resolved in the scope of the application before the body runs. They match
+  the parameters by position, and the sigil of each argument has to agree
+  with its parameter (`` def <name> takes 2 argument(s), got 1 ``,
+  `` parameter .p of <name> needs a point argument ``, `` parameter --l of
+  <name> needs a line argument ``, `` parameter k of <name> needs mountain
+  or valley ``). A bare name that is not a letter parameter of the
+  surrounding body is an error (`` `k` is no letter ``).
+- When an argument names a crease, the body gets the crease itself, its
+  material ([[reference/model-programs#def-bundle|def-bundle]]), and can
+  meet it and fold along it as later folds bend it. When an argument is a
+  selection or a filter (`--[…]`, `&`, `\`, `[…]`), the body gets the line
+  it resolves to at the application.
+- The instance holds the parameters and every point and line the body bound,
+  except the temps. An instance that the body bound is not a member, so the
+  caller gets from a nested application only what the body exports from it.
 
 **In the output.** An application has an entry of its own in
 `beloch:statements`, naming the definition, and the entries of its body
@@ -238,9 +236,9 @@ among them ([[reference/fold]]).
 
 ## Exports
 
-An export copies members of an instance into the current scope. It reads
-from the instance and runs nothing, so the geometry it lands is the
-geometry the application left.
+An export copies members of an instance into the current scope; we say that
+it *lands* them there. It reads from the instance and runs nothing, so the
+landed geometry is the geometry the application left.
 
 ```{.bel .frag prelude=center}
 def corner(.p .o --l) {
@@ -262,20 +260,20 @@ export { .t as .left } $a              ; renamed on landing
   `beloch:named_lines[].statement` report the statement of the body that
   made it, not the export ([[reference/fold]]).
 - `export $i` lands every member of `$i`, the parameters included, and
-  checks each landed name on its own. Two applications of one definition
-  exported whole collide on every member name; `as` on a selective export
-  tells them apart.
+  checks each landed name on its own. If we export two applications of one
+  definition whole, they collide on every member name; a selective export
+  with `as` keeps them apart.
 - A landed name is bound once like every other. Landing on a name that is
   bound is an error (`` --c exists ``, with the hint `` use ! to shadow ``),
   and `!` after the member marks a deliberate shadow: `export { --c! } $a`
   rebinds `--c`. A `!` where nothing is bound is an error too
   (`` nothing to shadow with --c ``, hint `` remove ! ``). Landing on a temp,
   `export { .t as ._t } $a`, needs no `!`, since a temp rebinds anyway.
-- A member the instance does not have is an error
-  (`` instance $a has no point member x ``), and a temp of the body is never a
-  member, so naming one is the same error. An instance no application
-  bound is `` undefined instance $a ``.
-- An export inside a body lands into the body's scope. A nested
+- A member the instance does not have is an error (`` instance $a has no
+  point member x ``), and a temp of the body is never a member, so naming
+  one is the same error. Exporting from an instance that no application
+  bound gives the error `` undefined instance $a ``.
+- An export inside a body lands the names in the body's scope. A nested
   application's names reach the top level by two exports, one in the body
   and one at the top:
 
