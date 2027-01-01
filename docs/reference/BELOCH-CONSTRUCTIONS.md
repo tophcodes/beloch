@@ -6,19 +6,19 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-A construction computes the fold line a write's axis comes from. It is a
-set of *alignments* that together determine one fold line, or several, and
-([[reference/model-programs#def-construction|def-construction]]) its line serves only the
-statement it stands in. An
-alignment is an incidence between two objects, each a point, a line, or the
-folded image of one: a point onto a point, a point onto a line, a line onto
-a line, the fold line through a point, the fold line perpendicular to a
-line. Alperin and Lang show that the seven Huzita-Justin axioms are exactly
-the minimal sets of such alignments that determine one fold line with
-finitely many solutions [@alperin2006, §3], and that the same alignments,
-distributed over two fold lines, give the 489 two-fold axioms [@alperin2006,
-§4]. The construction with its alignments is the canonical form; an axiom
-number is the name of one such set.
+A construction computes the fold line that the axis of a write comes from.
+It is a set of *alignments* that together determine one fold line, or
+several ([[reference/model-programs#def-construction|def-construction]]),
+and its line can be used only in the statement that contains the
+construction. An alignment is an incidence between two objects, each a
+point, a line, or the folded image of one: a point onto a point, a point
+onto a line, a line onto a line, the fold line through a point, the fold
+line perpendicular to a line. Alperin and Lang show that the seven
+Huzita-Justin axioms are exactly the minimal sets of such alignments that
+determine one fold line with finitely many solutions [@alperin2006, §3], and
+that the same alignments, distributed over two fold lines, give the 489
+two-fold axioms [@alperin2006, §4]. The construction with its alignments is
+the canonical form; an axiom number is the name of one such set.
 
 ```{.bel .prelude name=axioms}
 paper square
@@ -42,37 +42,41 @@ mark (through .a .c) as --ac
 ; assert .q = (1/2, 0)
 ```
 
-The prose forms of the seven axioms are sugar for these, the
-`prose_axiom` alternatives: `(through .a .b)`, `(map .a onto .c)`, `(perp
---l through .p)`, `(map .p onto --l perp --m)`, `(map --l onto --m)`,
-`(map .p onto --l through .q)`, `(map .p onto --l and .q onto --m)`. A
-prose form means what its `align` spelling means. The axiom number names
-one alignment set, recognized by the kinds of its alignments; it appears in
+Each of the seven axioms also has a prose form, which is sugar for its
+`align` form. These are the `prose_axiom` alternatives of the grammar:
+`(through .a .b)`, `(map .a onto .c)`, `(perp --l through .p)`,
+`(map .p onto --l perp --m)`, `(map --l onto --m)`,
+`(map .p onto --l through .q)`, `(map .p onto --l and .q onto --m)`. A prose
+form means what its `align` spelling means. The axiom number names one
+alignment set, recognized by the kinds of its alignments; it appears in
 error messages, in provenance (`"axiom": "axiom6"` in `beloch:edges`) and
-here, and it is no type of its own. A set that is none of the seven is an
-error naming its alignments.
+here, but it is not a type of its own. Any other set of alignments is an
+error, and the message names the alignments.
 
-A construction holds what determines the line: its alignments. What
-determines the fold, `staying`, `moving` and the placement, are items of the statement that reads the construction (spec `selection`, "A
-construction is one of the seven alignment sets"):
+A construction holds its alignments, which determine the line. The items
+that determine the fold (`staying`, `moving` and the placement) belong to
+the statement that reads the construction (spec `selection`, "A construction
+is one of the seven alignment sets"):
 `mark (map --v onto --h) (staying .b) as --k` selects the line the way a
 fold along it would.
 
-A construction over several fold lines names them and lets each alignment
-say which line folds: `(align --a --b (--a .p onto --l) (--b .q onto --m)
-(--a .r onto --b .s))` is the two-fold axiom Alperin and Lang call
-`AL6ab8`. Its name is composed from the kinds of its alignments, as every
-two-fold name is [@alperin2006, §4]; `packages/multifold` computes the
-same names. No two-fold construction is evaluated by the kernel yet; the
-syntax is fixed here so that it needs no second form when one is.
+A construction over several fold lines names them, and each alignment states
+which line folds:
+`(align --a --b (--a .p onto --l) (--b .q onto --m) (--a .r onto --b .s))`
+is the two-fold axiom Alperin and Lang call `AL6ab8`. Its name is composed
+from the kinds of its alignments, as every two-fold name is [@alperin2006,
+§4]; `packages/multifold` computes the same names. The kernel does not
+evaluate two-fold constructions yet. The syntax is fixed here already, so
+that it needs no second form once the kernel does.
 
 ::: {.open #open-multifold-syntax name="naming fold lines inside a construction"}
 The two-fold form above writes the folding line in front of the object it
-folds, `(--a .p onto --l)`, and a doubly folded alignment as `(--a .r onto
---b .s)`. Whether the fold lines of a construction are declared in the
-`align` head, as above, or are the names the binding form gives, and how an
-alignment on a virtual point (Alperin and Lang's `AL10`) is written, is not
-decided and waits for the first two-fold construction the kernel can solve.
+folds, `(--a .p onto --l)`, and a doubly folded alignment as
+`(--a .r onto --b .s)`. Two questions are not decided: whether the fold
+lines of a construction are declared in the `align` head, as above, or are
+the names the binding form gives, and how an alignment on a virtual point
+(Alperin and Lang's `AL10`) is written. Both wait for the first two-fold
+construction the kernel can solve.
 :::
 
 ## Axiom numbering
@@ -80,9 +84,9 @@ decided and waits for the first two-fold construction the kernel can solve.
 The axioms carry the numbers of Justin's table [@justin1986, §8.1], which
 orders the seven operations by algebraic power: the number of an axiom is
 the rung of the number ladder its construction needs (spec `architecture`,
-"Rational input stays rational through axioms 1 to 4").
-Two other schemes are in use and line up with neither Justin's nor each
-other; the table maps them.
+"Rational input stays rational through axioms 1 to 4"). Two other schemes
+are in use. They agree neither with Justin's nor with each other, and the
+table maps them.
 
 | beloch, Justin | the fold | degree | solutions | Huzita-Hatori | Hull [@hull2020, §1.5] |
 |:---:|---|:---:|:---:|:---:|:---:|
@@ -95,8 +99,8 @@ other; the table maps them.
 | 7 | two points each onto a line, the Beloch fold | 3 | 0 to 3 | 6 | O7 |
 | | the meet of two lines, no fold | | | | O2 |
 
-- Huzita-Hatori, the numbering Wikipedia uses, numbers the cubic fold 6.
-  It has the number 7 in beloch, and "axiom 7" on these pages is the Beloch fold.
+- Huzita-Hatori, the numbering Wikipedia uses, numbers the cubic fold 6. In
+  beloch it is axiom 7, and "axiom 7" on these pages is the Beloch fold.
 - Ida's Eos and Orikoto use the Huzita-Hatori order [@ida2020, Table B.1]:
   his O6 is axiom 7 here and his O7 is axiom 4. Translate before comparing
   an Eos construction with a program.
@@ -113,13 +117,13 @@ other; the table maps them.
 
 Axioms 5, 6 and 7 leave finitely many candidate lines, usually more than
 one, and the statement that reads the construction keeps one of them
-([[reference/model-programs#def-selection|def-selection]]). A candidate creases a face of
-the current state; a line off the paper, or one grazing an edge or a
-corner, creases nothing and is no candidate. An `onto` alignment is an
-incidence: after the fold, one of its two objects lies on the other, and
-either may be the one that moves, so `(--l onto .p)` means `(.p onto
---l)`. The stages run in order, numbered as in the model, and each error
-below names the stage that left no line or several.
+([[reference/model-programs#def-selection|def-selection]]). A candidate
+creases a face of the current state; a line off the paper, or one grazing an
+edge or a corner, creases nothing and is not a candidate. An `onto`
+alignment is an incidence: after the fold, one of its two objects lies on
+the other, and either may be the one that moves, so `(--l onto .p)` means
+`(.p onto --l)`. The stages run in order, numbered as in the model, and each
+error below names the stage that left no line or several.
 
 1. `(staying …)` names the side of each candidate that stays: the side that
    holds the point, or the side the line lies on. A point on the
@@ -132,27 +136,27 @@ below names the stage that left no line or several.
    on the paper of the other, or a point lies on the candidate and on its
    target line already. A point that folds onto a line lands on the part of
    the line that lies on the paper, and a line that folds onto a point has
-   paper at the place that lands on it. A landing on a line's extension
-   beyond the edge cannot be made by eye; a program that wants one
-   constructs the target line first. A candidate for which stage 1 names no
-   side does not remain. With neither item, a candidate remains when either
-   side carries the construction out.
+   paper at the place that lands on it. A folder cannot make a landing by
+   eye on the extension of a line beyond the edge of the paper; a program
+   that needs such a landing constructs the target line first. A candidate
+   for which stage 1 names no side does not remain. With neither item, a
+   candidate remains when either side carries the construction out.
 
 Every item is a condition on one candidate at a time, and no stage compares
-two candidates. Where several remain, the statement is ambiguous, and the
-error names the items that keep each of them alone.
+two candidates. Where several candidates remain, the statement is ambiguous,
+and for each of them the error names the items that keep only that one.
 
 The side that stage 1 names is the side the fold moves. With no side item,
 the side that alone carries the construction out folds over, and where both
-do, the side of the first object as the program writes it: `fold (map .a
-onto .b)` folds `.a` onto `.b`, and `fold (map .a onto .b) (staying .a)`
-folds `.b` onto `.a`. Where that object names no side either, a line lying
-across the candidate or a point on it, the write needs `staying` or
-`moving`. `staying` names the side that stays on every write: on a
-construction of one line, on a fold along an existing crease, `fold (--v)
-(staying .b)`, on `reverse (--h) (staying .d)`, whose tip lies opposite `.d`,
-and on a placed fold, whose block is the material opposite the `staying`
-where the write has no anchor.
+do, the side of the first object as the program writes it:
+`fold (map .a onto .b)` folds `.a` onto `.b`, and
+`fold (map .a onto .b) (staying .a)` folds `.b` onto `.a`. If that object
+names no side either, because it is a line lying across the candidate or a
+point on it, the write needs `staying` or `moving`. `staying` names the side
+that stays on every write: on a construction of one line, on a fold along an
+existing crease, `fold (--v) (staying .b)`, on `reverse (--h) (staying .d)`,
+whose tip lies opposite `.d`, and on a placed fold, whose block is the
+material opposite the `staying` where the write has no anchor.
 
 ```{.bel .frag}
 fold (map .a onto .b) (staying .a)
@@ -187,19 +191,19 @@ one suggestion per remaining candidate, and the hint of the error lists
 them: side items after which exactly that candidate remains. The selection
 runs again with the items the statement has and one of the kind it lacks,
 then with one `staying`, with one `moving`, and with one of each, over the
-named points in scope and then the named lines, in program order. The first
-that keeps the candidate alone is its suggestion. A candidate that no such
-item keeps alone has no suggestion, and where no candidate has one the hint
-is "add (staying .p) or (moving .q)". A suggestion is checked for its own
-statement only; a later statement that fails with it reports that failure
-where it happens.
+named points in scope and then the named lines, in program order. For each
+candidate, the first try that keeps only that candidate is its suggestion. A
+candidate that no such try singles out has no suggestion, and where no
+candidate has a suggestion the hint is "add (staying .p) or (moving .q)". A
+suggestion is checked for its own statement only. If a later statement fails
+because of it, the error is reported at that later statement.
 
 ## Axiom 1, the line through two points
 
 `(through .p .q)` is the line through `.p` and `.q` [@justin1986, §8.1,
-operation ①], [@hull2020, §1.5]: one line, and nothing to select. Its one
-error is two points at one place, the same name written twice or two
-material points a fold has brought together
+operation ①], [@hull2020, §1.5]. This gives one line, so there is nothing to
+select. The one error is two points at one place: either the same name
+written twice, or two material points that a fold has brought together
 ([[reference/beloch-errors#two-points-at-one-place]]).
 
 ```{.bel .frag}
@@ -213,9 +217,9 @@ mark (through .b .d) as --bd
 ## Axiom 2, a point onto a point
 
 `(map .p onto .q)` folds `.p` onto `.q`: the perpendicular bisector of the
-two [@justin1986, §8.1, operation ②], [@hull2020, §1.5]. One line, and
-the fold it carries derives its moving flap from `.p`
-([[reference/beloch-writes]]). Its error is the same as for axiom 1.
+two [@justin1986, §8.1, operation ②], [@hull2020, §1.5]. This gives one
+line, and a fold along it derives its moving flap from `.p`
+([[reference/beloch-writes]]). The error is the same as for axiom 1.
 
 ```{.bel .frag}
 mark (map .a onto .c) as --f
@@ -228,11 +232,11 @@ mark (through .a .c) as --ac
 ## Axiom 3, the perpendicular through a point
 
 `(perp --l through .p)` is the line through `.p` perpendicular to `--l`
-[@justin1986, §8.1, operation ③], [@hull2020, §1.5], the first axiom
-that takes a line as an operand. Justin's operation ③ admits two folds
-when `.p` lies on `--l`, the perpendicular and `--l` itself, which scores
-the line again and makes nothing; beloch takes the perpendicular in
-every case, so the construction has no error of its own.
+[@justin1986, §8.1, operation ③], [@hull2020, §1.5]. It is the first axiom
+that takes a line as an operand. When `.p` lies on `--l`, Justin's operation
+③ admits two folds, the perpendicular and `--l` itself. The second only
+scores the line again and makes nothing new. In every case, beloch takes the
+perpendicular, so the construction has no error of its own.
 
 ```{.bel .frag}
 mark (through .a .c) as --ac
@@ -254,15 +258,15 @@ mark (perp --ac through .o) as --p    ; .o lies on --ac
 ## Axiom 4, a point onto a line along another
 
 `(map .p onto --l perp --m)` folds `.p` onto `--l` with a crease
-perpendicular to `--m`: `.p` moves parallel to `--m` until it lands on
-`--l` [@justin1986, §8.1, operation ④], [@hull2020, §1.5]. At most one
-line, so there is nothing to select, and `staying` still names the side
-that stays (Selection, above). When `.p` lies on `--l` already, the
-crease is the perpendicular to `--m` through `.p`. The result stays
-rational [@justin1986, §8.2(a)]. Its error is `--l` parallel to `--m`,
-`` map .p onto --l perp --m: lines are parallel, no fold exists ``, which
-covers the case of no landing and the case of `.p` on `--l` with every
-perpendicular a fold.
+perpendicular to `--m`: `.p` moves parallel to `--m` until it lands on `--l`
+[@justin1986, §8.1, operation ④], [@hull2020, §1.5]. This gives at most one
+line, so there is nothing to select, but `staying` still names the side that
+stays (see Selection, above). When `.p` lies on `--l` already, the crease is
+the perpendicular to `--m` through `.p`. The result stays rational
+[@justin1986, §8.2(a)]. The one error is `--l` parallel to `--m` (`` map .p
+onto --l perp --m: lines are parallel, no fold exists ``). It covers two
+cases: either `.p` never lands on `--l`, or `.p` lies on `--l` already and
+every perpendicular is a fold.
 
 ```{.bel .frag}
 mark (map .a onto --bc perp --ab) as --v   ; .a moves along --ab onto --bc
@@ -303,9 +307,9 @@ both lines on both sides, and both candidates remain. The two bisectors cut
 the paper into four sectors. A point in one sector lies on one side of each
 bisector, so a `staying` or a `moving` alone keeps both candidates unless it
 lies on one of them. A `moving` and a `staying` on opposite sides of one
-bisector and on the same side of the other keep the first alone, and so does
-a line that lies on one side of it and crosses the other. A fold with no
-side item whose `--l1` lies across the fold line is an error, "--l1
+bisector and on the same side of the other keep only the first, and so does
+a line that lies on one side of the first and crosses the other. A fold with
+no side item whose `--l1` lies across the fold line is an error, "--l1
 straddles the fold line", hint "add `moving` to pick the swinging flap".
 
 ```{.bel .frag}
@@ -316,44 +320,45 @@ fold (map --ac onto --bd) (staying .b) (moving .c)
 ; assert .c = .b
 ```
 
-The bisector of two rational lines is irrational in general, slope
-$\sqrt2 - 1$ for $y = 0$ and $y = x$; equality, parallelism and the paper
-tests stay exact ([[reference/beloch#exactness]]).
+The bisector of two rational lines is irrational in general. One bisector of
+$y = 0$ and $y = x$, for example, has slope $\sqrt2 - 1$. Equality,
+parallelism and the paper tests stay exact ([[reference/beloch#exactness]]).
 
 ## Axiom 6, a point onto a line through a point
 
 `(map .p onto --d through .q)` folds `.p` onto `--d` with a crease through
 `.q` [@justin1986, §8.1, operation ⑥]. `.q` lies on the crease, so it is as
-far from `.p` as from the landing on `--d`, which lies on the circle about
-`.q` through `.p`: up to two landings, and a crease for each, the
-perpendicular bisector of `.p` and its landing. Square roots suffice; cube
-roots first appear with axiom 7.
+far from `.p` as from the landing on `--d`, which therefore lies on the
+circle about `.q` through `.p`. This gives up to two landings and a crease
+for each, the perpendicular bisector of `.p` and its landing. Square roots
+suffice; cube roots first appear with axiom 7.
 
-The bird base's kite crease is the case the paper settles: on the
-preliminary base, `map .sr onto --mid through .c` has two candidates, and
+For the kite crease of the bird base, the paper leaves only one choice: on
+the preliminary base, `map .sr onto --mid through .c` has two solutions, and
 the outward one meets the folded base only at `.c`
-(`packages/core/tests/cases/bases/bird-base.bel`). In the largest equilateral
-triangle in the square both candidates cross the paper, and under one of
-them `.p` would land beyond the edge, so stage 2 keeps the other
-([[reference/model-programs#fig-candidates|fig-candidates]]).
+(`packages/core/tests/cases/bases/bird-base.bel`). In the largest
+equilateral triangle in the square both candidates cross the paper, and
+under one of them `.p` would land beyond the edge, so stage 2 keeps the
+other ([[reference/model-programs#fig-candidates|fig-candidates]]).
 
-Without `through .q` the crease is not determined, and
-`(map .p onto --d)` is an error, "a point folds onto a line in many ways".
-Errors of its own: `.p` and `.q` the same point, "…: .p and .q are the
-same point, so no fold exists"; the circle missing `--d`, "cannot fold .p
-onto --d through .q: out of reach". When `.p` lies on `--d` already, the
-identity landing is dropped and the mirror landing gives the crease.
+Without `through .q` the crease is not determined, and `(map .p onto --d)`
+is an error, "a point folds onto a line in many ways". Errors of its own:
+`.p` and `.q` the same point, "…: .p and .q are the same point, so no fold
+exists"; the circle missing `--d`, "cannot fold .p onto --d through .q: out
+of reach". When `.p` lies on `--d` already, the landing of `.p` on itself,
+the identity landing, is dropped and the mirror landing gives the crease.
 
 ## Axiom 7, two points onto two lines
 
 `(map .p onto --d and .q onto --e)` folds `.p` onto `--d` and `.q` onto
-`--e` with one crease [@justin1986, §8.1, operation ⑦]. Each alignment
-traces a parabola with focus the point and directrix the line, and the
-crease is a common tangent of the two, a root of a cubic: up to three
-candidates [@hull2020, §2.3–2.4]. This is the operation that doubles the
-cube and trisects an angle, beyond ruler and compass. The crease is
-irrational in general, its coordinates in a field $\mathbb{Q}(\alpha)$ with
-$\alpha$ algebraic of degree 3, and they are compared exactly.
+`--e` with one crease [@justin1986, §8.1, operation ⑦]. Each alignment gives
+a parabola with the point as its focus and the line as its directrix. The
+crease is a common tangent of the two parabolas and corresponds to a root of
+a cubic, which gives up to three candidates [@hull2020, §2.3–2.4]. With this
+operation we can double the cube and trisect an angle, which is impossible
+with ruler and compass. The crease is irrational in general, its coordinates
+in a field $\mathbb{Q}(\alpha)$ with $\alpha$ algebraic of degree 3, and
+they are compared exactly.
 
 A candidate with `.p` and `.q` on opposite sides still carries out both
 alignments when the side of `.p` folds over and has paper of `--e` at the

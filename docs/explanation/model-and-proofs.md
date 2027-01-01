@@ -7,18 +7,18 @@ tableOfContents:
 ---
 
 A folding diagram leaves part of its meaning to the reader. A program in the
-language beloch does not, so somebody has to say what it means. The mathematical
-model does that ([[reference/model|Model]]). This page introduces its central notion,
-lists what is established about it and by what means, and names the work it
-builds on. It is written for readers who know some mathematics or programming
-language theory and have no time to read the whole model first.
+language beloch does not, so its meaning has to be written down. We do this in a
+mathematical model ([[reference/model|Model]]). This page introduces the central
+notion of the model, lists what is established about it and by what means, and names
+the work it builds on. It is written for readers who know some mathematics or
+programming language theory and do not want to read the whole model first.
 
 ## The folded state
 
 A program folds a sheet step by step, and after each step the paper lies flat on
 a table. The model describes that situation with three things.
 
-::: {.figure #fig-state drawing="drawings/state.svg" caption="A square folded in half. Left, the paper with its crease; center, the table, where both halves cover the same rectangle; right, a section through the folded paper. The first two drawings do not say which half is on top, which is why the state holds the layer order as well."}
+::: {.figure #fig-state drawing="drawings/state.svg" caption="A square folded in half. Left, the paper with its crease; center, the table, where both halves cover the same rectangle; right, a section through the folded paper. The first two drawings do not say which half is on top, which is why the state includes the layer order as well."}
 :::
 
 - The *faces* are the pieces the creases cut the sheet into.
@@ -29,19 +29,19 @@ a table. The model describes that situation with three things.
 
 Not every layer order is possible, because paper cannot pass through itself. Four
 *non-crossing conditions* rule out the impossible ones, and a flat folded state is
-a folding whose order meets all four ([[reference/model#def-flat-state]]). A
-program means the sequence of states its steps pass through
-([[reference/model-programs#def-run]]). Where a description fits several states, or none,
-the step has no meaning and the program stops with an error
+a folding whose order meets all four ([[reference/model#def-flat-state]]). The
+meaning of a program is the sequence of states its steps pass through
+([[reference/model-programs#def-run]]). When the description of a step fits several
+states, or none, the step has no meaning and the program stops with an error
 (`openspec/specs/folded-state/spec.md`, "Requirement: A program is a sequence of
 folded states").
 
 ## What is established, and how
 
-Four kinds of support stand behind the statements of the project, and they differ
-in strength. A statement marked *Lean* is a theorem that the proof assistant Lean 4
-has checked. A *proof on paper* stands in the model. A *cited* statement rests on
-its source. *Tested* means that examples and random programs found no
+The statements of the project are supported in four ways, some stronger than others.
+A statement marked *Lean* is a theorem that the proof assistant Lean 4
+has checked. A *proof on paper* is written out in the model. A *cited* statement
+relies on its source. *Tested* means that examples and random programs found no
 counterexample.
 
 | Statement | Support |
@@ -55,7 +55,7 @@ counterexample.
 | Reverse folds, collapses, squashes and sinks always lead to possible states. | by definition: the step is undefined otherwise |
 | The kernel, the program that evaluates folding sequences, computes what the model defines. | tested, as described [below](#what-the-tests-cover) |
 
-The last line sets the limit of all the others. **The proofs are about the model.
+The last line limits all the others. **The proofs are about the model.
 The kernel is a separate implementation in OCaml, tested and not verified.** Nothing
 connects it to the Lean development yet. The project Cedar, a language for access
 policies, shows one way to connect the two: its authors prove properties of a model
@@ -63,9 +63,9 @@ in Lean and run the model and the production code on millions of generated input
 compare the answers [@disselkoen2024cedar, §1, §4]. The Lean package here already
 contains a function that decides the non-crossing conditions for concrete polygons
 ([[reference/model#lem-decidable]]), so states the kernel produces could be checked
-the same way. That comparison is a plan.
+the same way. This comparison is planned but not built yet.
 
-::: {.figure #fig-evidence drawing="drawings/evidence.svg" caption="What connects the model, the proofs and the program. A solid arrow is a check that runs, a dashed arrow one that a person makes, and the dotted arrow is planned."}
+::: {.figure #fig-evidence drawing="drawings/evidence.svg" caption="What connects the model, the proofs and the program. A solid arrow is a check that a program runs, a dashed arrow is a check that a person makes, and the dotted arrow is a planned check."}
 :::
 
 Lean cannot judge whether the definitions say the right thing. A theorem
@@ -92,20 +92,20 @@ No test uses the Lean definitions.
 
 ## One theorem, and what it rules out
 
-The first line of the table sounds like a formality and is not one. Creasing a
-sheet and unfolding it again changes the faces: one becomes two. It does not move
-any paper, so it cannot turn an impossible folding into a possible one. A definition
-of "possible" has to respect that.
+The first line of the table may look obvious, but a definition can easily fail it.
+Creasing a sheet and unfolding it again changes the faces: one face becomes two. The
+paper itself is back where it was, so the crease cannot turn an impossible folding into
+a possible one. A definition of "possible" has to respect that.
 
-The obvious condition does not. It forbids a face to run through a fold of the
-layers around it, and a face stops running through that fold when it is cut
-exactly there.
+The condition that comes to mind first does not. It forbids a face to run through a
+fold of the layers around it. But if we cut the face exactly at that fold, neither
+piece runs through the fold any more.
 
 ::: {.figure #fig-strip drawing="../reference/drawings/strip-through-fold.svg" caption="A strip of paper that passes through its own fold, drawn as a section. On the left a single face crosses the fold. On the right the same paper is creased at that point: no single face crosses it any more, and the paper is as impossible as before."}
 :::
 
-The model has a second clause for the drawing on the right. Lean proves that
-with the clause the answer is the same for every way of cutting the paper
+The model adds a second clause for the drawing on the right. Lean proves that
+with this clause the answer is the same for every way of cutting the paper
 (`State.Same.good_iff`), and that without it the answer changes for this strip
 (`Strip.nonCrossing_not_invariant`). Two further counterexamples show that the
 theorem about simple folds needs its hypotheses: the block that moves has to include
@@ -122,8 +122,9 @@ ordered field, the independence of the way the paper is cut, which we have not f
 stated elsewhere, and the machine-checked proofs.
 
 **Flat-Folder** takes a crease pattern and computes all its layer orders
-[@akitaya2024flatfolder], which nothing here does for a whole model. Here the input is a sequence of steps, each step
-starts from the state before it, and the crease pattern is a result.
+[@akitaya2024flatfolder]. Nothing in our project does that for a whole model. Our
+input is a sequence of steps, each step starts from the state before it, and the
+crease pattern is a result.
 
 **Eos**, by Ida and others, is the closest relative. It represents origami as faces
 with adjacency and overlay relations and treats folding as rewriting of that
@@ -132,7 +133,7 @@ asks, and the program names the one it wants by its number in the list
 [@ida2020, §2.2.2]. A program in the language beloch states a condition on the paper
 instead, such as the side that stays, and stops when more than one solution meets it.
 Such a program can be read without running it. Eos also proves geometric properties
-of a construction, for instance that a triangle is regular. The project here has no
+of a construction, for instance that a triangle is regular. Our project has no
 counterpart to that.
 
 **Origami in Lean.** Boulay, Chai, Chang and Moulin formalize the seven Huzita
@@ -150,15 +151,15 @@ they are functions the kernel computes.
 
 ## What the model leaves out
 
-- Every state is flat. Paper that is partly open, curved or inflated has no
-  description, so the crane of the guide ends with its wings closed.
+- Every state is flat. The model cannot describe paper that is partly open, curved
+  or inflated, so the crane of the guide ends with its wings closed.
 - Paper has no thickness and no stiffness. A state can be possible in the model and
-  out of reach for a person with real paper.
+  still be out of reach for a person with real paper.
 - The model says what a step leads to. The motion between two states is not part
   of it.
 - One question about the model itself is open and affects every program: whether a
   step gives the same result for every way of cutting the paper into faces
   ([[reference/model-writes#open-writes-on-the-quotient]]). The theorem above answers it for
-  the conditions, and no theorem answers it for the steps.
+  the conditions, but no theorem answers it for the steps.
 
 ## References

@@ -6,12 +6,12 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-The grammar of the language, in one place. `:=` defines, `|` separates
-alternatives, `[ … ]` is optional, `( … )` groups, `*` and `+` repeat,
-quoted strings are keywords, upper-case names are tokens, and `;` starts a
-comment that runs to the end of the line. The parsers in `packages/core`
-and `packages/grammar` are held to it. Each section below names the page
-that says what its rules mean.
+This page collects the grammar of the language in one place. `:=` defines a
+rule, `|` separates alternatives, `[ … ]` is optional, `( … )` groups, `*`
+and `+` repeat, quoted strings are keywords, upper-case names are tokens,
+and `;` starts a comment that runs to the end of the line. The parsers in
+`packages/core` and `packages/grammar` are checked against it. Each section
+below links to the page that explains what its rules mean.
 
 ## Programs
 
@@ -67,8 +67,8 @@ flap_operand  := point_operand | line_operand | "#[" point_operand+ "]"
 
 ## Names and definitions
 
-[[reference/beloch-names]]. Which kind an export entry keeps across `as`
-is checked after parsing.
+[[reference/beloch-names]]. An export entry has to keep its kind across
+`as`; this is checked after parsing.
 
 ```grammar
 bind_stmt    := line_binding
@@ -170,8 +170,8 @@ value      := flap_operand | TEXT | RATIONAL
 ## Refused words
 
 No other rule takes these words, and a name without a sigil cannot be one of
-them. The parser reads each where an item or an alignment could stand and
-fails with a hint that names `staying` and `moving`
+them. The parser reads each of them where an item or an alignment could
+stand, and then fails with a hint that names `staying` and `moving`
 ([[reference/beloch-constructions#selection]]).
 
 ```grammar
