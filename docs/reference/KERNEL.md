@@ -270,6 +270,16 @@ flat hinge joins to one of them that it enters (`Fan_paper.line_faces`).
 on those faces. The pieces carry the flatten as the statement that scored
 them.
 
+Where the vertex lies inside the sheet on a folded hinge, its rays leave the
+paper point in another order than their images leave O, and one table ray can
+lie in several layers. There the kernel derives the emergent ray for each gap
+between two given rays on the paper (`paper_candidates` in `Flatten_solve`)
+and folds each candidate as a fan item (`Flatten_fans`), scored on the face
+it enters at the vertex and the faces flat hinges join to it. One candidate
+that folds is taken; several are an error that `(emergent beside .p)`
+resolves (spec `multifold`, "An odd fan scores its emergent ray in one gap of
+the paper").
+
 The tip is read off the paper (`tip_rule_for` in `Flatten_solve`). A hinge
 of the fan lies on a ray's half-line, in a piece of the ray's crease that
 passes through the vertex's paper point, one of the pieces its element names

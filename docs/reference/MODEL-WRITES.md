@@ -671,12 +671,17 @@ in which the rays leave $v$ on the paper, counter-clockwise.
   $\rho_1 \circ \cdots \circ \rho_k$ is the identity. This is Kawasaki's
   condition that the alternating sum of the angles between consecutive rays
   vanishes [@hull2020, §5.3].
-- If $k$ is odd, the composition is a reflection across a line through
-  $O$, since an odd number of reflections through a point reverses
-  orientation and fixes the point. Each of the two rays of that line that
-  lies strictly inside a gap between consecutive given rays is an *emergent*
-  ray; adding it makes the fan close. The write scores it as it scores a ray
-  given as a construction, so it lies in every layer that meets at $v$.
+- If $k$ is odd, the composition is a reflection, since an odd number of
+  reflections through a point reverses orientation, so the fan does not close
+  and needs one more ray. Take a gap between two given rays that follow each
+  other on the paper. A ray that leaves $v$ strictly inside this gap is an
+  *emergent* ray when the fan closes with it added between the two. The write
+  scores it through the face it enters at $v$ and through every further face
+  it enters that flat hinges join to this one. Where the paper around $v$ is
+  flat, these are all layers that meet at $v$. Where $v$ lies on a folded
+  hinge, the other layers at $v$ belong to other gaps, and the ray leaves them
+  uncut (spec `multifold`, "An odd fan scores its emergent ray in one gap of
+  the paper").
 
 For a vertex on the edge of the sheet no condition applies at the vertex itself,
 and no ray is emergent; only the closure of its paper paths applies

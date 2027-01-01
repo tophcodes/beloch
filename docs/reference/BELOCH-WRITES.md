@@ -549,10 +549,13 @@ or the layers a fan folds with (up to <flap>) ``).
 **The emergent ray.** `(emergent beside .p)` keeps the states whose emergent
 ray lies in a wedge of the given rays that holds the table point of `.p`,
 the two rays that bound the wedge included (spec `multifold`, "emergent
-beside names the wedge of the emergent ray"). The statement scores the
-emergent ray as it scores a ray given as a construction: in every layer that
-meets at the vertex (spec `multifold`, "An odd fan scores its emergent ray
-through every layer at the vertex"). On a rabbit ear the emergent ray lies
+beside names the wedge of the emergent ray"). The emergent ray lies between
+two of the given rays on the paper (spec `multifold`, "An odd fan scores its
+emergent ray in one gap of the paper"). Where the vertex lies on a crease that
+is already folded, several layers meet there, and the statement scores the ray
+in one of them. If the ray can close the vertex in several gaps, the
+statement fails (`` flatten is ambiguous: its emergent ray fits <n> gaps ``,
+hint `` select one with (emergent beside .p) ``). On a rabbit ear the emergent ray lies
 on one side of the middle ray or on the other, and a point on that side
 names it: `.a` for the ear that ends on `--ab`. A point on a given ray lies
 on the edge of two wedges and names neither side. A fan with an even number
