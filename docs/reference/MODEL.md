@@ -66,14 +66,14 @@ no matter how the sheet is folded. Everything beloch names is a point of the
 sheet, a line drawn on the sheet, or a set of such things.
 
 Coordinates are numbers of an ordered field $K$: numbers that can be added,
-multiplied and compared, such as the rational or the real numbers. Sections 1
-to 3 need nothing else from $K$. You may take $K = \mathbb{R}$; the kernel
-computes in the real algebraic numbers. The plane is $K^2$, a line is the set
-where a function $a(x, y) = \alpha x + \beta y + \gamma$ with
-$(\alpha, \beta) \neq (0, 0)$ is zero, and its two closed half-planes are
-$a \geq 0$ and $a \leq 0$. A convex polygon is a bounded intersection of
-finitely many closed half-planes that has a [place](#term-place) in the sense
-of the next definition.
+subtracted, multiplied, divided and compared, such as the rational or the real
+numbers. Sections 1 to 3 need nothing else from $K$. You may take $K =
+\mathbb{R}$; the kernel computes in the real algebraic numbers. The plane is
+$K^2$, a line is the set where a function $a(x, y) = \alpha x + \beta y +
+\gamma$ with $(\alpha, \beta) \neq (0, 0)$ is zero, and its two closed
+half-planes are $a \geq 0$ and $a \leq 0$. A convex polygon is a bounded
+intersection of finitely many closed half-planes that has a [place](#term-place)
+in the sense of the next definition.
 
 The creases cut a sheet into faces. A point on the edge between two faces
 belongs to both of them. To say which face we mean, we need the point and also
@@ -99,13 +99,14 @@ half-planes has it.
 The three numbers are not all zero. Neither the choice of the first nonzero
 number nor its sign depends on the length of $u$. A place stands for the thin
 triangles with corners $p$, $p + s u$ and $p + s u + t n$, where $s > 0$ is
-small and $t > 0$ is small against $s$: the polygon has the place exactly
-when it contains all such triangles once they are small enough. A polygon has
-every place at a point of its interior. At a point of an edge it depends on the
-ray. If the ray runs along the edge, the polygon has the place on its own side
-and not the opposite one; if the ray points into the polygon, it has both. In
-geometry, a point together with a ray from it and a half-plane bounded by the
-ray's line is called a flag [@friedenbergmincheva2026, Definition 3.1].
+small and $t > 0$ is small against $s$: the polygon has the place exactly when
+it contains all such triangles once they are small enough. A polygon has every
+place at a point of its interior. At a point of an edge that is not a corner it
+depends on the ray. If the ray runs along the edge, the polygon has the place on
+its own side and not the opposite one; if the ray points into the polygon, it
+has both. In geometry, a point together with a ray from it and a half-plane
+bounded by the ray's line is called a flag [@friedenbergmincheva2026, Definition
+3.1].
 
 ::: {.lemma #lem-place-cut name="a line puts a place on one side" uses="def-place" lean="HalfPlane.cut_exact"}
 Of the two closed half-planes of a line, exactly one has a given place.
@@ -243,9 +244,10 @@ means above [@demaine2007, §11.4.4]; Akitaya et al. and Hull and Zakharevich
 use the opposite sign [@akitaya2016, §2; @hullzakharevich2023, §2.1].
 
 ::: {.term #term-table name="table"}
-The plane $K^2$ a sheet is folded onto, the image of $f$, with a
-chosen side called *up*. "Table frame" names its coordinate system; a point
-of the sheet has one paper coordinate and, per state, one table coordinate.
+The plane $K^2$ a sheet is folded onto, with a chosen side called *up*. The
+image of $f$ is the part of it that the folded sheet covers. "Table frame" names
+its coordinate system; a point of the sheet has one paper coordinate and, per
+state, one table coordinate.
 :::
 
 ::: {.term #term-face name="face"}
@@ -582,12 +584,12 @@ Let $A$ and $B$ be joined by a folded hinge $h$.
   $f(A)$ and $f(B)$. Then $C$ lies on the same side of
   both: $\lambda(A, C) = \lambda(B, C)$.
 
-A face cannot lie between the two sides of a fold, and neither can one of two
-faces that a flat hinge joins across the fold. The second clause is Hull's
-taco-tortilla condition [@hull2020, sec. 6.5, p. 123]. It is the first clause
-applied to the face that $C$ and $D$ are pieces of, and [#ex-strip-through-fold]
-shows a state that the first clause alone accepts or rejects depending on
-its decomposition.
+A face that runs across a fold cannot lie between its two sides, and neither can
+one of two faces that a flat hinge joins across the fold. The second clause is
+Hull's taco-tortilla condition [@hull2020, sec. 6.5, p. 123]. It is the first
+clause applied to the face that $C$ and $D$ are pieces of, and
+[#ex-strip-through-fold] shows a state that the first clause alone accepts or
+rejects depending on its decomposition.
 :::
 
 ::: {.condition #cond-taco-taco name="taco-taco condition" uses="def-layered-folding cond-order"}
@@ -778,13 +780,14 @@ one. The model does not say whether a person could carry out the motion.
 
 Sources: the four conditions on points [@akitaya2024flatfolder, §3.1], which
 restrict Demaine's definition [@demaine2007, §11.2] to flat states; their
-Theorem 1 [@akitaya2024flatfolder, §3.3] is the statement above for their
-constraints on faces, proved on paper. Akitaya et al. state six properties
-on points with the opposite sign, $-1$ for "above", and give the name
+Theorem 1 [@akitaya2024flatfolder, §3.3] is the statement of [#lem-face-points]
+for their constraints on faces, proved on paper. Akitaya et al. state six
+properties on points with the opposite sign, $-1$ for "above", and give the name
 tortilla-tortilla to consistency [@akitaya2016, §2]; here and in
-[@akitaya2024flatfolder] the name stands for the condition across a flat
-hinge. The last lemma connects the conditions with Justin's, which Hull states for a cut so
-fine that no face runs across the image of a crease [@hull2020, §6.5, p. 123].
+[@akitaya2024flatfolder] the name stands for the condition across a flat hinge.
+The next lemma connects the conditions with Justin's, which Hull states for a
+cut so fine that no face runs across the image of a crease [@hull2020, §6.5, p.
+123].
 
 ::: {.lemma #lem-hull name="the conditions are Justin's on a fine cut" uses="def-noncrossing def-refinement" lean="Sheet.good_iff_some_iff_every State.Same.hull_iff"}
 Let $(\mathcal{F}, f, \lambda)$ be a layered folding with finitely many faces. It is

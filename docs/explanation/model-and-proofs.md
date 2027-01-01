@@ -128,13 +128,13 @@ crease pattern is a result.
 
 **Eos**, by Ida and others, is the closest relative. It represents origami as faces
 with adjacency and overlay relations and treats folding as rewriting of that
-structure [@ida2008entcs]. When a fold has several solutions, Eos stops and lists them, or
-asks, and the program names the one it wants by its number in the list
+structure [@ida2008entcs]. When a fold has several solutions, Eos stops and lists
+them, or asks, and the program names the one it wants by its number in the list
 [@ida2020, §2.2.2]. A program in the language beloch states a condition on the paper
-instead, such as the side that stays, and stops when more than one solution meets it.
-Such a program can be read without running it. Eos also proves geometric properties
-of a construction, for instance that a triangle is regular. Our project has no
-counterpart to that.
+instead, such as the side that stays. The condition itself says which solution is
+meant, so a reader does not need the list. When more than one solution meets it, the
+program stops with an error. Eos also proves geometric properties of a construction,
+for instance that a triangle is regular. Our project has no counterpart to that.
 
 **Origami in Lean.** Boulay, Chai, Chang and Moulin formalize the seven Huzita
 operations and the numbers they construct [@boulay2026lean]. Their subject is

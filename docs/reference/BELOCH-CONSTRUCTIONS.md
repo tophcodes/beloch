@@ -82,11 +82,11 @@ construction the kernel can solve.
 ## Axiom numbering
 
 The axioms carry the numbers of Justin's table [@justin1986, §8.1], which
-orders the seven operations by algebraic power: the number of an axiom is
-the rung of the number ladder its construction needs (spec `architecture`,
-"Rational input stays rational through axioms 1 to 4"). Two other schemes
-are in use. They agree neither with Justin's nor with each other, and the
-table maps them.
+orders the seven operations by algebraic power. Axioms 1 to 4 keep rational
+input rational (spec `architecture`, "Rational input stays rational through
+axioms 1 to 4"), axioms 5 and 6 need square roots, and axiom 7 needs cube
+roots. Two other schemes are in use. They agree neither with Justin's nor with
+each other, and the table maps them.
 
 | beloch, Justin | the fold | degree | solutions | Huzita-Hatori | Hull [@hull2020, §1.5] |
 |:---:|---|:---:|:---:|:---:|:---:|
@@ -146,10 +146,10 @@ Every item is a condition on one candidate at a time, and no stage compares
 two candidates. Where several candidates remain, the statement is ambiguous,
 and for each of them the error names the items that keep only that one.
 
-The side that stage 1 names is the side the fold moves. With no side item,
-the side that alone carries the construction out folds over, and where both
-do, the side of the first object as the program writes it:
-`fold (map .a onto .b)` folds `.a` onto `.b`, and
+The fold moves the side that `moving` names, or the side opposite the one
+`staying` names. With no side item, the side that alone carries the
+construction out folds over, and where both do, the side of the first object
+as the program writes it: `fold (map .a onto .b)` folds `.a` onto `.b`, and
 `fold (map .a onto .b) (staying .a)` folds `.b` onto `.a`. If that object
 names no side either, because it is a line lying across the candidate or a
 point on it, the write needs `staying` or `moving`. `staying` names the side

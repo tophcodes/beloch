@@ -153,6 +153,7 @@ prose_axiom       := "through" point_operand point_operand
                    | "map" point_operand "onto" line_operand "through" point_operand
                    | "map" point_operand "onto" line_operand
                          "and" point_operand "onto" line_operand
+; parsed and always refused: a construction binds no crease, and the hint names `mark`
 line_binding      := CREASE_NAME "=" "(" construction_body ")" side_item*
 ```
 
@@ -164,7 +165,7 @@ line_binding      := CREASE_NAME "=" "(" construction_body ")" side_item*
 annotation := "@" WORD arg* NEWLINE
             | "@" WORD ":" WORD value* NEWLINE
 arg        := value | WORD
-value      := flap_operand | TEXT | RATIONAL
+value      := flap_operand | "(" construction_body ")" | TEXT | RATIONAL
 ```
 
 ## Refused words

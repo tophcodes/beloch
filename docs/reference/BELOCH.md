@@ -118,14 +118,15 @@ trim to .a { .a .b .q as .c .p as .d --ab --bc --top as --cd --da }
 ```
 
 With a list, exactly the listed names reach the trimmed sheet, under their
-landing names; a listed bundle reads the exported names. Without a list,
-every name on the flap does. Errors: a listed name that does not lie on the
-flap (`` `.c` does not lie on the flap ``), a temp in the list (`` `._r` is
-a temp; a trim exports no temp ``), two entries with one landing name
-(`` two entries land on `.c` ``), a `!` (`` a trimmed sheet starts with no
-names, so a trim shadows none; drop the ! ``), and a listed bundle whose
-expression reads a name the list leaves out (`` `--edge` reads a name the
-trim does not export ``).
+landing names; a selection in the list is read again on the trimmed sheet, so
+the list has to export every name its expression uses. Without a list, every
+name on the flap does. Errors: a listed name that does not lie on the flap (``
+`.c` does not lie on the flap ``), a temp in the list (`` `._r` is a temp; a
+trim exports no temp ``), two entries with one landing name (`` two entries
+land on `.c` ``), a `!` (`` a trimmed sheet starts with no names, so a trim
+shadows none; drop the ! ``), and a listed bundle whose expression reads a
+name the list leaves out (`` `--edge` reads a name the trim does not export
+``).
 
 Errors: `` `<name>` is no shape ``, a `paper` line whose number of values
 differs from the number of parameters (`` `rectangle` takes 2 numbers, 1

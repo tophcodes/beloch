@@ -25,7 +25,7 @@ sigil says what the name stands for:
 | sigil | stands for | bound by |
 |---|---|---|
 | `.` | a point | `.p = …`, a parameter, an export |
-| `--` | a line or a crease ([[reference/beloch#parameter-types]]) | `--l = …`, `… as --c`, a parameter, an export |
+| `--` | a crease or a paper edge ([[reference/beloch#parameter-types]]) | `--l = …`, `… as --c`, a parameter, an export |
 | `$` | an instance, the result of an application | `$i = apply …` |
 | none | a definition, a shape, or a parameter of a shape | `def`, `shape` |
 
@@ -75,9 +75,10 @@ by an application (below).
 bound at most once. A second binding is an error (`` point .m is already
 bound; only _-prefixed temps rebind ``, and the same for a crease and an
 instance), and the corners `.a` to `.d` and the edges of the sheet count as
-bound by `paper`. The one exception is the output clause of a write:
-`as --c!` rebinds `--c` on purpose, and the `!` shows this to the reader
-([[reference/beloch-writes]]).
+bound by `paper`. A `!` lifts this rule in two places, the output clause of a
+write ([[reference/beloch-writes]]) and an export (below): `as --c!` and
+`export { --c! } $a` rebind `--c` on purpose, and the `!` shows this to the
+reader.
 
 **Temps.** A name whose identifier starts with `_` (`._m`, `--_h`, `$_i`) is
 a *temp*. A temp may be bound again in the same scope, and the `_` shows at

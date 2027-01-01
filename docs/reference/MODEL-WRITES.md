@@ -142,8 +142,9 @@ front of the paper shows.
 :::
 
 The letter is what a folder calls mountain or valley, seen from the front of the
-paper. It is a property of the state: no write takes a letter as an instruction,
-and every letter in an output is read off the state.
+paper. It is a property of the state, and every letter in an output is read off
+the state. No write sets a letter. Where `reverse` and `flatten` take one, it is
+a condition that selects among the states they can give.
 
 ### Reflection of blocks
 
@@ -240,11 +241,11 @@ is `unfold` ([#def-unfold]).
 ### Fold
 
 ::: {.definition #def-fold name="fold" uses="def-write def-reflection def-flap def-score def-line" defines="term-anchor term-depth"}
-The write `fold` takes a table line $\ell$, a side $H$ of it, a *depth*
-flap $\delta$ with material in $H$ or none, and a placement $\mu$. Score
-$\ell$ and call the faces lying in $H$ the candidates. The moving set $M$
-is the least set of candidates that contains the faces of $\delta$ in $H$,
-or every candidate where there is no depth, and is closed under
+The write `fold` takes a table line $\ell$, a side $H$ of it, a *depth* flap
+$\delta$ with material in $H$ or none, and a placement $\mu$. Score $\ell$ and
+call the faces lying in $H$ the candidates. The *start faces* are the faces of
+$\delta$ in $H$, or every candidate where there is no depth. The moving set $M$
+is the least set of candidates that contains the start faces and is closed under
 
 - hinges off the axis: a candidate joined to a face of $M$ by a hinge, folded or
   flat, whose image does not lie on $\ell$ is in $M$, since the paper cannot
@@ -615,14 +616,14 @@ the hinges the write scores there read the letter it had before for an
 *Proof.* Both blocks are reflected, so in each the face-up faces become face
 down and the face-down ones face up. Inside a block the reflection also reverses
 the order of the layers, so a hinge with both faces in one block keeps its
-letter by [#cor-fold-letters]. A hinge across the opening joins a face $A$ of
-$R_1$ to a face $C$ of $R_2$; the blocks keep their relative order, since $B_1$
-lies below $B_2$ and each block is placed at its own body, so $A$ stays below
-$C$ while both turn over, and the letter reverses. Where the hinge crosses
-$\ell$, $A$ and $C$ are hinged on $\ell$ to faces $A'$ of $B_1$ and $C'$ of
-$B_2$, flat before the fold, so $A'$ and $C'$ are joined by the part of the
-hinge on the body's side, with its letter. Let $A'$ be face up; that hinge is
-then a valley. Inside, $A$ lands above $A'$ and $C$ below the face-down $C'$: by
+letter by [#def-letter]. A hinge across the opening joins a face $A$ of $R_1$ to
+a face $C$ of $R_2$; the blocks keep their relative order, since $B_1$ lies
+below $B_2$ and each block is placed at its own body, so $A$ stays below $C$
+while both turn over, and the letter reverses. Where the hinge crosses $\ell$,
+$A$ and $C$ are hinged on $\ell$ to faces $A'$ of $B_1$ and $C'$ of $B_2$, flat
+before the fold, so $A'$ and $C'$ are joined by the part of the hinge on the
+body's side, with its letter. Let $A'$ be face up; that hinge is then a valley.
+Inside, $A$ lands above $A'$ and $C$ below the face-down $C'$: by
 [#cor-fold-letters] both new hinges are valleys. Outside, $A$ lands below
 everything and $C$ above: both mountains. For a face-down $A'$ exchange the
 letters. $\square$
@@ -791,17 +792,14 @@ hold the faces of the other layers in the same sector stay with it.
 :::
 
 ::: {.definition #def-flatten-several name="flatten at several vertices" uses="def-flatten"}
-`flatten` also takes a finite set of vertices $v_1, \ldots, v_m$,
-$m \ge 1$, each with its rays, and folds them in one motion
-(spec `multifold`, "flatten folds several fans in one motion"). A ray of $v_i$
-runs from $v_i$ to the edge of the paper, or
-to another vertex $v_j$; the paper segment $v_i v_j$ is then a ray of both.
-For $m = 2$, when neither vertex has a ray on that segment, it is added to
-both, and the write scores it; for $m \ge 3$ no segment is added. Parts,
-stayer, tip, motions, candidate states and constraints are those of the
+`flatten` also takes a finite set of vertices $v_1, \ldots, v_m$, $m \ge 1$,
+each with its rays, and folds them in one motion (spec `multifold`, "flatten
+folds several fans in one motion"). A ray of $v_i$ runs from $v_i$ to the edge
+of the paper, or to another vertex $v_j$; the paper segment $v_i v_j$ is then a
+ray of both. For $m = 2$, when neither vertex has a ray on that segment, it is
+added to both, and the write scores it; for $m \ge 3$ no segment is added.
+Parts, stayer, tip, motions, candidate states and constraints are those of the
 definitions above, with the hinges of all fans in place of the hinges of one.
-The order of two faces outside the tip that one lay above in every column stays
-as it was.
 :::
 
 ::: {.definition #def-anchored-fan name="fan with an anchor" uses="def-fan-motion def-candidate-state def-flap"}

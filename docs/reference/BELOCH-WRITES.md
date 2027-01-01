@@ -12,18 +12,19 @@ order. The construction that supplies the axis is an item like the others,
 so every slot of a write's signature is one block in the source, classified
 by its first token, the *head*.
 
-`flip` takes no item. Round parentheses enclose items and braces enclose
-blocks (`def`, `on`, `export`); no item uses braces. The side items are
-`staying`, which names the side of the axis that stays, and `moving`, which
-names the side that folds over. Where a construction has several candidates,
-they also select among those ([[reference/beloch-constructions#selection]]).
-`flatten` takes no side item: its items are conditions on its states (spec
-`multifold`, "Every item of a flatten is a condition on its states"). A fan
-of `flatten` folds at a point of the paper, its vertex, and it folds the
-layers that meet there; the other layers under the vertex stay where they
-lie and need no rays ([[reference/model-writes#def-flatten|def-flatten]]).
-`flatten` also takes no `on` item; that item belongs to `mark` and names, by
-incidence, the flap to score.
+`flip` takes no item. Round parentheses enclose items. Braces enclose the
+bodies of `def` and `shape` and the lists of names in `trim` and `export`; no
+item uses them. The side items are `staying`, which names the side of the axis
+that stays, and `moving`, which names the side that folds over. Where a
+construction has several candidates, they also select among those
+([[reference/beloch-constructions#selection]]). `flatten` takes no side item:
+its items are conditions on its states (spec `multifold`, "Every item of a
+flatten is a condition on its states"). A fan of `flatten` folds at a point of
+the paper, its vertex, and it folds the layers that meet there; the other
+layers under the vertex stay where they lie and need no rays
+([[reference/model-writes#def-flatten|def-flatten]]). `flatten` also takes no
+`on` item; that item belongs to `mark` and names, by incidence, the flap to
+score.
 
 A head that does not belong to the verb is an error naming the verb and the
 item (`` fold takes no (between) item ``), and an item type given twice is
@@ -50,22 +51,22 @@ without on scores every layer its line crosses" and "A mark with on scores
 the named flap alone").
 
 **Extent.** The extent of a mark is its whole line, the stretch `(between .p
-.q)` or the point `(at .p)`; each point lies on the mark's line (`` .p is
-not on the mark's line ``), and `between` takes two points apart (`` the
-mark's extent needs two distinct points ``). An extent that runs from
-boundary to boundary of its flap subdivides the flap; one that ends inside a
-face subdivides nothing and stays there as a *record*, which later reads can
-select and later folds carry along like any other material (spec `operands`,
-"The paper of a line is the bundle held under its name"). A record is
-written to `beloch:marks` in the output, and the crease pattern draws it
-apart from the creases ([[reference/fold]]). The extent lies on the paper
-(`` the mark's extent is not on the paper ``), and with `on` it stays on the
-named flap: an extent that would cross a folded crease to reach its endpoint
-is an error (`` the mark's extent from .p to .q crosses a folded crease (it
-leaves its flap) ``). A point of the extent that lies on a crease shared by
-several flaps needs an `on` item with a second point, which settles the flap
-that is meant (`` .m lies on a crease shared by 2 flaps ``, hint `` name the
-flap with #[...] ``).
+.q)` or the point `(at .p)`; each point lies on the mark's line (`` .p is not
+on the mark's line ``), and `between` takes two points apart (`` the mark's
+extent needs two distinct points ``). An extent that runs from boundary to
+boundary of its flap subdivides the flap; one that ends inside a face
+subdivides nothing and stays there as a *record*, which later reads can select
+and later folds carry along like any other material (spec `operands`, "The
+paper of a line is the bundle held under its name"). A record is written to
+`beloch:marks` in the output, and the crease pattern draws it apart from the
+creases ([[reference/fold]]). The extent lies on the paper (`` the mark's
+extent is not on the paper ``), and with `on` it stays on the named flap: an
+extent that would cross a folded crease to reach its endpoint is an error (``
+the mark's extent from .p to .q crosses a folded crease (it leaves its flap)
+``). A point that lies on a crease shared by several flaps does not say which
+of them an `on` item means (`` .m lies on a crease shared by 2 flaps ``, hint
+`` name the flap with #[...] ``); with a second point, as in `(on #[.m .c])`,
+it does.
 
 A construction scores nothing until a write takes it, and a meet reads only
 material ([[reference/beloch-operands#points]]). If you need a line to
@@ -229,9 +230,9 @@ fold (--x) (moving .b)
 
 ## `unfold`
 
-`unfold` turns layers back over a crease. Each of these layers lies beside
-the crease, and the write opens the folded hinges on it between the layers
-that turn and the layers that stay
+`unfold` turns layers back over a crease. Each of these layers lies beside the
+crease, and the write opens the folded hinges on it between the layers that
+turn and the layers that stay
 ([[reference/model-writes#def-unfold|def-unfold]]). Its axis is a crease the
 program has already scored. An `unfold` scores no crease of its own, so it
 takes no `as` or `into`. `(moving …)` names the flap at which the turning
@@ -239,9 +240,10 @@ layers start, and a word after the flap says which layers turn with it: the
 layers above it with `(moving .b up)`, the layers below it with `(moving .b
 down)`. `(moving .b)` means `up`. `fold` takes neither word, and `unfold`
 takes no `(mountain)`. `(up to …)` names a deeper flap to start from.
-`(staying …)` names a layer that stays. On its own, it turns every layer on
-that side of the crease that the same closure, run inward from the named
-layer, does not reach.
+`(staying …)` names a layer that stays. On its own, it keeps the flap of that
+layer, the layers inward of it (below it, or above it with `down`) and every
+layer joined to these by a hinge off the crease, and it turns all other layers
+on that side.
 
 ```{.bel .prelude name=two-folds}
 paper square
@@ -521,13 +523,13 @@ sink (perp --mid through .m) (moving .o) (over .a)
 ## `flatten` and `flip`
 
 `flatten` folds the rays around one vertex in one move
-([[reference/model-writes#def-flatten|def-flatten]]). Some flat states
-cannot be reached by one simple fold at a time. In the rabbit ear, the three
-angle bisectors of a triangle fold flat together with the altitude from
-their meeting point [@hull2020, Thm. 8.5], and no sequence of single folds
-reaches that state [@demaine2007, §14.1.1]. A statement folds one vertex;
-deciding flat-foldability for a sheet of many vertices is NP-hard
-[@hull2020, §6.6].
+([[reference/model-writes#def-flatten|def-flatten]]). Some flat states cannot
+be reached by one simple fold at a time. In the rabbit ear, the three angle
+bisectors of a triangle fold flat together with the altitude from their
+meeting point [@hull2020, Thm. 8.5], and no sequence of single folds reaches
+that state [@demaine2007, §14.1.1]. A statement folds only the vertex or the
+vertices it names; deciding flat-foldability for a sheet of many vertices is
+NP-hard [@hull2020, §6.6].
 
 **Items.** A *ray* item names a piece of a marked crease at the vertex,
 `(--l)` or `(--l & .p)`, with `mountain` or `valley` after it where the

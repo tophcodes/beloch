@@ -14,8 +14,8 @@ carries the information about the model and the language that FOLD has no
 field for. This document is the contract of the file: it says what the file
 represents and which fields it carries.
 
-The output refers to the model by statement ids and to the kernel by module.
-Neither refers back.
+This document refers to the model by statement ids and to the kernel by
+module. The model does not refer to the output.
 
 A FOLD file with these fields is called a *bfold* file, short for
 beloch-fold. Its file name ends in `.fold` like any other, and every program
@@ -82,14 +82,16 @@ moved the paper, each a flat folded state
 a program that folds nothing, `file_frames` holds only the first of these, the
 flat sheet. Frame 0 is the crease pattern of the final state, whatever the
 number of frames, and each folded frame carries its own vertices, edges and
-faces: an earlier state has fewer faces than the final crease pattern and
+faces: an earlier state can have fewer faces than the final crease pattern and
 cannot share its indices. A reader that wants only the result takes the last
 frame; a reader that wants the diagram sequence takes them all.
 
-A program with several sheets (the sheet-as-value design) keeps this shape: a
-frame holds every sheet as its own connected component of the planar graph,
-and a field `beloch:sheets` maps faces to sheet names. An assembled body is
-one frame like any other, since the model treats it as one folded state.
+The language has no programs with several sheets yet
+([[reference/model-programs#open-several-sheets|open-several-sheets]]). Such a
+program will keep this shape: a frame will hold every sheet as its own
+connected component of the planar graph, and a field `beloch:sheets` will map
+faces to sheet names. An assembled body will be one frame like any other,
+since the model treats it as one folded state.
 
 A state of the model does not carry its history; the file does. The file is a
 record of the run, and no operation of the language reads it.
@@ -160,19 +162,19 @@ express:
 - `beloch:statements`: one entry per executed statement in the order the
   statements run, a sourcemap from the program to the frames (spec `output`,
   "The FOLD logs every executed statement in one flat list"). Each entry
-  carries the `kind` that says which axis it moves, its `source_line` and its
-  `span`, the `frame_index` of the frame it reads against, and its `parent`.
-  `fold` and `mark` are the writes: after a `fold` the paper has moved, after
-  a `mark` it has been scored and lies where it was. `bind` moves the program
-  alone; a point, a construction line, a bundle, a definition and an export
-  all have this kind. `apply` runs a definition and names it in `def`. The
-  statements of its body follow it, once per execution, each with the index of
-  the `apply` entry as its `parent` and with the span where the body writes
-  it. `parent` is null at the top level. `text` is the statement as the
-  program writes it (see "The program in the file"). To step through the fold
-  sequence, go through the writes; to step through the program, go through
-  every entry. A FOLD file written before `parent` existed carries neither
-  `apply` entries nor the bindings of a body.
+  carries the `kind` that says whether it is a write or a step of the program
+  alone, its `source_line` and its `span`, the `frame_index` of the frame it
+  reads against, and its `parent`. `fold` and `mark` are the writes: after a
+  `fold` the paper has moved, after a `mark` it has been scored and lies where
+  it was. `bind` is a step of the program alone; a point, a construction line,
+  a bundle, a definition and an export all have this kind. `apply` runs a
+  definition and names it in `def`. The statements of its body follow it, once
+  per execution, each with the index of the `apply` entry as its `parent` and
+  with the span where the body writes it. `parent` is null at the top level.
+  `text` is the statement as the program writes it (see "The program in the
+  file"). To step through the fold sequence, go through the writes; to step
+  through the program, go through every entry. A FOLD file written before
+  `parent` existed carries neither `apply` entries nor the bindings of a body.
 - `beloch:references`: one entry per resolved mention of a crease name in the
   source, each with the `span` it occupies and what it names: a `crease_id`,
   or `edge` for a paper boundary. Every place where the program names a crease
@@ -233,9 +235,9 @@ express:
   range is irrational wherever the length of the range is irrational.
   `endpoints` holds the two ends of the range in paper coordinates, rounded
   like `vertices_coords`, so a renderer can offer the point as a slider.
-- `beloch:faces_matrix`: each face's isometry as a matrix, the restriction of
-  $f$ to that face, so a renderer can interpolate between frames without
-  re-deriving it.
+- `beloch:faces_matrix`: each face's isometry as a matrix, which takes the
+  face from the paper to the table, so a renderer can interpolate between
+  frames without re-deriving it.
 - `beloch:inspect`: an inventory of creases, segments and flaps of the final
   state keyed by crease id, for the playground's entity inspector.
 
@@ -291,9 +293,11 @@ none of this appears, and every other field is the same with and without it.
   `"paper"` for a line that creases no face, which the model does not count as
   a candidate at all
   ([[reference/model-programs#def-construction|def-construction]]);
-  `"staying"` for one whose side the `staying` names no fold of; `"moving"`
-  for one whose side the anchor of `moving` names no fold of; `"moved"` for
-  one along which no fold carries out every alignment; and null for a line
+  `"staying"` for one on which the `staying` names no side, or for which the
+  fold that keeps the named side does not carry out every alignment;
+  `"moving"` for the same with `moving`, and for one where `moving` and
+  `staying` name the same side; `"moved"` for one in a statement without side
+  items along which no fold carries out every alignment; and null for a line
   that no stage removed. `selected` is true on the line the construction
   yields. For axioms 6 and 7 the entry also carries `conics`: the parabolas to
   which these lines are tangent, each as a `focus` point and a `directrix`
@@ -341,8 +345,7 @@ none of this appears, and every other field is the same with and without it.
   `suggestion`: the items that would keep only this candidate, as the program
   would write it (`"(staying .d)"`, `"(moving .c) (staying .a)"`), chosen as
   `BELOCH-CONSTRUCTIONS.md` states beside the errors of the selection. It is
-  null where no items do this, and on every candidate of a selection that
-  decided.
+  null where no items do this, and on every candidate when only one remains.
 - A write's entry carries `write`, one of `"fold"`, `"reverse"`,
   `"flatten"` and `"sink"`, the `terms` of the write's definition in the state it read,
   and the `candidates` it chose from. A region of paper in the terms is a
@@ -368,12 +371,13 @@ none of this appears, and every other field is the same with and without it.
   are the `axis`, the `side`, the `kind`, `"inside"` or `"outside"`, and the
   `tip`. The entry has one candidate per opening of the tip, from the bottom
   of the tip up. Each candidate carries its `spine`, a hinge across the
-  opening, as a segment, and its `halves`, the lower and the upper block, and
-  its `bodies` as two regions each, the lower first. Its `removed_by` is
-  `"letter"` when a letter item gives a hinge of the spine's line another
-  letter, `"bodies"` when a block has no body, and `"crossing"` when the
-  reflection is not a state. `bodies` is null on a candidate removed before it
-  exists, and `frame` is null on every removed candidate.
+  opening, as a segment; its `halves`, the lower and the upper block, each as
+  a region; and its `bodies`, the stationary paper joined to each block, also
+  as two regions, the lower first. Its `removed_by` is `"letter"` when a
+  letter item gives a hinge of the spine's line another letter, `"bodies"`
+  when a block has no body, and `"crossing"` when the reflection is not a
+  state. `bodies` is null on a candidate removed before it exists, and `frame`
+  is null on every removed candidate.
 - `flatten` ([[reference/model-writes#def-flatten|def-flatten]]): the `terms`
   are the vertex `point`. The entry has one candidate per candidate state.
   Each carries the `rays` of its fan that the program gave, its `emergent` ray
@@ -382,8 +386,8 @@ none of this appears, and every other field is the same with and without it.
   candidates remain, each carries `suggestion`: the item the error's hint
   names for it, as the program would write it (`"(--h & --bc mountain)"`,
   `"(.f over .r)"`), chosen as `BELOCH-WRITES.md` states for `flatten`. It is
-  null where the hint names no item, and on every candidate of a flatten that
-  decided. The letters of a candidate are the assignments in its frame.
+  null where the hint names no item, and on every candidate when only one
+  remains. The letters of a candidate are the assignments in its frame.
   `removed_by` is null: the items of a flatten are conditions, and a state
   they rule out is not a candidate (spec `multifold`, "Every item of a flatten
   is a condition on its states").
@@ -403,6 +407,5 @@ code is that of the failure.
 
 ## What this document will grow into
 
-Two things are still missing here: a worked file for the preliminary base,
-explained frame by frame and field by field, and the diagram output, the
-YR-style folding sequence, once it exists.
+One thing is still missing here: a worked file for the preliminary base,
+explained frame by frame and field by field.

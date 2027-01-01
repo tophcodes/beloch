@@ -153,7 +153,7 @@ happens, with a message and often a hint.
 
 ## Which layers move
 
-Once the paper is folded, a fold line crosses more than one layer. A fold
+Once the paper is folded, a fold line can cross more than one layer. A fold
 takes every layer under its line on the side that folds over, just as happens
 when you press a crease through the whole stack with a finger. The point that
 says which side moves, whether it is the named corner of a `map` or the point
@@ -195,8 +195,9 @@ that the program uses this one.
 A `mark` works the same way: it scores every layer its line crosses, and
 `(on …)` confines it to one.
 
-A piece of paper that moves as a whole is called a *flap*: faces joined by
-creases that are not folded, so that they lie flat against each other.
+A piece of paper that moves as a whole is called a *flap*: one face, or
+several faces joined by creases that are not folded, so that together they lie
+flat as one piece.
 
 ## A reverse fold
 

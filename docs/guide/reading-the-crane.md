@@ -116,15 +116,15 @@ two fans in one move.
 
 The first fan has two rays. `--s1 & .sr` is the piece of the squash crease
 that runs out to the side corner `.sr`. It is a folded side edge of the front
-flap, and the petal fold opens it. The second ray,
-`(map .sr onto --mid through .a valley)`, uses the axiom that folds a point
-onto a line with a fold line through a second point. This is the crease that
-brings the side corner onto the center line, and it runs from the loose
-corners. It folds as a valley, so the side edges fold in under the flap that
-is lifted; without the letter the two creases could fold either way, and the
-statement would leave four results. The two rays meet at one point of the side
-edge, and `as .e1` gives that point a name. The second fan does the same on
-the left and names `.e2`.
+flap, and the petal fold opens it. The second ray, `(map .sr onto --mid
+through .a valley)`, uses the axiom that folds a point onto a line with a fold
+line through a second point. This is the crease that brings the side corner
+onto the center line, and it runs from the loose corners. It folds as a
+valley, so the side edges fold in under the flap that is lifted; without the
+letter this crease and its counterpart in the second fan could each fold
+either way, and the statement would leave four results. The two rays meet at
+one point of the side edge, and `as .e1` gives that point a name. The second
+fan does the same on the left and names `.e2`.
 
 A third crease runs from `.e1` to `.e2`, and the flap is lifted along it.
 Neither fan contains this crease. Instead, beloch works it out from the

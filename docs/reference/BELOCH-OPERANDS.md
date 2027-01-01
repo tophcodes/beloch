@@ -6,17 +6,17 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-The arguments of a statement are its operands, and each has the sort that
-its slot takes ([[reference/beloch#parameter-types]]). The simplest operand
-is a name. The others are reads: they select geometry that is already there,
-by incidence in paper coordinates, and score nothing
+The arguments of a statement are its operands, and each has the sort that its
+slot takes ([[reference/beloch#parameter-types]]). The simplest operand is a
+name. The others are reads: they select geometry that is already there, by
+incidence in paper coordinates, and score nothing
 ([[reference/model-programs#def-selector|def-selector]]). A read can be used
-wherever its sort is wanted, nested in another read, or bound to a name with
-`=`; the grammar of the forms is given under
-[[reference/beloch-grammar#operands]]. The constructions, the reads that
-compute a new line from points and lines, have a page of their own
-([[reference/beloch-constructions]]), and the free point is described under
-[[reference/beloch#free-points]].
+wherever its sort is wanted, or nested in another read. A read of a point or a
+line can also be bound to a name with `=`, but no name holds a flap; the
+grammar of the forms is given under [[reference/beloch-grammar#operands]]. The
+constructions, the reads that compute a new line from points and lines, have a
+page of their own ([[reference/beloch-constructions]]), and the free point is
+described under [[reference/beloch#free-points]].
 
 Every program on this page starts from a square with its two diagonals
 marked:
@@ -48,11 +48,11 @@ mark (map .a onto .b) as --m
   included. Two creases whose lines cross beyond their material have no
   common point.
 - The intersection is taken in paper coordinates, so a fold never changes a
-  meet: it moves the point on the table, but each crease remains the same
-  set of paper points. An operand may lie on several paper lines, as a
-  crease scored through several layers does, and only the number of common
-  points counts. On the preliminary base `--h` and `--v` each lie on two
-  paper lines, a scar and its mirror image, and have one point in common:
+  meet: it moves the point on the table, but each crease remains the same set
+  of paper points. An operand may lie on several paper lines, as a crease
+  scored through several layers does, and only the number of common points
+  counts. On the preliminary base `--h` and `--v` each lie on two paper lines,
+  one the mirror image of the other, and have one point in common:
 
 ```{.bel .frag prelude=diagonals}
 fold (--bd) (moving .a)

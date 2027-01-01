@@ -178,9 +178,9 @@ positions, and lines. A line is the bundle the program holds under its name
 ([#def-bundle]), and wherever the paper of a line is used below, it is that
 bundle, as a finite set of table segments. For a crease these are its scored
 segments ([#def-crease]), and for a mark its extent in the flaps it was marked
-on ([#def-mark]). For a construction, a name bound to one and a paper edge, they
-are all the paper on their line ([#def-material]). The line of the bundle
-([#def-line]) is the object of the incidence.
+on ([#def-mark]). For a construction and for a paper edge, they are all the
+paper on their line ([#def-material]). The line of the bundle ([#def-line]) is
+the object of the incidence.
 
 A point $t$ *names the side* of $\ell$ that holds it, and names no side when $t
 \in \ell$. A set of segments $G$ names the side that holds $G \setminus \ell$,
@@ -195,14 +195,15 @@ on $y$; $y$ lies in $H$ and lands on $x$; or $x$ is a point on $\ell$ and on the
 line $y$. For a point that lands on a point this means lying in $H$; for a point
 $p$ that lands on a line, lying in $H$ with $\rho_\ell(p)$ in the material of
 the line's table line ([#def-material]), which the line's bundle need not reach;
-for a line that lands on a line, having part of its bundle in $H$; for a line
-that lands on a point $q$, having its bundle at $\rho_\ell(q)$ in $H$. The
-object that moves has to land on the paper of the other one, and a line that
-moves lands only with its bundle: a mark carries out an alignment only where
-marked paper lands. The fold carries out a construction when it carries out each
-of its `onto` alignments. Write $\overline{H}$ for $H$ together with $\ell$: the
-fold reflects the part of a line's bundle that lies in $\overline{H}$, and the
-part on the other side stays where it is.
+for a line that lands on a line, having a segment of its bundle in $H$ whose
+reflection lies in the material of the other line's table line; for a line that
+lands on a point $q$, having its bundle at $\rho_\ell(q)$ in $H$. The object
+that moves has to land on the paper of the other one, and a line that moves
+lands only with its bundle: a mark carries out an alignment only where marked
+paper lands. The fold carries out a construction when it carries out each of its
+`onto` alignments. Write $\overline{H}$ for $H$ together with $\ell$: the fold
+reflects the part of a line's bundle that lies in $\overline{H}$, and the part
+on the other side stays where it is.
 
 A *selection* $\sigma$ is the partial function that keeps one line of the
 candidates $C$ of a construction ([#def-construction]). It uses the items a
@@ -252,11 +253,11 @@ arguments $a$ are the table lines satisfying every alignment, less those whose
 material in $s$ is empty, since a line off the paper is not a fold; the
 candidates are finitely many, and usually more than one. To get one line from
 them we need a selection $\sigma$ ([#def-selection]), and the result of the
-construction is the line $\ell$ with $\sigma(s, a, c(s, a)) = \{\ell\}$ together
-with its folding side. A line is not a value ([#def-line]): it is used in the
-statement it stands in and gets no name. Where that statement needs paper, it
-takes the material of $\ell$ ([#def-material]). The seven Huzita-Justin axioms
-are all the constructions on one sought line [@alperin2006, §2].
+construction is the line $\ell = \sigma(s, a, c(s, a))$ together with its
+folding side. A line is not a value ([#def-line]): it is used in the statement
+it stands in and gets no name. Where that statement needs paper, it takes the
+material of $\ell$ ([#def-material]). The seven Huzita-Justin axioms are all the
+constructions on one sought line [@alperin2006, §2].
 :::
 
 ::: {.term #term-construction name="construction"}
@@ -301,11 +302,12 @@ finite union of segments ([#def-bundle]); $G \setminus \ell$ is empty, or lies
 in one half-plane, or meets both, and these three cases are exclusive, so the
 side a line names is determined or undefined, never two. The side `moving` names
 is that of one point, its first anchor point off $\ell$, or of a line. Stage 2
-tests, for finitely many points and segments, membership in a half-plane and
-incidence of a reflected point with a segment. Both stages use the alignments as
-a set of incidences and do not depend on their order; only the default folding
-side depends on which object comes first. $\sigma$ keeps one line or none, so it
-is a partial function.
+tests, for finitely many points and segments, membership in a half-plane,
+incidence of a reflected point with a segment, and whether a reflected segment
+and a segment share more than a point. Both stages use the alignments as a set
+of incidences and do not depend on their order; only the default folding side
+depends on which object comes first. $\sigma$ keeps one line or none, so it is a
+partial function.
 :::
 
 In the kernel the tests are exact: the sign of a point against a line and
@@ -336,8 +338,8 @@ objects holds after the fold exactly when it did before.
 The lemma is about the half-plane $H$ on the table. The layers on $H$ that a
 `fold` moves are its scope ([#def-fold]): every layer on $H$, or, where the
 write names a depth, the flap it names, the layers outward of it and whatever is
-hinged to those off the axis. An object that lies in $H$ under a layer the scope
-leaves behind stays behind with that layer.
+hinged to those off the axis. An object that lies in $H$ on a layer the scope
+leaves behind stays with that layer.
 
 ::: {.open #open-several-sought-lines name="constructions that seek more than one line" uses="def-construction def-alignment"}
 [#def-construction] puts its alignments on one sought line, as the seven
