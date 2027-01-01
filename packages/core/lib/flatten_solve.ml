@@ -101,6 +101,21 @@ let vertex_of (ctx : Ctx.ctx) (elems : elem list) (span : Error.span) : Geom.poi
   | Some o -> o
   | None -> Error.fail span Collapse.e_no_vertex
 
+(* Whether the emergent ray toward [far] lies in a wedge of the given rays,
+   which end at [fars], whose closure holds the table point [p] (spec
+   multifold, "emergent beside names the wedge of the emergent ray") *)
+let beside_point ~(o : Geom.point) ~(fars : Geom.point list) ~(far : Geom.point)
+    (p : Geom.point) : bool =
+  let same a b = Geom.ccw_compare ~center:o a b = 0 in
+  let fars = Array.of_list (List.sort (Geom.ccw_compare ~center:o) fars) in
+  let k = Array.length fars in
+  List.exists
+    (fun i ->
+      let lo = fars.(i) and hi = fars.((i + 1) mod k) in
+      Flatten.in_gap o lo hi far
+      && (Flatten.in_gap o lo hi p || same p lo || same p hi))
+    (List.init k Fun.id)
+
 (* The fan on resolved operands (docs/reference/KERNEL.md, Fan): the
    candidate segments of every element, the vertex [o] they share, the
    `over` constraints as face pairs, the anchor as paper polygons, the
@@ -428,7 +443,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
                      | [ cid ] -> cid
                      | _ -> fresh)
                in
-               (* the emergent ray runs through every layer that meets at
+               (* the emergent ray runs through the flat paper around
                   the vertex; the given rays are the pieces their items name *)
                let bundle = Fan_paper.line_faces pre_st ~v:o ~p:pv ~far:ray_pt in
                let st_all =
@@ -504,22 +519,10 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         Error.fail ~hint:"name a point off the vertex" span
           "the point of the emergent item lies on the vertex"
     | Some (p, name) ->
-        let same a b = Geom.ccw_compare ~center:o a b = 0 in
         let beside (_, _, (rays, eseg), _) =
           match eseg with
           | None -> false
-          | Some (_, far) ->
-              let fars =
-                Array.of_list
-                  (List.sort (Geom.ccw_compare ~center:o) (List.map snd rays))
-              in
-              let k = Array.length fars in
-              List.exists
-                (fun i ->
-                  let lo = fars.(i) and hi = fars.((i + 1) mod k) in
-                  Flatten.in_gap o lo hi far
-                  && (Flatten.in_gap o lo hi p || same p lo || same p hi))
-                (List.init k Fun.id)
+          | Some (_, far) -> beside_point ~o ~fars:(List.map snd rays) ~far p
         in
         let kept =
           List.map (fun (c, r, e) -> (c, List.filter beside r, e)) combo_runs
@@ -708,6 +711,83 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     raise e);
   !emergent_bind
 
+(* The emergent rays of an odd fan that lie in one gap of the paper (docs/reference/MODEL-WRITES.md,
+   #def-emergent). Around a vertex on a folded hinge the rays leave the paper
+   point in another order than their images leave the table point, and one
+   table ray can lie in several layers. Each candidate closes the fan in the
+   order of the paper and comes with its far end on the table and the faces it
+   runs through, which flat hinges join. [rays] holds the far end of every
+   given ray on the paper and on the table. *)
+let paper_candidates (g : Fold_state.t) ~(o : Geom.point) ~(pv : Geom.point)
+    (rays : (Geom.point * Geom.point) list) : (Geom.point * int list) list =
+  let pre = Fold_state.faces g in
+  let sorted =
+    List.sort (fun (p, _) (q, _) -> Geom.ccw_compare ~center:pv p q) rays
+    |> Array.of_list
+  in
+  let k = Array.length sorted in
+  let refl i = Isometry.reflect_across_line (Geom.line_through o (snd sorted.(i))) in
+  let compose_range lo hi =
+    List.init (hi - lo) (fun i -> refl (lo + i))
+    |> List.fold_left Isometry.compose Isometry.identity
+  in
+  let shift p (dx, dy) = { Geom.x = Num.add p.Geom.x dx; y = Num.add p.Geom.y dy } in
+  let of_gap j =
+    let axis =
+      Flatten.axis_direction
+        (Isometry.compose
+           (Isometry.inverse (compose_range 0 j))
+           (Isometry.inverse (compose_range j k)))
+    in
+    let lo = fst sorted.((j - 1 + k) mod k) and hi = fst sorted.(j) in
+    let ends = [ shift o axis; shift o (Num.neg (fst axis), Num.neg (snd axis)) ] in
+    List.concat_map
+      (fun i ->
+        if not (Geom.in_convex_polygon pre.(i) pv) then []
+        else
+          let back = Isometry.inverse (Fold_state.face_iso2 g i) in
+          List.filter_map
+            (fun t ->
+              let q = Isometry.apply_point back t in
+              let enters =
+                match Geom.clip_line_to_convex (Geom.line_through pv q) pre.(i) with
+                | None -> false
+                | Some (a, b) -> Fan_paper.overlaps pv q (Some (a, b))
+              in
+              if enters && Flatten.in_gap pv lo hi q then Some (i, t) else None)
+            ends)
+      (List.init (Array.length pre) Fun.id)
+  in
+  List.concat_map of_gap (List.init k Fun.id)
+  |> List.map (fun (i, t) ->
+         let on = Fan_paper.line_faces ~from:i g ~v:o ~p:pv ~far:t in
+         let dot p =
+           Num.add
+             (Num.mul (Num.sub p.Geom.x o.Geom.x) (Num.sub t.Geom.x o.Geom.x))
+             (Num.mul (Num.sub p.Geom.y o.Geom.y) (Num.sub t.Geom.y o.Geom.y))
+         in
+         let far =
+           List.fold_left
+             (fun best f ->
+               match
+                 Geom.clip_line_to_convex (Geom.line_through o t)
+                   (Fold_state.table_polygon_ccw g f)
+               with
+               | None -> best
+               | Some (a, b) ->
+                   List.fold_left
+                     (fun best q -> if Num.compare (dot q) (dot best) > 0 then q else best)
+                     best [ a; b ])
+             o on
+         in
+         (far, on))
+  |> List.fold_left
+       (fun acc (far, on) ->
+         if List.exists (fun (f, on') -> on = on' && Geom.point_equal f far) acc then acc
+         else (far, on) :: acc)
+       []
+  |> List.rev
+
 let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     ~(bind_out : Ctx.crease_val -> unit)
     ~(elems : Ast.collapse_elem list)
@@ -762,6 +842,76 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
       (fun po -> (Resolve.table_of ctx po, Resolve.fstr (Ast.FlapPoint po)))
       emergent_opt
   in
+  let before = !(ctx.state) in
+  (* The paper point of the vertex and each given ray's far end on the paper
+     and on the table, where the fan is odd and its vertex lies inside the
+     sheet on a folded hinge. *)
+  let folded_vertex =
+    if List.length elems mod 2 = 0 then None
+    else
+      match
+        Fan_paper.vertex span (List.map (fun segs -> Fan_paper.paper_points segs o) pieces)
+      with
+      | Some pv
+        when not (Fold_state.on_raw_edge before pv || Collapse.flat_around before pv) -> (
+          let far (s : Fold_state.crease_segment) =
+            if Geom.point_equal s.Fold_state.pa pv then
+              Some (s.Fold_state.pb, s.Fold_state.tb)
+            else if Geom.point_equal s.Fold_state.pb pv then
+              Some (s.Fold_state.pa, s.Fold_state.ta)
+            else None
+          in
+          match List.map (List.filter_map far) pieces with
+          | given when List.for_all (fun l -> List.length l = 1) given ->
+              Some (pv, List.concat given)
+          | _ -> None)
+      | _ -> None
+  in
+  match folded_vertex with
+  | Some (pv, given) ->
+      let fans =
+        [ { Ast.fan_at = None; fan_up_to = None; fan_as = None; fan_span = span;
+            fan_rays =
+              List.map
+                (fun (el : Ast.collapse_elem) ->
+                  { Ast.fray = Ast.MLine el.Ast.cline; fdir = el.Ast.cdir; fspan = span })
+                elems } ]
+      in
+      let cid =
+        match into with Some (cid, _) -> cid | None -> Fold_state.fresh_crease_id ()
+      in
+      let fold ~probe (far, on) =
+        Flatten_fans.run ~emergent:(cid, far, on) ~probe ctx ~into ~bind_out ~fans ~overs
+          ~staying_opt span
+      in
+      let folds ray =
+        match fold ~probe:true ray with
+        | n -> n > 0
+        | exception Error.Beloch_error _ -> false
+      in
+      let found = List.filter folds (paper_candidates before ~o ~pv given) in
+      let kept =
+        match emergent with
+        | None -> found
+        | Some (p, _) when Geom.point_equal p o ->
+            Error.fail ~hint:"name a point off the vertex" span
+              "the point of the emergent item lies on the vertex"
+        | Some (p, _) ->
+            List.filter
+              (fun (far, _) -> beside_point ~o ~fars:(List.map snd given) ~far p)
+              found
+      in
+      (match (kept, emergent) with
+      | [ ray ], _ -> ignore (fold ~probe:false ray)
+      | [], Some (_, name) when found <> [] ->
+          Error.fail ~hint:"name a point in a wedge the emergent ray can split" span
+            (Printf.sprintf "no state has its emergent ray beside %s" name)
+      | [], _ -> Error.fail span "the derived crease does not close the vertex"
+      | many, _ ->
+          Error.fail ~hint:"select one with (emergent beside .p)" span
+            (Printf.sprintf "flatten is ambiguous: its emergent ray fits %d gaps"
+               (List.length many)))
+  | None ->
   let emergent =
     solve ctx ~into ~verb:"flatten" ~elem_cands ~pieces ~o ~elem_names ~over ~anchor:None
       ~staying ?staying_paper ~emergent span

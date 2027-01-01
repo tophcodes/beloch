@@ -15,6 +15,8 @@ type ray = {
   far : Geom.point;
   dir : Ast.mv_constraint;
   derived : bool;
+  on : int list option;
+      (* the faces an emergent ray runs through; [None] for every other ray *)
   item : string;  (* the ray item as the program wrote it *)
   at_item : Error.span;  (* where the program wrote it *)
   segs : Fold_state.crease_segment list;
@@ -223,7 +225,7 @@ let rays_at (st : Fold_state.t) ~(fan : int) (v : Geom.point)
     | Ast.MConstruction _ -> "the construction ray"
   in
   let segs = match op with Segments (_, segs, _) -> segs | Line _ -> [] in
-  let mk cid far = { cid; fan; far; dir = r.Ast.fdir; derived = false; item; at_item = r.Ast.fspan; segs } in
+  let mk cid far = { cid; fan; far; dir = r.Ast.fdir; derived = false; on = None; item; at_item = r.Ast.fspan; segs } in
   let dedup rays =
     List.fold_left
       (fun acc (ry : ray) ->
@@ -266,10 +268,11 @@ let rays_at (st : Fold_state.t) ~(fan : int) (v : Geom.point)
       let minus = { Geom.x = Num.sub v.Geom.x dx; y = Num.sub v.Geom.y dy } in
       List.filter_map (fun d -> Option.map (mk cid) (farthest d)) [ plus; minus ]
 
-let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
+let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
+    (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     ~(bind_out : Ctx.crease_val -> unit) ~(fans : Ast.fan list)
     ~(overs : (Ast.flap_arg * Ast.flap_arg) list)
-    ~(staying_opt : Ast.point_operand list option) (span : Error.span) : unit =
+    ~(staying_opt : Ast.point_operand list option) (span : Error.span) : int =
   let items = Array.of_list fans in
   let stacked = Array.exists (fun f -> f.Ast.fan_up_to <> None) items in
   (* the rays of every fan, at its vertex. Every named crease is cut first,
@@ -391,7 +394,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     | false, false ->
         let cid = Lazy.force derived_cid in
         let d j k =
-          { cid; fan = j; far = verts.(k); dir = Ast.MvFree; derived = true; item = ""; at_item = span; segs = [] }
+          { cid; fan = j; far = verts.(k); dir = Ast.MvFree; derived = true; on = None; item = ""; at_item = span; segs = [] }
         in
         given.(0) <- given.(0) @ [ d 0 1 ];
         given.(1) <- given.(1) @ [ d 1 0 ];
@@ -400,6 +403,13 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         Error.fail ~hint:"name the crease in both fans" span
           "a crease between two vertices is a ray of both fans"
   end;
+  Option.iter
+    (fun (cid, far, on) ->
+      given.(0) <-
+        given.(0)
+        @ [ { cid; fan = 0; far; dir = Ast.MvFree; derived = false; on = Some on;
+              item = ""; at_item = span; segs = [] } ])
+    emergent;
   let rays = Array.of_list (List.concat (Array.to_list given)) in
   let nr = Array.length rays in
   (* the rays of each fan in counter-clockwise order, one per direction *)
@@ -489,6 +499,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         (List.init (Array.length pre) Fun.id)
     else
       match r.segs with
+      | [] when r.on <> None -> Option.get r.on
       | _ :: _ as segs -> (
           let on_ray (s : Fold_state.crease_segment) =
             Geom.side_of_line (Geom.line_through v r.far) s.Fold_state.ta = 0
@@ -875,6 +886,14 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   let segs =
     Array.to_list (Array.map (fun (r : ray) -> (verts.(r.fan), r.far)) rays)
   in
+  if probe then List.length states
+  else
+  let emergent_seg =
+    match (emergent, !derived) with
+    | Some (_, far, _), _ -> Some (verts.(0), far)
+    | None, Some _ -> Some (verts.(0), verts.(1))
+    | None, None -> None
+  in
   let trace ?(suggest = fun _ -> None) chosen =
     Ctx.record_write ctx (Trace.Flatten { point = verts.(0) })
       (List.map
@@ -882,7 +901,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
            { Trace.state = Some s;
              detail =
                Trace.fan ~pre:pre_st ~post:s ~point:verts.(0) ~rays:segs
-                 ~emergent:(Option.map (fun _ -> (verts.(0), verts.(1))) !derived)
+                 ~emergent:emergent_seg
                  ~suggestion:(suggest s);
              removed = None;
              chosen = (match chosen with Some c -> c == s | None -> false) })
@@ -933,7 +952,7 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
                            (fun _ -> if r.Ast.fdir = Ast.MvFree then Some (item r) else None)
                            (rays_at pre_st ~fan:j verts.(j) r op))
                        f.Ast.fan_rays ops.(j))
-                  @ if !derived = None then [] else [ None ])
+                  @ if emergent_seg = None then [] else [ None ])
                 fans))
       in
       let above s i j =
@@ -954,9 +973,10 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
       | Some (name, sp) -> Ctx.bind_point ctx name sp pverts.(j))
     fans;
   bind_out
-    (match !derived with
-    | Some (cid, line) -> Material (cid, line)
-    | None ->
+    (match (emergent, !derived) with
+    | Some (cid, far, _), _ -> Material (cid, Geom.line_through verts.(0) far)
+    | None, Some (cid, line) -> Material (cid, line)
+    | None, None ->
         Bundle
           (Ast.LUnion
              ( List.concat_map
@@ -967,4 +987,5 @@ let run (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
                      f.Ast.fan_rays)
                  (Array.to_list fans),
                span )));
-  push_frame ctx (Some span)
+  push_frame ctx (Some span);
+  List.length states

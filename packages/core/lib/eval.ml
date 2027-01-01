@@ -294,7 +294,7 @@ let rec eval_stmt (ctx : Ctx.ctx) (stmt : Ast.stmt) : unit =
         | Ast.Into _ -> Some (cid, check_axis)
         | Ast.Anonymous | Ast.Named _ -> None
       in
-      Flatten_fans.run ctx ~into ~bind_out ~fans ~overs ~staying_opt span
+      ignore (Flatten_fans.run ctx ~into ~bind_out ~fans ~overs ~staying_opt span)
 
 and eval_apply (ctx : Ctx.ctx) (bind_opt : string option) (defname : string)
     (args : Ast.arg list) (span : Error.span) : unit =
