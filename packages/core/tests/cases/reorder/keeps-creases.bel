@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; The door of .a has only the place in front of the other door: behind the
+; sheet its valley would be a mountain.
+
+paper square
+
+.p = free on --ab from .a at 3/10
+.q = free on --ab from .b at 3/10
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+
+reorder (--l) (moving .a) (.b over .a)
+
+; expect error "no place of the flap among the layers holds these items"

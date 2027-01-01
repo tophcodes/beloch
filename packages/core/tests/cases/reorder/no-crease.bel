@@ -1,0 +1,14 @@
+@author "Claude (Anthropic)"
+
+; No crease lies on the edge --ab, so nothing hangs on it.
+
+paper square
+
+.p = free on --ab from .a at 3/10
+.q = free on --ab from .b at 3/10
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+
+reorder (--ab) (moving .a)
+
+; expect error "no crease on this line parts the flap"

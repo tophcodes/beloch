@@ -6,15 +6,16 @@ paper square
 ; <- keyword.control.paper.beloch
 ;     ^^^^^^ constant.language.shape.beloch
 
-mark fold unfold reverse flatten squash sink flip
+mark fold unfold reverse flatten squash reorder sink flip
 ; <- keyword.control.write.beloch
 ;    ^^^^ keyword.control.write.beloch
 ;         ^^^^^^ keyword.control.write.beloch
 ;                ^^^^^^^ keyword.control.write.beloch
 ;                        ^^^^^^^ keyword.control.write.beloch
 ;                                ^^^^^^ keyword.control.write.beloch
-;                                       ^^^^ keyword.control.write.beloch
-;                                            ^^^^ keyword.control.write.beloch
+;                                       ^^^^^^^ keyword.control.write.beloch
+;                                               ^^^^ keyword.control.write.beloch
+;                                                    ^^^^ keyword.control.write.beloch
 
 fold (map .a onto .c) (moving .a) (up to .d) (mountain) as --l
 ;     ^^^ keyword.operator.construction.beloch

@@ -100,6 +100,7 @@ and program_token (buf : Sedlexing.lexbuf) : token =
   | "emergent" -> EMERGENT
   | "beside" -> BESIDE
   | "squash" -> SQUASH
+  | "reorder" -> REORDER
   | "sink" -> SINK
   | "over" -> OVER
   | "under" -> UNDER

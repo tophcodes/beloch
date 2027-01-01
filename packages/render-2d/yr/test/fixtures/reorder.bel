@@ -1,0 +1,16 @@
+@author "Claude (Anthropic)"
+; A step that moves no paper: the door of .a comes to the front.
+
+paper square
+
+.p = free on --ab from .a at 3/10
+.q = free on --ab from .b at 3/10
+
+@step "Fold both sides over, the right one on top."
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+
+@step "Bring the left door to the front."
+reorder (--l) (moving .a) (.a over .b)
+
+@say "Done."

@@ -315,6 +315,9 @@ type stmt =
          or a point; a fan at the spine's vertex (spec squash,
          "squash takes a bare alignment of its spine"; spec multifold,
          "A fan moves each piece by the changing hinges on its paper path") *)
+  | Reorder of line_operand * flap_arg * (flap_arg * flap_arg) list * Error.span
+      (* reorder (--l) (moving <flap>) (.p over .q)*: the flap that hangs on
+         --l takes another place among the layers; nothing folds *)
   | Sink of output * markable * sink_spec * Error.span
       (* sink (<construction>|(--l)) (moving .o) [(over|under <flap>)…]: the
          closed point goes in between its layers along the line *)

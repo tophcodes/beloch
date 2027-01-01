@@ -74,7 +74,7 @@ let no_heading (span : Error.span) : 'a =
 %token PAPER SQUARE THROUGH MAP ONTO EQ EOF PERP TOWARD MOVING MOUNTAIN VALLEY FLIP RPAREN AND UP TO FOLD_KW
 %token DEF APPLY EXPORT AS BANG LBRACE RBRACE LPAREN RBRACKET AMP BACKSLASH STAR FLAP_BRACKET
 %token EMERGENT BESIDE
-%token FLATTEN FAN SQUASH SINK OVER STAYING MARK BETWEEN AT UNDER REVERSE OUTSIDE UNFOLD DOWN
+%token FLATTEN FAN SQUASH REORDER SINK OVER STAYING MARK BETWEEN AT UNDER REVERSE OUTSIDE UNFOLD DOWN
 %token FREE ON FROM ALIGN HEADING INTO
 %token BY SHAPE TRIM UNIT
 %token LINE_MEMBER_OPEN POINT_MEMBER_OPEN  (* --[ / .[ : the line/point select openers *)
@@ -217,6 +217,7 @@ body_stmt:
   | UNFOLD  items output { Items.unfold  $2 $3 $loc }
   | FLATTEN items output { Items.flatten $2 $3 $loc }
   | SQUASH  items output { Items.squash  $2 $3 $loc }
+  | REORDER items output { Items.reorder $2 $3 $loc }
   | SINK    items output { Items.sink    $2 $3 $loc }
   | FLIP    items output { Items.flip    $2 $3 $loc }
   | POINT EQ point_expr  { Point ($1, $3, $loc) }

@@ -3,7 +3,7 @@ import { parseFold } from "@beloch/scene";
 import type { Annotation, FoldScene, Frame, Vec2 } from "@beloch/scene";
 import { clipHalfPlane, clipSegmentToPoly, linearExtension, pointInPolygon, resolveIsometry, sideUp, signedArea } from "@beloch/render-svg";
 import {
-  CREASE_GAP, foldMotion, openFrame, panelHalves, panels, panelView, petalFold, renderYr, turnFraction, turnOver, turnOverArrow,
+  CREASE_GAP, foldMotion, movesNothing, openFrame, panelHalves, panels, panelView, petalFold, renderYr, turnFraction, turnOver, turnOverArrow,
 } from "@beloch/yr";
 
 const scene = async (name: string) =>
@@ -679,4 +679,16 @@ test("the diagram carries the program's credits once, however many panels it has
   const s = parseFold(await Bun.file(new URL("./fixtures/kite.fold", import.meta.url)).text());
   const svg = renderYr(s).doc.toString();
   expect(svg.match(/<metadata>[^<]*<\/metadata>/g)).toEqual(["<metadata>@author &quot;Claude (Anthropic)&quot;</metadata>"]);
+});
+
+test("a reorder moves no paper, so its panel has no arrow and no fold line", async () => {
+  const s = await scene("reorder");
+  const { panels: ps } = panels(s);
+  const reorder = s.statements.find((w) => w.index === ps[ps.length - 2]!.writes[0]!.index)!;
+  expect(movesNothing(s, reorder)).toBe(true);
+  expect(movesNothing(s, s.statements.find((w) => w.kind === "fold")!)).toBe(false);
+  expect(ps[ps.length - 1]!.base).toBe(ps[ps.length - 2]!.base + 1);
+
+  const panel = panelSvg(renderYr(s).doc.toString(), ps[ps.length - 2]!.number);
+  expect(panel).not.toMatch(/data-kind="[a-z-]*(arrow|valley-line|mountain-line)"/);
 });

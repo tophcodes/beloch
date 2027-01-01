@@ -35,5 +35,5 @@ let bind (env : (string * Ast.mv_constraint) list) (stmt : Ast.stmt) : Ast.stmt 
       in
       Ast.Apply (inst, name, List.map arg args, sp)
   | Ast.Annotation _ | Ast.Mark _ | Ast.Fold _ | Ast.Unfold _ | Ast.BindBundle _
-  | Ast.Point _ | Ast.Flip _ | Ast.Def _ | Ast.Export _ | Ast.Squash _ | Ast.Sink _ ->
+  | Ast.Point _ | Ast.Flip _ | Ast.Def _ | Ast.Export _ | Ast.Squash _ | Ast.Reorder _ | Ast.Sink _ ->
       stmt

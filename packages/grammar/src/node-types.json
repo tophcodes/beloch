@@ -1167,6 +1167,10 @@
     "named": true
   },
   {
+    "type": "reorder",
+    "named": false
+  },
+  {
     "type": "reverse",
     "named": false
   },

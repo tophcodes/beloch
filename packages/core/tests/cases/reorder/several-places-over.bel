@@ -1,0 +1,18 @@
+@author "Claude (Anthropic)"
+
+; The state of several-places.bel, with the door of .a in front of everything.
+
+paper square
+
+.p = free on --ab from .a at 1/5
+.q = free on --ab from .a at 1/2
+.r = free on --ab from .a at 7/10
+.s = free on --ab from .a at 17/20
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b)
+fold (perp --ab through .r) (moving .b) (up to .b)
+fold (perp --ab through .s) (moving .b) (up to .b)
+
+reorder (--l) (moving .a) (.a over .b)
+
+; assert faces = 5
