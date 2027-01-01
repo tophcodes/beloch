@@ -345,15 +345,17 @@ let flatten (items : raw_item list) (out : output) (span : Error.span) : stmt =
       FlattenFans (out, List.rev fans, List.rev !overs, !staying, span)
 
 (* `squash` takes one bare alignment, the line of its spine onto its target
-   (spec squash, "squash takes a bare alignment of its spine"), and nothing
-   else: the spine names the anchor (spec multifold,
+   (spec squash, "squash takes a bare alignment of its spine"), and any number
+   of `(.p over .q)` (spec multifold, "An over item orders the faces of its two
+   points"): the spine names the anchor (spec multifold,
    "A reverse or squash fan sits at a point of the projective table"). *)
 let squash (items : raw_item list) (out : output) (span : Error.span) : stmt =
   let verb = "squash" in
-  let alignment = ref None in
+  let alignment = ref None and overs = ref [] in
   List.iter
     (fun it ->
       match it with
+      | RiOrder (u, l, _) -> overs := (u, l) :: !overs
       | RiAlignment (spine, target, sp) ->
           slot verb "alignment" alignment sp (spine, target)
       | RiConstruction (_, _, sp) ->
@@ -363,7 +365,7 @@ let squash (items : raw_item list) (out : output) (span : Error.span) : stmt =
       | it -> refuse verb it)
     items;
   match !alignment with
-  | Some (spine, target) -> Squash (out, spine, target, span)
+  | Some (spine, target) -> Squash (out, spine, target, List.rev !overs, span)
   | None ->
       Error.fail span
         "squash needs its alignment item: (--l onto --m) or (--l onto .p)"

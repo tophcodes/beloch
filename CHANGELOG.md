@@ -6,6 +6,9 @@ is pushed.
 
 ## [Unreleased]
 
+- `squash` takes `(.p over .q)`, any number of times, and keeps the states
+  with the layer of `.p` above the layer of `.q`. Before, a squash whose flap
+  fits both over and under another flap could only fail as ambiguous.
 - A `flatten` with an odd number of rays folds where its vertex lies on a
   crease that is already folded. The crease it adds lies in one layer there,
   between two of the given rays; it used to fail with `the derived crease does

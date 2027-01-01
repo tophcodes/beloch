@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; The flap ends at its target and is held by the layers it is hinged to
+; (triangle-onto-own-hinge.bel). Its one state has .p over .q, so the item
+; finds none.
+
+paper square
+
+fold (map .a onto .c) as --bd
+fold (map .b onto .d) as --ac
+.p = free on --ab from .b at 1/8
+.q = free on --cd from .c at 1/8
+squash (--bd & --bc onto --ac) (.q over .p) as --s
+
+; expect error "contradictory `over`"

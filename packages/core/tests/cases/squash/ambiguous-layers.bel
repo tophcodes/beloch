@@ -1,0 +1,21 @@
+@author "Claude (Anthropic)"
+
+; The flap beside the squashed one is folded to the middle. The squashed flap
+; lands where that flap lies, over it or under it, and no item says which.
+
+paper square
+
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+mark (map --da onto --bc) as --v
+.f = free on --da from .a at 1/4
+.p = free on --ab from .a at 7/16
+.q = free on --ab from .b at 7/16
+
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab)
+        (--bd & .b mountain) (--bd & .d) (staying .c)
+fold (map --v & --ab onto --ac) (moving .p) (up to .q) as --k    ; the flap beside it, folded to the middle
+squash (--h & --da onto --ac) as --s
+
+; expect error "squash is ambiguous: 2 realizations"

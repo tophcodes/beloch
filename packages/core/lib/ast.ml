@@ -308,8 +308,9 @@ type stmt =
          Apply (None, …) = naked apply *)
   | Export of export_entry list option * string * Error.span
       (* None = export-all; the string is the instance name *)
-  | Squash of output * line_operand * align_object * Error.span
-      (* squash (--l onto <target>) [as --n | into --n]: the flap whose
+  | Squash of output * line_operand * align_object * (flap_arg * flap_arg) list
+              * Error.span
+      (* squash (--l onto <target>) (.p over .q)* [as --n | into --n]: the flap whose
          spine lies on --l opens and its spine lands on the target, a line
          or a point; a fan at the spine's vertex (spec squash,
          "squash takes a bare alignment of its spine"; spec multifold,

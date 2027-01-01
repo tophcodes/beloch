@@ -1,0 +1,21 @@
+@author "Claude (Anthropic)"
+
+; The state of ambiguous-layers.bel with the squashed flap on top.
+
+paper square
+
+mark (through .a .c) as --ac
+mark (through .b .d) as --bd
+mark (map --ab onto --cd) as --h
+mark (map --da onto --bc) as --v
+.f = free on --da from .a at 1/4
+.p = free on --ab from .a at 7/16
+.q = free on --ab from .b at 7/16
+
+flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab)
+        (--bd & .b mountain) (--bd & .d) (staying .c)
+fold (map --v & --ab onto --ac) (moving .p) (up to .q) as --k    ; the flap beside it, folded to the middle
+squash (--h & --da onto --ac) (.f over .q) as --s
+
+; assert faces = 12
+; assert .f = (1, 3/4)
