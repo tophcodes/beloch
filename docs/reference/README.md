@@ -32,6 +32,9 @@ The reference implementation is documented beside them and binds nothing:
 - **`CLI.md`**: the `beloch` command, and beside it `CLI-STAGES.md`, the
   stages view of `beloch render`.
 
+The site serves `CLI.md`. `KERNEL.md` and `CLI-STAGES.md` are read here in the
+repository.
+
 Division of artifacts:
 
 - **`docs/reference/`**: *what* the language is, and how the reference implementation

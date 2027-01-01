@@ -17,6 +17,7 @@ import { headSyncScript } from "./src/lib/paper-schemes.ts";
 import { notePopupScript } from "./src/lib/note-popups.ts";
 import { figureLightboxScript } from "./src/lib/figure-lightbox.ts";
 import { DESCRIPTION } from "./src/lib/description.ts";
+import { REPOSITORY } from "../../scripts/id-links.ts";
 
 // Anchor repo root to this file's location (packages/www/astro.config.mjs → two levels up).
 // Used by highlight-bel.ts to resolve the grammar wasm + web-tree-sitter runtime
@@ -75,22 +76,26 @@ export default defineConfig({
 	},
 	redirects: {
 		// `introduction.mdx` and `tutorials/` were removed in favor of the four
-		// reference documents under `/model/`, `/kernel/`, `/language/`,
-		// `/output/`; both were still targets of the main navigation and are
+		// reference documents; both were still targets of the main navigation and are
 		// indexed, so they 404 without a redirect. Each old path goes to the
 		// reference doc covering the same ground: `paper-and-values`, `naming`
 		// and `mark-vs-fold` are language syntax (paper declaration, bindings,
 		// the `mark`/`fold` verbs), all in the language spec's "Write
 		// statements" section; `reflecting` covers `map onto`, which the model
 		// spec defines as an operation; `layers` covers fold-stack ordering,
-		// which the kernel spec documents as rank. `/introduction/` followed
+		// which `KERNEL.md` documents as rank. `/introduction/` followed
 		// the same path as the first tutorial, so it goes there too.
 		'/introduction/': '/language/',
 		'/tutorials/paper-and-values/': '/language/',
 		'/tutorials/naming/': '/language/',
 		'/tutorials/mark-vs-fold/': '/language/',
 		'/tutorials/reflecting/': '/model/programs/',
-		'/tutorials/layers/': '/kernel/',
+		'/tutorials/layers/': `${REPOSITORY}/docs/reference/KERNEL.md`,
+		// The site does not serve the pages about the kernel's internals and the
+		// stages view (spec architecture, "The kernel and command pages describe
+		// one implementation"); links to their addresses go to the files.
+		'/kernel/': `${REPOSITORY}/docs/reference/KERNEL.md`,
+		'/cli/stages/': `${REPOSITORY}/docs/reference/CLI-STAGES.md`,
 	},
 	markdown: {
 		// remark-id-links turns the id links between documents,
@@ -133,6 +138,9 @@ export default defineConfig({
 			title: "Beloch",
 			description: DESCRIPTION,
 			social: [{ icon: "github", label: "GitHub", href: "https://github.com/tophcodes/beloch" }],
+			// Each top-level group is an area with a sidebar of its own:
+			// src/route-data.ts shows a page the entries of its area only.
+			routeMiddleware: './src/route-data.ts',
 			sidebar: [
 				{
 					label: "Guide",
@@ -142,27 +150,10 @@ export default defineConfig({
 					],
 				},
 				{
-					label: "Explanation",
-					items: [
-						{ label: "The model and its proofs", link: "/explanation/model-and-proofs/" },
-					],
-				},
-				{
 					label: "Reference",
 					items: [
 						{
-							label: "Specification",
-							items: [
-						{
-							label: "Model",
-							items: [
-								{ label: "Flat folded states", link: "/model/" },
-								{ label: "Values and programs", link: "/model/programs/" },
-								{ label: "Writes", link: "/model/writes/" },
-							],
-						},
-						{
-							label: "Language",
+							label: "The programming language",
 							items: [
 								{ label: "Overview", link: "/language/" },
 								{ label: "Names and definitions", link: "/language/names/" },
@@ -174,17 +165,17 @@ export default defineConfig({
 								{ label: "Grammar", link: "/language/grammar/" },
 							],
 						},
-						{ label: "Output format", link: "/output/" },
-							],
-						},
 						{
-							label: "Reference implementation",
+							label: "The mathematical model",
 							items: [
-						{ label: "The OCaml kernel", link: "/kernel/" },
-						{ label: "Command-line interface", link: "/cli/" },
-						{ label: "The stages view", link: "/cli/stages/" },
+								{ label: "The model and its proofs", link: "/explanation/model-and-proofs/" },
+								{ label: "Flat folded states", link: "/model/" },
+								{ label: "Values and programs", link: "/model/programs/" },
+								{ label: "Writes", link: "/model/writes/" },
 							],
 						},
+						{ label: "Output format", link: "/output/" },
+						{ label: "The command line", link: "/cli/" },
 					],
 				},
 			],
