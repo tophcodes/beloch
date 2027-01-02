@@ -145,6 +145,34 @@ let fold_angles_json edges : Yojson.Safe.t list =
       | _ -> `Float 0.0)
     edges
 
+(* The faces with a corner at both ends of every hinge. A hinge can end inside
+   an edge of one of its faces, where a flat crease of the other face meets it;
+   FOLD names both faces of an edge, so both need the corner there. *)
+let faces_with_hinge_ends (st : Fold_state.t) : Geom.point array array =
+  let faces = Array.copy (Fold_state.faces st) in
+  let add fi p =
+    let f = faces.(fi) in
+    let m = Array.length f in
+    if not (Array.exists (Geom.point_equal p) f) then
+      match
+        List.find_opt
+          (fun k -> Geom.on_segment (f.(k), f.((k + 1) mod m)) p)
+          (List.init m Fun.id)
+      with
+      | Some k ->
+          faces.(fi) <-
+            Array.concat [ Array.sub f 0 (k + 1); [| p |]; Array.sub f (k + 1) (m - k - 1) ]
+      | None -> ()
+  in
+  Array.iteri
+    (fun i (h : Fold_state.hinge) ->
+      let a, b = Fold_state.hinge_segment st i in
+      List.iter
+        (fun fi -> add fi a; add fi b)
+        [ h.Fold_state.fa; h.Fold_state.fb ])
+    (Fold_state.hinges st);
+  faces
+
 let folded_frame_of_state ?(display = fun st -> cp_display st) (sheet : Sheet.t)
     (named_points : (string * Geom.point) list)
     (state : Fold_state.t)
@@ -154,7 +182,7 @@ let folded_frame_of_state ?(display = fun st -> cp_display st) (sheet : Sheet.t)
      [display] defaults to [cp_display]; a caller that has displayed a state
      already passes one that returns that display for it *)
   let state, _ = display state in
-  let faces = Fold_state.faces state in
+  let faces = faces_with_hinge_ends state in
   (* dedup vertices by (paper [coord], table [coord]) together, remembering both per
      vertex. Two faces sharing a paper corner merge only when their isometries
      agree there (same table position): the case of a shared crease on a
@@ -705,7 +733,7 @@ let emit ~(trace : bool) ~(parts : part list) ~(program : (string * string) opti
   let display st =
     if st == fd.Eval.state then (disp, kept_marks) else cp_display st
   in
-  let faces = Fold_state.faces disp in
+  let faces = faces_with_hinge_ends disp in
   (* dedup vertices by paper [coord]; remember paper [coord] per vertex, for the
      top-level crease-pattern frame (built from the final state). *)
   let vpaper = Dynarray.create () in
