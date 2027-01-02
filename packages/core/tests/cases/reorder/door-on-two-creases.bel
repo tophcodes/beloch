@@ -1,0 +1,25 @@
+@author "Claude (Anthropic)"
+
+; A door whose folded edge has a bend at .v, so it hangs on two creases, and a
+; second door in front of it. No single line parts the first door from the
+; sheet; the two creases together do, and the door comes to the front.
+
+paper square
+.g = free on --ab from .a at 3/10
+mark (perp --ab through .g) as --g
+.v = free on --g from .g at 1/2
+.t = free on --cd from .d at 2/5
+mark (through .v .t) (between .v .t) as --l2
+mark (perp --g through .v) as --c
+mark (perp --l2 through .v) as --e
+flatten (fan at .v (--g & .g valley) (--l2 valley) (--c & --da mountain) (--e & --da))
+        (staying .b)
+
+.q = free on --ab from .b at 1/4
+fold (perp --ab through .q) (moving .b) as --r
+
+reorder (--g & .g) (--l2) (moving .a) (.a over .b)
+
+; assert steps = 3
+; assert faces = 11
+; assert .a = (3/5, 0)

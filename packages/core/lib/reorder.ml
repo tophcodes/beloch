@@ -1,23 +1,38 @@
 (** `reorder`: a flap takes another place among the layers, and nothing
-    folds. The flap is the paper that hangs on the crease of the statement:
-    the parts of the paper the folded and flat hinges on its table line
-    separate, those that hold the point `moving` names. Every face stays
+    folds. The flap is the paper that hangs on the creases of the statement:
+    the parts of the paper that hold the point `moving` names, once the paper
+    is cut. One crease cuts it along every hinge on its table line, several
+    cut it along their own hinges alone, since the line of one may run
+    through the flap. Every face stays
     where it lies, every hinge keeps its angle, and every crease stays a
     mountain or a valley. Two faces of the flap keep
     their side, and so do two faces of the rest; the layer search decides the
     side of a face of the flap and a face of the rest, under the conditions
     of every state and the (.p over .q) items. *)
 
-let eval (ctx : Ctx.ctx) (lo : Ast.line_operand) (moving : Ast.flap_arg)
+let eval (ctx : Ctx.ctx) (los : Ast.line_operand list) (moving : Ast.flap_arg)
     (overs : (Ast.flap_arg * Ast.flap_arg) list) (span : Error.span) : unit =
   let st = !(ctx.Ctx.state) in
-  let axis = Resolve.resolve_line ctx lo in
   let hs = Fold_state.hinges st in
-  let on_axis i =
-    let a, b = Fold_state.hinge_table_segment st i in
-    Geom.side_of_line axis a = 0 && Geom.side_of_line axis b = 0
+  let cut =
+    match los with
+    | [ lo ] ->
+        let axis = Resolve.resolve_line ctx lo in
+        fun i ->
+          let a, b = Fold_state.hinge_table_segment st i in
+          Geom.side_of_line axis a = 0 && Geom.side_of_line axis b = 0
+    | los ->
+        let own =
+          List.concat_map (fun lo -> snd (Resolve.hinge_segments ctx lo)) los
+        in
+        fun i ->
+          let { Fold_state.fa; fb; _ } = hs.(i) in
+          List.exists
+            (fun (s : Fold_state.crease_segment) ->
+              s.Fold_state.faces = (fa, fb) || s.Fold_state.faces = (fb, fa))
+            own
   in
-  let part = Fan_paper.parts st ~cut:on_axis in
+  let part = Fan_paper.parts st ~cut in
   let named =
     Resolve.anchor_faces ctx moving span
     |> List.map (fun f -> part.(f))
@@ -26,7 +41,9 @@ let eval (ctx : Ctx.ctx) (lo : Ast.line_operand) (moving : Ast.flap_arg)
   let flap = Array.map (fun k -> List.mem k named) part in
   if Array.for_all Fun.id flap then
     Error.fail ~hint:"name a crease the flap hangs on, and a point off it" span
-      "no crease on this line parts the flap from the rest of the paper";
+      (match los with
+      | [ _ ] -> "no crease on this line parts the flap from the rest of the paper"
+      | _ -> "these creases do not part the flap from the rest of the paper");
   let fixed =
     List.map
       (fun (u, l) ->
