@@ -806,7 +806,8 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
         else
           match names.(i) with
           | Some _ when Num.sign h.Fold_state.angle = 0 -> Fan.Fold
-          | _ -> Fan.Try)
+          | Some _ -> Fan.Try
+          | None -> Fan.Keep)
   in
   (* the face on the clockwise side of ray [k] at its vertex *)
   let side k a b =
@@ -831,7 +832,7 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
   in
   let sgs =
     match
-      Fan.make st ~vertices:(Array.to_list pverts) ~root ~tip ~names ~role
+      Fan.make st ~vertices:[] ~root ~tip ~names ~role
         ~nelem:nr ~side
     with
     | Some fans -> Ok fans
@@ -950,10 +951,13 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
           (fun e -> List.mem e errors)
           [ Collapse.e_contra; Collapse.e_anchor_stays ]
       in
-      Error.fail span
-        (match pick with
-        | Some e -> e
-        | None -> "the fans do not fold flat together")
+      (match pick with
+      | Some e -> Error.fail span e
+      | None ->
+          Error.fail span "the fans do not fold flat together"
+            ?hint:
+              (Collapse.hint_unnamed st ~vertices:(Array.to_list pverts)
+                 ~named:(fun i -> names.(i) <> None)))
   | many ->
       (* each ray as the program could letter it, in the order of [rays]: the
          rays of each fan item, then the derived crease, which no item names *)

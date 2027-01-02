@@ -29,12 +29,12 @@ mark (perp --mid through .m) as --ring  ; the sink line, through every layer
 .ps = (--h & .mab) * --ring
 .qb = (--bd & .b) * --ring
 
-flatten (fan at .pe (--ring & .qb & .pe valley) (--ring & .pe & .pn valley))
-        (fan at .pn (--ring & .pe & .pn valley) (--ring & .pn & .qd mountain))
-        (fan at .qd (--ring & .pn & .qd mountain) (--ring & .qd & .pw valley))
-        (fan at .pw (--ring & .qd & .pw valley) (--ring & .pw & .ps valley))
-        (fan at .ps (--ring & .pw & .ps valley) (--ring & .ps & .qb mountain))
-        (fan at .qb (--ring & .ps & .qb mountain) (--ring & .qb & .pe valley))
+flatten (fan at .pe (--ring & .qb & .pe valley) (--ring & .pe & .pn valley) (--h & .pe & .o))
+        (fan at .pn (--ring & .pe & .pn valley) (--ring & .pn & .qd mountain) (--v & .pn & .o))
+        (fan at .qd (--ring & .pn & .qd mountain) (--ring & .qd & .pw valley) (--bd & .qd & .o))
+        (fan at .pw (--ring & .qd & .pw valley) (--ring & .pw & .ps valley) (--v & .pw & .o))
+        (fan at .ps (--ring & .pw & .ps valley) (--ring & .ps & .qb mountain) (--h & .ps & .o))
+        (fan at .qb (--ring & .ps & .qb mountain) (--ring & .qb & .pe valley) (--bd & .qb & .o))
         (staying .c .mbc)
 
 ; assert steps = 4

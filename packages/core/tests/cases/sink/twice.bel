@@ -1,8 +1,7 @@
 @author "Claude (Anthropic)"
 
-; A point sunk twice, the state of collapse/flatten-open-sink-twice.bel. The
-; second line turns the whole sunk point over, and the first crease takes the
-; other letter.
+; A point sunk twice. The second line turns the whole sunk point over, and the
+; first crease takes the other letter.
 
 paper square
 

@@ -27,12 +27,12 @@ mark (perp --mid through .m) as --ring  ; the sink line, through every layer
 .ps = (--h & .mab) * --ring
 .qb = (--bd & .b) * --ring
 
-flatten (fan at .pe (--ring & .qb & .pe) (--ring & .pe & .pn))
-        (fan at .pn (--ring & .pe & .pn) (--ring & .pn & .qd))
-        (fan at .qd (--ring & .pn & .qd) (--ring & .qd & .pw))
-        (fan at .pw (--ring & .qd & .pw) (--ring & .pw & .ps))
-        (fan at .ps (--ring & .pw & .ps) (--ring & .ps & .qb))
-        (fan at .qb (--ring & .ps & .qb) (--ring & .qb & .pe))
+flatten (fan at .pe (--ring & .qb & .pe) (--ring & .pe & .pn) (--h & .pe & .o))
+        (fan at .pn (--ring & .pe & .pn) (--ring & .pn & .qd) (--v & .pn & .o))
+        (fan at .qd (--ring & .pn & .qd) (--ring & .qd & .pw) (--bd & .qd & .o))
+        (fan at .pw (--ring & .qd & .pw) (--ring & .pw & .ps) (--v & .pw & .o))
+        (fan at .ps (--ring & .pw & .ps) (--ring & .ps & .qb) (--h & .ps & .o))
+        (fan at .qb (--ring & .ps & .qb) (--ring & .qb & .pe) (--bd & .qb & .o))
         (staying .c .mbc)
 
 ; expect error "flatten is ambiguous: 11 realizations"
