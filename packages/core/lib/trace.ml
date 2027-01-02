@@ -57,7 +57,7 @@ type detail =
 
 type state_candidate = {
   state : Fold_state.t option;
-  detail : detail;
+  detail : detail Lazy.t;
   removed : removal option;
   chosen : bool;
 }
@@ -275,7 +275,7 @@ let to_json ~frame (e : entry) : Yojson.Safe.t =
                 (List.map
                    (fun c ->
                      `Assoc
-                       (detail_json c.detail
+                       (detail_json (Lazy.force c.detail)
                        @ [
                            ("frame", match c.state with Some s -> frame s | None -> `Null);
                            ("removed_by", removal_json c.removed);
@@ -329,12 +329,13 @@ let reverse_write st ~axis ~move_side ~tip ~inside ~keeps attempts =
     {
       state;
       detail =
-        Spine
-          {
-            spine = Fold_state.hinge_table_segment st a.hinge;
-            halves = Some (moving lower, moving upper);
-            bodies = Option.map (fun (b1, b2) -> (staying b1, staying b2)) a.bodies;
-          };
+        lazy
+          (Spine
+             {
+               spine = Fold_state.hinge_table_segment st a.hinge;
+               halves = Some (moving lower, moving upper);
+               bodies = Option.map (fun (b1, b2) -> (staying b1, staying b2)) a.bodies;
+             });
       removed;
       chosen =
         (match (state, chosen) with

@@ -287,7 +287,7 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (m : Ast.markable) (ss : Ast.sink_sp
     (Trace.sink_terms pre ~axis ~move_side ~tip)
     (List.map
        (fun s ->
-         { Trace.state = Some s; detail = Trace.Layers; removed = None;
+         { Trace.state = Some s; detail = lazy Trace.Layers; removed = None;
            chosen = chosen <> None })
        states);
   (match states with

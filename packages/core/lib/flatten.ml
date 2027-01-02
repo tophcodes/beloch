@@ -129,7 +129,9 @@ let candidates (o : Geom.point) ~(fixed : (Geom.point * Collapse.elem) list) :
    flatten reads that holds it, and [above s i j] says whether face [i] lies
    above face [j] in [s], as an `over` item compares them. Where no item of
    named points parts the state, the hint says so. Above [max_listed] the hint
-   names the ray whose letter splits the states most evenly. Returns the
+   names the ray whose letter splits the states most evenly. Above
+   [Collapse.most_states] the search ended early, so the message and the hint
+   give no numbers of the states. Returns the
    message, the hint and the item the hint names for each state, [None] where
    it names none. Ceiling: the pair searches are quadratic in the rays per
    state and in the items of named points that hold in a state, which stays
@@ -141,12 +143,21 @@ let max_listed = 4
 let ray_item (name : string) (valley : bool) : string =
   Printf.sprintf "(%s %s)" name (if valley then "valley" else "mountain")
 
+(* the message of [n] states left, where a search that ended early left more
+   than [Collapse.most_states] *)
+let ambiguous ~(verb : string) (n : int) : string =
+  if n > Collapse.most_states then
+    Printf.sprintf "%s is ambiguous: more than %d realizations" verb
+      Collapse.most_states
+  else Printf.sprintf "%s is ambiguous: %d realizations" verb n
+
 let suggest ~(verb : string) ~(items : (bool -> string) option list)
     ~(letters : 'a -> bool list) ~(points : (string * int) list)
     ~(above : 'a -> int -> int -> bool) (states : 'a list) :
     string * string * string option list =
   let n = List.length states in
-  let message = Printf.sprintf "%s is ambiguous: %d realizations" verb n in
+  let capped = n > Collapse.most_states in
+  let message = ambiguous ~verb n in
   let item k l = (Option.get (List.nth items k)) l in
   let ls = List.map letters states in
   let ks =
@@ -240,8 +251,16 @@ let suggest ~(verb : string) ~(items : (bool -> string) option list)
     match List.sort compare (List.map split ks) with
     | (_, k, v) :: _ when v > 0 && v < n ->
         ( message,
-          Printf.sprintf "add %s or %s: they keep %d and %d of the %d states"
-            (item k true) (item k false) v (n - v) n,
+          (if capped then
+             Printf.sprintf "add %s or %s: states of both kinds are left"
+               (item k true) (item k false)
+           else
+             Printf.sprintf "add %s or %s: they keep %d and %d of the %d states"
+               (item k true) (item k false) v (n - v) n),
+          none )
+    | _ when capped ->
+        ( message,
+          "give the rays their letters, and order layers with (.p over .q)",
           none )
     | _ ->
         ( message,

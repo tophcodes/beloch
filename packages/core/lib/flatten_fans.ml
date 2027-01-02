@@ -863,27 +863,6 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
         (Resolve.resolve_sector_face ctx u span, Resolve.resolve_sector_face ctx l span))
       overs
   in
-  (* one layer search per way the fans fold *)
-  let runs =
-    match sgs with
-    | Error e -> [ Error e ]
-    | Ok sgs ->
-        List.map (fun sg -> Collapse.pipeline_solve sg ~valley ~complete ~over) sgs
-  in
-  (* every state with the letters of its rays, in the order of the letters, a
-     valley before a mountain, the first ray first *)
-  let lettered =
-    let key (_, l) = List.map not l in
-    List.concat_map (Result.value ~default:[]) runs
-    |> List.stable_sort (fun a b -> compare (key a) (key b))
-  in
-  let all =
-    List.rev
-      (List.fold_left
-         (fun acc (s, _) ->
-           if List.exists (Fold_state.same_state s) acc then acc else s :: acc)
-         [] lettered)
-  in
   (* The layers of one `up to` keep their order relative to each other in
      every sector: two faces of them in one region that overlap before the
      flatten and after it lie the same way round, or the other way round
@@ -908,7 +887,31 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
     done;
     !ok
   in
-  let all = if stacked then List.filter keeps_order all else all in
+  (* one layer search per way the fans fold *)
+  let runs =
+    match sgs with
+    | Error e -> [ Error e ]
+    | Ok sgs ->
+        let keep s = (not stacked) || keeps_order s in
+        Collapse.runs_to_most
+          (fun ~limit sg ->
+            Collapse.pipeline_solve ~limit ~keep sg ~valley ~complete ~over)
+          sgs
+  in
+  (* every state with the letters of its rays, in the order of the letters, a
+     valley before a mountain, the first ray first *)
+  let lettered =
+    let key (_, l) = List.map not l in
+    List.concat_map (Result.value ~default:[]) runs
+    |> List.stable_sort (fun a b -> compare (key a) (key b))
+  in
+  let all =
+    List.rev
+      (List.fold_left
+         (fun acc (s, _) ->
+           if List.exists (Fold_state.same_state s) acc then acc else s :: acc)
+         [] lettered)
+  in
   let states = all in
   let errors = List.filter_map (function Error e -> Some e | Ok _ -> None) runs in
   let segs =
@@ -928,12 +931,13 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
          (fun s ->
            { Trace.state = Some s;
              detail =
-               Trace.fan ~pre:pre_st ~post:s ~point:verts.(0) ~rays:segs
-                 ~emergent:emergent_seg
-                 ~suggestion:(suggest s);
+               lazy
+                 (Trace.fan ~pre:pre_st ~post:s ~point:verts.(0) ~rays:segs
+                    ~emergent:emergent_seg
+                    ~suggestion:(suggest s));
              removed = None;
              chosen = (match chosen with Some c -> c == s | None -> false) })
-         states)
+         (if List.length states > Collapse.most_states then [] else states))
   in
   (match states with
   | [ s ] ->

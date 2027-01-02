@@ -564,16 +564,19 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
   let trace ?(suggest = fun _ -> None) chosen =
     if not !traced then begin
       traced := true;
+      let pre = !(ctx.state) in
       Ctx.record_write ctx (Trace.Flatten { point = o })
         (List.map
            (fun ((st, _, (rays, emergent), _) as r) ->
              { Trace.state = Some st;
                detail =
-                 Trace.fan ~pre:!(ctx.state) ~post:st ~point:o ~rays ~emergent
-                   ~suggestion:(suggest r);
+                 lazy
+                   (Trace.fan ~pre ~post:st ~point:o ~rays ~emergent
+                      ~suggestion:(suggest r));
                removed = None;
                chosen = (match chosen with Some c -> c == r | None -> false) })
-           candidates)
+           (if List.length candidates > Collapse.most_states then []
+            else candidates))
     end
   in
   (* a genuine segment contradiction: two combinations both close with
@@ -654,7 +657,9 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
       end)
   | [ r ] -> land_realization r
   | many
-    when (* the fan fixes its stayer before any selection stage runs
+    when List.length many <= Collapse.most_states
+         &&
+         (* the fan fixes its stayer before any selection stage runs
             (spec multifold,
             "Every item of a flatten is a condition on its states"): states
             with different stayers leave the statement ambiguous *)
@@ -706,8 +711,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         Error.fail
           ?hint:(if verb = "squash" then Some Collapse.hint_over else None)
           span
-          (Printf.sprintf "%s is ambiguous: %d realizations" verb
-             (List.length many))
+          (Flatten.ambiguous ~verb (List.length many))
   with Error.Beloch_error _ as e ->
     trace None;
     raise e);
