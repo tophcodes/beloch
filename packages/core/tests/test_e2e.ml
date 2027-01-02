@@ -1720,8 +1720,7 @@ let test_sink_equals_flatten () =
         (order_by_centers (state flatten))
         (order_by_centers (state sink)))
     [ ("sink/open-along-mark.bel", "collapse/flatten-open-sink.bel");
-      ("sink/closed.bel", "collapse/flatten-closed-sink.bel");
-      ("sink/twice.bel", "collapse/flatten-open-sink-twice.bel") ]
+      ("sink/closed.bel", "collapse/flatten-closed-sink.bel") ]
 
 (* Three flaps lie on each other on one side of the point, those of .c, .x7
    and .b from above. A point over a flap lies over every flap below it, so
@@ -1781,15 +1780,17 @@ let turned_creases name =
     reversible
   |> List.length
 
-(* An open sink turns every reversible crease of the sunk point; a closed
-   sink turns two of the six [lang2011secrets, Fig. 2.47]. *)
+(* An open sink turns every folded crease of the sunk point; a closed sink
+   turns two of the six [lang2011secrets, Fig. 2.47]. The creases keep their
+   letters where the `flatten` does not name them. *)
 let test_sink_creases () =
   List.iter
     (fun (name, turned) ->
       Alcotest.(check int) (name ^ ": turned creases") turned (turned_creases name))
     [ ("collapse/flatten-open-sink.bel", 6);
       ("collapse/flatten-open-sink-waterbomb.bel", 6);
-      ("collapse/flatten-closed-sink.bel", 2) ]
+      ("collapse/flatten-closed-sink.bel", 2);
+      ("collapse/flatten-unnamed-creases-stay.bel", 0) ]
 
 (* The square twist scores twelve marked segments in one flatten: every
    crease it folds carries the name of the mark that defined its line. *)

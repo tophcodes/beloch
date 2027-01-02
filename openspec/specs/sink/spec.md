@@ -33,7 +33,7 @@ Each layer the line crosses SHALL have one side that faces the inside of the poi
 
 #### Scenario: The open sink of the preliminary base
 - **WHEN** `sink (perp --mid through .m) (moving .o) as --s` runs
-- **THEN** it gives the state of the `flatten` with a fan at each of the six points where the line crosses a folded crease and the letter valley on every ray, and `--s` reads valley
+- **THEN** it gives the state of the `flatten` with a fan at each of the six points where the line crosses a folded crease, each fan naming the folded crease inside the line, and the letter valley on every ray of the line, and `--s` reads valley
 
 #### Scenario: A point sunk twice
 - **WHEN** the same point sinks again along a line farther from it

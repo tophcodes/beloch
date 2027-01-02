@@ -27,10 +27,10 @@ let geometry (f : t) = Lazy.force f.geometry
    fan's layer search"). They lie in different units: no path joins them
    without crossing a crease that changes. Or they lie in different blocks of
    one unit. The creases that part a unit into blocks stay folded inside it.
-   An element names them ([named]), or the unit turns over and they reach a
-   vertex or another such crease at a point inside the sheet. At a point on the
-   raw edge no crease depends on the letters of the others, so none is reached
-   there.
+   An element names them ([named]), or, in a `sink`, the unit turns over and they
+   reach one of [vertices] or another such crease at a point inside the sheet.
+   At a point on the raw edge no crease depends on the letters of the others, so
+   none is reached there. Every other folded crease keeps its letter.
    The faces the fan leaves in place are one unit. *)
 let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     ~(piece : int array) ~(flips : bool array) ~(moved : bool array)
@@ -47,8 +47,7 @@ let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     List.filter_map
       (fun i ->
         let h = hinges.(i) in
-        if inner i
-           && (named i || flips.(h.Fold_state.fa))
+        if inner i && flips.(h.Fold_state.fa)
            && Num.sign h.Fold_state.angle <> 0
         then
           let a, b = Fold_state.hinge_segment g i in
@@ -70,9 +69,10 @@ let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     if next = [] then parting else reach (next @ parting) rest
   in
   let start, rest =
-    List.partition (fun (i, ps) -> named i || List.exists on_vertex ps) ends
+    List.partition (fun (_, ps) -> List.exists on_vertex ps) ends
   in
-  let parting = List.map fst (reach start rest) in
+  let reached = List.map fst (reach start rest) in
+  let parts i = named i || List.mem i reached in
   (* the least face each face is joined to across the hinges of [across] *)
   let components across =
     let label = Array.init (Array.length piece) Fun.id in
@@ -86,7 +86,7 @@ let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     Array.init (Array.length piece) find
   in
   let block =
-    components (List.filter (fun i -> inner i && not (List.mem i parting)) ids)
+    components (List.filter (fun i -> inner i && not (parts i)) ids)
   in
   fun i j -> moved.(i) && block.(i) <> block.(j)
 

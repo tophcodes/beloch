@@ -52,6 +52,25 @@ let hint_of (m : string) : string option =
     Some "add a point inside the sector that stays"
   else None
 
+(* The hint of a fan that folds to no state: some folded crease ends at a
+   vertex of [vertices] and is not [named], so it keeps its letter (spec
+   multifold, "A flatten folds the creases it names"). *)
+let hint_unnamed (g : Fold_state.t) ~(vertices : Geom.point list)
+    ~(named : int -> bool) : string option =
+  let hinges = Fold_state.hinges g in
+  let kept i =
+    Num.sign hinges.(i).Fold_state.angle <> 0
+    && (not (named i))
+    &&
+    let a, b = Fold_state.hinge_segment g i in
+    List.exists (fun v -> Geom.point_equal a v || Geom.point_equal b v) vertices
+  in
+  if List.exists kept (List.init (Array.length hinges) Fun.id) then
+    Some
+      "a folded crease the statement does not name keeps its angle and its \
+       letter; add a ray for each one that has to turn or open"
+  else None
+
 (* --- stayer: the material that does not move -----------------------------
    [Points ps] = the table images of the points of `staying` (spec multifold,
    "staying names the part that holds every point"): the stayer is the one
@@ -448,13 +467,12 @@ let tip_of (g : Fold_state.t) ~(sec : int array) ~(anchor : bool array) :
 (* The ways the fan folds on rays rotated so that sector 0 is the stayer
    ([Fan.make]), placed from the first face of the stayer outside the tip.
    An element names every hinge of its crease on its ray, in every layer.
-   A hinge off the fan's rays or away from the tip keeps its angle, a flat
-   hinge an element names folds, and the fan tries both ways a folded hinge
-   an element names, which keeps or opens, and a hinge on a ray that no
-   element names, which keeps or changes (spec multifold, "The fan tries
-   each hinge no item fixes both ways"). *)
-let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
-    (g : Fold_state.t) ~(o : Geom.point)
+   A hinge that no element names, or one away from the tip, keeps its angle
+   (spec multifold, "A flatten folds the creases it names"). A flat hinge an
+   element names folds, and the fan tries both ways a folded one, which keeps
+   or opens (spec multifold, "The fan tries each hinge no item fixes both
+   ways"). *)
+let mk_sector_geoms ?tip_rule (g : Fold_state.t) ~(o : Geom.point)
     ~(rays : (Geom.point * elem) array) ~(es : elem array)
     ~(faces : Geom.point array array) ~(nf : int) ~(anchor : bool array) :
     (Fan.t list, string) result =
@@ -537,7 +555,8 @@ let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
         else
           match names.(i) with
           | Some _ when Num.sign h.Fold_state.angle = 0 -> Fan.Fold
-          | _ -> Fan.Try)
+          | Some _ -> Fan.Try
+          | None -> Fan.Keep)
   in
   let root =
     let found = ref (-1) in
@@ -547,7 +566,7 @@ let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
     !found
   in
   match
-    Fan.make g ~vertices ~root ~tip ~names ~role ~nelem:(Array.length es)
+    Fan.make g ~vertices:[] ~root ~tip ~names ~role ~nelem:(Array.length es)
       ~side:(fun k a b ->
         let l = (elem_ray.(k) - 1 + n) mod n in
         if sec.(a) = l then Some (a, b)
@@ -626,7 +645,7 @@ let fan_setup ?anchor (g : Fold_state.t) (es : elem list) ~(stayer : stayer) =
    the fan folds, whatever letters are open, and the letters read off a state
    pass [complete_letters]. The states come in the order of their letters, a
    valley before a mountain, the last element first. Not ranked by the
-   outline. [vertices] are the vertices [Fan.make] takes. *)
+   outline. [vertices] are the vertices [complete_letters] takes. *)
 let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
     (g : Fold_state.t)
     (es : elem list) ~(over : (int * int) list) ~(stayer : stayer)
@@ -645,7 +664,7 @@ let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
       let complete l = complete_letters g ~vertices (Array.to_list l) in
       let runs s0 =
         match
-          mk_sector_geoms ?tip_rule ~vertices g ~o ~rays:(rotate_rays rays s0)
+          mk_sector_geoms ?tip_rule g ~o ~rays:(rotate_rays rays s0)
             ~es ~faces ~nf ~anchor
         with
         | Error e -> [ `Err e ]

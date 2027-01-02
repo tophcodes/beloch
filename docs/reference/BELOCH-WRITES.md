@@ -672,6 +672,13 @@ qualifies (`` no sector of the fan holds every staying point ``; `` the
 staying points lie in more than one sector ``, hint `` add a point inside
 the sector that stays ``).
 
+**Named creases.** A flatten folds the creases its rays name, and every other
+crease keeps its angle and its letter (spec `multifold`, "A flatten folds the
+creases it names"). A folded crease that has to open, or to change from
+mountain to valley, needs a ray of its own: `(--h & .p & .q)` names the part of
+`--h` between two points. To sink a point, use `sink`, which turns the
+creases of the point without naming them.
+
 **Resolution.** The vertex of a flatten of ray items is the paper point
 where the bundles of its rays meet
 ([[reference/model-programs#def-meet|def-meet]]), and rays that meet at no

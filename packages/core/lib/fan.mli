@@ -42,8 +42,7 @@ val make :
     path to it from a face that stays [hull2020, Def. 6.5]; a choice whose
     paths disagree does not close [hull2020, Thm. 6.6], and a choice that
     moves no face of the tip is none. [vertices] are the paper points of
-    the vertices of a `flatten` and the ends of the creases of a `sink`,
-    empty for every other verb; {!stackings}
+    the ends of the creases of a `sink`, empty for every other verb; {!stackings}
     reads them.
     [names] gives per hinge the element that names it, of [nelem], and
     [side k a b] orders the faces [a] and [b] of a hinge element [k] names as

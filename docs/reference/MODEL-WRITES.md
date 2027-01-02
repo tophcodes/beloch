@@ -703,8 +703,9 @@ path runs across hinges of any angle and never through a single point. The
 
 A hinge of the fan *changes* when it goes from flat to folded or from folded to
 flat, and *keeps* otherwise. A flat hinge of a ray's crease changes. A folded
-hinge of a ray's crease, and a hinge of another crease along a ray, changes or
-keeps. A *candidate fan* is a fan that closes, with its emergent ray where it
+hinge of a ray's crease changes or keeps. A hinge of a crease that no ray names
+keeps, even where it lies along a ray (spec `multifold`, "A flatten folds the
+creases it names"). A *candidate fan* is a fan that closes, with its emergent ray where it
 has one, together with one choice for each of these hinges.
 
 The *motion* $m_p$ of a piece $p$ is the composition of the reflections across
@@ -741,16 +742,17 @@ layer order agrees with the state before the write as follows:
   way, even when they move alike.
 
 A *reversible crease* is a folded hinge that does not change and joins two
-pieces that move. It lies along a ray of the fan, or the motion turns the two
-pieces over and the hinge ends inside the sheet at a vertex of the write or at
-the end of another reversible crease. Where every path on the
+pieces that move. In a `flatten` it is a hinge of a ray's crease on that ray, so
+a folded crease that the write does not name keeps its letter. In a `sink` the
+motion turns the two pieces over, and the hinge ends inside the sheet at the
+sink line or at the end of another reversible crease. Where every path on the
 paper between two pieces, across hinges that do not change, crosses a
 reversible crease, $\lambda'$ orders the two pieces either way. In an open sink
 every folded crease of the sunk point inside the sink line is a reversible
 crease and takes the other letter.
 :::
 
-Three things can happen to a folded hinge along a ray. It *stays* when it keeps
+Three things can happen to a folded hinge of a ray's crease. It *stays* when it keeps
 its angle and its letter. It *turns* when it keeps its angle and takes the other
 letter, as the spine of a reverse fold does ([#def-reverse]). It *opens* when it
 changes, as the spine of a squash does ([#def-squash]).
