@@ -97,7 +97,7 @@ type detail =
 
 type state_candidate = {
   state : Fold_state.t option;
-  detail : detail;
+  detail : detail Lazy.t;  (** read only where the trace is written *)
   removed : removal option;
   chosen : bool;
 }

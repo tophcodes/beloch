@@ -580,7 +580,7 @@ let with_rank ?(marks = [||]) (geo : geometry) ~(rank : int array) :
    the other, and setting one sets every class the order condition and the
    taco-taco condition then force. A partial order that breaks a condition is
    given up. Ceiling: the work doubles with every class that nothing forces. *)
-let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
+let orders ?(marks = [||]) ?(until = fun _ -> false) (geo : geometry) ~(kept : int -> int -> bool option)
     ~(fixed : (int * int) list) : (t list, violation) result =
   match geo.g_placed with
   | Error v -> Error v
@@ -841,7 +841,11 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
             | _ -> ()
           in
           let rec go d =
-            if d = k then found := state () :: !found
+            if d = k then begin
+              let s = state () in
+              found := s :: !found;
+              if until s then raise_notrace Exit
+            end
             else if value.(d) <> None then go (d + 1)
             else
               List.iter
@@ -855,14 +859,14 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
             tacos_ok ()
             && match check_cycles p order n with () -> true | exception V _ -> false
           in
-          if start_ok then go 0;
+          (try if start_ok then go 0 with Exit -> ());
           Ok (List.rev !found))
 
 (* [orders], and where it finds no state, the violation of the state
    [witness ()] gives, one the search rejects. *)
-let orders_or_violation ?(marks = [||]) (geo : geometry) ~kept ~fixed
+let orders_or_violation ?(marks = [||]) ?until (geo : geometry) ~kept ~fixed
     ~(witness : unit -> int -> int -> bool) : (t list, violation) result =
-  match orders ~marks geo ~kept ~fixed with
+  match orders ~marks ?until geo ~kept ~fixed with
   | Ok [] -> (
       match build ~marks ~cycles:true geo ~side:(witness ()) with
       | exception V v -> Error v
@@ -876,7 +880,7 @@ let orders_or_violation ?(marks = [||]) (geo : geometry) ~kept ~fixed
    exchanged where [turned] says the face turns over, and [across] gives the
    side of two faces of different units, [None] where the search decides
    it. *)
-let unit_orders ?(marks = [||]) ?witness (geo : geometry) ~(unit_of : int array)
+let unit_orders ?(marks = [||]) ?witness ?until (geo : geometry) ~(unit_of : int array)
     ~(before : int -> int -> int) ~(turned : bool array)
     ~(across : int -> int -> bool option) ~(fixed : (int * int) list) :
     (t list, violation) result =
@@ -886,8 +890,8 @@ let unit_orders ?(marks = [||]) ?witness (geo : geometry) ~(unit_of : int array)
     else across i j
   in
   match witness with
-  | None -> orders ~marks geo ~kept ~fixed
-  | Some witness -> orders_or_violation ~marks geo ~kept ~fixed ~witness
+  | None -> orders ~marks ?until geo ~kept ~fixed
+  | Some witness -> orders_or_violation ~marks ?until geo ~kept ~fixed ~witness
 
 (* [?base]/[?marks] are LEADING optional arguments with only labeled
    required arguments after them; OCaml can only erase omitted optional

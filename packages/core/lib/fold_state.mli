@@ -167,6 +167,7 @@ val with_rank :
 
 val orders :
   ?marks:mark array ->
+  ?until:(t -> bool) ->
   geometry ->
   kept:(int -> int -> bool option) ->
   fixed:(int * int) list ->
@@ -180,12 +181,16 @@ val orders :
     overlapping faces [i] < [j]: [Some up] says that [i] lies above [j] iff
     [up], [None] leaves the side to the search. A pair of [fixed] names two
     faces that overlap. The list is empty when no layer order satisfies all
-    of this; [Error] is a violation the geometry holds.
+    of this; [Error] is a violation the geometry holds. The search asks
+    [until] about each state it finds and ends at the first one that [until]
+    accepts, which is then the last of the list; without it, the search finds
+    every state.
     @see <https://belochlang.org/model/#def-noncrossing> realizes the non-crossing conditions *)
 
 val unit_orders :
   ?marks:mark array ->
   ?witness:(unit -> int -> int -> bool) ->
+  ?until:(t -> bool) ->
   geometry ->
   unit_of:int array ->
   before:(int -> int -> int) ->
@@ -200,7 +205,8 @@ val unit_orders :
     0 apart), exchanged where [turned.(i)] says the face turns over, and
     [across i j] gives the side of two faces of different units, [None]
     where the search decides it. With [witness], a search that finds no
-    state fails with the violation of the state [witness ()] orders. *)
+    state fails with the violation of the state [witness ()] orders. [until]
+    is that of {!orders}. *)
 
 val faces : t -> face array
 val hinges : t -> hinge array

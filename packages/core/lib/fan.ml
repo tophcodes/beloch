@@ -268,7 +268,7 @@ let letters (f : t) ~(nelem : int) (st : Fold_state.t) : bool option array optio
   in
   if agree then Some read else None
 
-let stackings ?(over = []) (f : t) (c : conditions) :
+let stackings ?(over = []) ?until (f : t) (c : conditions) :
     (Fold_state.t list, Fold_state.violation) result =
   match Lazy.force f.geometry with
   | Error v -> Error v
@@ -284,7 +284,7 @@ let stackings ?(over = []) (f : t) (c : conditions) :
           | Fold_state.Below -> -1
           | Fold_state.Apart -> 0
         in
-        Fold_state.unit_orders ~marks:(Fold_state.marks f.before) geo
+        Fold_state.unit_orders ~marks:(Fold_state.marks f.before) ?until geo
           ~unit_of:f.piece ~before ~turned:f.flips ~across ~fixed
       in
       match c with

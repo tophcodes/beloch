@@ -71,6 +71,7 @@ type conditions =
 
 val stackings :
   ?over:(int * int) list ->
+  ?until:(Fold_state.t -> bool) ->
   t ->
   conditions ->
   (Fold_state.t list, Fold_state.violation) result
@@ -81,7 +82,9 @@ val stackings :
     above another also lies over it in every result. Under [Letters] and [Sides] the side of two faces of a
     unit that turns over is open where every path between them inside the
     unit crosses a folded crease that reaches a vertex, directly or through
-    other such creases that meet inside the sheet. *)
+    other such creases that meet inside the sheet. [until] ends the search at
+    the first state it accepts ({!Fold_state.orders}); [Opening] does not read
+    it. *)
 
 val letters : t -> nelem:int -> Fold_state.t -> bool option array option
 (** The letter each of the [nelem] elements has in a state of {!stackings},

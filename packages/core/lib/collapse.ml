@@ -576,6 +576,11 @@ let mk_sector_geoms ?tip_rule (g : Fold_state.t) ~(o : Geom.point)
   | Some fans -> Ok fans
   | None -> Error e_kawasaki
 
+(* A `flatten` with more states than this is ambiguous whatever their number,
+   so its search ends there (spec multifold, "Every item of a flatten is a
+   condition on its states"). *)
+let most_states = 1000
+
 (* The states of one way the fan folds, each with the letter of every element
    ([Fan.letters]): one layer search under the letters [valley] states, which
    puts the upper face of each pair of [over] above its lower face, and whose
@@ -584,8 +589,10 @@ let mk_sector_geoms ?tip_rule (g : Fold_state.t) ~(o : Geom.point)
    named faces are compared, so a flap can lie between two layers of one piece
    (spec multifold, "An over item orders the faces of its two points"). Where
    no state is left, a second search without [over] tells whether [over] is the
-   reason. *)
-let pipeline_solve (fan : Fan.t) ~(valley : bool option array)
+   reason. Of the states that [keep] accepts as well, the search finds at most
+   [limit]. *)
+let pipeline_solve ?(limit = max_int) ?(keep = fun _ -> true) (fan : Fan.t)
+    ~(valley : bool option array)
     ~(complete : bool option array -> bool list option)
     ~(over : (int * int) list) : ((Fold_state.t * bool list) list, string) result =
   let lettered st =
@@ -593,14 +600,38 @@ let pipeline_solve (fan : Fan.t) ~(valley : bool option array)
         let known = Array.map2 (fun r v -> if r = None then v else r) read valley in
         Option.map (fun l -> (st, l)) (complete known))
   in
-  let search over =
-    Fan.stackings ~over fan (Fan.Letters valley)
-    |> Result.fold ~ok:(List.filter_map lettered) ~error:(fun _ -> [])
+  let search ~limit over =
+    let kept = ref [] and count = ref 0 in
+    let until s =
+      (match if keep s then lettered s else None with
+      | Some l ->
+          kept := l :: !kept;
+          incr count
+      | None -> ());
+      !count >= limit
+    in
+    ignore (Fan.stackings ~over ~until fan (Fan.Letters valley));
+    List.rev !kept
   in
-  match search over with
+  match search ~limit over with
   | _ :: _ as l -> Ok l
-  | [] when over <> [] && search [] <> [] -> Error e_contra
+  | [] when over <> [] && search ~limit:1 [] <> [] -> Error e_contra
   | [] -> Error e_selfint
+
+(* [run ~limit] on each of [ways], one layer search per way the fan folds, up
+   to the first that finds more than [most_states] states. Within one way no
+   two states are alike, so that many states settle that the fan is
+   ambiguous. *)
+let runs_to_most run ways =
+  let limit = most_states + 1 in
+  let rec go = function
+    | [] -> []
+    | w :: rest -> (
+        match run ~limit w with
+        | Ok l as r when List.length l >= limit -> [ r ]
+        | r -> r :: go rest)
+  in
+  go ways
 
 (* pool the per-sector runs: every state of every run ([Ok] pool); an empty
    pool surfaces [e_contra] > [e_anchor_stays] >
@@ -669,12 +700,10 @@ let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
         with
         | Error e -> [ `Err e ]
         | Ok sgs ->
-            List.map
-              (fun sg ->
-                match pipeline_solve sg ~valley ~complete ~over with
-                | Error e -> `Err e
-                | Ok states -> `Run states)
+            runs_to_most
+              (fun ~limit sg -> pipeline_solve ~limit sg ~valley ~complete ~over)
               sgs
+            |> List.map (function Error e -> `Err e | Ok states -> `Run states)
       in
       let key (_, l) = List.rev_map not l in
       Result.map
