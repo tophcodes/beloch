@@ -293,19 +293,16 @@ faces crosses hinges and never runs through a single point. The parts that
 hold a face of the staying sector with a staying point stay, or with the
 vertex's paper point where the statement names no staying point; the rest
 is the tip. A hinge on a ray's table line that does not end at the
-vertex's paper point keeps its angle. A layer under the table vertex that
-holds a face of the tip and on which no hinge of the fan lies fails the
-fan with `the layer of .p lies under the vertex and moves, but no ray of
-the fan folds it`, naming the layer by the first point of the program on
-it in alphabetical order (`Fan_paper.unfolded_layer`). For fan items a
-layer is all faces under the vertex that hold one paper point there: a
-mark that stays flat cuts it into faces that border no hinge, and one
-hinge serves them all. A `flatten` with bare rays asks for a hinge at each
-of those faces, which rules out the wrong half where a ray names both
-halves of a line. A squash keeps its
-anchor and skips that check. A face of the tip that lies in no sector
-fails with `collapse through unaligned layers`, and an empty tip with
-`the anchor flap has no material outside the staying sector`.
+vertex's paper point keeps its angle. A layer of the tip on
+which no hinge of the fan lies moves along whole, with the part it hangs on.
+A `flatten` with bare rays asks for more where the fan folds a layer under the
+table vertex, that is, the faces there that hold one paper point. Each moving
+face of such a layer needs a hinge of the fan, which rules out the wrong half
+where a ray names both halves of a line. Otherwise the fan fails with `the
+layer of .p lies under the vertex and moves, but no ray of the fan folds it`,
+naming the layer by the first point of the program on it in alphabetical order
+(`Fan_paper.wrong_half`). A squash keeps its anchor and skips that check. An
+empty tip fails with `the anchor flap has no material outside the staying sector`.
 
 The emergent ray goes into the crease the program already scored along it
 on some layer, when there is exactly one, so that it is one crease on every
@@ -499,7 +496,6 @@ added; the order the evaluator runs them in follows the tables.
 | 2 | bare element resolves to zero material segments | `--<name> has no material segment` | |
 | 3 | filtered/unioned element matches no segment | `` no segment of <expr> matches `` | |
 | 4 | segments don't all share one common endpoint O, or O lies on the sheet's raw edge in some layer (read on the paper, whatever the sheet's shape and wherever folding placed it) | `no common interior vertex` | |
-| 6 | a face of the tip does not carry the rays after the scoring: it lies outside the layers under the fan and a ray's half-line runs through it, so it lies in no sector | `collapse through unaligned layers` | |
 | 7 | the ray count is even and below 4 | `count` | `` use `fold` for n = 2 `` |
 | 8 | (odd ray count) no geometric completion closes the vertex at all, on either side | `the derived crease does not close the vertex` | |
 | 9 | a ray's far end lies inside a face of its flap, off its raw edges and folded edges; a flat crease there does not end the ray (it would leave a vertex of degree 1 inside the flap) | `crease ends inside the sheet` | |
@@ -557,7 +553,7 @@ source order, and check 4 once the elements are resolved. Check 12 runs before
 the segment combinations. Each segment
 combination runs check 8 (odd count only), and each candidate fan of it
 checks 7, 9, 10 and 11, then the stayer: checks 17, 19 and 18. Per admissible
-stayer sector follow check 16, check 6 and, where the anchor does not
+stayer sector follow check 16 and, where the anchor does not
 surround O, the paper-path closure of check 11; then the
 stacking and the parity of the letters read off each state. Check 14 runs once every combination has been tried, and check 20
 once one combination's states reach the selection.
@@ -591,9 +587,8 @@ the stayer (Sectors, below).
    chosen segment per element, when a crease carries more than one at O) is
    tried independently. For each surviving combination, at each admissible stayer sector
    (above), the tip is found first: the parts of the paper the fan's hinges
-   separate from the staying sector's faces (Fan, above). A face
-   of the tip that lies in no sector fails the sector with check 6, and an
-   empty tip with check 16; both are M/V-independent. Otherwise try the
+   separate from the staying sector's faces (Fan, above). An empty tip fails
+   the sector with check 16, whatever the letters are. Otherwise try the
    candidate through the collapse oracle: Kawasaki closure (checks 7–11,
    where the anchor surrounds O), the stayer sector's admissibility
    (checks 12, 13 and 17–19), the closure of the paper paths where the
@@ -635,11 +630,11 @@ the stayer (Sectors, below).
      Leaving no realization where there were some is `` no state has its emergent ray beside
      <point> ``.
    - \|S\| = 0 → infeasible, checked in priority order: whichever of
-     `` collapse through unaligned layers ``, `` the anchor flap has no
+     `` the anchor flap has no
      material outside the staying sector ``, `` no realization
      keeps the staying flap still `` or the message of check 17, 18 or 19
      appears first in the failure pool
-     (checks 6, 16, 13, 17–19); else, odd count, `` the derived crease does not
+     (checks 16, 13, 17–19); else, odd count, `` the derived crease does not
      close the vertex ``; else (even count) the pool's own dominant
      failure: the first that isn't `` assignment forces self-intersection
      ``, falling back to that, or to `` Maekawa violated by the stated
