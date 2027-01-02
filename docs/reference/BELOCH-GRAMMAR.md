@@ -127,7 +127,7 @@ fan_ray      := "(" ( construction_body | line_operand ) [ letter ] ")"
 letter       := "mountain" | "valley" | WORD                 ; WORD: a letter parameter
 squash_item  := line_operand "onto" ( point_operand | line_operand )
               | flap_operand "over" flap_operand
-reorder_item := line_operand
+reorder_item := line_operand                                 ; one or more
               | "moving" flap_operand
               | flap_operand "over" flap_operand
 sink_item    := axis
