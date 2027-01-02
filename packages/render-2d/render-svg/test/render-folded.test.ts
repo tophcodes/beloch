@@ -532,3 +532,27 @@ test("the numbering of the faces changes no line and no point of the drawing", a
     }
   }
 });
+
+// A flat crease does not end the paper, so neither face at it throws a shadow
+// on the other: the one painted later leaves the earlier one out of its shadow.
+test("no shadow falls across a flat crease", async () => {
+  const scene = parseFold(await golden("stages-ax5-kite.fold"));
+  const frame = scene.steps.at(-1)!.frame;
+  const svg = renderFolded(scene).toString();
+  const painted = [...svg.matchAll(/<polygon [^>]*data-kind="face" data-face-index="(\d+)"[^>]*>/g)];
+  const at = new Map(painted.map((m, i) => [Number(m[1]), i]));
+  const joined = frame.edgesFaces!.filter((fs, i) => frame.edgesAssignment[i] === "F" && fs.length === 2);
+  expect(joined.length).toBeGreaterThan(0);
+  for (const pair of joined) {
+    const [first, second] = [...pair].sort((f, g) => at.get(f)! - at.get(g)!) as [number, number];
+    expect(painted[at.get(second)!]![0]).not.toContain("layerShadow");
+    const mask = new RegExp(`<mask id="shadow-${second}"[^>]*>(.*?)</mask>`).exec(svg);
+    expect(mask?.[1]).toContain(`data-face-index="${first}"`);
+  }
+});
+
+test("paper edges and folded edges on the outline have one width", async () => {
+  const svg = renderFolded(parseFold(await golden("crane.fold")), { hideFlat: true }).toString();
+  const lines = [...svg.matchAll(/<line class="crease-[BMV]"[^>]*>/g)].map((m) => m[0]);
+  expect(new Set(lines.map((l) => /stroke-width="([^"]+)"/.exec(l)![1]))).toEqual(new Set(["1.3"]));
+});

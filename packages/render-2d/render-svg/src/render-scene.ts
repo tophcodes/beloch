@@ -51,6 +51,9 @@ export interface SceneOptions {
   // true: the paper's outline thin and light, and no crease inside it, for a
   // drawing that draws the lines it is about itself.
   quiet?: boolean | undefined;
+  // The stroke width of the folded figure's edges, paper edges and folded
+  // creases alike. Default 1.3.
+  outlineWidth?: number | undefined;
   // Entities to emphasize: ".p" / "--l" join the construction overlay, "#[.p]"
   // fills the faces of the flap carrying every listed point.
   highlight?: string[] | undefined;
@@ -255,34 +258,6 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
     const over = (g: number, f: number): boolean => (bottom ? above[g]!.has(f) : above[f]!.has(g));
     const pts = (fi: number) => F[fi]!.map((idx) => `${mx(V[idx]![0])},${ty(V[idx]![1])}`).join(" ");
 
-    if (opts.texture.faces === "filled") {
-      // A face is painted over the faces before it in `paint`. Where the layer
-      // relation has a cycle, a face painted earlier can lie over this one;
-      // a mask leaves those faces' area out of it, so each point of the
-      // drawing shows the face on top there.
-      paint.forEach((fi, k) => {
-        const poly = F[fi]!.map((idx) => V[idx]!);
-        const showFront = (sideUp(poly) === "front") !== bottom;
-        const lit = highlightFaces.get(fi);
-        const fill = lit ? lit.wash : showFront ? theme.front : theme.back;
-        const cut = paint.slice(0, k).filter((g) => over(g, fi));
-        if (cut.length) {
-          defs.children.push(el("mask", {
-            id: `cover-${fi}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: layout.W, height: layout.H,
-          }, [
-            el("rect", { width: layout.W, height: layout.H, fill: "white" }),
-            ...cut.map((g) => el("polygon", { points: pts(g), fill: "black", "data-face-index": g })),
-          ]));
-        }
-        paper.children.push(el("polygon", {
-          points: pts(fi), fill, stroke: "none", filter: "url(#layerShadow)",
-          ...(cut.length ? { mask: `url(#cover-${fi})` } : {}),
-          "data-kind": "face", "data-face-index": fi,
-          ...(lit ? { "data-highlight": "true" } : {}),
-        }));
-      });
-    }
-
     const incident: number[][] = E.map(() => []);
     const phantom: { a: number; b: number; fi: number }[] = [];
     F.forEach((face, fi) => {
@@ -293,6 +268,68 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
         else phantom.push({ a, b, fi });
       }
     });
+
+    // The faces a flat crease joins to each face: the same paper, going on past
+    // the crease.
+    const beside: Set<number>[] = F.map(() => new Set());
+    incident.forEach(([a, b], i) => {
+      if (A[i] !== "F" || b === undefined) return;
+      beside[a!]!.add(b);
+      beside[b]!.add(a!);
+    });
+
+    if (opts.texture.faces === "filled") {
+      // Two faces that a flat crease joins each overlap it a little, so that no
+      // hairline shows along it.
+      const lapped = (fi: number, color: string): SvgNode["attrs"] =>
+        beside[fi]!.size ? { stroke: color, "stroke-width": 1, "stroke-linejoin": "round" } : { stroke: "none" };
+      // The side of its outline on which a face lies.
+      const inner = (fi: number): 1 | -1 => (sideUp(F[fi]!.map((idx) => V[idx]!)) === "front" ? 1 : -1);
+      // A face is painted over the faces before it in `paint`. Where the layer
+      // relation has a cycle, a face painted earlier can lie over this one;
+      // a mask leaves those faces' area out of it, so each point of the
+      // drawing shows the face on top there.
+      // The shadow is a drawing of its own where the face goes on across a flat
+      // crease, since it must not fall on the paper there.
+      paint.forEach((fi, k) => {
+        const poly = F[fi]!.map((idx) => V[idx]!);
+        const showFront = (sideUp(poly) === "front") !== bottom;
+        const lit = highlightFaces.get(fi);
+        const fill = lit ? lit.wash : showFront ? theme.front : theme.back;
+        const cut = paint.slice(0, k).filter((g) => over(g, fi));
+        // A face whose outline lies under others casts no shadow: it would fall
+        // past an edge that the face and one over it have in common.
+        const cover: Cover[] = F.flatMap((_, g) => (over(g, fi) ? [{ face: g, sides: [inner(fi)] }] : []));
+        const buried = poly.every((p, j) =>
+          coveredIntervals(p, poly[(j + 1) % poly.length]!, cover, F, V).some(([t0, t1]) => t1 - t0 > 1 - 1e-6));
+        const joined = paint.slice(0, k).filter((g) => beside[fi]!.has(g));
+        const masked = (id: string, faces: number[]): SvgNode["attrs"] => {
+          if (!faces.length) return {};
+          defs.children.push(el("mask", {
+            id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: layout.W, height: layout.H,
+          }, [
+            el("rect", { width: layout.W, height: layout.H, fill: "white" }),
+            ...faces.map((g) => el("polygon", { points: pts(g), fill: "black", ...lapped(g, "black"), "data-face-index": g })),
+          ]));
+          return { mask: `url(#${id})` };
+        };
+        const shadow: SvgNode["attrs"] = buried ? {} : { filter: "url(#layerShadow)" };
+        if (joined.length && !buried) {
+          paper.children.push(el("polygon", {
+            points: pts(fi), fill, stroke: "none", ...shadow, ...masked(`shadow-${fi}`, [...cut, ...joined]),
+          }));
+        }
+        paper.children.push(el("polygon", {
+          points: pts(fi), fill,
+          ...(buried ? { stroke: "none" } : lapped(fi, fill)),
+          ...(joined.length ? {} : shadow),
+          ...masked(`cover-${fi}`, cut),
+          "data-kind": "face", "data-face-index": fi,
+          ...(lit ? { "data-highlight": "true" } : {}),
+        }));
+      });
+    }
+
     const dashedLines: SvgNode[] = [];
     const showHidden = opts.hidden === "dashed" || opts.hidden === "depth";
 
@@ -394,18 +431,16 @@ export function renderScene(scene: FoldScene, opts: SceneOptions): SvgDoc {
         const name = prov[i]?.name;
         const cid = prov[i]?.creaseId ?? null;
         const a0 = V[e[0]]!, b0 = V[e[1]]!;
-        // Paper edges keep their bold solid style; other silhouette edges (folded
-        // creases now on the outline) also go solid black, just a touch lighter;
-        // only genuine on-paper creases keep the dashed assignment style.
+        // Paper edges and folded creases on the outline are both an edge of the
+        // folded figure and look alike: solid black, one width. Only creases the
+        // paper goes on past keep the dashed assignment style.
         const outline = assignment === "B" || onSilhouette(a0, b0, faces);
         if (opts.quiet && !outline) return;
         const style: LineStyle =
           opts.quiet
             ? QUIET_OUTLINE(theme)
-            : assignment === "B"
-            ? theme.lineStyle("B", theme)
             : outline
-              ? { stroke: theme.boundary, strokeWidth: 2 }
+              ? { stroke: theme.boundary, strokeWidth: opts.outlineWidth ?? 1.3 }
               : theme.lineStyle(assignment, theme);
         const cover = coverOf(a0, b0, faces);
         const covered = coveredIntervals(a0, b0, cover, F, V);
