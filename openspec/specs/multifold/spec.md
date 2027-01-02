@@ -203,7 +203,7 @@ A `flatten` SHALL take ray items or fan items and SHALL fail when it holds both.
 - **THEN** it fails with `no sector of the fan holds every staying point`
 
 ### Requirement: Every item of a flatten is a condition on its states
-The result of a `flatten` SHALL be the set of its legal flat states, narrowed by its items; every item SHALL be a condition on that set and never a ranking. One state left SHALL be the value; more than one SHALL fail with `flatten is ambiguous: <n> realizations`, whose hint names items that would leave one. An item that rules nothing out SHALL be no error.
+The result of a `flatten` SHALL be the set of its legal flat states, narrowed by its items; every item SHALL be a condition on that set and never a ranking. One state left SHALL be the value; more than one SHALL fail with `flatten is ambiguous: <n> realizations`, whose hint names items that would leave one. More than 1000 SHALL fail with `flatten is ambiguous: more than 1000 realizations`, and the search SHALL end there. An item that rules nothing out SHALL be no error.
 
 #### Scenario: A rabbit ear without conditions
 - **WHEN** `flatten (--ea) (--ec) (--eb) (staying .d)` runs on the square with the three angle bisectors of the triangle `.a .b .c` marked
@@ -214,6 +214,10 @@ The result of a `flatten` SHALL be the set of its legal flat states, narrowed by
 - **WHEN** `flatten (--l1 valley) (--l2) (--ray mountain) (staying .c)` runs
 - **THEN** it fails with `flatten is ambiguous: 2 realizations`, the two mirror images that take the halves of the lines toward `.b`, `.d` and `.a`
 - **AND** with `(emergent beside .b)` added it folds the one whose emergent ray runs toward `--ab`
+
+#### Scenario: More than a thousand states
+- **WHEN** a `flatten` sinks a point of 16 creases along a ring, names the 14 folded ones inside the ring, and gives no letter
+- **THEN** it fails with `flatten is ambiguous: more than 1000 realizations`
 
 ### Requirement: emergent beside names the wedge of the emergent ray
 `(emergent beside .p)` SHALL keep the states whose emergent ray lies in a wedge between consecutive given rays that holds the table point of `.p`, the two bounding rays included. The item SHALL fail on an even fan, on a flatten of several fans, and when no state puts its emergent ray beside `.p`. It SHALL stand at most once.
