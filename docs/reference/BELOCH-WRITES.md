@@ -705,7 +705,9 @@ where one letter does not separate the state from the rest (`` each of these
 keeps one state: (--v & --ab mountain); (--h & --bc mountain); … ``). For
 more than four, it gives the ray whose letter splits the states most evenly
 (`` add (--h & --bc valley) or (--h & --bc mountain): they keep 9 and 9 of
-the 18 states ``). States that no letter separates differ only in their
+the 18 states ``). The search ends at more than 1000 states, and the error
+then reads `` flatten is ambiguous: more than 1000 realizations ``; its hint
+names a letter that the states found so far do not share. States that no letter separates differ only in their
 layers. For each of them the hint names an `over` item of two named points
 in scope whose faces lie in that order in this state and in no other, or two
 such items that do not both hold in any other state (`` each of these keeps

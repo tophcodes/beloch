@@ -674,6 +674,13 @@ other realization shares or two that together part it, and above four the
 ray whose letter splits them most evenly. A several-fan flatten builds the
 same hint.
 
+More than one state is an error whatever their number, so a layer search ends
+when it has found more than `Collapse.most_states` states that meet every
+condition, and no further way of folding the fan is searched
+(`Collapse.runs_to_most`). Within one way no two states are alike, so the
+states left are then several. The bound holds for the states a search finds. A
+search that finds few states and runs into many dead ends can still be long.
+
 ### Reverse
 
 `Action.eval_reverse` realizes [[reference/model-writes#def-reverse|def-reverse]] with

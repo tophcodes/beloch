@@ -379,8 +379,8 @@ none of this appears, and every other field is the same with and without it.
   state. `bodies` is null on a candidate removed before it exists, and `frame`
   is null on every removed candidate.
 - `flatten` ([[reference/model-writes#def-flatten|def-flatten]]): the `terms`
-  are the vertex `point`. The entry has one candidate per candidate state.
-  Each carries the `rays` of its fan that the program gave, its `emergent` ray
+  are the vertex `point`. The entry has one candidate per candidate state,
+  and none where a `flatten` fails with more than 1000 states. Each carries the `rays` of its fan that the program gave, its `emergent` ray
   or null, and its `stayer` as the ends of the two rays that bound the stayer
   sector, counter-clockwise. A ray is a segment from the vertex. Where several
   candidates remain, each carries `suggestion`: the item the error's hint
