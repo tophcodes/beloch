@@ -410,6 +410,72 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
         @ [ { cid; fan = 0; far; dir = Ast.MvFree; derived = false; on = Some on;
               item = ""; at_item = span; segs = [] } ])
     emergent;
+  (* the paper point of each vertex: the point `at` names, or the one point
+     at which the pieces of every named crease pass over the table vertex *)
+  let pverts =
+    Array.mapi
+      (fun j v ->
+        let f = fans.(j) in
+        let per_op =
+          List.map
+            (function
+              | Segments (_, segs, _) -> Fan_paper.paper_points segs v
+              | Line _ -> [])
+            ops.(j)
+        in
+        match (inst.(j), f.Ast.fan_at) with
+        | (_, Some (p, _)), _ -> p
+        | _, Some po ->
+            let p = Resolve.resolve_point ctx po in
+            if
+              not
+                (List.for_all
+                   (fun l -> l = [] || List.exists (Geom.point_equal p) l)
+                   per_op)
+            then
+              Error.fail f.Ast.fan_span
+                (Printf.sprintf "the rays of the fan do not pass through %s"
+                   (Resolve.fstr (Ast.FlapPoint po)));
+            p
+        | _, None -> (
+            match Fan_paper.vertex f.Ast.fan_span per_op with
+            | Some p -> p
+            | None ->
+                Error.fail ~hint:"name the vertex: (fan at .p …)" f.Ast.fan_span
+                  "no ray of the fan names a crease, so no point of the paper \
+                   is its vertex"))
+      verts
+  in
+  (* A ray whose crease is also a ray of the next vertex on it, toward this
+     one, ends there (spec multifold, "A crease between two vertices is a ray
+     of both fans"). The vertex lies on a piece of the ray, as far along the
+     paper as along the table, so a vertex on another layer does not end it. *)
+  let given =
+    let ends_at (r : ray) k =
+      let v = verts.(r.fan) and w = verts.(k) in
+      let p = pverts.(r.fan) and q = pverts.(k) in
+      (not (Geom.point_equal v w))
+      && Geom.on_segment (v, r.far) w
+      && Num.equal (dot v w w) (dot p q q)
+      && List.exists
+           (fun (s : Fold_state.crease_segment) ->
+             Geom.on_segment (s.Fold_state.pa, s.Fold_state.pb) q)
+           r.segs
+      && List.exists
+           (fun (back : ray) -> back.cid = r.cid && same_dir w back.far v)
+           given.(k)
+    in
+    let nearer v a b = if Num.compare (dot v a a) (dot v b b) < 0 then a else b in
+    Array.map
+      (List.map (fun (r : ray) ->
+           let far =
+             List.init m Fun.id
+             |> List.filter (ends_at r)
+             |> List.fold_left (fun far k -> nearer verts.(r.fan) verts.(k) far) r.far
+           in
+           { r with far }))
+      given
+  in
   let rays = Array.of_list (List.concat (Array.to_list given)) in
   let nr = Array.length rays in
   (* the rays of each fan in counter-clockwise order, one per direction *)
@@ -447,42 +513,6 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
     | None -> prov
   in
   let pre = Fold_state.faces pre_st in
-  (* the paper point of each vertex: the point `at` names, or the one point
-     at which the pieces of every named crease pass over the table vertex *)
-  let pverts =
-    Array.mapi
-      (fun j v ->
-        let f = fans.(j) in
-        let per_op =
-          List.map
-            (function
-              | Segments (_, segs, _) -> Fan_paper.paper_points segs v
-              | Line _ -> [])
-            ops.(j)
-        in
-        match (inst.(j), f.Ast.fan_at) with
-        | (_, Some (p, _)), _ -> p
-        | _, Some po ->
-            let p = Resolve.resolve_point ctx po in
-            if
-              not
-                (List.for_all
-                   (fun l -> l = [] || List.exists (Geom.point_equal p) l)
-                   per_op)
-            then
-              Error.fail f.Ast.fan_span
-                (Printf.sprintf "the rays of the fan do not pass through %s"
-                   (Resolve.fstr (Ast.FlapPoint po)));
-            p
-        | _, None -> (
-            match Fan_paper.vertex f.Ast.fan_span per_op with
-            | Some p -> p
-            | None ->
-                Error.fail ~hint:"name the vertex: (fan at .p …)" f.Ast.fan_span
-                  "no ray of the fan names a crease, so no point of the paper \
-                   is its vertex"))
-      verts
-  in
   (* The faces of [pre] a ray folds: the pieces of its crease on the paper
      line from the vertex's paper point along the ray, for a named crease;
      the faces a construction enters from that point, for a construction;
