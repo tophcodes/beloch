@@ -34,6 +34,7 @@ Beyond their definitions, we know more about some writes than about others:
 | `unfold` | as `fold` | outside the stack | opens hinges and folds none: proof on paper ([#cor-unfold-opens]) |
 | `flip` | everything | reversed | always gives a state: proof on paper ([#lem-flip]) |
 | `reverse` | two blocks | in the gap or outside | which letters it gives: proof on paper ([#cor-reverse-letters]) |
+| `reorder` | nothing | in another place of the stack | nothing beyond the definition |
 | `flatten`, `squash`, `sink` | the parts of a fan; the sunk point | found by a search | nothing beyond the definition |
 
 A write gives a state or fails, whatever its row says, because giving a state is
@@ -930,6 +931,41 @@ mark (map --da onto --bc) as --v
 flatten (--h & --bc) (--v & --cd valley) (--h & --da valley) (--v & --ab) (--bd & .b mountain) (--bd & .d) (staying .c)
 @label turn
 squash (--h & --da onto --ac) as --s
+:::
+
+### Reorder
+
+::: {.definition #def-reorder name="reorder" uses="def-write def-flap def-flat-state def-letter" }
+The write `reorder` takes a table line $\ell$, a flap $\Phi$ and a finite set
+$P$ of pairs of faces. Remove every hinge whose image lies on $\ell$, and let
+$U$ be the set of faces that the other hinges join to a face of $\Phi$. The
+write is undefined when $U$ holds every face, and when a pair of $P$ does not
+have one face in $U$ and one outside it. The value is the flat folded state
+$(\mathcal{F}, f, \lambda')$ other than $s$ in which
+
+- two faces of $U$ have the order they have in $\lambda$, and so have two faces
+  outside $U$;
+- two faces that share a folded hinge have the order they have in $\lambda$;
+- for each pair $(A, B)$ of $P$, $A$ lies above $B$.
+
+It is undefined when there is no such state or more than one.
+:::
+
+No face moves, and every hinge keeps its angle. By the second condition every
+crease keeps its letter as well, so the crease pattern before and after the
+write is the same. Two doors that overlap are an example: each of them can lie
+in front. If the doors are so wide that each reaches the crease of the other,
+neither can change its place, because the crease of one door would have to pass
+through the other door.
+
+::: {.figure #fig-reorder caption="Two doors folded over each other, cut across both, before and after the door of `.a` comes to the front. Every layer and every crease stays where it is; only the order of the two doors changes." views="side" before="2" along="--h" labels=".a .b"}
+paper square
+mark (map --ab onto --cd) as --h
+.p = free on --ab from .a at 3/10
+.q = free on --ab from .b at 3/10
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+reorder (--l) (moving .a) (.a over .b)
 :::
 
 ### Sink

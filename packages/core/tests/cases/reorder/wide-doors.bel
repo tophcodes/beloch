@@ -1,0 +1,15 @@
+@author "Claude (Anthropic)"
+
+; A door wider than the sheet beneath it holds the crease of the other door,
+; so neither can change its place.
+
+paper square
+
+.p = free on --ab from .a at 2/5
+.q = free on --ab from .b at 2/5
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+
+reorder (--l) (moving .a)
+
+; expect error "the flap has no other place among the layers"

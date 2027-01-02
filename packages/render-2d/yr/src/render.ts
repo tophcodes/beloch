@@ -16,7 +16,7 @@ import {
   valleyArrow, valleyLine, wrapArrows,
 } from "./draw";
 import type { Ink } from "./draw";
-import { foldMotion, petalFold, turnOver, unionCentroid } from "./motion";
+import { foldMotion, movesNothing, petalFold, turnOver, unionCentroid } from "./motion";
 import type { FoldMotion, Petal } from "./motion";
 import { panels } from "./panels";
 import type { Panel } from "./panels";
@@ -334,7 +334,7 @@ function overlays(scene: FoldScene, panel: Panel, view: PanelView, ink: Ink): Sv
   const base = scene.steps[panel.base]!.frame;
   const paper = base.facesVertices.map((f) => f.map((i) => view.px(base.vertices[i]!)));
   for (const w of panel.writes) {
-    if (turnOver(scene, w)) continue;
+    if (turnOver(scene, w) || movesNothing(scene, w)) continue;
     if (w.kind === "fold") {
       const petal = petalFold(scene, w);
       if (petal) {

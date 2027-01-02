@@ -27,7 +27,7 @@
     },
     "keywords": {
       "patterns": [
-        { "match": "(?<![A-Za-z0-9_])(mark|fold|unfold|reverse|flatten|squash|sink|flip)(?![A-Za-z0-9_])", "name": "keyword.control.write.beloch" },
+        { "match": "(?<![A-Za-z0-9_])(mark|fold|unfold|reverse|flatten|squash|reorder|sink|flip)(?![A-Za-z0-9_])", "name": "keyword.control.write.beloch" },
         { "match": "(?<![A-Za-z0-9_])(map|perp|through|align|onto|and|free|from|by)(?![A-Za-z0-9_])", "name": "keyword.operator.construction.beloch" },
         { "match": "(?<![A-Za-z0-9_])(mountain|valley)(?![A-Za-z0-9_])", "name": "constant.language.assignment.beloch" },
         { "match": "(?<![A-Za-z0-9_])(moving|staying|up|down|to|over|under|outside|on|between|at|fan|emergent|beside)(?![A-Za-z0-9_])", "name": "keyword.other.item.beloch" },

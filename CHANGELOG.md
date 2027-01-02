@@ -6,6 +6,9 @@ is pushed.
 
 ## [Unreleased]
 
+- New verb `reorder`: a flap takes another place among the layers, and nothing
+  folds. `reorder (--l) (moving .a) (.a over .b)` takes the flap of `.a` that
+  hangs on `--l` and lays it over the layer of `.b`.
 - `squash` takes `(.p over .q)`, any number of times, and keeps the states
   with the layer of `.p` above the layer of `.q`. Before, a squash whose flap
   fits both over and under another flap could only fail as ambiguous.

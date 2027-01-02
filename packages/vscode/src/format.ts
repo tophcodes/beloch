@@ -4,7 +4,7 @@
 /** The widest line of code; a trailing comment does not count toward it. */
 export const WIDTH = 100;
 
-const VERBS = new Set(["mark", "fold", "unfold", "reverse", "flatten", "squash", "sink", "flip"]);
+const VERBS = new Set(["mark", "fold", "unfold", "reverse", "flatten", "squash", "reorder", "sink", "flip"]);
 const STARTERS = new Set([...VERBS, "paper", "unit", "def", "shape", "export", "trim"]);
 
 export type Token = {

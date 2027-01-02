@@ -3,7 +3,7 @@
  *
  * Deliberately error-tolerant: alongside the lexical tokens the real
  * evaluator recognizes (see lib/lexer.ml, lib/parser.mly), it structures
- * write statements (`mark`/`fold`/`unfold`/`reverse`/`flatten`/`squash`/`sink`/`flip`) into one named
+ * write statements (`mark`/`fold`/`unfold`/`reverse`/`flatten`/`squash`/`reorder`/`sink`/`flip`) into one named
  * node per item type, matching the union-of-heads shape of `lib/parser.mly`'s
  * `item_body`: every head is accepted under every verb, so a head the verb
  * rejects still parses into a named node and the diagnostic comes from the
@@ -54,6 +54,7 @@ module.exports = grammar({
       prec.right(seq('reverse', repeat($._axis_item), optional($.output_clause))),
       prec.right(seq('flatten', repeat($._ray_item),  optional($.output_clause))),
       prec.right(seq('squash',  repeat($._axis_item), optional($.output_clause))),
+      prec.right(seq('reorder', repeat($._axis_item), optional($.output_clause))),
       prec.right(seq('sink',    repeat($._axis_item), optional($.output_clause))),
       prec.right(seq('flip',    repeat($._axis_item), optional($.output_clause))),
     ),
@@ -249,7 +250,7 @@ module.exports = grammar({
     text: _ => token(seq('"', repeat(choice(/[^"\\\n]/, /\\["\\]/)), '"')),
 
     // clause words and axiom names outside a write statement, see
-    // lib/lexer.ml. The verbs (mark, fold, unfold, reverse, flatten, squash, sink, flip) are
+    // lib/lexer.ml. The verbs (mark, fold, unfold, reverse, flatten, squash, reorder, sink, flip) are
     // anonymous tokens under write_statement instead, since a bare verb
     // word is never valid outside one.
     keyword: _ => choice(

@@ -194,6 +194,8 @@ let stmt_shape (s : Ast.stmt) : string =
         (String.concat " "
            (List.map (fun (u, l) -> fastr u ^ ">" ^ fastr l) overs))
         (optstr (fun ps -> String.concat " " (List.map pstr ps)) staying)
+  | Ast.Reorder (lo, _, overs, _) ->
+      Printf.sprintf "reorder %s overs=%d" (lstr lo) (List.length overs)
   | Ast.Squash (out, spine, target, _, _) ->
       Printf.sprintf "squash %s %s onto %s" (outstr out) (lstr spine)
         (match target with Ast.AoPoint p -> pstr p | Ast.AoLine l -> lstr l)

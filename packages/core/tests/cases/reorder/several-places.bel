@@ -1,0 +1,20 @@
+@author "Claude (Anthropic)"
+
+; The door of .b is pleated twice, so that its two front layers open toward the
+; door of .a. That door lies under all of them; it fits into the opening and in
+; front of everything.
+
+paper square
+
+.p = free on --ab from .a at 1/5
+.q = free on --ab from .a at 1/2
+.r = free on --ab from .a at 7/10
+.s = free on --ab from .a at 17/20
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b)
+fold (perp --ab through .r) (moving .b) (up to .b)
+fold (perp --ab through .s) (moving .b) (up to .b)
+
+reorder (--l) (moving .a)
+
+; expect error "reorder is ambiguous: the flap fits 2 places among the layers"

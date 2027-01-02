@@ -319,9 +319,10 @@ the page of that construct, beside its syntax and its example:
 - the join, the filters and the flap operand: [[reference/beloch-operands]];
 - the constructions of axioms 5 to 7 and their selection:
   [[reference/beloch-constructions]];
-- the items of a write, and `unfold`, `reverse`, `flatten`, `squash` and
-  `sink`: [[reference/beloch-writes]]; the checks of `flatten`, `squash`,
-  `reverse`, `sink` and `unfold`, each with its message and hint, are in the
+- the items of a write, and `unfold`, `reverse`, `flatten`, `squash`,
+  `reorder` and `sink`: [[reference/beloch-writes]]; the checks of `flatten`,
+  `squash`, `reverse`, `reorder`, `sink` and `unfold`, each with its message and hint, are in the
   kernel's tables ([[reference/kernel#fan]], [[reference/kernel#reverse]],
-  [[reference/kernel#sink]], [[reference/kernel#unfold]]);
+  [[reference/kernel#reorder]], [[reference/kernel#sink]],
+  [[reference/kernel#unfold]]);
 - annotations: [[reference/beloch-annotations]].

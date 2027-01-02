@@ -1,0 +1,11 @@
+@author "Claude (Anthropic)"
+
+; A reorder scores no crease that a name could hold.
+
+paper square
+
+fold (map .a onto .c) as --bd
+
+reorder (--bd) (moving .a) as --x
+
+; expect error "reorder scores no crease, so it takes no as or into"

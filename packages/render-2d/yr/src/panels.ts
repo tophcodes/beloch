@@ -2,7 +2,7 @@
 // any group, and one for the final state (docs/reference/BELOCH-ANNOTATIONS.md).
 import type { Annotation, FoldScene, Statement, Vec2 } from "@beloch/scene";
 import { clipSegmentToPoly, pointInPolygon } from "@beloch/render-svg";
-import { foldMotion, overlapArea, turnOver } from "./motion";
+import { foldMotion, movesNothing, overlapArea, turnOver } from "./motion";
 import { readView, UPPER_RIGHT, VIEW_NAMES } from "./view";
 import type { View } from "./view";
 
@@ -33,7 +33,7 @@ const baseOf = (w: Statement) => (w.kind === "fold" ? w.frameIndex - 1 : w.frame
 // The paper a write moves, as convex paper polygons; a mark moves none, and a
 // turn-over is counted apart by `split`.
 const movedBy = (scene: FoldScene, w: Statement): Vec2[][] =>
-  w.kind === "fold" && turnOver(scene, w) === null ? foldMotion(scene, w).moved : [];
+  w.kind === "fold" && turnOver(scene, w) === null && !movesNothing(scene, w) ? foldMotion(scene, w).moved : [];
 
 // Whether the write folds or scores paper that one of `moved` covers.
 function touches(scene: FoldScene, w: Statement, moved: Vec2[][]): boolean {

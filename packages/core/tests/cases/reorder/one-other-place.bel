@@ -1,0 +1,16 @@
+@author "Claude (Anthropic)"
+
+; Two doors overlap in the middle, the door of .b in front. The door of .a
+; has one other place among the layers, so no item has to name it.
+
+paper square
+
+.p = free on --ab from .a at 3/10
+.q = free on --ab from .b at 3/10
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+
+reorder (--l) (moving .a)
+
+; assert faces = 3
+; assert .a = (3/5, 0)

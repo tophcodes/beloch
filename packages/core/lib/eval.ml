@@ -258,6 +258,7 @@ let rec eval_stmt (ctx : Ctx.ctx) (stmt : Ast.stmt) : unit =
   | Ast.Fold (out, m, fs, span) -> Action.eval_fold ctx out m fs span
   | Ast.Reverse (out, m, rs, span) -> Action.eval_reverse ctx out m rs span
   | Ast.Unfold (lo, fs, span) -> Action.eval_unfold ctx lo fs span
+  | Ast.Reorder (lo, moving, overs, span) -> Reorder.eval ctx lo moving overs span
   | Ast.Squash (out, spine, target, overs, span) ->
       Squash.eval ctx out spine target overs span
   | Ast.Sink (out, m, ss, span) -> Sink.eval ctx out m ss span

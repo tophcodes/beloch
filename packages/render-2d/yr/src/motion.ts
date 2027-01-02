@@ -170,6 +170,14 @@ export function turnOver(scene: FoldScene, write: Statement): TurnOver | null {
   return { statement: write.index, before, after, axis: [Math.cos(theta), Math.sin(theta)] };
 }
 
+// Whether a write leaves every face where it lies and folds no crease, as a
+// `reorder` does: only the layer order of the state after it differs.
+export function movesNothing(scene: FoldScene, write: Statement): boolean {
+  if (write.kind !== "fold") return false;
+  const { A, beforeMatrix, afterMatrix } = frames(scene, write);
+  return creasesOf(A, write).length === 0 && afterMatrix.every((Ma, f) => sameIsometry(beforeMatrix[f]!, Ma));
+}
+
 const distanceToLine = (p: Vec2, [a, b]: [Vec2, Vec2]) => {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   return Math.abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / Math.hypot(dx, dy);

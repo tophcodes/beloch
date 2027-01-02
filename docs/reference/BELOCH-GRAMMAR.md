@@ -91,10 +91,10 @@ export_entry := ( POINT_NAME | CREASE_NAME ) [ "!" ] [ "as" ( POINT_NAME | CREAS
 
 ```grammar
 write_stmt := verb item* [ "as" CREASE_NAME [ "!" ] | "into" CREASE_NAME ]
-verb       := "mark" | "fold" | "unfold" | "reverse" | "flatten" | "squash" | "sink" | "flip"
+verb       := "mark" | "fold" | "unfold" | "reverse" | "flatten" | "squash" | "reorder" | "sink" | "flip"
 item       := "(" item_body ")"
 item_body  := fold_item | unfold_item | reverse_item | mark_item | flatten_item
-            | squash_item | sink_item
+            | squash_item | reorder_item | sink_item
 ```
 
 ```grammar
@@ -126,6 +126,9 @@ flatten_item := line_operand [ letter ]
 fan_ray      := "(" ( construction_body | line_operand ) [ letter ] ")"
 letter       := "mountain" | "valley" | WORD                 ; WORD: a letter parameter
 squash_item  := line_operand "onto" ( point_operand | line_operand )
+              | flap_operand "over" flap_operand
+reorder_item := line_operand
+              | "moving" flap_operand
               | flap_operand "over" flap_operand
 sink_item    := axis
               | "moving" point_operand
