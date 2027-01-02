@@ -1392,12 +1392,10 @@ let test_band_frame0 () =
     "the unfolded first step" corners
     (coords_of (List.hd (json |> member "file_frames" |> to_list)))
 
-(* Every frame of the crane carries [edges_faces]: a boundary edge lists one
-   face, every other edge two, and each face listed holds both vertices of
-   the edge. *)
-let test_crane_edges_faces () =
+(* Every frame carries [edges_faces]: a boundary edge lists one face, every
+   other edge two, and each face listed holds both vertices of the edge. *)
+let check_edges_faces json =
   let open Yojson.Safe.Util in
-  let json = Beloch.fold_string ~filename:"crane.bel" (read_example "crane.bel") in
   let frames = json :: (json |> member "file_frames" |> to_list) in
   List.iteri
     (fun k frame ->
@@ -1465,6 +1463,22 @@ let test_named_crease_turns () =
 let test_kept_crease_letter () =
   Alcotest.(check (option string)) "the letter it had" (Some "V")
     (letter_of_lower_half "(--m & .e valley)")
+
+let test_crane_edges_faces () =
+  check_edges_faces (Beloch.fold_string ~filename:"crane.bel" (read_example "crane.bel"))
+
+(* A mark on one layer that ends on the crease to the other one: the layer
+   without the mark has no crease there, and takes the corner all the same. *)
+let test_mark_ends_on_fold_edges_faces () =
+  check_edges_faces
+    (Beloch.fold_string ~filename:"mark.bel"
+       {|paper square
+fold (map .a onto .b) as --m
+.e = --m * --ab
+.q = free on --m from .e at 1/2
+mark (perp --m through .q) (on #[.b .c])
+fold (map .c onto .q)
+|})
 
 (* The cicada folds to its last flat state in ten writes. Every hinge of
    that state is folded, so each face is a flap of its own (def-flap): the
@@ -2004,6 +2018,8 @@ let () =
             test_named_crease_turns;
           Alcotest.test_case "a letter keeps a crease folded before" `Quick
             test_kept_crease_letter;
+          Alcotest.test_case "a mark that ends on a folded crease" `Quick
+            test_mark_ends_on_fold_edges_faces;
           Alcotest.test_case "the cicada folds to 38 flaps" `Quick
             test_cicada_flaps;
           Alcotest.test_case "the penguin folds to 14 flaps" `Quick

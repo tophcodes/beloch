@@ -22,6 +22,7 @@ export interface FoldedOptions extends RenderOptions {
   motion?: { motion: StepMotion; t: number } | undefined;
   markOverlay?: MarkOverlay | undefined; // project these marks onto the step's faces (newest highlighted)
   quiet?: boolean | undefined;        // see SceneOptions.quiet
+  outlineWidth?: number | undefined;  // see SceneOptions.outlineWidth
   layout?: Layout | undefined;        // see SceneOptions.layout
   // true: turn the drawing by the `@orient` in force at the step
   // (orientationAt). A turned drawing takes its frame from the turned step
@@ -66,6 +67,7 @@ export function renderFolded(scene: FoldScene, opts: FoldedOptions = {}): SvgDoc
     dots: opts.dots,
     sourceMarks: opts.sourceMarks,
     quiet: opts.quiet,
+    outlineWidth: opts.outlineWidth,
     highlight: opts.highlight,
     theme: opts.theme,
     markOverlay: opts.markOverlay,

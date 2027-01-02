@@ -489,6 +489,8 @@ export function renderYr(scene: FoldScene, opts: YrOptions = {}): { doc: SvgDoc;
     const doc = renderFolded(opened.scene, {
       step: String(panel.base), orient: true, layout: view.layout,
       annotate: [], dots: "annotated", hidden: "hide",
+      // the arrows and symbols over the panel are drawn in the same width
+      outlineWidth: 2,
       theme: { ...opts.theme, lineStyle: panelLineStyle, background: "none" },
     });
     const edges = doc.layer("creases");
