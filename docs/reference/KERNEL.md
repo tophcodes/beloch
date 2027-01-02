@@ -312,9 +312,9 @@ names.
 `Collapse.mk_sector_geoms` gives each hinge of the tip on a ray a role
 (spec `multifold`, "The fan tries each hinge no item fixes both ways"). A flat
 hinge of a ray's crease folds. A folded hinge of a ray's
-crease keeps or opens, and a hinge of another crease on a ray keeps or
-changes; the kernel tries every combination of these, so the work doubles
-with each of them. For each combination it moves every face by the
+crease keeps or opens; the kernel tries every combination of these, so the
+work doubles with each of them. A hinge of a crease that no ray names
+keeps its angle. For each combination it moves every face by the
 reflections across the changing hinges on a path from a face outside the
 tip, found breadth-first, and drops the combination when two paths to a
 face disagree or nothing moves. Kawasaki's and Maekawa's conditions at the
@@ -334,16 +334,17 @@ is open.
 
 In a unit of a `flatten`, some sides are open too. The *reversible creases* of
 the unit are folded creases that keep their angle. They are the creases the
-statement names and, where the unit turns over, those that end, inside the
-sheet, at a vertex of the statement or at the end of another reversible crease. The side of two faces is open where every path
+statement names. The side of two faces is open where every path
 between them inside the unit crosses a reversible crease, so such a crease
-can take the other letter. An open sink needs this: its ring of creases gives
-every layer of the sunk point the same motion, and each layer goes into its
-own pocket. Any other folded crease of the unit, such as the crease of a
+can take the other letter. An open sink written as a `flatten` needs this: its
+ring of creases gives every layer of the sunk point the same motion, and each
+layer goes into its own pocket, so the statement names the creases of the point
+beside the ring. Any other folded crease of the unit, such as the crease of a
 corner folded in before, keeps its letter, and the layers it joins turn over
 together. `sink` hands `Fan.make` the points where its line crosses a crease
-as vertices, so the folded creases of its point are reversible too. `squash`
-gives `Fan.make` no vertex, so its units have no reversible creases.
+as vertices. Where the unit turns over, the folded creases that end at one of
+them inside the sheet, or at the end of another reversible crease, are
+reversible too, so a `sink` names none of them.
 
 The letter of an element fixes the side of the two faces at
 a hinge of its crease (Sectors, below), and the search decides the rest by
