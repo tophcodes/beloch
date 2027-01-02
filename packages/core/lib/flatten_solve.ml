@@ -289,7 +289,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
     match
       if verb <> "flatten" then None
       else
-      Fan_paper.unfolded_layer ~whole:false ctx ~pre:pre_st ~st:g ~v:[ o ]
+      Fan_paper.wrong_half ctx ~pre:pre_st ~st:g ~o
         ~parent:(Fan_paper.parents pre g) ~tip ~fan_hinge:(fun i -> cut.(i))
     with
     | Some e -> Error e
@@ -632,8 +632,7 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
           | None ->
           List.find_opt
             (fun m ->
-              m = Collapse.e_unaligned
-              || m = Collapse.e_anchor_stays
+              m = Collapse.e_anchor_stays
               || m = Collapse.e_stayer_dead
               || m = Collapse.e_staying_none
               || m = Collapse.e_staying_several

@@ -776,9 +776,6 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
             (List.init nf Fun.id))
   in
   let tip = Array.map (fun k -> not (List.mem k staying_parts)) part in
-  Option.iter (Error.fail span)
-    (Fan_paper.unfolded_layer ~whole:true ctx ~pre:pre_st ~st ~v:(Array.to_list verts)
-       ~parent:par ~tip ~fan_hinge:ray_hinge);
   if not (Array.exists Fun.id tip) then Error.fail span Collapse.e_anchor_stays;
   (* the parts of the tip, numbered from 1; 0 stays *)
   let sec =
@@ -951,7 +948,7 @@ let run ?(emergent : (int * Geom.point * int list) option) ?(probe = false)
       let pick =
         List.find_opt
           (fun e -> List.mem e errors)
-          [ Collapse.e_contra; Collapse.e_unaligned; Collapse.e_anchor_stays ]
+          [ Collapse.e_contra; Collapse.e_anchor_stays ]
       in
       Error.fail span
         (match pick with
