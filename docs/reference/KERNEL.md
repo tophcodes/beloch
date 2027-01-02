@@ -451,7 +451,8 @@ hinges of the spine and of the axis change, each hinge on the target's
 line between the tip and a face outside it keeps or changes, and
 `Fan.make` and `Collapse.pipeline_solve` give the states as for a
 fan. More than one state fails with `` squash is ambiguous: <n>
-realizations ``. Where the squash finds no single state and the flap of
+realizations ``, hint `` order two layers with (.p over .q) ``, and `over`
+items keep the states with the order they name. Where the squash finds no single state and the flap of
 the lower face at the spine has material beyond the target's line, it
 fails with the message that names the side: seen from the other side that
 flap is the anchor and its material beyond the line holds the squash. The fan passes the spine with the letter valley too: the

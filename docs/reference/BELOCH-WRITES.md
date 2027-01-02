@@ -355,15 +355,20 @@ flanks are valleys (spec `squash`, "A squash folds both flanks as valleys").
 The swivel fold on the same creases, with one flank a mountain, is a
 `flatten` with letters.
 
-**Items.** `squash` takes one item, a bare alignment of a line on the spine
-onto its target. The target is a line or a point, and the alignment is
+**Items.** `squash` takes one alignment, a line on the spine onto its
+target. The target is a line or a point, and the alignment is
 written without `map` or `align`: `(--h onto --ac)` or `(--h & --da onto
 .p)`. The write completes the alignment with the fold line through the
 vertex: the axis is the bisector of the spine's line and the target's line
 through that point. A construction in its place is refused (`` squash
 completes the alignment with the fold line through the vertex; it takes no
-construction ``), and so is every other head: the spine already names the
-flap the squash folds, and no item selects among its states.
+construction ``). The spine already names the flap the squash folds, so the
+only other item is `(.p over .q)`, any number of times. As on `flatten`, it
+keeps the states in which the face that holds `.p` lies above the face that
+holds `.q` (spec `multifold`, "An over item orders the faces of its two
+points"). We need it where the opened flap lands on another flap and fits
+over it and under it. Without the item, such a squash fails with `` squash is
+ambiguous: <n> realizations ``, hint `` order two layers with (.p over .q) ``.
 
 **Resolution.** The spine is found by incidence: among the folded hinges on
 the named line, it is the one that has one end inside the paper and whose
@@ -430,6 +435,18 @@ on `--ac`:
 squash (--h onto --ac)
 
 ; expect error "squash is ambiguous: 2 flaps"
+```
+
+Here the flap on the side of `--ab` is first folded to the center line. The
+squashed flap then fits over it and under it, and `over` puts it on top:
+
+```{.bel .frag prelude=squash-base}
+.p = free on --ab from .a at 7/16
+.q = free on --ab from .b at 7/16
+fold (map --v & --ab onto --ac) (moving .p) (up to .q) as --k
+squash (--h & --da onto --ac) (.f over .q) as --s
+
+; assert faces = 12
 ```
 
 The next program folds a square in half twice and squashes its top flap.

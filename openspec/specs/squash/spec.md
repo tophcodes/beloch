@@ -1,12 +1,12 @@
 # squash Specification
 
 ## Purpose
-The `squash` write: its bare alignment item, how it finds its spine, vertex and axis, which part holds it still, and the condition that its two flanks fold as valleys.
+The `squash` write: its bare alignment and its `over` items, how it finds its spine, vertex and axis, which part holds it still, and the condition that its two flanks fold as valleys.
 
 ## Requirements
 
 ### Requirement: squash takes a bare alignment of its spine
-`squash` SHALL take one item, a bare alignment written without `map` or `align`: a line on the spine, then `onto`, then the target, a line or a point. The write SHALL complete the alignment with the fold line through the vertex. A construction in its place SHALL be refused, and so SHALL every other item.
+`squash` SHALL take one alignment, written without `map` or `align`: a line on the spine, then `onto`, then the target, a line or a point. The write SHALL complete the alignment with the fold line through the vertex. A construction in its place SHALL be refused, and so SHALL every other item except `(.p over .q)`.
 
 #### Scenario: Onto a line
 - **GIVEN** the preliminary base with `--ac` marked
@@ -20,6 +20,22 @@ The `squash` write: its bare alignment item, how it finds its spine, vertex and 
 #### Scenario: A construction as item
 - **WHEN** `squash (map --h onto --ac)` runs
 - **THEN** it fails with `squash completes the alignment with the fold line through the vertex; it takes no construction`
+
+### Requirement: An over item selects among the states of a squash
+`squash` SHALL take any number of `(.p over .q)` items, which select among its states as they do for a `flatten`. They SHALL hold both for a squash held by the flap beyond the target line and for one held by the layers its flap is hinged to.
+
+#### Scenario: A flap that fits over and under another one
+- **GIVEN** the preliminary base with the front flap on the side of `--ab` folded to `--ac`
+- **WHEN** `squash (--h & --da onto --ac) (.f over .q)` runs, `.f` in the squashed flap and `.q` in the folded one
+- **THEN** one state is left, the one with the squashed flap on top
+
+#### Scenario: The same squash without the item
+- **WHEN** `squash (--h & --da onto --ac)` runs on that state
+- **THEN** it fails with `squash is ambiguous: 2 realizations`, hint `order two layers with (.p over .q)`
+
+#### Scenario: An order no state has
+- **WHEN** an `over` item names an order of two layers that no state of the squash has
+- **THEN** the squash fails with `` contradictory `over` ``
 
 ### Requirement: The squash finds its spine by incidence
 The spine SHALL be the folded hinge on the named line whose one end lies inside the paper and on no raw edge, and whose target lies on its flap's side of the spine's line. The anchor SHALL be the flap of the upper face at that hinge. Several flaps with such a spine SHALL make the squash ambiguous, and the hint SHALL name the items that keep one.
@@ -68,7 +84,7 @@ Where no part of the anchor flap lies beyond the target's line, the faces that h
 - **THEN** the squash fails with `the flap has no material beyond <target>; nothing holds the squash`
 
 ### Requirement: A squash folds both flanks as valleys
-The two pieces of the axis, the flanks of the opened spine, SHALL fold as valleys: of the states the fan folds flat in, the squash SHALL keep those with both flanks valleys. More than one state left SHALL fail with `squash is ambiguous: <n> realizations`.
+The two pieces of the axis, the flanks of the opened spine, SHALL fold as valleys: of the states the fan folds flat in, the squash SHALL keep those with both flanks valleys. More than one state left SHALL fail with `squash is ambiguous: <n> realizations`, hint `order two layers with (.p over .q)`.
 
 #### Scenario: The front flap of the preliminary base
 - **WHEN** `squash (--h & --da onto --ac)` runs, whose four creases fold flat in 8 states
