@@ -496,6 +496,33 @@ the named crease. The part that holds the point of `moving` is the flap. If
 the cut leaves the paper in one piece, no flap hangs there, and the statement
 fails.
 
+A flap can hang on creases that do not lie on one line, such as a door whose
+folded edge has a bend. Then we name every one of them, each in its own
+brackets, and the paper is cut along these creases alone.
+In the next program the folded edge of the door of `.a` has a bend at `.v`, and
+the door of `.b` lies in front of it again:
+
+```{.bel .prelude name=reorder-bend}
+paper square
+.g = free on --ab from .a at 3/10
+mark (perp --ab through .g) as --g
+.v = free on --g from .g at 1/2
+.t = free on --cd from .d at 2/5
+mark (through .v .t) (between .v .t) as --l2
+mark (perp --g through .v) as --c
+mark (perp --l2 through .v) as --e
+flatten (fan at .v (--g & .g valley) (--l2 valley) (--c & --da mountain) (--e & --da))
+        (staying .b)
+.q = free on --ab from .b at 1/4
+fold (perp --ab through .q) (moving .b) as --r
+```
+
+```{.bel .frag prelude=reorder-bend}
+reorder (--g & .g) (--l2) (moving .a) (.a over .b)
+
+; assert faces = 11
+```
+
 **Which place.** Every layer stays where it lies on the table, and every
 crease keeps its letter. Two layers of the flap keep their order, and so do
 two layers of the rest. Only the order between the flap and the rest can

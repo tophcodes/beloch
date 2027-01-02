@@ -935,12 +935,13 @@ squash (--h & --da onto --ac) as --s
 
 ### Reorder
 
-::: {.definition #def-reorder name="reorder" uses="def-write def-flap def-flat-state def-letter" }
-The write `reorder` takes a table line $\ell$, a flap $\Phi$ and a finite set
-$P$ of pairs of faces. Remove every hinge whose image lies on $\ell$, and let
-$U$ be the set of faces that the other hinges join to a face of $\Phi$. The
-write is undefined when $U$ holds every face, and when a pair of $P$ does not
-have one face in $U$ and one outside it. The value is the flat folded state
+::: {.definition #def-reorder name="reorder" uses="def-write def-bundle def-flap def-flat-state def-letter" }
+The write `reorder` takes one crease or several, a flap $\Phi$ and a finite set
+$P$ of pairs of faces. For one crease, remove every hinge whose image lies on the
+table line of that crease. For several, remove every hinge that lies on one of
+these bundles ([#def-bundle]). Let $U$ be the set of faces that the other
+hinges join to a face of $\Phi$. The write is undefined when $U$ holds every
+face, and when a pair of $P$ does not have one face in $U$ and one outside it. The value is the flat folded state
 $(\mathcal{F}, f, \lambda')$ other than $s$ in which
 
 - two faces of $U$ have the order they have in $\lambda$, and so have two faces
@@ -957,6 +958,11 @@ write is the same. Two doors that overlap are an example: each of them can lie
 in front. If the doors are so wide that each reaches the crease of the other,
 neither can change its place, because the crease of one door would have to pass
 through the other door.
+
+A flap can also hang on creases that do not lie on one line, for example a door
+whose folded edge has a bend. Several creases part such a flap from the rest
+together. Each of them is then cut only where it runs itself, because its table
+line may also cross the flap.
 
 ::: {.figure #fig-reorder caption="Two doors folded over each other, cut across both, before and after the door of `.a` comes to the front. Every layer and every crease stays where it is; only the order of the two doors changes." views="side" before="2" along="--h" labels=".a .b"}
 paper square

@@ -764,7 +764,9 @@ the failure, the violation its fold met.
 ### Reorder
 
 `Reorder.eval` realizes [[reference/model-writes#def-reorder|def-reorder]].
-`Fan_paper.parts` cuts the faces along the hinges on the table line, and the
+`Fan_paper.parts` cuts the faces, for one crease along the hinges on its table
+line and for several along the hinges on their own pieces
+(`Resolve.hinge_segments`), and the
 parts that hold the faces of `moving` are the flap. `Fold_state.unit_orders`
 then searches the sides between two units, the flap and the rest, with the
 faces of a folded hinge between them fixed to their side and the `over` items
@@ -778,6 +780,7 @@ the state before.
 | `reorder needs to know which flap takes another place` | `name the flap with (moving .p)` |
 | `reorder scores no crease, so it takes no as or into` | |
 | `no crease on this line parts the flap from the rest of the paper` | `name a crease the flap hangs on, and a point off it` |
+| `these creases do not part the flap from the rest of the paper` | `name a crease the flap hangs on, and a point off it` |
 | `<p> and <q> do not lie over each other` | `name two faces that overlap` |
 | `reorder keeps the order of <p> and <q>` | `order a layer of the flap and a layer of the rest` |
 | `the flap has no other place among the layers` | |

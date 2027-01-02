@@ -408,7 +408,7 @@ let flip (items : raw_item list) (out : output) (span : Error.span) : stmt =
       Error.fail sp "flip scores no crease, so it takes no as or into");
   Flip span
 
-(* `reorder` takes the crease its flap hangs on, a (moving <flap>) and any
+(* `reorder` takes the creases its flap hangs on, a (moving <flap>) and any
    number of `(.p over .q)`. *)
 let reorder (items : raw_item list) (out : output) (span : Error.span) : stmt =
   let verb = "reorder" in
@@ -416,23 +416,26 @@ let reorder (items : raw_item list) (out : output) (span : Error.span) : stmt =
   | Anonymous -> ()
   | Named (_, _, sp) | Into (_, sp) ->
       Error.fail sp "reorder scores no crease, so it takes no as or into");
-  let axis = ref None and moving = ref None and staying = ref None in
+  let creases = ref [] and moving = ref None and staying = ref None in
   let overs = ref [] in
   List.iter
     (fun it ->
       match it with
       | RiOrder (u, l, _) -> overs := (u, l) :: !overs
+      | RiLine (lo, mv, sp) ->
+          no_letter mv sp;
+          creases := lo :: !creases
       | RiConstruction (_, _, sp) ->
           Error.fail ~hint:"name the crease the flap hangs on" sp
             "reorder takes a crease, not a construction"
       | RiStaying _ -> refuse verb it
       | it ->
-          if not (axis_item verb axis it || side_item verb ~staying ~moving it) then
-            refuse verb it)
+          if not (side_item verb ~staying ~moving it) then refuse verb it)
     items;
-  match (need_axis verb axis span, !moving) with
-  | MLine lo, Some (fa, _) -> Reorder (lo, fa, List.rev !overs, span)
-  | MLine _, None ->
+  match (List.rev !creases, !moving) with
+  | [], _ ->
+      Error.fail span "reorder needs an axis item: a construction or a crease"
+  | los, Some (fa, _) -> Reorder (los, fa, List.rev !overs, span)
+  | _, None ->
       Error.fail ~hint:"name the flap with (moving .p)" span
         "reorder needs to know which flap takes another place"
-  | MConstruction _, _ -> assert false
