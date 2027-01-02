@@ -1423,6 +1423,49 @@ let test_crane_edges_faces () =
         (List.combine edges edges_faces))
     frames
 
+(* A square folded in half along the valley --m, with two rays through both
+   layers at the middle of --m; [letter] is the letter of the lower half of --m
+   after the flatten with [items]. *)
+let letter_of_lower_half items =
+  let open Yojson.Safe.Util in
+  let json =
+    Beloch.fold_string ~filename:"pleat.bel"
+      (Printf.sprintf
+         {|paper square
+fold (map .a onto .b) as --m
+.v = free on --m from .[--m --ab] at 1/2
+.e = .[--m --ab]
+.f = .[--m --cd]
+.p = free on --bc from .b at 3/4
+.q = free on --ab & .b from .e at 3/5
+mark (through .v .p) as --r1
+mark (through .v .q) as --r2
+flatten (--r1 mountain) (--r2 valley) (--m & .f) %s (staying .c)
+|}
+         items)
+  in
+  let coords v =
+    json |> member "vertices_coords" |> index v |> to_list |> List.map to_number
+  in
+  List.combine
+    (json |> member "edges_vertices" |> to_list |> List.map to_list)
+    (json |> member "edges_assignment" |> to_list |> List.map to_string)
+  |> List.find_map (fun (vs, letter) ->
+         let ends = List.sort compare (List.map (fun v -> coords (to_int v)) vs) in
+         if ends = [ [ 0.5; 0.0 ]; [ 0.5; 0.5 ] ] then Some letter else None)
+
+(* spec layer-order, "A verb gives the units of its fan's layer search" *)
+let test_named_crease_turns () =
+  Alcotest.(check (option string)) "the other letter" (Some "M")
+    (letter_of_lower_half "(--m & .e) (.a over .d)");
+  Alcotest.(check (option string)) "the other letter, stated" (Some "M")
+    (letter_of_lower_half "(--m & .e mountain) (.a over .d)")
+
+(* spec multifold, "A letter holds at the lowest hinge of its ray" *)
+let test_kept_crease_letter () =
+  Alcotest.(check (option string)) "the letter it had" (Some "V")
+    (letter_of_lower_half "(--m & .e valley)")
+
 (* The cicada folds to its last flat state in ten writes. Every hinge of
    that state is folded, so each face is a flap of its own (def-flap): the
    flaps are the components of the faces joined by hinges of angle 0. *)
@@ -1956,6 +1999,10 @@ let () =
             test_band_frame0;
           Alcotest.test_case "every frame of the crane carries edges_faces" `Quick
             test_crane_edges_faces;
+          Alcotest.test_case "a crease a flatten names takes the other letter" `Quick
+            test_named_crease_turns;
+          Alcotest.test_case "a letter keeps a crease folded before" `Quick
+            test_kept_crease_letter;
           Alcotest.test_case "the cicada folds to 38 flaps" `Quick
             test_cicada_flaps;
           Alcotest.test_case "the penguin folds to 14 flaps" `Quick
