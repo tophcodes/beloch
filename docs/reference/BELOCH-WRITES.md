@@ -465,6 +465,58 @@ squash (--bd & --bc onto --ac) as --s
 ; assert .a = .b
 ```
 
+## `reorder`
+
+Two flaps can lie on each other in one order or in the other, and sometimes a
+folder wants the other one: pull the flap at the back out and lay it in front.
+No crease changes, so no other write can say this. `reorder` takes the crease
+the flap hangs on and a point of the flap, and gives the flap another place
+among the layers ([[reference/model-writes#def-reorder|def-reorder]], spec
+`reorder`, "reorder changes the place of one flap among the layers").
+
+The next program folds two doors over each other, the door of `.b` in front:
+
+```{.bel .prelude name=reorder-base}
+paper square
+.p = free on --ab from .a at 3/10
+.q = free on --ab from .b at 3/10
+fold (perp --ab through .p) (moving .a) as --l
+fold (perp --ab through .q) (moving .b) as --r
+```
+
+```{.bel .frag prelude=reorder-base}
+reorder (--l) (moving .a) (.a over .b)
+
+; assert faces = 3
+; assert .a = (3/5, 0)
+```
+
+**Which flap.** We cut the paper along every crease that lies on the line of
+the named crease. The part that holds the point of `moving` is the flap. If
+the cut leaves the paper in one piece, no flap hangs there, and the statement
+fails.
+
+**Which place.** Every layer stays where it lies on the table, and every
+crease keeps its letter. Two layers of the flap keep their order, and so do
+two layers of the rest. Only the order between the flap and the rest can
+change. `(.p over .q)` states that order for one layer of the flap and one of
+the rest, and a statement takes any number of these items. If one other place
+is left, the flap goes there, with or without an item. If several are left,
+the statement fails (`` reorder is ambiguous: the flap fits <n> places among
+the layers ``). If none is left, it fails too:
+
+```{.bel .frag prelude=reorder-base}
+reorder (--l) (moving .a) (.b over .a)
+
+; expect error "no place of the flap among the layers holds these items"
+```
+
+The door of `.a` lies under the door of `.b` already, and behind the sheet
+its valley crease would be a mountain.
+
+`reorder` says which state we reach. Like every other write, it does not say
+how the hands get there, and a flap may have to bend on the way.
+
 ## `sink`
 
 `sink` pushes a closed point of the model in between its layers

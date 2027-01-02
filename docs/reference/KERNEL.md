@@ -24,6 +24,7 @@ what the project claims about it needs the table alone.
 | [[reference/model-programs#def-selection\|def-selection]], the constructions | `Axiom`, `Resolve` | `test_prop_axiom` | one sought line per construction |
 | [[reference/model-writes#def-fold\|def-fold]], [[reference/model-writes#def-unfold\|def-unfold]], [[reference/model-writes#def-reverse\|def-reverse]] | `Fold_state.reverse_fan`, `Fan.stackings` | `test_fold_state`, `test_eval`, `test_e2e` | flat states only |
 | [[reference/model-writes#def-flatten\|def-flatten]], [[reference/model-writes#def-squash\|def-squash]], [[reference/model-writes#def-sink\|def-sink]] | `Fan`, `Sink` | `test_flatten`, `test_e2e` | flat states only |
+| [[reference/model-writes#def-reorder\|def-reorder]] | `Reorder` | `test_e2e` | flat states only |
 
 The tests compare the kernel with examples and properties. No proof covers it, and
 no test compares it with the Lean development of the model
@@ -754,6 +755,29 @@ where it lies when no named point does.
 The first is the failure when no opening gives a state and none was
 removed by a violation. Otherwise the lowest opening a violation removed names
 the failure, the violation its fold met.
+
+### Reorder
+
+`Reorder.eval` realizes [[reference/model-writes#def-reorder|def-reorder]].
+`Fan_paper.parts` cuts the faces along the hinges on the table line, and the
+parts that hold the faces of `moving` are the flap. `Fold_state.unit_orders`
+then searches the sides between two units, the flap and the rest, with the
+faces of a folded hinge between them fixed to their side and the `over` items
+fixed as the program states them. The state the write reads is one of the
+results and is dropped. The write moves no face, so the geometry is that of
+the state before.
+
+| message | hint |
+|---|---|
+| `reorder takes a crease, not a construction` | `name the crease the flap hangs on` |
+| `reorder needs to know which flap takes another place` | `name the flap with (moving .p)` |
+| `reorder scores no crease, so it takes no as or into` | |
+| `no crease on this line parts the flap from the rest of the paper` | `name a crease the flap hangs on, and a point off it` |
+| `<p> and <q> do not lie over each other` | `name two faces that overlap` |
+| `reorder keeps the order of <p> and <q>` | `order a layer of the flap and a layer of the rest` |
+| `the flap has no other place among the layers` | |
+| `no place of the flap among the layers holds these items` | |
+| `reorder is ambiguous: the flap fits <n> places among the layers` | `order a layer of the flap and a layer of the rest with (.p over .q)` |
 
 ### Sink
 

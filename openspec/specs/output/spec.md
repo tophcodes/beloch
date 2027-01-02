@@ -93,6 +93,13 @@ The YR diagram SHALL draw every point of a folded state moved by its height in t
 - **WHEN** a flat crease ends on a straight edge of the state
 - **THEN** the edge is drawn straight
 
+### Requirement: The YR diagram draws no arrow for a write that moves no paper
+Where a write leaves every face where it lies and folds no crease, as `reorder` does, the YR diagram SHALL draw the state before it without an arrow or a fold line for that write. The next panel SHALL show the new order of the layers.
+
+#### Scenario: A door that comes to the front
+- **WHEN** `beloch render --view yr` draws a program that ends in a `reorder`
+- **THEN** the diagram has one panel for the state before the write and one for the state after it
+
 ### Requirement: The YR diagram completes the layer order for the moved layers
 A layer that ends under any part of a flat crease SHALL be drawn on the same side of both faces beside that crease. Two faces that overlap only in the drawing SHALL be drawn in the order of their heights. An existing crease SHALL move with the face it lies on.
 

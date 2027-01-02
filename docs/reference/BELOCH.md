@@ -200,7 +200,7 @@ value is exact, whatever construction made it (see Exactness, below).
 
 **Writes.** The writes are the operations that the model defines in its
 section on operations. Their verbs are `mark`, `fold`, `unfold`, `reverse`,
-`flatten`, `squash`, `sink` and `flip`. Each is a partial function on states
+`flatten`, `squash`, `reorder`, `sink` and `flip`. Each is a partial function on states
 with its own domain; the domain is what the language means by a safe
 operation, and the model states it. A *write statement* is a verb followed
 by its arguments; its form is given in [[reference/beloch-writes]].
@@ -274,7 +274,7 @@ type placement.
 | type | values | slots |
 |---|---|---|
 | line | a construction, or a crease whose segments lie on one table line ([[reference/model-programs#def-line\|def-line]]) | the operands of a construction, `staying`, the axis of `mark` |
-| crease | a name bound by `as`: the material scored under that name ([[reference/model-programs#def-bundle\|def-bundle]]), or a selection from one | the axis `(--d)` of `fold`, `unfold`, `reverse` and `sink`, the rays of `flatten`, the meet `*`, the filters `&` `\`, `free on` |
+| crease | a name bound by `as`: the material scored under that name ([[reference/model-programs#def-bundle\|def-bundle]]), or a selection from one | the axis `(--d)` of `fold`, `unfold`, `reverse`, `reorder` and `sink`, the rays of `flatten`, the meet `*`, the filters `&` `\`, `free on` |
 | flap | a point, a line, or `#[…]`, resolved by incidence ([[reference/model-programs#def-selector\|def-selector]]) | `moving`, `up to`, `on`, the target of `over` and `under` |
 | sector | one or more points of the paper; they name the part of the paper that a fan leaves in place and whose closure holds them all ([[reference/model-writes#def-flatten\|def-flatten]]) | the `staying` of `flatten` |
 | point | a named or selected point | `at`, `between`, `staying`, the `moving` of `sink` |
@@ -285,8 +285,8 @@ type placement.
 | extent | the whole line, between two points, at a point ([[reference/model-writes#def-mark\|def-mark]]) | `mark` |
 | intent | mountain, valley; the direction the crease pattern draws, not part of the state | `mark` |
 | letter | mountain, valley as a constraint on a ray, or on a hinge of the spine ([[reference/model-writes#def-letter\|def-letter]]) | `flatten`, `reverse`; a letter parameter of a `def` |
-| order | the face that holds one point over the face that holds another | `flatten`, `squash` |
-| selection | `staying` a point or a line, the side that stays; `moving` a flap, the side that folds over ([[reference/model-programs#def-selection\|def-selection]]) | `mark`, `fold` and `reverse`; `staying` a point and `moving` a flap with `up` or `down`, the layers that stay and the layers that turn: `unfold` |
+| order | the face that holds one point over the face that holds another | `flatten`, `squash`, `reorder` |
+| selection | `staying` a point or a line, the side that stays; `moving` a flap, the side that folds over ([[reference/model-programs#def-selection\|def-selection]]) | `mark`, `fold` and `reverse`; `moving` the flap that changes its place: `reorder`; `staying` a point and `moving` a flap with `up` or `down`, the layers that stay and the layers that turn: `unfold` |
 
 Line and crease are two parameter types, and we can tell them apart in the
 source: a construction is a line, and a name with `--` holds a crease or a

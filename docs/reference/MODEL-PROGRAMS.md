@@ -482,8 +482,8 @@ successor under a statement. $\square$
 :::
 
 The corollary rests on a convention: when several candidates are left, that is
-an error, and beloch never chooses one of them. In particular `flatten` and
-`sink` are undefined where more than one state is left. The corollary is about a
+an error, and beloch never chooses one of them. In particular `flatten`,
+`reorder` and `sink` are undefined where more than one state is left. The corollary is about a
 run on the faces as the writes score them. Whether two decompositions of one
 state always lead to the same run is an open question
 ([#open-writes-on-the-quotient]).
