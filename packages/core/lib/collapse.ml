@@ -355,7 +355,7 @@ let rays_of (o : Geom.point) (es : elem list) :
    ray, and Kawasaki's condition where the anchor surrounds the vertex. All
    are rotation- and valley-invariant, so they run once, before the
    admissible-sector fan-out. Returns the vertex O and the CCW-sorted rays.
-   Maekawa's parity reads the letters, in [complete_maekawa]. *)
+   Maekawa's parity reads the letters, in [complete_letters]. *)
 let prepipeline_geom ?anchor (g : Fold_state.t) (es : elem list) :
     (Geom.point * (Geom.point * elem) array, string) result =
   let n = List.length es in
@@ -407,6 +407,16 @@ let complete_maekawa (letters : bool option list) : bool list option =
   else if fits more then Some (fill more)
   else if fits (more - 2) then Some (fill (more - 2))
   else None
+
+(* [letters] with those left open filled in. Maekawa's parity holds where the
+   paper around the vertex is flat, since each ray is then one hinge. On a
+   folded hinge a ray can hold several hinges, which the parity counts one by
+   one, and the layer search alone decides which letters fold flat.
+   [vertices] are the vertices of a `flatten`, none for a `squash`. *)
+let complete_letters (g : Fold_state.t) ~(vertices : Geom.point list)
+    (letters : bool option list) : bool list option =
+  if vertices = [] || List.exists (flat_around g) vertices then complete_maekawa letters
+  else Some (List.map (Option.value ~default:true) letters)
 
 (* The tip of the fan (spec multifold,
    "A fan with an anchor moves the tip of its anchor") on rays rotated so that
@@ -617,8 +627,8 @@ let fan_setup ?anchor (g : Fold_state.t) (es : elem list) ~(stayer : stayer) =
 
 (* The states of the fan of [es] under the letters [valley] states, in [es]
    order, each with the letter of every element. The search runs once per way
-   the fan folds, whatever letters are open, and Maekawa's parity holds for the
-   letters read off a state. The states come in the order of their letters, a
+   the fan folds, whatever letters are open, and the letters read off a state
+   pass [complete_letters]. The states come in the order of their letters, a
    valley before a mountain, the last element first. Not ranked by the
    outline. [vertices] are the vertices [Fan.make] takes. *)
 let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
@@ -627,7 +637,7 @@ let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
     ~(valley : bool option list) : ((Fold_state.t * bool list) list, string) result =
   match fan_setup ?anchor g es ~stayer with
   | Error e -> Error e
-  | Ok _ when complete_maekawa valley = None -> Error e_maekawa
+  | Ok _ when complete_letters g ~vertices valley = None -> Error e_maekawa
   | Ok (o, rays, faces, nf, anchor, sectors) ->
       let sectors =
         match only with
@@ -636,7 +646,7 @@ let collapse_all ?anchor ?sectors:only ?tip_rule ?(vertices = [])
       in
       let es = Array.of_list es in
       let valley = Array.of_list valley in
-      let complete l = complete_maekawa (Array.to_list l) in
+      let complete l = complete_letters g ~vertices (Array.to_list l) in
       let runs s0 =
         match
           mk_sector_geoms ?tip_rule ~vertices g ~o ~rays:(rotate_rays rays s0)

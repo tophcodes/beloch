@@ -37,7 +37,7 @@ Where a write finds several results, two results that order every overlapping pa
 ### Requirement: A verb gives the units of its fan's layer search
 The layer search of a fan SHALL order the units the verb gives. Two overlapping faces of one unit SHALL keep their side, exchanged where the unit turns over, except across the reversible creases of a `flatten` or a `sink`; the side of two faces of different units SHALL be open or fixed by a condition of the verb. `flatten` and `squash` SHALL give as units the parts of the moving paper that hang together: two moving faces belong to one unit when a path on the paper joins them without crossing a crease that changes. The faces the fan leaves in place SHALL form one unit. Two parts that move alike and do not hang together SHALL be two units. `sink` SHALL give the sunk point and the faces that stay as its two units, and SHALL fix the sides of the sunk point against the layers it goes between. `fold` SHALL give the faces that stay and each moved block as units, and a block placed on top of the model or under it SHALL fix its side against every face it lands on.
 
-The reversible creases of a `flatten` or a `sink` are folded creases that keep their angle inside a unit that turns over, and that end, inside the sheet, at a vertex of the statement or at the end of another reversible crease. The vertices of a `sink` are the points where its line crosses a crease. The side of two faces of the unit SHALL be open where every path between them inside the unit crosses a reversible crease.
+The reversible creases of a `flatten` or a `sink` are folded creases that keep their angle inside a unit that moves. A folded crease is reversible where a ray of the statement names it. It is also reversible where its unit turns over and it ends, inside the sheet, at a vertex of the statement or at the end of another reversible crease. The vertices of a `sink` are the points where its line crosses a crease. The side of two faces of the unit SHALL be open where every path between them inside the unit crosses a reversible crease.
 
 #### Scenario: A flatten keeps a piece together
 - **WHEN** a `flatten` moves two overlapping faces of one unit, and a path between them inside the unit crosses no reversible crease
@@ -82,6 +82,11 @@ The reversible creases of a `flatten` or a `sink` are folded creases that keep t
 #### Scenario: A sink opens the sides inside its point
 - **WHEN** a `sink` turns over a point of six folded creases that cross its line
 - **THEN** the search may give each of the six creases the other letter beyond the line
+
+#### Scenario: A named crease turns while its paper does not turn over
+- **GIVEN** a square folded in half along `--m`, and two rays through both layers from the middle `.v` of `--m`, which move the paper at the lower end of `--m` without turning it over
+- **WHEN** a `flatten` names the lower half of `--m` beside the two rays
+- **THEN** there are states in which the lower half of `--m` keeps its letter and states in which it takes the other one
 
 ### Requirement: A reverse fold gives three units per opening
 A reverse fold SHALL give the layer search three units per opening: the faces that stay and each of its two blocks. Its conditions SHALL fix the side of the two blocks, the lower one below, and the sides that `inside` or `outside` gives each block against its body. The search SHALL decide the rest.

@@ -25,15 +25,16 @@ let geometry (f : t) = Lazy.force f.geometry
 (* [parted i j]: the fan leaves the side of the faces [i] and [j], which move
    alike, to the search (spec layer-order, "A verb gives the units of its
    fan's layer search"). They lie in different units: no path joins them
-   without crossing a crease that changes. Or they lie in one unit that turns
-   over, in different blocks of it. The creases that part a unit into blocks
-   stay folded inside it and reach a vertex, directly or through other such
-   creases that meet at a point inside the sheet. At a point on the raw edge
-   no crease depends on the letters of the others, so none is reached there.
+   without crossing a crease that changes. Or they lie in different blocks of
+   one unit. The creases that part a unit into blocks stay folded inside it.
+   An element names them ([named]), or the unit turns over and they reach a
+   vertex or another such crease at a point inside the sheet. At a point on the
+   raw edge no crease depends on the letters of the others, so none is reached
+   there.
    The faces the fan leaves in place are one unit. *)
 let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     ~(piece : int array) ~(flips : bool array) ~(moved : bool array)
-    ~(change : bool array) :
+    ~(change : bool array) ~(named : int -> bool) :
     int -> int -> bool =
   let hinges = Fold_state.hinges g in
   let inner i =
@@ -46,7 +47,9 @@ let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     List.filter_map
       (fun i ->
         let h = hinges.(i) in
-        if inner i && flips.(h.Fold_state.fa) && Num.sign h.Fold_state.angle <> 0
+        if inner i
+           && (named i || flips.(h.Fold_state.fa))
+           && Num.sign h.Fold_state.angle <> 0
         then
           let a, b = Fold_state.hinge_segment g i in
           Some
@@ -67,7 +70,7 @@ let parted_faces (g : Fold_state.t) ~(vertices : Geom.point list)
     if next = [] then parting else reach (next @ parting) rest
   in
   let start, rest =
-    List.partition (fun (_, ps) -> List.exists on_vertex ps) ends
+    List.partition (fun (i, ps) -> named i || List.exists on_vertex ps) ends
   in
   let parting = List.map fst (reach start rest) in
   (* the least face each face is joined to across the hinges of [across] *)
@@ -169,8 +172,9 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
     (* The letter of an element holds at each hinge it names whose face on
        the clockwise side of the ray lies above no such face of another
        hinge it names; the other hinges it names take whatever letter the
-       layer order gives them. A hinge that opens has no letter, and a hinge
-       whose faces move as one piece does not fold. *)
+       layer order gives them. The two faces of a hinge that was folded before
+       lie on one side of the ray, so the lower of them stands for it. A hinge
+       that opens has no letter. *)
     let letters =
       List.concat_map
         (fun k ->
@@ -178,16 +182,18 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
           Array.iteri
             (fun i (h : Fold_state.hinge) ->
               if names.(i) = Some k && touches_tip h && not (opened i) then
-                match side k h.Fold_state.fa h.Fold_state.fb with
-                | Some s -> named := s :: !named
-                | None -> ())
+                let a = h.Fold_state.fa and b = h.Fold_state.fb in
+                let folds =
+                  if Num.sign h.Fold_state.angle = 0 then side k a b
+                  else Some (if Fold_state.above g a b then (b, a) else (a, b))
+                in
+                Option.iter (fun s -> named := s :: !named) folds)
             old_hinges;
           let named = List.rev !named in
           List.filter_map
             (fun (fl, fo) ->
               if
                 List.exists (fun (fl', _) -> Fold_state.above g fl fl') named
-                || piece.(fl) = piece.(fo)
               then None
               else
                 let down =
@@ -215,7 +221,8 @@ let make (g : Fold_state.t) ~(vertices : Geom.point list) ~(root : int) ~(tip : 
     let flips = Array.map (fun m -> Isometry.det_sign m < 0) motion in
     let moved = Array.map (fun m -> not (Isometry.is_identity m)) motion in
     { piece; flips; letters; before = g;
-      parted = lazy (parted_faces g ~vertices ~piece ~flips ~moved ~change);
+      parted = lazy (parted_faces g ~vertices ~piece ~flips ~moved ~change
+          ~named:(fun i -> names.(i) <> None));
       geometry =
         lazy
           (Fold_state.geometry_at_angles g ~hinges:new_hinges ~root) }

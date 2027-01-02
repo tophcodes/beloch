@@ -335,10 +335,10 @@ faces of one unit that overlap keep their side, exchanged where the motion
 turns the unit over. The side of two overlapping faces of different units
 is open.
 
-In a unit of a `flatten` that turns over, some sides are open too. The
-*reversible creases* of the unit are its folded creases that keep their
-angle and end, inside the sheet, at a vertex of the statement or at the end
-of another reversible crease. The side of two faces is open where every path
+In a unit of a `flatten`, some sides are open too. The *reversible creases* of
+the unit are folded creases that keep their angle. They are the creases the
+statement names and, where the unit turns over, those that end, inside the
+sheet, at a vertex of the statement or at the end of another reversible crease. The side of two faces is open where every path
 between them inside the unit crosses a reversible crease, so such a crease
 can take the other letter. An open sink needs this: its ring of creases gives
 every layer of the sunk point the same motion, and each layer goes into its
@@ -600,15 +600,16 @@ the stayer (Sectors, below).
    anchor does not surround O, then one layer search per way the fan folds.
    A stated `mountain`/`valley` and each `over` are conditions on that search. A ray without
    one takes its letter from each state the search finds (`Fan.letters`),
-   and a state stays where the letters of its rays satisfy Maekawa
-   (\|M − V\| = 2). The work follows the
+   and where the paper around the vertex is flat, a state stays only if the
+   letters of its rays satisfy Maekawa (\|M − V\| = 2). On a folded hinge a
+   ray holds a hinge in every layer, and the layer search alone decides. The work follows the
    number of layer orders, which the stated letters and `over` reduce. Where
    no state is left, the kernel searches again without `over` to see whether
    `over` is the reason. An `over` pair holds where the face
    of its upper point overlaps the face of its lower point and lies above
    it; no other face of their pieces is compared (spec `multifold`, "An over
-   item orders the faces of its two points"). Stated letters
-   that no completion brings to Maekawa's parity try no candidate. A candidate
+   item orders the faces of its two points"). Where the
+   paper around the vertex is flat, stated letters that no completion brings to Maekawa's parity try no candidate. A candidate
    without a state contributes `` contradictory `over` `` or the message of its
    failed check to a failure pool; every state found becomes a **realization**, deduped against the
    others by observable stacking signature (two attempts that place and stack

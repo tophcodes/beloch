@@ -740,9 +740,10 @@ layer order agrees with the state before the write as follows:
 - Where no such path joins two pieces that move, $\lambda'$ orders them either
   way, even when they move alike.
 
-A *reversible crease* is a folded hinge that does not change, joins two pieces
-of one motion that turns them over, and ends inside the sheet at a vertex of
-the write or at the end of another reversible crease. Where every path on the
+A *reversible crease* is a folded hinge that does not change and joins two
+pieces that move. It lies along a ray of the fan, or the motion turns the two
+pieces over and the hinge ends inside the sheet at a vertex of the write or at
+the end of another reversible crease. Where every path on the
 paper between two pieces, across hinges that do not change, crosses a
 reversible crease, $\lambda'$ orders the two pieces either way. In an open sink
 every folded crease of the sunk point inside the sink line is a reversible
@@ -768,7 +769,8 @@ on its states"):
 
 - *a letter for a ray*: of the hinges of the ray's crease on that ray that do
   not open, the one whose face on the clockwise side lies lowest has that
-  letter;
+  letter; a hinge that was folded before has both faces on one side of the ray,
+  and the lower of them stands for it;
 - *one point over another*: the face that holds the first lies above the
   face that holds the second, and the two overlap (spec `multifold`, "An over
   item orders the faces of its two points");

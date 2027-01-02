@@ -1,0 +1,19 @@
+@author "Claude (Anthropic)"
+
+; The lower half of --m keeps its angle and may keep or turn its letter, so
+; three states are left (spec multifold, "Every item of a flatten is a
+; condition on its states").
+
+paper square
+fold (map .a onto .b) as --m
+.v = free on --m from .[--m --ab] at 1/2
+.e = .[--m --ab]
+.f = .[--m --cd]
+.p = free on --bc from .b at 3/4
+.q = free on --ab & .b from .e at 3/5
+mark (through .v .p) as --r1
+mark (through .v .q) as --r2
+
+flatten (--r1 mountain) (--r2 valley) (--m & .e) (--m & .f) (staying .c)
+
+; expect error "flatten is ambiguous: 3 realizations"

@@ -346,11 +346,11 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
       let valley =
         List.map (fun (_, _, _, d) -> Collapse.stated_letter d) all_rays
       in
-      if Collapse.complete_maekawa valley <> None then
+      let vertices = if verb = "flatten" then [ pv ] else [] in
+      if Collapse.complete_letters st' ~vertices valley <> None then
       match
         Collapse.collapse_all ?anchor:anchor_pv ?sectors
-          ~tip_rule:(tip_rule_for all_rays)
-          ~vertices:(if verb = "flatten" then [ pv ] else [])
+          ~tip_rule:(tip_rule_for all_rays) ~vertices
           st' es_geom ~over ~stayer ~valley
       with
       | Ok sts ->

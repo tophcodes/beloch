@@ -117,11 +117,16 @@ A flat hinge of a ray's crease SHALL fold. A folded hinge of a ray's crease SHAL
 - **THEN** the fan tries the folded spine `--h & --da` both kept and opened, and the states that fold flat open it
 
 ### Requirement: A letter holds at the lowest hinge of its ray
-A letter item SHALL name the hinges of its crease on its ray in every layer. Of those hinges that do not open, the one whose face on the clockwise side of the ray lies lowest SHALL have that letter; the other hinges the item names SHALL take the letters the layer order gives them.
+A letter item SHALL name the hinges of its crease on its ray in every layer. Of those hinges that do not open, the one whose face on the clockwise side of the ray lies lowest SHALL have that letter; the other hinges the item names SHALL take the letters the layer order gives them. A hinge that was folded before has both faces on one side of the ray, and the lower of the two SHALL stand for it.
 
 #### Scenario: A ray through two layers
 - **WHEN** `(--bd & .b mountain)` names a ray whose crease has a hinge in two layers of the tip
 - **THEN** the hinge whose clockwise face lies lower reads mountain, and the other hinge reads what the stacking gives it
+
+#### Scenario: A letter at a crease that was folded before
+- **GIVEN** a square folded in half along the valley `--m`, and two rays through both layers from the middle of `--m`
+- **WHEN** a `flatten` along the two rays gives the lower half of `--m` the letter valley
+- **THEN** only states remain in which that half is a valley, as it was before
 
 ### Requirement: flatten folds several fans in one motion
 A `flatten` whose items start with the word `fan` SHALL fold every fan in one motion, each fan holding the rays of one vertex. The items `staying` and `over` SHALL stand beside the fans and apply to the whole statement.
