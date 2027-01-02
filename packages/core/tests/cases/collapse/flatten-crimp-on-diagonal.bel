@@ -1,0 +1,24 @@
+@author "Claude (Anthropic)"
+
+; A crimp: two vertices on the diagonal, each with a pair of mirrored creases.
+; `--ac & .c` at .p names the whole diagonal beyond .p, and .q lies on it. The
+; ray of .p ends at .q, where the ray of .q toward .p meets it, so the piece
+; between the two takes one letter and the piece beyond .q another (spec
+; multifold, "A crease between two vertices is a ray of both fans").
+
+paper square
+fold (map .b onto .d) as --ac
+.p = free on --ac from .a at 2/5
+.q = free on --ac from .a at 3/5
+.e = free on --cd from .d at 1/10
+.f = free on --cd from .d at 1/2
+mark (through .p .e) as --p1
+mark (through .q .f) as --q1
+unfold (--ac) (staying .d)
+
+flatten (fan at .p (--ac & .a mountain) (--ac & .c valley) (--p1 & --bc) (--p1 & --cd))
+        (fan at .q (--ac & .c mountain) (--ac & .a) (--q1 & --bc) (--q1 & --cd))
+        (staying .b)
+
+; assert faces = 6
+; assert steps = 3

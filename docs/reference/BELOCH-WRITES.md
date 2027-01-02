@@ -770,7 +770,9 @@ hold").
 
 The crease between two vertices is the paper segment between them, a ray of
 both fans. If a statement has two fans and neither names this crease, the
-statement scores it, and the output clause binds it. A statement of three or
+statement scores it, and the output clause binds it. A ray that names more of
+this crease, for example the half of a diagonal that runs on beyond the next
+vertex, ends at that vertex. A statement of three or
 more fans derives no crease, so you have to name every crease between two
 vertices in both fans. A crease that one fan names and the other does not is
 an error (`` a crease between two vertices is a ray of both fans ``). A part
