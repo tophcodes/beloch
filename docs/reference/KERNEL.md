@@ -597,11 +597,13 @@ the stayer (Sectors, below).
    where the anchor surrounds O), the stayer sector's admissibility
    (checks 12, 13 and 17–19), the closure of the paper paths where the
    anchor does not surround O, then one layer search per way the fan folds.
-   A stated `mountain`/`valley` is a condition on that search. A ray without
+   A stated `mountain`/`valley` and each `over` are conditions on that search. A ray without
    one takes its letter from each state the search finds (`Fan.letters`),
    and a state stays where the letters of its rays satisfy Maekawa
-   (\|M − V\| = 2) and its layers satisfy `over`. The work follows the
-   number of layer orders, which the stated letters reduce. An `over` pair holds where the face
+   (\|M − V\| = 2). The work follows the
+   number of layer orders, which the stated letters and `over` reduce. Where
+   no state is left, the kernel searches again without `over` to see whether
+   `over` is the reason. An `over` pair holds where the face
    of its upper point overlaps the face of its lower point and lies above
    it; no other face of their pieces is compared (spec `multifold`, "An over
    item orders the faces of its two points"). Stated letters
