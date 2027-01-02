@@ -194,7 +194,7 @@ let stmt_shape (s : Ast.stmt) : string =
         (String.concat " "
            (List.map (fun (u, l) -> fastr u ^ ">" ^ fastr l) overs))
         (optstr (fun ps -> String.concat " " (List.map pstr ps)) staying)
-  | Ast.Squash (out, spine, target, _) ->
+  | Ast.Squash (out, spine, target, _, _) ->
       Printf.sprintf "squash %s %s onto %s" (outstr out) (lstr spine)
         (match target with Ast.AoPoint p -> pstr p | Ast.AoLine l -> lstr l)
   | Ast.Sink (out, m, ss, _) ->
@@ -1059,7 +1059,7 @@ let test_squash_items () =
     "squash anon --h onto .p"
     (shape1 "squash (--h onto .p)");
   match parse1 "squash (--h & --da onto --ac)" with
-  | Ast.Squash (_, Ast.LFilter _, Ast.AoLine _, _) -> ()
+  | Ast.Squash (_, Ast.LFilter _, Ast.AoLine _, _, _) -> ()
   | _ -> Alcotest.fail "a filtered spine onto a crease"
 
 (* ---- Item classification errors ---- *)

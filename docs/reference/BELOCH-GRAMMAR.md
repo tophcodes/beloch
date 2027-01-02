@@ -126,6 +126,7 @@ flatten_item := line_operand [ letter ]
 fan_ray      := "(" ( construction_body | line_operand ) [ letter ] ")"
 letter       := "mountain" | "valley" | WORD                 ; WORD: a letter parameter
 squash_item  := line_operand "onto" ( point_operand | line_operand )
+              | flap_operand "over" flap_operand
 sink_item    := axis
               | "moving" point_operand
               | ( "over" | "under" ) flap_operand

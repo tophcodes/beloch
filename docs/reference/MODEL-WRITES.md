@@ -888,7 +888,8 @@ of $c$ onto the target's ray, one of the two bisectors of the lines of $c$ and
 of the target. The value of the write is the value of `flatten` ([#def-flatten])
 at $f(O)$ with anchor $\Phi$, with the rays on the lines of $c$, of the axis and
 of the target, with the wedge of $\Phi$ beyond the target's line away from $c$
-as the stayer, and with no letter. Then $c$ opens, each layer of the tip folds
+as the stayer, and with no letter. The `over` items of the statement select
+among the states as they do for a `flatten`. Then $c$ opens, each layer of the tip folds
 along its piece of the axis, and the hinge of $\Phi$ on the target's line folds.
 The write is undefined when $\Phi$ has no hinge on the target's line, and when
 both ends of $c$ lie inside the sheet (spec `squash`, "A spine with two inner

@@ -684,7 +684,8 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
       (* more than one state left: the hint names the items that would
          leave one (spec multifold,
          "Every item of a flatten is a condition on its states"). A verb that
-         wrote the rays itself gets no hint. *)
+         wrote the rays itself gets no such hint; a squash takes no item but
+         `over` that selects. *)
       if verb = "flatten" then
         let names =
           List.map2
@@ -703,7 +704,9 @@ let solve (ctx : Ctx.ctx) ~(into : (int * (Geom.line -> unit)) option)
         trace ~suggest:(fun r -> Option.join (List.assq_opt r (List.combine many items))) None;
         Error.fail ~hint span message
       else
-        Error.fail span
+        Error.fail
+          ?hint:(if verb = "squash" then Some Collapse.hint_over else None)
+          span
           (Printf.sprintf "%s is ambiguous: %d realizations" verb
              (List.length many))
   with Error.Beloch_error _ as e ->

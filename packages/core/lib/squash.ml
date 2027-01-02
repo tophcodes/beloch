@@ -99,7 +99,7 @@ let own_hinges (ctx : Ctx.ctx) (st : Fold_state.t) ~(o : Geom.point)
     ~(f : Geom.point) ~(f' : Geom.point) ~(target_line : Geom.line)
     ~(spine_cid : int) ~(cid_a : int) ~(cid_b : int) ~(in_flap : int -> bool)
     ~(other_side : bool) ~(spine_str : string) ~(target_str : string)
-    (span : Error.span) : unit =
+    ~(over : (int * int) list) (span : Error.span) : unit =
   let faces = Fold_state.faces st in
   let nf = Array.length faces in
   let tip = Array.init nf in_flap in
@@ -170,6 +170,11 @@ let own_hinges (ctx : Ctx.ctx) (st : Fold_state.t) ~(o : Geom.point)
             | Error _ -> [])
           sgs
   in
+  let fitting =
+    List.filter
+      (fun s -> List.for_all (fun (i, j) -> Fold_state.rel s i j = Fold_state.Above) over)
+      states
+  in
   let far_on_target =
     let ta, tb =
       Fold_state.hinge_table_segment st
@@ -181,7 +186,7 @@ let own_hinges (ctx : Ctx.ctx) (st : Fold_state.t) ~(o : Geom.point)
     if Geom.point_equal ta o then tb else ta
   in
   let rays = [ (o, f); (o, on_axis); (o, far_on_target) ] in
-  let chosen = match states with [ s ] -> Some s | _ -> None in
+  let chosen = match fitting with [ s ] -> Some s | _ -> None in
   Ctx.record_write ctx (Trace.Flatten { point = o })
     (List.map
        (fun s ->
@@ -190,19 +195,21 @@ let own_hinges (ctx : Ctx.ctx) (st : Fold_state.t) ~(o : Geom.point)
            removed = None;
            chosen = (match chosen with Some c -> c == s | None -> false) })
        states);
-  match states with
+  match fitting with
   | [ s ] -> ctx.state := s
   | _ when other_side ->
       Error.fail ~hint:"flip first" span
         (Printf.sprintf "the squash of %s onto %s folds from the other side of the model"
            spine_str target_str)
+  | [] when states <> [] -> Error.fail span Collapse.e_contra
   | [] -> Error.fail span Collapse.e_selfint
   | many ->
-      Error.fail span
+      Error.fail ~hint:Collapse.hint_over span
         (Printf.sprintf "squash is ambiguous: %d realizations" (List.length many))
 
 let eval (ctx : Ctx.ctx) (out : Ast.output) (spine_lo : Ast.line_operand)
-    (target : Ast.align_object) (span : Error.span) : unit =
+    (target : Ast.align_object) (overs : (Ast.flap_arg * Ast.flap_arg) list)
+    (span : Error.span) : unit =
   let spine_str = Resolve.lstr spine_lo in
   let target_str =
     match target with
@@ -461,6 +468,12 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (spine_lo : Ast.line_operand)
       ~only:(within lower_polys st1) st1 axis ~prov:(prov prov_name)
   in
   ctx.state := st2;
+  let over =
+    List.map
+      (fun (u, l) ->
+        (Resolve.resolve_sector_face ctx u span, Resolve.resolve_sector_face ctx l span))
+      overs
+  in
   let at_o (s : Fold_state.crease_segment) =
     Geom.point_equal s.Fold_state.ta o || Geom.point_equal s.Fold_state.tb o
   in
@@ -538,7 +551,7 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (spine_lo : Ast.line_operand)
            ~elem_cands:[ spine_elem; axis_elem cid_a; axis_elem cid_b; target_elem ]
            ~pieces:[ [ c.seg ]; axis_segs cid_a; axis_segs cid_b; target_segs ]
            ~o ~elem_names:[ spine_str; "the axis"; "the axis"; target_str ]
-           ~over:[] ~anchor:(Some anchor_polys)
+           ~over ~anchor:(Some anchor_polys)
            ~staying:(Some (Collapse.Points [ stayer ]))
            ?staying_paper:(Option.map (fun q -> [ q ]) stayer_paper)
            ~emergent:None span)
@@ -549,7 +562,7 @@ let eval (ctx : Ctx.ctx) (out : Ast.output) (spine_lo : Ast.line_operand)
       own_hinges ctx st2 ~o ~f ~f' ~target_line ~spine_cid:c.cid ~cid_a ~cid_b
         ~in_flap:(fun i -> in_anchor i || in_lower i)
         ~other_side:(beyond_target in_lower <> None)
-        ~spine_str ~target_str span);
+        ~spine_str ~target_str ~over span);
   (* one crease on both layers from here on: `--s` is the whole axis, and
      `--s & .p` the piece of it on the layer of `.p` *)
   ctx.state := Fold_state.merge_crease !(ctx.state) ~from:cid_b ~into:cid_a;

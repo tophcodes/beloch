@@ -285,7 +285,7 @@ type placement.
 | extent | the whole line, between two points, at a point ([[reference/model-writes#def-mark\|def-mark]]) | `mark` |
 | intent | mountain, valley; the direction the crease pattern draws, not part of the state | `mark` |
 | letter | mountain, valley as a constraint on a ray, or on a hinge of the spine ([[reference/model-writes#def-letter\|def-letter]]) | `flatten`, `reverse`; a letter parameter of a `def` |
-| order | the face that holds one point over the face that holds another | `flatten` |
+| order | the face that holds one point over the face that holds another | `flatten`, `squash` |
 | selection | `staying` a point or a line, the side that stays; `moving` a flap, the side that folds over ([[reference/model-programs#def-selection\|def-selection]]) | `mark`, `fold` and `reverse`; `staying` a point and `moving` a flap with `up` or `down`, the layers that stay and the layers that turn: `unfold` |
 
 Line and crease are two parameter types, and we can tell them apart in the
