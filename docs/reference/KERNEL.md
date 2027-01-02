@@ -369,7 +369,8 @@ paper point where the pieces of its named creases pass over the one table
 point every ray item passes through. The rays are the halves of those
 lines from the vertex: of a segment through the vertex the halves that
 hold every point a `&` keeps, of a construction the halves along which a
-face lies. A crease that `mark` recorded between two points and that cuts
+face lies. A ray of a named crease ends at the nearest vertex on it that has
+a ray of the same crease back toward it, on the same layer. A crease that `mark` recorded between two points and that cuts
 no face from edge to edge gives its recorded segments, so a ray can start
 at a vertex inside a face and end at the other end of the segment. For
 two fan items whose rays leave the segment between their vertices out,
