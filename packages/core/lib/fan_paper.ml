@@ -80,7 +80,7 @@ let overlaps (v : Geom.point) (far : Geom.point) (c : (Geom.point * Geom.point) 
    point [p] it enters, and every face a flat hinge joins to one of them
    that it enters. A folded hinge ends the ray's reach, so a construction
    runs through the layers that meet at [p] and no further. *)
-let line_faces (g : Fold_state.t) ~(v : Geom.point) ~(p : Geom.point)
+let line_faces ?(from : int option) (g : Fold_state.t) ~(v : Geom.point) ~(p : Geom.point)
     ~(far : Geom.point) : int list =
   let pre = Fold_state.faces g in
   let line = Geom.line_through v far in
@@ -96,7 +96,9 @@ let line_faces (g : Fold_state.t) ~(v : Geom.point) ~(p : Geom.point)
   in
   let start =
     List.filter
-      (fun i -> Geom.in_convex_polygon pre.(i) p && enters i)
+      (fun i ->
+        Option.fold ~none:true ~some:(( = ) i) from
+        && Geom.in_convex_polygon pre.(i) p && enters i)
       (List.init (Array.length pre) Fun.id)
   in
   let seen = Array.make (Array.length pre) false in

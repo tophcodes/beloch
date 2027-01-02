@@ -1,0 +1,22 @@
+@author "Claude (Anthropic)"
+
+; The vertex .o lies on the crease of step --t, which is folded. The fourth
+; crease closes the vertex in one layer only: in every layer it could not
+; fold flat.
+
+paper square
+mark (through .b .d) as --bd
+mark (through .a .c) as --ac
+.o = --ac * --bd
+mark (map --ab onto --cd) as --h
+.he = --h * --bc
+.hw = --h * --da
+fold (map .b onto .a) as --u                     ; the spine through .o
+.un = --u * --cd
+.us = --u * --ab
+mark (map --h & .hw onto --ac & .a) as --k       ; 22.5 degrees below the level, both layers
+mark (map --u & .us onto --ac & .a) (staying --bc) as --m       ; 22.5 degrees beside the spine
+fold (--k) (moving .un) as --t                   ; the tip over, through both layers
+flatten (--t & #[.d .hw]) (--u & .un) (--m & #[.a .o]) (staying .b) as --x
+
+; assert faces = 11

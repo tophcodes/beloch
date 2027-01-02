@@ -6,6 +6,10 @@ is pushed.
 
 ## [Unreleased]
 
+- A `flatten` with an odd number of rays folds where its vertex lies on a
+  crease that is already folded. The crease it adds lies in one layer there,
+  between two of the given rays; it used to fail with `the derived crease does
+  not close the vertex`.
 - `toward` and `heading` are gone. `(staying .p)` or `(staying --l)` names the
   side that stays on `fold`, `mark`, `reverse` and `unfold`, as it does on
   `flatten`, and `(moving .p)` names the side that folds over. Beloch no
