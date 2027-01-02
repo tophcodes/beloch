@@ -577,10 +577,9 @@ let with_rank ?(marks = [||]) (geo : geometry) ~(rank : int array) :
    cond-tortilla-tortilla), and two flat hinges on one line order their faces
    alike on both sides of it. The sides this leaves
    open fall into classes that turn together. The classes are set one after
-   the other, and a partial order that breaks a condition among the sides
-   set so far is given up. Ceiling: the order condition and the taco-taco
-   condition only reject, they set no side, so the work doubles with every
-   class that neither rejects. *)
+   the other, and setting one sets every class the order condition and the
+   taco-taco condition then force. A partial order that breaks a condition is
+   given up. Ceiling: the work doubles with every class that nothing forces. *)
 let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
     ~(fixed : (int * int) list) : (t list, violation) result =
   match geo.g_placed with
@@ -693,21 +692,6 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
           in
           Array.iter (fun cls -> mark cls true) free;
           let is_decided i j = not pending.(i).(j) in
-          (* no three faces that share a region lie in a cycle through the
-             pair [(i, j)] *)
-          let acyclic_at i j =
-            let s = side_in order n i j in
-            let ok = ref true in
-            for c = 0 to n - 1 do
-              if
-                !ok && c <> i && c <> j
-                && side_in order n j c = s
-                && side_in order n c i = s
-                && share_region p i j c
-              then ok := false
-            done;
-            !ok
-          in
           let tacos_ok () =
             match check_tacos ~decided:is_decided geo p order with
             | () -> true
@@ -727,19 +711,144 @@ let orders ?(marks = [||]) (geo : geometry) ~(kept : int -> int -> bool option)
               tps = p.p_tps;
             }
           in
+          (* The class of two faces whose side is open, and the value of that
+             class that puts the first above the second. *)
+          let class_of = Array.make_matrix n n None in
+          Array.iteri
+            (fun c ->
+              List.iter (fun ((i, j), v) ->
+                  class_of.(i).(j) <- Some (c, v);
+                  class_of.(j).(i) <- Some (c, not v)))
+            free;
+          let shares = Hashtbl.create 64 in
+          let share a b c =
+            let key = List.sort Int.compare [ a; b; c ] in
+            match Hashtbl.find_opt shares key with
+            | Some s -> s
+            | None ->
+                let s = share_region p a b c in
+                Hashtbl.add shares key s;
+                s
+          in
+          (* Per class, the taco-taco conditions its sides take part in. One
+             hinge joins [a] and [b], the other [c] and [d]; [c] lies between
+             [a] and [b] where [a] over [c] and [c] over [b] hold both or
+             neither, and the condition holds where [c] and [d] both lie
+             between or both do not. It is given as its sides and the parity of
+             those that run downward. *)
+          let tacos = Array.make k [] in
+          let m = Array.length geo.g_hinges in
+          for hi = 0 to m - 1 do
+            for hj = hi + 1 to m - 1 do
+              if p.p_folded.(hi) && p.p_folded.(hj) then begin
+                let { fa = a; fb = b; _ } = geo.g_hinges.(hi) in
+                let { fa = c; fb = d; _ } = geo.g_hinges.(hj) in
+                if a <> c && a <> d && b <> c && b <> d then begin
+                  let sides =
+                    List.concat_map
+                      (fun x ->
+                        if overlap_in p a x && overlap_in p x b then
+                          [ (a, x); (x, b) ]
+                        else [])
+                      [ c; d ]
+                  in
+                  let classes =
+                    List.filter_map
+                      (fun (x, y) -> Option.map fst class_of.(x).(y))
+                      sides
+                    |> List.sort_uniq Int.compare
+                  in
+                  if
+                    classes <> []
+                    && memo p.p_overlaps hi hj (fun () ->
+                           Geom.segments_overlap_collinear p.p_tsegs.(hi)
+                             p.p_tsegs.(hj))
+                  then
+                    let odd = List.length sides = 2 in
+                    List.iter
+                      (fun cl -> tacos.(cl) <- (sides, odd) :: tacos.(cl))
+                      classes
+                end
+              end
+            done
+          done;
+          let value = Array.make k None in
+          (* the classes set so far, the last one first *)
+          let trail = ref [] in
+          (* Sets class [c] to [v] and every class this forces; false where a
+             condition breaks. *)
+          let assign c v =
+            let queue = Queue.create () in
+            let ok = ref true in
+            let force c v =
+              match value.(c) with
+              | Some w -> if v <> w then ok := false
+              | None ->
+                  value.(c) <- Some v;
+                  trail := c :: !trail;
+                  List.iter (fun ((i, j), w) -> set i j (w = v)) free.(c);
+                  mark free.(c) false;
+                  Queue.add c queue
+            in
+            let force_side i j up =
+              Option.iter (fun (c, v) -> force c (v = up)) class_of.(i).(j)
+            in
+            force c v;
+            while !ok && not (Queue.is_empty queue) do
+              let c = Queue.pop queue in
+              List.iter
+                (fun ((i, j), _) ->
+                  let s = side_in order n i j in
+                  for f = 0 to n - 1 do
+                    if !ok && f <> i && f <> j && overlap_in p i f && overlap_in p j f
+                    then
+                      match (side_in order n j f, side_in order n f i) with
+                      | jf, fi when jf = s && fi = s ->
+                          if share i j f then ok := false
+                      | jf, 0 when jf = s ->
+                          if share i j f then force_side f i (s < 0)
+                      | 0, fi when fi = s ->
+                          if share i j f then force_side j f (s < 0)
+                      | _ -> ()
+                  done)
+                free.(c);
+              List.iter
+                (fun (sides, odd) ->
+                  if !ok then
+                    let down (x, y) = side_in order n x y < 0 in
+                    let unset, known =
+                      List.partition (fun (x, y) -> side_in order n x y = 0) sides
+                    in
+                    let holds =
+                      List.length (List.filter down known) land 1 = Bool.to_int odd
+                    in
+                    match unset with
+                    | [] -> if not holds then ok := false
+                    | [ (x, y) ] -> force_side x y holds
+                    | _ -> ())
+                tacos.(c)
+            done;
+            !ok
+          in
+          let rec undo upto =
+            match !trail with
+            | c :: rest when !trail != upto ->
+                List.iter (fun ((i, j), _) -> clear i j) free.(c);
+                mark free.(c) true;
+                value.(c) <- None;
+                trail := rest;
+                undo upto
+            | _ -> ()
+          in
           let rec go d =
             if d = k then found := state () :: !found
+            else if value.(d) <> None then go (d + 1)
             else
               List.iter
                 (fun on ->
-                  List.iter (fun ((i, j), v) -> set i j (v = on)) free.(d);
-                  mark free.(d) false;
-                  if
-                    List.for_all (fun ((i, j), _) -> acyclic_at i j) free.(d)
-                    && tacos_ok ()
-                  then go (d + 1);
-                  List.iter (fun ((i, j), _) -> clear i j) free.(d);
-                  mark free.(d) true)
+                  let upto = !trail in
+                  if assign d on && tacos_ok () then go (d + 1);
+                  undo upto)
                 [ false; true ]
           in
           let start_ok =

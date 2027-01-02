@@ -176,11 +176,13 @@ two hinges of angle 0 lie on one table line and overlap there, the same
 condition gives the faces on one side of the line the order of the faces on
 the other side. The sides this leaves
 open fall into classes whose members turn together. The search then sets one
-class after the other, to one value and to the other, and gives up a partial
-order as soon as the sides set so far break the order condition or a taco
-condition. One ceiling: the order condition and the taco-taco condition
-reject a partial order and set no side, so the work doubles with every class
-that none of them rejects.
+class after the other, to one value and to the other. Setting a class also
+sets every class that the order condition or the taco-taco condition then
+forces: of three faces over one region, two sides fix the third where the
+other choice would close a cycle, and two folded hinges on one table line fix
+the last open side between their faces. The search gives up a partial order as
+soon as a condition breaks. One ceiling: the work doubles with every class
+that nothing forces.
 
 ## History
 
