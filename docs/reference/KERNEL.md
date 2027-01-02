@@ -176,11 +176,13 @@ two hinges of angle 0 lie on one table line and overlap there, the same
 condition gives the faces on one side of the line the order of the faces on
 the other side. The sides this leaves
 open fall into classes whose members turn together. The search then sets one
-class after the other, to one value and to the other, and gives up a partial
-order as soon as the sides set so far break the order condition or a taco
-condition. One ceiling: the order condition and the taco-taco condition
-reject a partial order and set no side, so the work doubles with every class
-that none of them rejects.
+class after the other, to one value and to the other. Setting a class also
+sets every class that the order condition or the taco-taco condition then
+forces: of three faces over one region, two sides fix the third where the
+other choice would close a cycle, and two folded hinges on one table line fix
+the last open side between their faces. The search gives up a partial order as
+soon as a condition breaks. One ceiling: the work doubles with every class
+that nothing forces.
 
 ## History
 
@@ -595,11 +597,13 @@ the stayer (Sectors, below).
    where the anchor surrounds O), the stayer sector's admissibility
    (checks 12, 13 and 17–19), the closure of the paper paths where the
    anchor does not surround O, then one layer search per way the fan folds.
-   A stated `mountain`/`valley` is a condition on that search. A ray without
+   A stated `mountain`/`valley` and each `over` are conditions on that search. A ray without
    one takes its letter from each state the search finds (`Fan.letters`),
    and a state stays where the letters of its rays satisfy Maekawa
-   (\|M − V\| = 2) and its layers satisfy `over`. The work follows the
-   number of layer orders, which the stated letters reduce. An `over` pair holds where the face
+   (\|M − V\| = 2). The work follows the
+   number of layer orders, which the stated letters and `over` reduce. Where
+   no state is left, the kernel searches again without `over` to see whether
+   `over` is the reason. An `over` pair holds where the face
    of its upper point overlaps the face of its lower point and lies above
    it; no other face of their pieces is compared (spec `multifold`, "An over
    item orders the faces of its two points"). Stated letters

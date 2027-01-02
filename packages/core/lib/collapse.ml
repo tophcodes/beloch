@@ -551,12 +551,14 @@ let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
   | None -> Error e_kawasaki
 
 (* The states of one way the fan folds, each with the letter of every element
-   ([Fan.letters]): one layer search under the letters [valley] states, whose
-   states [complete] keeps by filling in the letters no hinge shows, and that
-   put the upper face of each pair of [over] above its lower face. The two
+   ([Fan.letters]): one layer search under the letters [valley] states, which
+   puts the upper face of each pair of [over] above its lower face, and whose
+   states [complete] keeps by filling in the letters no hinge shows. The two
    faces must overlap: a pair that lies apart holds in no state. Only the
    named faces are compared, so a flap can lie between two layers of one piece
-   (spec multifold, "An over item orders the faces of its two points"). *)
+   (spec multifold, "An over item orders the faces of its two points"). Where
+   no state is left, a second search without [over] tells whether [over] is the
+   reason. *)
 let pipeline_solve (fan : Fan.t) ~(valley : bool option array)
     ~(complete : bool option array -> bool list option)
     ~(over : (int * int) list) : ((Fold_state.t * bool list) list, string) result =
@@ -565,18 +567,14 @@ let pipeline_solve (fan : Fan.t) ~(valley : bool option array)
         let known = Array.map2 (fun r v -> if r = None then v else r) read valley in
         Option.map (fun l -> (st, l)) (complete known))
   in
-  match Fan.stackings fan (Fan.Letters valley) with
-  | Error _ -> Error e_selfint
-  | Ok states -> (
-      let over_ok (st, _) =
-        List.for_all
-          (fun (up, lo) -> Fold_state.rel st up lo = Fold_state.Above)
-          over
-      in
-      match List.filter_map lettered states with
-      | [] -> Error e_selfint
-      | l -> (
-          match List.filter over_ok l with [] -> Error e_contra | l -> Ok l))
+  let search over =
+    Fan.stackings ~over fan (Fan.Letters valley)
+    |> Result.fold ~ok:(List.filter_map lettered) ~error:(fun _ -> [])
+  in
+  match search over with
+  | _ :: _ as l -> Ok l
+  | [] when over <> [] && search [] <> [] -> Error e_contra
+  | [] -> Error e_selfint
 
 (* pool the per-sector runs: every state of every run ([Ok] pool); an empty
    pool surfaces [e_contra] > [e_unaligned] > [e_anchor_stays] >

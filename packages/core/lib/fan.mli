@@ -70,11 +70,16 @@ type conditions =
   | Sides of (int -> int -> bool option)
   | Opening of Fold_state.reverse_fan * (bool array * Fold_state.placement) list
 
-val stackings : t -> conditions -> (Fold_state.t list, Fold_state.violation) result
+val stackings :
+  ?over:(int * int) list ->
+  t ->
+  conditions ->
+  (Fold_state.t list, Fold_state.violation) result
 (** Every layer order of the fan that keeps the side of two overlapping
     faces of one unit, exchanged where the fan turns them over, and that
     satisfies [conditions] and the non-crossing conditions
-    ({!Fold_state.unit_orders}). Under [Letters] and [Sides] the side of two faces of a
+    ({!Fold_state.unit_orders}). Under [Letters] each face that [over] puts
+    above another also lies over it in every result. Under [Letters] and [Sides] the side of two faces of a
     unit that turns over is open where every path between them inside the
     unit crosses a folded crease that reaches a vertex, directly or through
     other such creases that meet inside the sheet. *)
