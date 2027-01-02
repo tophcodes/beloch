@@ -807,8 +807,8 @@ of the paper moves when no path on the paper joins it to the part that stays
 without crossing a ray; a path crosses creases and never runs through a
 single point. `staying` names the part that stays, as for one fan, and fixes
 where the result lies on the table; the position of the faces relative to
-each other does not depend on it. A statement whose moving part would drag
-along a layer that no ray reaches fails, and the error names that layer.
+each other does not depend on it. A layer that no ray reaches moves along whole
+when it hangs on a moving part.
 Each ray is scored on the layers its pieces cross.
 
 If the fans can fold to more than one state, the statement fails (`` flatten

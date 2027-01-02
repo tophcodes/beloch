@@ -780,10 +780,9 @@ on its states"):
   emergent ray").
 
 The value of the write is the one candidate state that meets every constraint.
-The write is undefined when no state is left, when more than one is left or the
-states left differ in their stayer, and when the tip holds a layer under $O$ on
-which no hinge of the fan lies, since the moving part would drag that layer
-along without folding it. It yields the bundle of the hinges on the given rays
+The write is undefined when no state is left and when more than one is left or
+the states left differ in their stayer. A layer of the tip on which no hinge of
+the fan lies moves along whole. The write yields the bundle of the hinges on the given rays
 when $k$ is even and the bundle of the hinges on the emergent ray when $k$ is
 odd, and the vertex $v$.
 :::
@@ -855,9 +854,9 @@ of the fan. This includes a flap of several layers hinged together beyond the
 fan. A separate flap stays where it lies: on a book fold, a fan near the corner
 whose rays end on the raw edges folds only the corner of the layer its vertex
 lies on. A fan whose ray reaches the spine joins the other layer to the moving
-part, and folds only when that layer's paper point under the vertex is a vertex
-of the statement as well, given by a second fan or by a flap named with the
-vertex. On a single sheet the parts are the sectors between the rays.
+part, and that layer moves along whole. It folds along the rays as well when its
+paper point under the vertex is a vertex of the statement, given by a second fan
+or by a flap named with the vertex. On a single sheet the parts are the sectors between the rays.
 
 ::: {.figure #fig-flatten-op caption="The preliminary base by one collapse. On the left the creases on the paper: six of the eight rays at the center fold, and the diagonal through `.a` and `.c` stays flat. The stayer is the quarter that holds `.c`. A path from it to `.a` crosses three folding rays whichever way it goes round, so the quarter of `.a` moves by three reflections. On the right is the state after the collapse, one of the 18 states the six rays can fold to." views="cp folded" labels=".a .b .c .d" highlight=".a .c"}
 paper square

@@ -4,8 +4,8 @@
 ; out of the fan: five rays, and the sixth is the emergent ray that closes
 ; the vertex. The emergent ray runs through the layers that meet at the
 ; vertex, the top layer alone (spec multifold, "An odd fan scores its emergent
-; ray through every layer at the vertex"); the spine drags the bottom layer
-; along, and no ray of the fan folds it.
+; ray through every layer at the vertex"); the bottom layer moves along
+; on the spine, and no ray of the fan folds it.
 
 paper rectangle 2 1
 
@@ -27,4 +27,6 @@ flatten (--d1 & .b valley)
         (--v & --ab mountain)
         (staying .b .c)
 
-; expect error "the layer of .a lies under the vertex and moves"
+; assert faces = 7
+; assert .s0 = .b
+; assert .a = (1, 0)

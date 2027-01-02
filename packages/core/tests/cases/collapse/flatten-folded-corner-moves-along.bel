@@ -1,0 +1,19 @@
+@author "Claude (Anthropic)"
+
+; The corner .a is folded to the center, and the sheet then folds in quarters.
+; The corner lies under the vertex, no ray folds it, and it moves along with
+; its quarter (spec multifold, "A fan moves every part the stayer does not
+; hold").
+
+paper square
+mark (map --ab onto --cd) as --h
+mark (map --bc onto --da) as --v
+.o = --h * --v
+fold (map .a onto .o) as --k
+
+flatten (fan at .o (--h & --bc) (--h & --da) (--v & --ab valley) (--v & --cd))
+        (.d over .b) (staying .c)
+
+; assert faces = 5
+; assert .b = .c
+; assert .d = .c

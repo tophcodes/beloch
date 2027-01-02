@@ -20,7 +20,6 @@ let e_contra = "contradictory `over`"
 let hint_over = "order two layers with (.p over .q)"
 let e_dup_ray = "duplicate ray in collapse"
 let e_stayer_dead = "no realization keeps the staying flap still"
-let e_unaligned = "collapse through unaligned layers"
 let e_anchor_stays =
   "the anchor flap has no material outside the staying sector"
 let e_staying_none = "no sector of the fan holds every staying point"
@@ -35,10 +34,9 @@ let e_staying_off_anchor = "the staying sector holds no material of the anchor"
 let e_staying_missing verb = verb ^ " needs (staying .p)"
 let hint_staying_missing = "name a point in the part that stays"
 
-(* The end of the error of a fan whose moving part holds a layer under the
-   vertex that no hinge of the fan folds (spec multifold,
-   "A fan moves every part the stayer does not hold"); the message names the
-   layer before it. *)
+(* The end of the error of a fan whose ray items fold the wrong half of a layer
+   under the vertex (spec multifold, "A fan moves every part the stayer does not
+   hold"); the message names the layer before it. *)
 let e_unfolded_layer = "no ray of the fan folds it"
 
 let is_layer_error (m : string) : bool =
@@ -478,7 +476,6 @@ let mk_sector_geoms ?tip_rule ~(vertices : Geom.point list)
   | Error e -> Error e
   | Ok (tip, in_bundle, at_vertex) ->
   if not (Array.exists Fun.id tip) then Error e_anchor_stays
-  else if Array.exists2 (fun t s -> t && s < 0) tip sec then Error e_unaligned
   else if not (Array.exists2 (fun t s -> (not t) && s = 0) tip sec) then
     Error e_stayer_dead
   else
@@ -587,7 +584,7 @@ let pipeline_solve (fan : Fan.t) ~(valley : bool option array)
   | [] -> Error e_selfint
 
 (* pool the per-sector runs: every state of every run ([Ok] pool); an empty
-   pool surfaces [e_contra] > [e_unaligned] > [e_anchor_stays] >
+   pool surfaces [e_contra] > [e_anchor_stays] >
    [e_stayer_dead], below the layer error of a [tip_rule]. *)
 let pool_of_runs (results : [ `Err of string | `Run of 'a list ] list) :
     ('a list, string) result =
@@ -604,7 +601,6 @@ let pool_of_runs (results : [ `Err of string | `Run of 'a list ] list) :
       | Some e -> Error e
       | None ->
       if List.mem e_contra errs then Error e_contra
-      else if List.mem e_unaligned errs then Error e_unaligned
       else if List.mem e_anchor_stays errs then Error e_anchor_stays
       else Error e_stayer_dead
 
